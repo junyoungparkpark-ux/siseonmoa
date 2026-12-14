@@ -93,6 +93,12 @@ def archive(base):
     print("GKG latest", end.isoformat(), flush=True)
     if end < NOW - dt.timedelta(hours=48):
         return
+    # A deployment and a scheduled run can hit the same GDELT release.
+    # Skip a duplicate request only after checking the live index and all relevant slots.
+    expected = {(end - dt.timedelta(minutes=15*i)).strftime(STAMP) for i in range(192)}
+    if rows and all(slot in completed for slot in expected if slot >= cutoff):
+        print("GKG already up to date; no outstanding intervals. Preserving collection time.")
+        raise SystemExit(0)
     # 192 quarter-hour files cover 48 hours. Save progress, so only gaps need backfilling.
     failures = 0
     for i in range(192):
