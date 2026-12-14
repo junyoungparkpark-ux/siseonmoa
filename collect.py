@@ -17,13 +17,13 @@ MORE_PATHS = {
     "mk.co.kr": "^(?:(?:www|m)\\.)?mk\\.co\\.kr/news/(?:politics|economy|business|stock|realestate|world|it)/\\d{6,}/?$",
     "hankyung.com": "^(?:(?:www|m)\\.)?hankyung\\.com/article/\\d{8}[a-z0-9]{4,}/?$",
     "sedaily.com": "^(?:(?:www|m)\\.)?sedaily\\.com/(?:NewsView(?:Amp)?|article)/[a-z0-9]{7,}/?$",
-    "hankookilbo.com": "^(?:(?:www|m)\\.)?hankookilbo\\.com/News/Read/[a-z0-9]{10,}/?$",
+    "hankookilbo.com": "^(?:(?:www|m)\\.)?hankookilbo\\.com/news/(?:read|article)/[a-z0-9]{8,}/?$",
     "seoul.co.kr": "^(?:(?:www|m)\\.)?seoul\\.co\\.kr/news/(?:politics|economy|international|plan)/[a-z0-9_/-]*\\d{4}/\\d{2}/\\d{2}/\\d{8,}/?$",
     "pressian.com": "^(?:(?:www|m)\\.)?pressian\\.com/pages/articles/\\d{12,}/?$",
     "nocutnews.co.kr": "^(?:(?:www|m)\\.)?nocutnews\\.co\\.kr/news/\\d{6,}/?$",
     "segye.com": "^(?:(?:www|m)\\.)?segye\\.com/newsView/\\d{10,}/?$",
     "munhwa.com": "^(?:(?:www|m)\\.)?munhwa\\.com/article/\\d{6,}/?$",
-    "kmib.co.kr": "^(?:(?:www|m|news)\\.)?kmib\\.co\\.kr/article/view\\.asp\\?.*?arcid=\\d+",
+    "kmib.co.kr": "^(?:(?:www|m|news)\\.)?kmib\\.co\\.kr/article/(?:\\d{6,}/?$|view\\.asp\\?.*?arcid=\\d+)",
     "edaily.co.kr": "^(?:(?:www|m)\\.)?edaily\\.co\\.kr/(?:News/Read|news/read)\\?.*?newsId=\\d+",
     "mt.co.kr": "^(?:(?:www|m)\\.)?mt\\.co\\.kr/(?:politics|economy|industry|world|finance|stock|real_estate|policy|market)/\\d{4}/\\d{2}/\\d{2}/\\d{10,}/?$",
     "yonhapnewstv.co.kr": "^(?:www\\.)?yonhapnewstv\\.co\\.kr/news/[A-Z]{2,}\\d{8,}[A-Z0-9]*/?$",
@@ -35,7 +35,7 @@ MORE_PATHS = {
 DOMAINS += list(MORE_PATHS)
 EXTRA_ARTICLE = re.compile("|".join(MORE_PATHS.values()), re.I)
 counts = Counter()
-paths = {}
+kbs_counts = Counter()
 # Keep only article paths supported by the site. Recheck in the browser.
 ARTICLE = re.compile("^(?:www\\.|m\\.)?hani\\.co\\.kr/arti/(?:politics|economy|international|society|area)/[^/]+/\\d+\\.html|^imnews\\.imbc\\.com/(?:news|replay)/\\d{4}/[^/]+/article/\\d+_\\d+\\.html|^news\\.jtbc\\.co\\.kr/article/NB\\d+|^news\\.kbs\\.co\\.kr/news/(?:pc/|mobile/)?view/view\\.do\\?.*?ncd=\\d+|^(?:www\\.)?chosun\\.com/(?:politics|economy|international|national)/[^/]+/\\d{4}/\\d{2}/\\d{2}/[A-Z0-9]+/?|^(?:www\\.|m\\.)?joongang\\.co\\.kr/article/\\d+|^news\\.tvchosun\\.com/site/data/html_dir/\\d{4}/\\d{2}/\\d{2}/\\d+\\.html|^(?:www\\.)?ichannela\\.com/news/detail/(?:amp/)?\\d+\\.do|^(?:www\\.|m\\.)?ytn\\.co\\.kr/_ln/\\d{4}_\\d+|^(?:(?:www|mobile|m|nwww)\\.)?newsis\\.com/view/(?:\\?id=)?NISX\\d+_\\d+|^(?:www\\.|m\\.)?news1\\.kr/(?:politics|economy|finance|realestate|world|industry|local|it-science|society)/[^/]+/\\d+|^(?:www\\.|m\\.)?khan\\.co\\.kr/(?:article/|[^?]+/article/)\\d+|^news\\.sbs\\.co\\.kr/news/endPage\\.do\\?.*?news_id=N\\d+|^(?:www\\.|m\\.)?donga\\.com/(?:[a-z]+/)?news/.*?article/.+|^(?:www\\.|m\\.)?yna\\.co\\.kr/view/[A-Z]+\\d+|^(?:www\\.|m\\.)?ohmynews\\.com/NWS_Web/(?:View/at_pg|Mobile/at_pg)\\.aspx\\?.*?CNTN_CD=A\\d+", re.I)
 EXCLUDE = re.compile("연예|드라마|프로야구|축구|월드컵|KBO|올림픽|야구|스포츠|감독상|가수 |팬미팅|개봉|음원|[가-힣]배우 |예능|로또|교통사고|날씨|[부인]고\\]|인사\\]|오피니언|사설\\]|칼럼\\]", re.I)
@@ -51,9 +51,7 @@ current = set()
 started = time.monotonic()
 previous = json.loads(path.read_text()) if path.exists() else {}
 completed = {s for s in previous.get("intervals", []) if cutoff <= s <= NOW.strftime(STAMP)}
-if previous.get("schema") != 2 or "pathsReviewed" not in previous:
-    completed = {slot for slot in completed if slot < (NOW-dt.timedelta(hours=5)).strftime(STAMP)}
-if previous.get("schema") != 2:
+if previous.get("schema") != 3:
     completed.clear()
 old_count = len(completed)
 DOMAIN_BYTES = tuple(d.encode() for d in DOMAINS)
@@ -87,13 +85,12 @@ def add(title, url, stamp, live=True):
         return
     if live:
         counts[host] += 1
-        if host in {"www.kmib.co.kr","www.hankookilbo.com","news.kbs.co.kr","www.mt.co.kr","www.seoul.co.kr"}:
-            examples = paths.setdefault(host, [])
-            pattern = re.sub(r"\d+", "#", u.path[:120]) + '?' + ','.join(sorted(k for k in urllib.parse.parse_qs(u.query) if k.isalnum()))[:90]
-            if len(examples) < 5 and pattern not in examples:
-                examples.append(pattern)
     full = host+u.path + ("?"+u.query if u.query else "")
-    if not (ARTICLE.match(full) or EXTRA_ARTICLE.match(host+u.path) or EXTRA_ARTICLE.match(full)) or not (TOPIC.search(title) or MORE.search(title) or SECTION.search(u.path)):
+    path_ok = ARTICLE.match(full) or EXTRA_ARTICLE.match(host+u.path) or EXTRA_ARTICLE.match(full)
+    topic_ok = TOPIC.search(title) or MORE.search(title) or SECTION.search(u.path)
+    if host == "news.kbs.co.kr" and live:
+        kbs_counts["invalid path" if not path_ok else "missing topic" if not topic_ok else "topic found"] += 1
+    if not path_ok or not topic_ok:
         return
     if EXCLUDE.search(title.replace(" ", "")) or EXCLUDE.search(title) or "/opinion/" in url.lower():
         return
@@ -194,7 +191,7 @@ if not current and not (rows and len(completed)>old_count):
 items = sorted(rows.values(), key=lambda x: x["seendate"], reverse=True)[:2500]
 print(len(current), "received;", len(items), "retained;", items[0]["seendate"])
 print("Archive intervals", len(completed), "of 192; domains", sorted(set(urllib.parse.urlsplit(a["url"]).hostname for a in items)))
-print("Section patterns:", paths)
+print("KBS topic check", kbs_counts)
 print("Candidate URLs before topic and path filters:", counts.most_common(50))
-payload = {"schema":2, "pathsReviewed":True, "intervals":sorted(completed),"source": "The GDELT Project https://www.gdeltproject.org/", "updatedAt": int(NOW.timestamp()*1000), "articles": items}
+payload = {"schema":3, "intervals":sorted(completed),"source": "The GDELT Project https://www.gdeltproject.org/", "updatedAt": int(NOW.timestamp()*1000), "articles": items}
 path.write_text(json.dumps(payload, ensure_ascii=False, indent=1)+"\n", encoding="utf-8")
