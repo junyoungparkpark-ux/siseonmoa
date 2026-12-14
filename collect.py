@@ -1,5 +1,6 @@
 """Collect public GDELT title/link metadata only. Standard library, no user inputs."""
 import datetime as dt
+from collections import Counter
 import html
 import io
 import json
@@ -11,6 +12,29 @@ import zipfile
 from pathlib import Path
 
 DOMAINS = ["khan.co.kr","sbs.co.kr","donga.com","yna.co.kr","ohmynews.com","hani.co.kr","imbc.com","jtbc.co.kr","kbs.co.kr","chosun.com","joongang.co.kr","tvchosun.com","ichannela.com","ytn.co.kr","newsis.com","news1.kr"]
+MORE_PATHS = {
+    "biz.chosun.com": "^biz\\.chosun\\.com/(?:policy|stock|real_estate|real-estate|industry|international|it-science|finance|distribution|auto|economy|business)/[a-zA-Z0-9_/-]*\\d{4}/\\d{2}/\\d{2}/[A-Z0-9]{18,32}/?$",
+    "mk.co.kr": "^(?:(?:www|m)\\.)?mk\\.co\\.kr/news/(?:politics|economy|business|stock|realestate|world|it)/\\d{6,}/?$",
+    "hankyung.com": "^(?:(?:www|m)\\.)?hankyung\\.com/article/\\d{8}[a-z0-9]{4,}/?$",
+    "sedaily.com": "^(?:(?:www|m)\\.)?sedaily\\.com/(?:NewsView(?:Amp)?|article)/[a-z0-9]{7,}/?$",
+    "hankookilbo.com": "^(?:(?:www|m)\\.)?hankookilbo\\.com/News/Read/[a-z0-9]{10,}/?$",
+    "seoul.co.kr": "^(?:(?:www|m)\\.)?seoul\\.co\\.kr/news/(?:politics|economy|international|plan)/[a-z0-9_/-]*\\d{4}/\\d{2}/\\d{2}/\\d{8,}/?$",
+    "pressian.com": "^(?:(?:www|m)\\.)?pressian\\.com/pages/articles/\\d{12,}/?$",
+    "nocutnews.co.kr": "^(?:(?:www|m)\\.)?nocutnews\\.co\\.kr/news/\\d{6,}/?$",
+    "segye.com": "^(?:(?:www|m)\\.)?segye\\.com/newsView/\\d{10,}/?$",
+    "munhwa.com": "^(?:(?:www|m)\\.)?munhwa\\.com/article/\\d{6,}/?$",
+    "kmib.co.kr": "^(?:(?:www|m|news)\\.)?kmib\\.co\\.kr/article/view\\.asp\\?.*?arcid=\\d+",
+    "edaily.co.kr": "^(?:(?:www|m)\\.)?edaily\\.co\\.kr/(?:News/Read|news/read)\\?.*?newsId=\\d+",
+    "mt.co.kr": "^(?:(?:www|m)\\.)?mt\\.co\\.kr/(?:politics|economy|industry|world|finance|stock|real_estate|policy|market)/\\d{4}/\\d{2}/\\d{2}/\\d{10,}/?$",
+    "yonhapnewstv.co.kr": "^(?:www\\.)?yonhapnewstv\\.co\\.kr/news/[A-Z]{2,}\\d{8,}[A-Z0-9]*/?$",
+    "fnnews.com": "^(?:(?:www|m)\\.)?fnnews\\.com/news/\\d{12,}/?$",
+    "asiae.co.kr": "^(?:(?:www|view|m)\\.)?asiae\\.co\\.kr/article/\\d{12,}/?$",
+    "heraldcorp.com": "^biz\\.heraldcorp\\.com/article/\\d{6,}/?$",
+    "mbn.co.kr": "^(?:(?:www|m)\\.)?mbn\\.co\\.kr/news/(?:politics|economy|world|stock)/\\d{6,}/?$"
+}
+DOMAINS += list(MORE_PATHS)
+EXTRA_ARTICLE = re.compile("|".join(MORE_PATHS.values()), re.I)
+counts = Counter()
 # Keep only article paths supported by the site. Recheck in the browser.
 ARTICLE = re.compile("^(?:www\\.|m\\.)?hani\\.co\\.kr/arti/(?:politics|economy|international|society|area)/[^/]+/\\d+\\.html|^imnews\\.imbc\\.com/(?:news|replay)/\\d{4}/[^/]+/article/\\d+_\\d+\\.html|^news\\.jtbc\\.co\\.kr/article/NB\\d+|^news\\.kbs\\.co\\.kr/news/(?:pc/|mobile/)?view/view\\.do\\?.*?ncd=\\d+|^(?:www\\.)?chosun\\.com/(?:politics|economy|international|national)/[^/]+/\\d{4}/\\d{2}/\\d{2}/[A-Z0-9]+/?|^(?:www\\.|m\\.)?joongang\\.co\\.kr/article/\\d+|^news\\.tvchosun\\.com/site/data/html_dir/\\d{4}/\\d{2}/\\d{2}/\\d+\\.html|^(?:www\\.)?ichannela\\.com/news/detail/(?:amp/)?\\d+\\.do|^(?:www\\.|m\\.)?ytn\\.co\\.kr/_ln/\\d{4}_\\d+|^(?:(?:www|mobile|m|nwww)\\.)?newsis\\.com/view/(?:\\?id=)?NISX\\d+_\\d+|^(?:www\\.|m\\.)?news1\\.kr/(?:politics|economy|finance|realestate|world|industry|local|it-science|society)/[^/]+/\\d+|^(?:www\\.|m\\.)?khan\\.co\\.kr/(?:article/|[^?]+/article/)\\d+|^news\\.sbs\\.co\\.kr/news/endPage\\.do\\?.*?news_id=N\\d+|^(?:www\\.|m\\.)?donga\\.com/(?:[a-z]+/)?news/.*?article/.+|^(?:www\\.|m\\.)?yna\\.co\\.kr/view/[A-Z]+\\d+|^(?:www\\.|m\\.)?ohmynews\\.com/NWS_Web/(?:View/at_pg|Mobile/at_pg)\\.aspx\\?.*?CNTN_CD=A\\d+", re.I)
 EXCLUDE = re.compile("연예|드라마|프로야구|축구|월드컵|KBO|올림픽|야구|스포츠|감독상|가수 |팬미팅|개봉|음원|[가-힣]배우 |예능|로또|교통사고|날씨|[부인]고\\]|인사\\]|오피니언|사설\\]|칼럼\\]", re.I)
@@ -26,7 +50,10 @@ current = set()
 started = time.monotonic()
 previous = json.loads(path.read_text()) if path.exists() else {}
 completed = {s for s in previous.get("intervals", []) if cutoff <= s <= NOW.strftime(STAMP)}
+if previous.get("schema") != 2:
+    completed.clear()
 old_count = len(completed)
+DOMAIN_BYTES = tuple(d.encode() for d in DOMAINS)
 
 print("UTC", NOW.isoformat(), flush=True)
 
@@ -55,9 +82,14 @@ def add(title, url, stamp, live=True):
             return
     except ValueError:
         return
-    if not ARTICLE.match(host+u.path+"?"+u.query) or not (TOPIC.search(title) or MORE.search(title) or SECTION.search(u.path)):
+    if live:
+        counts[host] += 1
+    full = host+u.path + ("?"+u.query if u.query else "")
+    if not (ARTICLE.match(full) or EXTRA_ARTICLE.match(host+u.path) or EXTRA_ARTICLE.match(full)) or not (TOPIC.search(title) or MORE.search(title) or SECTION.search(u.path)):
         return
     if EXCLUDE.search(title.replace(" ", "")) or EXCLUDE.search(title) or "/opinion/" in url.lower():
+        return
+    if re.search(r"/(?:sports?|entertainment|culture|life|golf|opinion|travel|photo|baseball|soccer|movies|lifestyle)/",u.path,re.I):
         return
     if live:
         current.add(url)
@@ -72,7 +104,7 @@ if path.exists():
 
 def doc():
     # One supplementary query, alternating between groups on successive runs.
-    offset = (int(NOW.timestamp()) // 1800 % 2)*8
+    offset = (int(NOW.timestamp()) // 1800 % ((len(DOMAINS)+7)//8))*8
     subset = DOMAINS[offset:offset+8]
     q = "(" + " OR ".join("domain:"+d for d in subset) + ") sourcelang:korean"
     params = urllib.parse.urlencode(dict(query=q, mode="artlist", format="json", sort="datedesc", maxrecords=250, timespan="48h"))
@@ -126,7 +158,7 @@ def archive(base):
             with z.open(info) as f:
                 for line in f:
                     fields = line.split(b"\t", 26)
-                    if len(fields) < 27 or not any(d.encode() in fields[4] for d in DOMAINS):
+                    if len(fields) < 27 or not any(d in fields[4] for d in DOMAIN_BYTES):
                         continue
                     count += 1
                     title = re.search(rb"<PAGE_TITLE>(.*?)</PAGE_TITLE>", fields[26])
@@ -151,8 +183,9 @@ if time.monotonic()-started < 235:
 
 if not current and not (rows and len(completed)>old_count):
     raise SystemExit("No current metadata received. Keeping previous news.json.")
-items = sorted(rows.values(), key=lambda x: x["seendate"], reverse=True)[:1000]
+items = sorted(rows.values(), key=lambda x: x["seendate"], reverse=True)[:2500]
 print(len(current), "received;", len(items), "retained;", items[0]["seendate"])
 print("Archive intervals", len(completed), "of 192; domains", sorted(set(urllib.parse.urlsplit(a["url"]).hostname for a in items)))
-payload = {"intervals":sorted(completed),"source": "The GDELT Project https://www.gdeltproject.org/", "updatedAt": int(NOW.timestamp()*1000), "articles": items}
+print("Candidate URLs before topic and path filters:", counts.most_common(50))
+payload = {"schema":2, "intervals":sorted(completed),"source": "The GDELT Project https://www.gdeltproject.org/", "updatedAt": int(NOW.timestamp()*1000), "articles": items}
 path.write_text(json.dumps(payload, ensure_ascii=False, indent=1)+"\n", encoding="utf-8")
