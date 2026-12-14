@@ -1,0 +1,67 @@
+name: Check public news page
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['index.html', '.github/workflows/site-check.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify release and refresh in Chrome
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess, time, urllib.request
+          url = 'https://junyoungparkpark-ux.github.io/siseonmoa/?check=' + os.environ['GITHUB_SHA']
+          html = pathlib.Path('index.html').read_text()
+          for attempt in range(22):
+              try:
+                  if urllib.request.urlopen(url, timeout=8).read().decode().strip() == html.strip():
+                      break
+              except OSError:
+                  pass
+              time.sleep(6)
+          else:
+              raise RuntimeError('New page has not reached this runner yet')
+          print('Published HTML matches index.html')
+          driver = subprocess.Popen(['chromedriver', '--port=9515'])
+          time.sleep(2)
+          def post(path, payload):
+              req = urllib.request.Request('http://localhost:9515/session'+path, data=json.dumps(payload).encode(), headers={'Content-Type':'application/json'})
+              return json.load(urllib.request.urlopen(req, timeout=50))['value']
+          try:
+              config = {'browserName':'chrome','goog:chromeOptions':{'args':['--headless=new','--window-size=1440,980']}}
+              session = '/'+post('', {'capabilities':{'alwaysMatch':config}})['sessionId']
+              post(session+'/url', {'url':url})
+              def js(script):
+                  return post(session+'/execute/sync', {'script':script, 'args':[]})
+              def wait():
+                  for _ in range(50):
+                      time.sleep(.5)
+                      if not js('return busy'):
+                          break
+                  result=js('return [skin, currentLabel, data.length, cache.status, cache.error, factList.length]')
+                  print(result, flush=True)
+                  assert result[0]=='dark' and not result[4] and result[3] and result[5]>0
+              wait()
+              assert js('return !document.querySelector("#hero").hidden && document.querySelector("#hero").innerText.includes("시선모아")')
+              js('document.querySelector("nav [data-act=all]").click()')
+              assert js('return document.querySelector("#hero").hidden && document.querySelectorAll("#main article").length>5')
+              time.sleep(5)
+              js('document.querySelector("#main [data-act=refresh]").click()')
+              wait()
+              post(session+'/goog/cdp/execute', {'cmd':'Emulation.setDeviceMetricsOverride','params':{'width':375,'height':812,'mobile':True,'deviceScaleFactor':2}})
+              js('document.querySelector("nav [data-act=home]").click()')
+              time.sleep(.5)
+              dims=js('return [innerWidth,document.body.scrollWidth,document.querySelector("nav").scrollWidth,document.querySelector("nav").clientWidth]')
+              print('Mobile width, content, nav scroll, nav box:', dims)
+              assert dims[1]<=dims[0] and dims[2]<=dims[3]+1
+          finally:
+              driver.terminate()
+          PY
