@@ -151,6 +151,8 @@ footer.wrap{margin-top:48px;padding:23px 0 28px;font-size:.81rem}footer p{font-s
 }
 @media(max-width:350px){.introLinks{flex-direction:column}.introLinks button{width:100%}#hero h1{font-size:1.7rem}}
 .outletHint{font-size:.88rem;margin:10px 0 16px;line-height:1.7}.outletHint a{color:var(--p);font-weight:600;white-space:nowrap}
+.collectionInfo{margin-top:18px}.collectionInfo .countHelp{margin-top:8px;line-height:1.6}.counts{width:100%;border-collapse:collapse;font-size:.93rem;margin:1em 0;font-variant-numeric:tabular-nums}
+.counts td,.counts th{padding:10px 4px;text-align:right;border-bottom:1px solid var(--bd);font-weight:500}.counts th:first-child{text-align:left}.counts thead th,.countHelp{color:var(--muted);font-size:.85rem}.counts tbody a{color:var(--fg);text-decoration:none}.counts tbody a:hover{color:var(--p);text-decoration:underline}
 </style></head><body>
 <header><div class="wrap head"><button data-act="home" class="logo" aria-label="시선모아 홈"><svg width="38" height="34" viewBox="0 0 42 36"><g transform="skewX(-18) translate(10 0)"><rect y="10" width="10" height="22" rx="4" fill="#ffd780"/><rect x="12" y="3" width="10" height="29" rx="4" fill="#e9ad30"/><rect x="24" y="7" width="10" height="25" rx="4" fill="#ae7823"/></g></svg>시선모아</button><nav></nav><div id="actions" class="line"></div></div></header>
 <main class="wrap"><section id="hero" aria-labelledby="intro-title"><div>
@@ -182,6 +184,137 @@ ca:{"name":"채널A","domain":"ichannela.com","v":3,"kind":"방송","ref":"https
 yt:{"name":"YTN","domain":"ytn.co.kr","v":4,"kind":"방송","ref":"https://orbnews.app/about/stance","basis":"공개 분석에서 근거가 약하다고 표시해 추가 자료가 확보될 때까지 보류합니다.","home":"https://www.ytn.co.kr/"},
 ns:{"name":"뉴시스","domain":"newsis.com","v":4,"kind":"통신사","ref":"https://orbnews.app/about/stance","basis":"다른 언론사에도 기사를 공급하며 자체 논조를 나눌 근거가 부족합니다.","home":"https://www.newsis.com/"},
 n1:{"name":"뉴스1","domain":"news1.kr","v":4,"kind":"통신사","ref":"https://orbnews.app/about/stance","basis":"다른 언론사에도 기사를 공급하며 자체 논조를 나눌 근거가 부족합니다.","home":"https://www.news1.kr/"}
+}
+const newOutlets={
+ "cb": [
+  "조선비즈",
+  "biz.chosun.com",
+  "경제지",
+  "^biz\\.chosun\\.com/(?:policy|stock|real_estate|real-estate|industry|international|it-science|finance|distribution|auto|economy|business)/[a-zA-Z0-9_/-]*\\d{4}/\\d{2}/\\d{2}/[A-Z0-9]{18,32}/?$",
+  "https://biz.chosun.com/"
+ ],
+ "mk": [
+  "매일경제",
+  "mk.co.kr",
+  "경제지",
+  "^(?:(?:www|m)\\.)?mk\\.co\\.kr/news/(?:politics|economy|business|stock|realestate|world|it)/\\d{6,}/?$",
+  "https://www.mk.co.kr/"
+ ],
+ "he": [
+  "한국경제",
+  "hankyung.com",
+  "경제지",
+  "^(?:(?:www|m)\\.)?hankyung\\.com/article/\\d{8}[a-z0-9]{4,}/?$",
+  "https://www.hankyung.com/"
+ ],
+ "se": [
+  "서울경제",
+  "sedaily.com",
+  "경제지",
+  "^(?:(?:www|m)\\.)?sedaily\\.com/(?:NewsView(?:Amp)?|article)/[a-z0-9]{7,}/?$",
+  "https://www.sedaily.com/"
+ ],
+ "hd": [
+  "한국일보",
+  "hankookilbo.com",
+  "신문",
+  "^(?:(?:www|m)\\.)?hankookilbo\\.com/news/(?:read|article)/[a-z0-9]{8,}/?$",
+  "https://www.hankookilbo.com/"
+ ],
+ "sl": [
+  "서울신문",
+  "seoul.co.kr",
+  "신문",
+  "^(?:(?:www|m)\\.)?seoul\\.co\\.kr/news/(?:politics|economy|international|plan)/[a-z0-9_/-]*\\d{4}/\\d{2}/\\d{2}/\\d{8,}/?$",
+  "https://www.seoul.co.kr/"
+ ],
+ "pr": [
+  "프레시안",
+  "pressian.com",
+  "인터넷 언론",
+  "^(?:(?:www|m)\\.)?pressian\\.com/pages/articles/\\d{12,}/?$",
+  "https://www.pressian.com/"
+ ],
+ "nc": [
+  "노컷뉴스",
+  "nocutnews.co.kr",
+  "인터넷 언론",
+  "^(?:(?:www|m)\\.)?nocutnews\\.co\\.kr/news/\\d{6,}/?$",
+  "https://www.nocutnews.co.kr/"
+ ],
+ "sg": [
+  "세계일보",
+  "segye.com",
+  "신문",
+  "^(?:(?:www|m)\\.)?segye\\.com/newsView/\\d{10,}/?$",
+  "https://www.segye.com/"
+ ],
+ "mh": [
+  "문화일보",
+  "munhwa.com",
+  "신문",
+  "^(?:(?:www|m)\\.)?munhwa\\.com/article/\\d{6,}/?$",
+  "https://www.munhwa.com/"
+ ],
+ "kd": [
+  "국민일보",
+  "kmib.co.kr",
+  "신문",
+  "^(?:(?:www|m|news)\\.)?kmib\\.co\\.kr/article/(?:\\d{6,}/?$|view\\.asp\\?.*?arcid=\\d+)",
+  "https://www.kmib.co.kr/"
+ ],
+ "ed": [
+  "이데일리",
+  "edaily.co.kr",
+  "경제지",
+  "^(?:(?:www|m)\\.)?edaily\\.co\\.kr/(?:News/Read|news/read)\\?.*?newsId=\\d+",
+  "https://www.edaily.co.kr/"
+ ],
+ "mt": [
+  "머니투데이",
+  "mt.co.kr",
+  "경제지",
+  "^(?:(?:www|m)\\.)?mt\\.co\\.kr/(?:politics|economy|industry|world|finance|stock|real_estate|policy|market)/\\d{4}/\\d{2}/\\d{2}/\\d{10,}/?$",
+  "https://www.mt.co.kr/"
+ ],
+ "yt2": [
+  "연합뉴스TV",
+  "yonhapnewstv.co.kr",
+  "방송",
+  "^(?:www\\.)?yonhapnewstv\\.co\\.kr/news/[A-Z]{2,}\\d{8,}[A-Z0-9]*/?$",
+  "https://www.yonhapnewstv.co.kr/"
+ ],
+ "fn": [
+  "파이낸셜뉴스",
+  "fnnews.com",
+  "경제지",
+  "^(?:(?:www|m)\\.)?fnnews\\.com/news/\\d{12,}/?$",
+  "https://www.fnnews.com/"
+ ],
+ "ae": [
+  "아시아경제",
+  "asiae.co.kr",
+  "경제지",
+  "^(?:(?:www|view|m)\\.)?asiae\\.co\\.kr/article/\\d{12,}/?$",
+  "https://www.asiae.co.kr/"
+ ],
+ "hr": [
+  "헤럴드경제",
+  "heraldcorp.com",
+  "경제지",
+  "^biz\\.heraldcorp\\.com/article/\\d{6,}/?$",
+  "https://biz.heraldcorp.com/"
+ ],
+ "tv2": [
+  "MBN",
+  "mbn.co.kr",
+  "방송",
+  "^(?:(?:www|m)\\.)?mbn\\.co\\.kr/news/(?:politics|economy|world|stock)/\\d{6,}/?$",
+  "https://www.mbn.co.kr/"
+ ]
+}
+for(const [id,[name,domain,kind,pattern,home]] of Object.entries(newOutlets)){
+ sources[id]={name,domain,kind,home,v:4,added:true,basis:'GDELT의 한국어 기사에서 원문 주소를 대조했습니다. 이 매체의 논조를 분류할 근거가 충분하지 않아 전체에만 표시합니다.'}
 }
 const outletURL=id=>sources[id].home||({kh:'https://www.khan.co.kr/',sb:'https://news.sbs.co.kr/',da:'https://www.donga.com/news/',yn:'https://www.yna.co.kr/',oh:'https://www.ohmynews.com/'})[id]
 const period=30*60*1000, manualPeriod=5000
@@ -1603,7 +1736,9 @@ function pair(a,b){
  for(let x of m)if(n.has(x))count++
  return count>=6 && count/Math.min(m.size,n.size)>.46
 }
+let lastArticles=null,lastGroups=null
 function groups(articles){
+ if(lastArticles&&lastArticles.length===articles.length&&articles.every((a,i)=>a===lastArticles[i]))return lastGroups
  let result=[],byWord=new Map,checked=new Map
  for(let a of articles){
  a.keys=tokens(a.title)
@@ -1620,7 +1755,9 @@ function groups(articles){
  g.n=new Set(g.items.map(a=>a.src)).size
  g.first=g.items.at(-1);g.lead=g.items[0]
  }
- return result.sort((a,b)=>b.n-a.n||stamp(b.lead)-stamp(a.lead))
+ lastArticles=articles.slice()
+ lastGroups=result.sort((a,b)=>b.n-a.n||stamp(b.lead)-stamp(a.lead))
+ return lastGroups
 }
 function filterBy(rows,v,c,off=[]){return rows.filter(a=>!off.includes(a.src)&&(!v||sources[a.src].v===v)&&(c===-1||a.c===c))}
 function quote(title){
@@ -1649,6 +1786,7 @@ const endpoints={
  yn:/^(?:www\.|m\.)?yna\.co\.kr\/view\/[A-Z]+\d+/i,
  oh:/^(?:www\.|m\.)?ohmynews\.com\/NWS_Web\/(?:View\/at_pg|Mobile\/at_pg)\.aspx\?.*?CNTN_CD=A\d+/i
 }
+for(const [id,record] of Object.entries(newOutlets)) endpoints[id]=new RegExp(record[3],'i')
 function field(t,path=""){
  if(!/[가-힣]/.test(t)||/연예|드라마|프로야구|축구|월드컵|KBO|올림픽|야구|스포츠|감독상|가수 |팬미팅|개봉|음원|[가-힣]배우 |예능|로또|교통사고|날씨|[부인]고\]|인사\]|오피니언|사설\]|칼럼\]/i.test(t))return -1
  if(/국방|전작권|군사|안보|합참|북한|김정은|조선인민군|한미동맹|방위비|미사일|비핵화|징병|병무청|휴전|계엄군|해군|육군|공군|한미연합|군축|전쟁|핵실험|방산|방위사업청|방위산업|군용|군부대|국방부|주한미군|핵시설|핵연료|핵잠|핵탄두|핵물질|군사훈련|연합훈련|대북|남북관계|남북회담|통일부|접경지역|예비군|병역|군단장|참모총장|파병|순환배치|무력충돌|정전협정|휴전협정/.test(t))return 3
@@ -1664,14 +1802,14 @@ function field(t,path=""){
 function fromGdelt(payload,now){
  if(!Array.isArray(payload?.articles))throw Error('format')
  let result=[]
- for(const item of payload.articles.slice(0,1000)){
+ for(const item of payload.articles.slice(0,2500)){
   try{
    const {title,url,seendate}=item
    if(typeof title!=='string'||title.length>350||typeof url!=='string'||url.length>1800||/[\x00-\x1f<>]/.test(title))continue
    const u=new URL(url)
    if(!/^https?:$/.test(u.protocol)||u.port||u.username||u.password)continue
-   const src=Object.keys(endpoints).find(k=>endpoints[k].test(u.hostname+u.pathname+u.search))
-   if(!src||/\/opinion\//i.test(u.pathname)||/(?:사설|칼럼)\]/.test(title.replace(/\s/g,'')))continue
+   const src=Object.keys(endpoints).find(k=>endpoints[k].test(u.hostname+u.pathname+u.search)||endpoints[k].test(u.hostname+u.pathname))
+   if(!src||/\/(?:sports?|entertainment|culture|life|golf|opinion|travel|photo|baseball|soccer|movies|lifestyle)\//i.test(u.pathname)||/(?:사설|칼럼)\]/.test(title.replace(/\s/g,'')))continue
    u.protocol='https:';u.hash=''
    for(const k of [...u.searchParams.keys()])if(/^(?:utm_.*|influxDiv|kakao_from|plink|cooper|ref|fbclid|gclid)$/i.test(k))u.searchParams.delete(k)
    if(!/^\d{8}T\d{6}Z$/.test(seendate))continue
@@ -1733,8 +1871,23 @@ function changeSkin(v){skin=v;if(document.documentElement)document.documentEleme
 changeSkin(skin)
 let outlet=''
 let saved=get('saved').filter(valid),read=get('read').filter(valid),off=get('off'),cache=get('news',{}),data=restoreData(cache.rows||[])
-if(cache.version!==9){
- cache.version=9;cache.at=0;cache.retry=0;cache.error='';cache.success=0
+if(cache.version!==10){
+ cache.version=10;cache.counts=null;cache.at=0;cache.retry=0;cache.error='';cache.success=0
+}
+function catalogue(){
+ const ids=new Set([...data,...saved,...read].map(a=>a.src))
+ return Object.entries(sources).filter(([id,s])=>!s.added||ids.has(id)||cache.counts?.[id])
+}
+function collectStats(heading=true){
+ const counts=cache.counts,active=catalogue().sort(([a,s],[b,t])=>(counts?.[b]||0)-(counts?.[a]||0)||s.name.localeCompare(t.name,'ko'))
+ const kept={}
+ for(const row of data)kept[row.src]=(kept[row.src]||0)+1
+ const msg=counts?formatTime(cache.success)+' 수집분 · '+active.filter(([id])=>counts[id]).length+'개 매체 · '+Object.values(counts).reduce((a,b)=>a+b,0)+'건':'수집 목록을 확인하는 중입니다.'
+ return (heading?'<h3>언론사별 수집 현황</h3>':'')+'<p>'+esc(msg)+'</p><p class="countHelp">자동 수집은 최근 48시간 자료에서 분야와 원문 주소를 확인하고 중복을 뺀 수입니다. 보관에는 직접 확인한 기사와 이전 기사도 포함돼요. 매체 이름을 눌러 원문 사이트에서 더 볼 수 있어요.</p><table class="counts"><thead><tr><th scope="col">언론사</th><th scope="col">자동 수집</th><th scope="col">보관</th></tr></thead><tbody>'+active.map(([id,s])=>'<tr><th scope="row">'+link(outletURL(id),s.name+' ↗')+'</th><td>'+(counts?(counts[id]||0)+'건':'—')+'</td><td>'+(kept[id]||0)+'건</td></tr>').join('')+'</tbody></table><p class="countHelp">0건인 언론사도 새 기사를 발행했을 수 있어요. GDELT에 잡히지 않았거나 시선모아의 기준에 맞는 기사가 없었다는 뜻입니다.</p>'
+}
+function trimRows(rows){
+ let fresh=0
+ return merge(rows).filter(a=>!a.gdelt||++fresh<=2600)
 }
 function restoreData(rows){
  const known=new Map(initial.map(a=>[a.url,a]))
@@ -1742,7 +1895,7 @@ function restoreData(rows){
   const prev=known.get(a.url)
   if(!prev||a.gdelt||a.title===prev.title)known.set(a.url,a)
  }
- return merge([...known.values()]).slice(0,1200)
+ return trimRows([...known.values()])
 }
 let toastTimer
 function note(t){$('#toast').textContent=t;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').textContent='',3200)}
@@ -1835,8 +1988,8 @@ function doc(){
  if(page==='dict')return sectionPage('<div id="word">'+wordBox()+'</div><input id="dictionary" placeholder="용어 찾기" aria-label="용어 찾기"><div id="defs">'+definitions(words)+'</div>')
  if(page==='guide')return sectionPage('<p>제목 하나를 골라 읽다가 궁금한 부분부터 펼쳐 보세요.</p>'+definitions(guide)+btn('dict','용어 사전 보기','compare'))
  if(page==='about')return sectionPage('<h3>한 사건을 여러 시선으로</h3><p>먼저 확인된 사실에서 근거 기사를 펼친 뒤, 관점 비교에서 같은 사건의 제목과 인용을 나란히 읽어보세요. 새 보도는 제목에 공통으로 등장한 표현만 자동으로 모읍니다. 여러 매체가 같은 주장을 실어도 그 주장이 사실이라고 판정하지 않습니다.</p><h3>어떤 뉴스를 보여주나요?</h3><p>정치·경제·외교·국방과 안보를 다룹니다. 주요 뉴스는 선택한 날짜의 보도 매체 수와 최신 시각 순으로 최대 5건을 보여줍니다. 필터를 선택해도 비교 화면에서는 다른 관점까지 살펴볼 수 있습니다. 날짜와 시간은 한국 기준입니다. </p><p>'+link('https://www.gdeltproject.org/','The GDELT Project')+'의 검색 데이터와 2026년 12월 14~15일에 별도로 확인한 언론사 원문 링크를 사용합니다. 기사 본문과 사진은 해당 언론사에서 볼 수 있습니다.</p><h3>개인정보</h3><p>검색어·관점 선택·저장·열람 기록은 이 브라우저 안에서만 처리합니다. GitHub에서 모든 독자에게 같은 뉴스 목록을 제공합니다. 목록을 불러올 때 GitHub에, 원문을 열면 해당 언론사에 IP 등 접속 정보가 전달될 수 있습니다. 브라우저가 저장 기능을 차단하면 창을 닫을 때 기록이 사라집니다.</p>'+btn('sources','분류와 이용 조건','accent'))
- if(page==='sources')return sectionPage('<p>2026년 12월 15일 검토 · 신문은 보도 연구를, 방송은 주로 시청자 구성과 공개 분석을 참고했습니다. 방송사 분류는 잠정적입니다. 근거가 약한 매체는 전체에만 포함합니다. 각 분류는 개별 기사의 논조나 신뢰도 평가가 아니며 중도가 더 정확하다는 뜻도 아닙니다.</p>'+Object.values(sources).map(s=>'<section><h3>'+s.name+' '+badge(s.v)+'</h3><p>'+s.kind+' · '+s.basis+'</p>'+(s.rule?'<p>기존 RSS 조건 · '+s.rule+'</p>':'')+link(s.ref,'분류 참고 자료')+'　'+(s.terms?link(s.terms,'공식 RSS 이용 안내'):link(s.home,'언론사 홈페이지'))+'</section>').join('')+'<p>'+link('https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003328681','조성권·정진원(2026), 공정성 이슈 보도 연구')+'<br>'+link('https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001057406','남북문제 사설 비교 연구')+'</p><p>확인된 사실은 서로 다른 매체 두 곳 이상의 보도를 대조해 직접 정리합니다. 같은 기관의 발표를 옮긴 보도는 발표 내용만 확인합니다. 조사 결과와 발언은 그 주체를 밝히고 예정된 일을 완료된 일과 구분합니다. 제목과 날짜를 기준으로 자동으로 묶은 기사에는 확인 표시를 붙이지 않습니다.</p><p>초기 기사 '+initial.length+'건은 2026년 12월 14~15일 공식 기사와 언론사 목록에서 확인한 제목 및 링크입니다. 시각이 확인되지 않은 기사는 날짜만 표시하며 해당 날짜의 마지막에 배치합니다. 개인 구독용 RSS는 이 버전에서 요청하지 않습니다.</p><h3>검색 데이터와 이용 범위</h3><p>'+link('https://www.gdeltproject.org/','The GDELT Project')+'는 출처와 링크를 표시하면 자체 데이터의 재배포를 허용합니다. '+link('https://www.gdeltproject.org/about.html','이용 조건')+' · '+link('https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/','검색 API 설명')+'</p><p>언론사의 기사 권리는 각 언론사에 있습니다. 비영리 시험용으로 제목·매체·날짜와 원문 링크 위주로 제공합니다. 정식 공개·상업화 전 언론사별 계약, 이용 조건과 인터넷뉴스서비스 등록 대상 여부를 확인하세요.</p><p>'+link('https://www.kcopa.or.kr/download.do?uuid=b351b81c-5b26-4a00-93ee-a213863e47de.pdf#page=134','한국저작권보호원 안내')+' · '+link('https://www.law.go.kr/법령/신문등의진흥에관한법률','신문법')+'</p>')
- if(page==='settings')return sectionPage('<h3>화면 색상</h3><select id="skin" aria-label="화면 색상">'+Object.entries(skins).map(([key,label])=>'<option value="'+key+'" '+(skin===key?'selected':'')+'>'+label+'</option>').join('')+'</select><h3>관심 언론사</h3><p>뉴스 목록과 관점 비교에서 볼 매체를 선택하세요. 숫자는 현재 보관한 기사 수입니다. 방송사 분류는 시청자 구성 등을 참고한 잠정 표기입니다.</p>'+[1,2,3,4].map(v=>'<section class="outletset"><h4>'+badge(v)+'</h4><div>'+Object.entries(sources).filter(([,s])=>s.v===v).map(([id,s])=>'<label><input type="checkbox" data-src="'+id+'" '+(off.includes(id)?'':'checked')+'>'+s.name+'<small>'+ (data.some(x=>x.src===id)?data.filter(x=>x.src===id).length+'건':'수신 대기')+'</small></label>').join('')+'</div></section>').join('')+btn('allSources','모두 선택','accent')+'<h3>수집 상태</h3><p>'+link('https://www.gdeltproject.org/','The GDELT Project')+'의 공개 데이터 파일과 검색 API에서 최근 48시간 내 포착한 한국어 기사 제목과 링크를 최대 1,000건 보관합니다. 지정한 '+Object.keys(sources).length+'개 매체 중 GDELT가 포착한 기사만 자동 수집합니다. 기사 주소의 분야와 제목을 대조하므로 언론사에 실린 기사 중 일부가 빠지거나 다른 분야로 표시될 수 있습니다. <b>포착</b>은 GDELT에서 해당 기사를 포착한 시각입니다. 실제 발행 시각은 원문을 확인하세요.</p><p>GitHub에서 매시 12분과 42분에 수집을 예약합니다. 실행이 지연될 수 있습니다. 화면을 열어 두면 30분마다 확인하고, 새로고침을 누르면 저장된 목록을 다시 읽습니다. 같은 목록이면 새 기사가 추가되지 않습니다.</p><p>최근 자동·수동 요청　'+formatTime(cache.at)+'<br>서버 목록 수집 시각　'+formatTime(cache.success)+'<br>파일 가져오기　'+formatTime(cache.imported)+'<br>기본 목록 '+initial.length+'건 · 현재 보관 '+data.length+'건</p><h3>언론사별 수집 현황</h3><p>'+(cache.counts?'마지막으로 받은 자동 수집 목록에 '+Object.keys(cache.counts).length+'개 매체가 포함됐습니다.':'아직 자동 수집 건수를 확인하지 못했습니다.')+' 보관 건수에는 직접 확인한 기사와 이전에 받은 기사도 포함됩니다. 보관과 자동 수집은 서로 겹치며, 자동 수집이 0건이어도 언론사에 새 보도가 있을 수 있습니다. 매체 이름을 누르면 해당 언론사로 이동합니다.</p>'+Object.entries(sources).map(([id,s])=>'<p>'+link(outletURL(id),s.name+' ↗')+'　보관 '+data.filter(a=>a.src===id).length+'건 · 자동 수집 '+(cache.counts?(cache.counts[id]||0)+'건':'확인 전')+'</p>').join('')+btn('refresh',busy?'확인 중':'새 기사 확인','accent')+'<details><summary>직접 연결이 막힌 경우</summary><p>'+link(gdeltURL,'공식 검색 결과 열기')+'에서 JSON 응답을 파일로 저장하고 아래에서 선택하세요. 파일은 이 브라우저 안에서만 처리합니다.</p><input type="file" id="import" accept=".json,application/json" aria-label="GDELT 결과 불러오기"></details><h3>이 브라우저의 기록</h3>'+btn('recent','최근 읽은 뉴스','accent')+'　'+btn('clear','읽은 기록 지우기','accent'))
+ if(page==='sources')return sectionPage('<p>2026년 12월 15일 검토 · 신문은 보도 연구를, 방송은 주로 시청자 구성과 공개 분석을 참고했습니다. 방송사 분류는 잠정적입니다. 근거가 약한 매체는 전체에만 포함합니다. 각 분류는 개별 기사의 논조나 신뢰도 평가가 아니며 중도가 더 정확하다는 뜻도 아닙니다.</p>'+catalogue().map(([,s])=>'<section><h3>'+s.name+' '+badge(s.v)+'</h3><p>'+s.kind+' · '+s.basis+'</p>'+(s.rule?'<p>기존 RSS 조건 · '+s.rule+'</p>':'')+(s.ref?link(s.ref,'분류 참고 자료')+'　':'')+(s.terms?link(s.terms,'공식 RSS 이용 안내'):link(s.home,'언론사 홈페이지'))+'</section>').join('')+'<p>'+link('https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003328681','조성권·정진원(2026), 공정성 이슈 보도 연구')+'<br>'+link('https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001057406','남북문제 사설 비교 연구')+'</p><p>확인된 사실은 서로 다른 매체 두 곳 이상의 보도를 대조해 직접 정리합니다. 같은 기관의 발표를 옮긴 보도는 발표 내용만 확인합니다. 조사 결과와 발언은 그 주체를 밝히고 예정된 일을 완료된 일과 구분합니다. 제목과 날짜를 기준으로 자동으로 묶은 기사에는 확인 표시를 붙이지 않습니다.</p><p>초기 기사 '+initial.length+'건은 2026년 12월 14~15일 공식 기사와 언론사 목록에서 확인한 제목 및 링크입니다. 시각이 확인되지 않은 기사는 날짜만 표시하며 해당 날짜의 마지막에 배치합니다. 개인 구독용 RSS는 이 버전에서 요청하지 않습니다.</p><h3>검색 데이터와 이용 범위</h3><p>'+link('https://www.gdeltproject.org/','The GDELT Project')+'는 출처와 링크를 표시하면 자체 데이터의 재배포를 허용합니다. '+link('https://www.gdeltproject.org/about.html','이용 조건')+' · '+link('https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/','검색 API 설명')+'</p><p>언론사의 기사 권리는 각 언론사에 있습니다. 비영리 시험용으로 제목·매체·날짜와 원문 링크 위주로 제공합니다. 정식 공개·상업화 전 언론사별 계약, 이용 조건과 인터넷뉴스서비스 등록 대상 여부를 확인하세요.</p><p>'+link('https://www.kcopa.or.kr/download.do?uuid=b351b81c-5b26-4a00-93ee-a213863e47de.pdf#page=134','한국저작권보호원 안내')+' · '+link('https://www.law.go.kr/법령/신문등의진흥에관한법률','신문법')+'</p>')
+ if(page==='settings')return sectionPage('<h3>화면 색상</h3><select id="skin" aria-label="화면 색상">'+Object.entries(skins).map(([key,label])=>'<option value="'+key+'" '+(skin===key?'selected':'')+'>'+label+'</option>').join('')+'</select><h3>관심 언론사</h3><p>뉴스 목록과 관점 비교에서 볼 매체를 선택하세요. 숫자는 현재 보관한 기사 수입니다. 방송사 분류는 시청자 구성 등을 참고한 잠정 표기입니다.</p>'+[1,2,3,4].map(v=>'<section class="outletset"><h4>'+badge(v)+'</h4><div>'+catalogue().filter(([,s])=>s.v===v).map(([id,s])=>'<label><input type="checkbox" data-src="'+id+'" '+(off.includes(id)?'':'checked')+'>'+s.name+'<small>'+ (data.some(x=>x.src===id)?data.filter(x=>x.src===id).length+'건':'수신 대기')+'</small></label>').join('')+'</div></section>').join('')+btn('allSources','모두 선택','accent')+'<h3>수집 상태</h3><p>'+link('https://www.gdeltproject.org/','The GDELT Project')+'의 공개 데이터 파일과 검색 API에서 최근 48시간 내 포착한 한국어 기사 제목과 링크를 최대 2,500건 보관합니다. 수집 대상 '+Object.keys(sources).length+'개 매체 중 GDELT가 포착한 기사만 자동 수집합니다. 추가 매체는 기사가 확인되면 목록에 나타납니다. 기사 주소의 분야와 제목을 대조하므로 언론사에 실린 기사 중 일부가 빠지거나 다른 분야로 표시될 수 있습니다. <b>포착</b>은 GDELT에서 해당 기사를 포착한 시각입니다. 실제 발행 시각은 원문을 확인하세요.</p><p>GitHub에서 매시 12분과 42분에 수집을 예약합니다. 실행이 지연될 수 있습니다. 화면을 열어 두면 30분마다 확인하고, 새로고침을 누르면 저장된 목록을 다시 읽습니다. 같은 목록이면 새 기사가 추가되지 않습니다.</p><p>최근 자동·수동 요청　'+formatTime(cache.at)+'<br>서버 목록 수집 시각　'+formatTime(cache.success)+'<br>파일 가져오기　'+formatTime(cache.imported)+'<br>기본 목록 '+initial.length+'건 · 현재 보관 '+data.length+'건</p>'+collectStats()+btn('refresh',busy?'확인 중':'새 기사 확인','accent')+'<details><summary>직접 연결이 막힌 경우</summary><p>'+link(gdeltURL,'공식 검색 결과 열기')+'에서 JSON 응답을 파일로 저장하고 아래에서 선택하세요. 파일은 이 브라우저 안에서만 처리합니다.</p><input type="file" id="import" accept=".json,application/json" aria-label="GDELT 결과 불러오기"></details><h3>이 브라우저의 기록</h3>'+btn('recent','최근 읽은 뉴스','accent')+'　'+btn('clear','읽은 기록 지우기','accent'))
 
 
 
@@ -1859,7 +2012,7 @@ function restoreScreen(){
   if(/^\d{4}-\d\d-\d\d$/.test(state.date))date=state.date
   if(state.mode==='new')mode='new'
   if(page==='home'&&(mode==='new'||view||cat!==-1||outlet||date||state.search))page='all'
-  if(Number.isInteger(state.limit))limit=Math.min(1800,Math.max(15,state.limit))
+  if(Number.isInteger(state.limit))limit=Math.min(3000,Math.max(15,state.limit))
   if(state.search&&typeof state.query==='string'){$('#searchbar').hidden=false;$('#q').value=query=state.query}
  }catch{}
 }
@@ -1893,7 +2046,7 @@ function render(){
  const most=chosen[0]?.date||day(Date.now())
  let label=cache.success?'수집 '+day(cache.success).slice(5).replace('-','.')+' '+clock(cache.success):cache.imported?'가져옴 '+clock(cache.imported):'12.15 기준'
  let bySource=filterBy(filtered,view,-1).filter(a=>(a.title+' '+sources[a.src].name).toLowerCase().includes(query.toLowerCase()))
- const opts=Object.entries(sources).filter(([id,s])=>(library||!off.includes(id))&&(!view||view===s.v)).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko'))
+ const opts=catalogue().filter(([id,s])=>(library||!off.includes(id))&&(!view||view===s.v)).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko'))
  const picker='<select id="outlets" aria-label="언론사 선택"><option value="">언론사 전체</option>'+opts.map(([id,s])=>'<option value="'+id+'" '+(id===outlet?'selected':'')+'>'+s.name+' · '+bySource.filter(a=>a.src===id).length+'건</option>').join('')+'</select>'
  pickHTML=picker;currentRows=chosen
  currentLabel=busy?'업데이트 확인 중':label+(syncWarn?' · '+(cache.issue||'연결 지연'):'')
@@ -1943,7 +2096,8 @@ document.addEventListener('click',async e=>{
  let [k,id]=button.dataset.act.split(':'),n=+id
  if(navs[k])return go(k)
  if(k==='factList')return modal('확인된 사실','<p class="caption">서로 다른 매체 두 곳 이상의 보도를 대조한 내용입니다. 같은 발표를 인용한 경우에는 발표 내용만 정리했습니다. 항목을 펼치면 근거 기사를 읽을 수 있습니다.</p><div class="factList">'+factList.map(factLine).join('')+'</div>','wide')
- if(k==='filterMenu')return modal('뉴스 필터','<div class="filterPanel"><label>언론사'+pickHTML+'</label>'+btn('date','날짜 <span>'+esc(date||'전체 날짜')+' '+icon('next',16)+'</span>')+'<div class="between">'+btn('resetFilters','초기화')+btn('close','완료','compare')+'</div></div>')
+ if(k==='collectionInfo')return modal('언론사별 수집 현황',btn('filterMenu','‹ 필터로 돌아가기','accent')+'<div class="collectionInfo">'+collectStats(false)+'</div>')
+ if(k==='filterMenu')return modal('뉴스 필터','<div class="filterPanel"><label>언론사'+pickHTML+'</label>'+btn('date','날짜 <span>'+esc(date||'전체 날짜')+' '+icon('next',16)+'</span>')+btn('collectionInfo','언론사별 수집 현황 <span>'+(cache.counts?Object.keys(cache.counts).length+'곳 확인':'자세히 보기')+icon('next',15)+'</span>')+'<div class="between">'+btn('resetFilters','초기화')+btn('close','완료','compare')+'</div></div>')
  if(k==='resetFilters'){date='';outlet='';limit=15;dialog.close();render();return}
  if(k==='options'){
  const item=all[n],idx=gs.findIndex(g=>g.items.includes(item)),g=gs[idx],yes=match(saved,item)
@@ -2010,7 +2164,7 @@ function addRows(fresh,now){
   prior.set(a.url,{...a,first:old?.first||now,last:now})
  }
  const oldUrls=new Set(data.map(a=>a.url))
- data=merge([...prior.values()]).slice(0,1200)
+ data=trimRows([...prior.values()])
  cache.rows=data.map(({keys,...a})=>a)
  factsSignature=''
  return data.filter(a=>!oldUrls.has(a.url)).length
