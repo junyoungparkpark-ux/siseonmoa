@@ -1,0 +1,110 @@
+name: Check GDELT source coverage
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/gdelt-coverage.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [translation, standard, doc]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Count source hosts before title and topic filters
+        env:
+          KIND: ${{ matrix.kind }}
+        run: |
+          python3 - <<'PY'
+          """Independent GDELT coverage check. No requests to publisher sites."""
+          import collections, concurrent.futures, datetime as dt, html, io, json, os, re, time
+          import urllib.parse as up, urllib.request as req, zipfile
+          from pathlib import Path
+          
+          root = "https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/"
+          domains = "imbc.com mbc.co.kr kbs.co.kr sbs.co.kr yna.co.kr yonhapnews.co.kr yonhapnewstv.co.kr jtbc.co.kr jtbc.kr jtbcnews.com khan.co.kr kyunghyang.com joongang.co.kr joins.com joongang.co.kr ytn.co.kr newsis.com news1.kr tvchosun.com donga.com hani.co.kr chosun.com mbn.co.kr".split()
+          domains = list(dict.fromkeys(domains))
+          needle = re.compile(rb"(?:^|[./])(?:" + b"|".join(re.escape(d.encode()) for d in domains) + rb")(?=[/:?#\t]|$)",re.I)
+          title_re = re.compile(rb"<PAGE_TITLE>(.*?)</PAGE_TITLE>", re.I)
+          def fetch(url, cap=65_000_000):
+              with req.urlopen(req.Request(url,headers={"User-Agent":"Siseonmoa-GDELT-check/1.0"}), timeout=25) as response:
+                  data = response.read(cap+1)
+                  if len(data)>cap: raise ValueError("size")
+                  return data
+          
+          def host_of(url):
+              try: return up.urlsplit(url).hostname or ""
+              except ValueError: return ""
+          
+          def inspect(blob):
+              rows=[]
+              with zipfile.ZipFile(io.BytesIO(blob)) as z:
+                  info=z.infolist()[0]
+                  if info.file_size>450_000_000: raise ValueError("size")
+                  with z.open(info) as f:
+                      for line in f:
+                          if not needle.search(line[:450]): continue
+                          fields=line.split(b"\t",26)
+                          if len(fields)<5: continue
+                          url=fields[4].decode("utf8","replace")
+                          host=host_of(url)
+                          if not any(host==d or host.endswith("."+d) for d in domains): continue
+                          raw=title_re.search(fields[-1])
+                          title=html.unescape(raw[1].decode("utf8","replace")).strip() if raw else ""
+                          rows.append((host,url,title))
+              return rows
+          
+          def check(name):
+              for attempt in range(2):
+                  try: return inspect(fetch(root+name))
+                  except Exception as e:
+                      if attempt: print("Miss",name,str(e)[:75],flush=True)
+                      else: time.sleep(1)
+              return None
+          
+          def doc():
+              for domain in ["imbc.com","kbs.co.kr","sbs.co.kr","yna.co.kr","jtbc.co.kr","khan.co.kr","joongang.co.kr","ytn.co.kr"]:
+                  try:
+                      args=up.urlencode(dict(query="domain:"+domain,mode="artlist",format="json",sort="datedesc",maxrecords=250,timespan="90d"))
+                      body=fetch("https://api.gdeltproject.org/api/v2/doc/doc?"+args,5_000_000)
+                      if not body.strip().startswith(b"{"):
+                          print("DOC unavailable",domain,repr(body[:100]));break
+                      hits=json.loads(body)["articles"]
+                      print("DOC",domain,len(hits),collections.Counter(host_of(a["url"]) for a in hits).most_common(8),max((a.get("seendate","") for a in hits),default="-"),flush=True)
+                  except Exception as err:
+                      print("DOC error",domain,str(err)[:100],flush=True)
+                      if getattr(err,"code",0)==429: break
+                  time.sleep(10)
+          
+          kind=os.environ["KIND"]
+          if kind=="doc":
+              doc()
+              raise SystemExit
+          tr=kind=="translation"
+          suffix=(".translation" if tr else "")+".gkg.csv.zip"
+          index=fetch(root+("lastupdate-translation.txt" if tr else "lastupdate.txt")).decode()
+          end=dt.datetime.strptime(re.search(r"(\d{14})"+re.escape(suffix),index)[1],"%Y%m%d%H%M%S")
+          marks=[(end-dt.timedelta(minutes=15*i)).strftime("%Y%m%d%H%M%S")+suffix for i in range(192)]
+          print("Range",marks[-1],marks[0],flush=True)
+          byhost=collections.defaultdict(dict)
+          ok=0
+          with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+              for i,batch in enumerate(pool.map(check,marks)):
+                  if batch is not None:
+                      ok+=1
+                      for host,url,title in batch:
+                          if title or url not in byhost[host]: byhost[host][url]=title
+                  if i in [23,95,191]:
+                      print("Files",ok,"/",i+1,flush=True)
+                      for host,group in sorted(byhost.items()):
+                          titles=list(group.values())
+                          hangul=[t for t in titles if re.search("[가-힣]",t)]
+                          distinct=len(set(hangul))
+                          generic=sum(bool(re.fullmatch(r"(?:KBS|MBC|SBS|JTBC|YTN|연합뉴스|뉴스)[\s\-|]*(?:뉴스|NEWS)?",t,re.I)) for t in titles)
+                          print("Stats",host,len(group),sum(bool(t) for t in titles),len(hangul),distinct,generic,flush=True)
+          if ok<180: raise SystemExit("Coverage incomplete")
+          PY
