@@ -2,10 +2,11 @@ name: Update Siseonmoa news
 on:
   workflow_dispatch:
   schedule:
-    - cron: '12,42 * * * *'
+    - cron: '12 * * * *'
+    - cron: '42 * * * *'
   push:
     branches: [main]
-    paths: ['collect.py']
+    paths: ['collect.py', '.github/workflows/news.yml', 'index.html']
 permissions:
   contents: write
 concurrency:
