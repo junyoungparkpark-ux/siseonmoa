@@ -20,6 +20,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          # A previous job may have published a newer archive while this job waited.
+          ref: main
           persist-credentials: false
       - name: Collect GDELT metadata
         run: python3 collect.py
