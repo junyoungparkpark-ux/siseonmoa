@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [translation, standard, doc]
+        kind: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["translation","standard","doc"]' || '["doc"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -67,18 +67,35 @@ jobs:
               return None
           
           def doc():
-              for domain in ["imbc.com","kbs.co.kr","sbs.co.kr","yna.co.kr","jtbc.co.kr","khan.co.kr","joongang.co.kr","ytn.co.kr"]:
-                  try:
-                      args=up.urlencode(dict(query="domain:"+domain,mode="artlist",format="json",sort="datedesc",maxrecords=250,timespan="90d"))
-                      body=fetch("https://api.gdeltproject.org/api/v2/doc/doc?"+args,5_000_000)
-                      if not body.strip().startswith(b"{"):
-                          print("DOC unavailable",domain,repr(body[:100]));break
-                      hits=json.loads(body)["articles"]
-                      print("DOC",domain,len(hits),collections.Counter(host_of(a["url"]) for a in hits).most_common(8),max((a.get("seendate","") for a in hits),default="-"),flush=True)
-                  except Exception as err:
-                      print("DOC error",domain,str(err)[:100],flush=True)
-                      if getattr(err,"code",0)==429: break
-                  time.sleep(10)
+              # Keep queries separate so a high-volume source cannot crowd out MBC.
+              targets = [
+                  ["imnews.imbc.com","news.imbc.com","news.mbc.co.kr","www.imbc.com"],
+                  ["news.kbs.co.kr","news.sbs.co.kr","news.jtbc.co.kr","www.yna.co.kr"],
+                  ["www.khan.co.kr","www.joongang.co.kr","www.ytn.co.kr","www.newsis.com"],
+              ]
+              for hosts in targets:
+                  query="("+" OR ".join("domainis:"+h for h in hosts)+")"
+                  args=up.urlencode(dict(query=query,mode="artlist",format="json",sort="datedesc",maxrecords=250,timespan="90d"))
+                  for step in range(2):
+                      try:
+                          body=fetch("https://api.gdeltproject.org/api/v2/doc/doc?"+args,5_000_000)
+                          if not body.strip().startswith(b"{"):
+                              print("DOC unavailable",hosts,repr(body[:110]),flush=True)
+                              return
+                          hits=json.loads(body)["articles"]
+                          print("DOC results",hosts,len(hits),flush=True)
+                          for host in hosts:
+                              sample={a["url"]:a for a in hits if host_of(a["url"])==host}
+                              print("Domain",host,len(sample),len({a.get("title") for a in sample.values()}),max((a.get("seendate","") for a in sample.values()),default="-"),flush=True)
+                          break
+                      except Exception as err:
+                          print("DOC error",hosts,str(err)[:100],flush=True)
+                          if step or getattr(err,"code",0)!=429: return
+                          retry=err.headers.get("Retry-After","60")
+                          if not retry.isdigit() or int(retry)>120: return
+                          time.sleep(max(60,int(retry)))
+                  if hosts!=targets[-1]: time.sleep(15)
+          
           
           kind=os.environ["KIND"]
           if kind=="doc":
