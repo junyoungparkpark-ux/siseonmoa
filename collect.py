@@ -11,6 +11,10 @@ import zipfile
 from pathlib import Path
 
 DOMAINS = ["khan.co.kr","sbs.co.kr","donga.com","yna.co.kr","ohmynews.com","hani.co.kr","imbc.com","jtbc.co.kr","kbs.co.kr","chosun.com","joongang.co.kr","tvchosun.com","ichannela.com","ytn.co.kr","newsis.com","news1.kr"]
+# Keep only article paths supported by the site. Recheck in the browser.
+ARTICLE = re.compile("^(?:www\\.|m\\.)?hani\\.co\\.kr/arti/(?:politics|economy|international|society|area)/[^/]+/\\d+\\.html|^imnews\\.imbc\\.com/(?:news|replay)/\\d{4}/[^/]+/article/\\d+_\\d+\\.html|^news\\.jtbc\\.co\\.kr/article/NB\\d+|^news\\.kbs\\.co\\.kr/news/(?:pc/|mobile/)?view/view\\.do\\?.*?ncd=\\d+|^(?:www\\.)?chosun\\.com/(?:politics|economy|international|national)/[^/]+/\\d{4}/\\d{2}/\\d{2}/[A-Z0-9]+/?|^(?:www\\.|m\\.)?joongang\\.co\\.kr/article/\\d+|^news\\.tvchosun\\.com/site/data/html_dir/\\d{4}/\\d{2}/\\d{2}/\\d+\\.html|^(?:www\\.)?ichannela\\.com/news/detail/(?:amp/)?\\d+\\.do|^(?:www\\.|m\\.)?ytn\\.co\\.kr/_ln/\\d{4}_\\d+|^(?:(?:www|mobile|m|nwww)\\.)?newsis\\.com/view/(?:\\?id=)?NISX\\d+_\\d+|^(?:www\\.|m\\.)?news1\\.kr/(?:politics|economy|finance|realestate|world|industry|local|it-science|society)/[^/]+/\\d+|^(?:www\\.|m\\.)?khan\\.co\\.kr/(?:article/|[^?]+/article/)\\d+|^news\\.sbs\\.co\\.kr/news/endPage\\.do\\?.*?news_id=N\\d+|^(?:www\\.|m\\.)?donga\\.com/(?:[a-z]+/)?news/.*?article/.+|^(?:www\\.|m\\.)?yna\\.co\\.kr/view/[A-Z]+\\d+|^(?:www\\.|m\\.)?ohmynews\\.com/NWS_Web/(?:View/at_pg|Mobile/at_pg)\\.aspx\\?.*?CNTN_CD=A\\d+", re.I)
+EXCLUDE = re.compile("연예|드라마|프로야구|축구|월드컵|KBO|올림픽|야구|스포츠|감독상|가수 |팬미팅|개봉|음원|[가-힣]배우 |예능|로또|교통사고|날씨|[부인]고\\]|인사\\]|오피니언|사설\\]|칼럼\\]", re.I)
+TOPIC = re.compile("국방|전작권|군사|안보|합참|북한|김정은|조선인민군|한미동맹|방위비|미사일|비핵화|징병|병무청|휴전|계엄군|해군|육군|공군|한미연합|군축|전쟁|핵실험|방산|외교|정상회의|정상회담|양자회담|대사관|국빈|외무|한미일|한중일|한일관계|국제정세|안보리|주한미|유엔|유럽연합|G20|G7|NATO|APEC|아세안|순방|국교|중동 정세|우크라이나|금리|주식|금 매입|물가|부동산|금융|증시|주가|경제|은행|코스피|코스닥|환율|원화|예산|추경|재정|세제|세금|관세|수출|수입액|무역|가계부채|고용률|실업률|주택|아파트|전세|월세|대출|산업|기업|반도체|채권|증권|투자|GDP|소비자|물가지수|최저임금|유가 |경기침체|통화정책|연준|공정위|기재부|한은|국채|재경부|금감원|배당금|세수|코인|경상수지|자영업|생산지수|제조업|국회|행안장관|임명|청문보고서|대통령|임명안|여당|야당|여야|국민의힘|국힘|민주당|개혁신당|조국혁신당|정당법|총선|대선|지방선거|선관위|탄핵|청문|개헌|법안|의원|당대표|원내대표|장관|총리|청와대|헌재|헌법재판|국정|국무회의|본회의|의결|국감|특검|공천|지지율|국정조사|대법원장|선거법|비상계엄|시행령|거부권|필리버스터|여소야대|정책위|세액공제|집값|자산운용|연말정산|세법|정년 연장|금값|양도세")
 NOW = dt.datetime.now(dt.timezone.utc)
 STAMP = "%Y%m%dT%H%M%SZ"
 cutoff = (NOW - dt.timedelta(hours=48)).strftime(STAMP)
@@ -43,6 +47,10 @@ def add(title, url, stamp, live=True):
         if u.scheme not in ("http", "https") or u.username or u.password or u.port or not any(host == d or host.endswith("."+d) for d in DOMAINS):
             return
     except ValueError:
+        return
+    if not ARTICLE.match(host+u.path+"?"+u.query) or not TOPIC.search(title):
+        return
+    if EXCLUDE.search(title.replace(" ", "")) or EXCLUDE.search(title) or "/opinion/" in url.lower():
         return
     if live:
         current.add(url)
@@ -78,7 +86,12 @@ def archive(base):
     print("GKG latest", end.isoformat(), flush=True)
     if end < NOW - dt.timedelta(hours=48):
         return
-    for i in range(4):
+    # Backfill on first run and after schedule gaps. Keep one overlapping interval.
+    last_ok = json.loads(path.read_text()).get("updatedAt", 0) if path.exists() else 0
+    batches = max(4, min(24, int((NOW.timestamp()-last_ok/1000)/900)+3))
+    if len(rows) < 12:
+        batches = 24
+    for i in range(batches):
         when = end - dt.timedelta(minutes=15*i)
         name = when.strftime("%Y%m%d%H%M%S.translation.gkg.csv.zip")
         blob = download(base+name, 45_000_000)
@@ -97,22 +110,23 @@ def archive(base):
                     if title:
                         add(html.unescape(title[1].decode("utf-8", "replace")), fields[4].decode("utf-8", "replace"), when.strftime(STAMP))
         print(name, count, "matches;", len(current), "valid", flush=True)
-        if len(current) >= 300:
+        if len(current) >= 350:
             break
 
 
-try:
-    doc()
-except Exception as err:
-    print("DOC", type(err).__name__, str(err)[:160], flush=True)
-if len(current) < 25:
-    for base in ("https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/", "https://data.gdeltproject.org/gdeltv2/"):
-        try:
-            archive(base)
-            if current:
-                break
-        except Exception as err:
-            print("Archive", base, type(err).__name__, str(err)[:160], flush=True)
+for base in ("https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/", "https://data.gdeltproject.org/gdeltv2/"):
+    try:
+        archive(base)
+        if current:
+            break
+    except Exception as err:
+        print("Archive", base, type(err).__name__, str(err)[:160], flush=True)
+if not current:
+    try:
+        doc()
+    except Exception as err:
+        print("DOC", type(err).__name__, str(err)[:160], flush=True)
+
 
 if not current:
     raise SystemExit("No current metadata received. Keeping previous news.json.")
