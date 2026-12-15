@@ -1,0 +1,42 @@
+name: Media Cloud core outlet coverage
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */3 * * *'
+  push:
+    branches: [main]
+    paths: ['mediacloud_audit.py', '.github/workflows/mediacloud.yml']
+permissions:
+  contents: write
+concurrency:
+  group: news-collection
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Check audit script
+        run: |
+          python3 -m py_compile mediacloud_audit.py
+          python3 mediacloud_audit.py --self-test
+      - name: Test coverage
+        env:
+          MEDIACLOUD_API_KEY: ${{ secrets.MEDIACLOUD_API_KEY }}
+        run: python3 mediacloud_audit.py
+      - name: Publish aggregate coverage only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- mediacloud-status.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update Media Cloud coverage check" -- mediacloud-status.json
+          gh auth setup-git
+          git pull --rebase origin main
+          git push origin HEAD:main
