@@ -11920,7 +11920,7 @@
   }
  ],
  "monitor": {
-  "checkedAt": 1797327006717,
+  "checkedAt": 1797327050949,
   "doc": {
    "asiae.co.kr": {
     "attemptAt": 1797327006845,
@@ -11931,6 +11931,13 @@
    },
    "hankyung.com": {
     "attemptAt": 1797327026085,
+    "status": "error",
+    "returned": 0,
+    "capped": false,
+    "error": "HTTP 429"
+   },
+   "imbc.com": {
+    "attemptAt": 1797327051009,
     "status": "error",
     "returned": 0,
     "capped": false,
@@ -11953,11 +11960,9 @@
     "retained": 0
    },
    "donga.com": {
-    "candidates": 3,
-    "rejected": {
-     "path": 1
-    },
-    "duplicates": 45,
+    "candidates": 0,
+    "rejected": {},
+    "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 284
    },
@@ -11969,20 +11974,15 @@
     "retained": 0
    },
    "ohmynews.com": {
-    "candidates": 18,
-    "rejected": {
-     "topic": 10,
-     "path": 2
-    },
-    "duplicates": 33,
+    "candidates": 0,
+    "rejected": {},
+    "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 127
    },
    "hani.co.kr": {
-    "candidates": 1,
-    "rejected": {
-     "path": 1
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 219
@@ -12093,7 +12093,7 @@
     "retained": 97
    },
    "seoul.co.kr": {
-    "candidates": 1,
+    "candidates": 0,
     "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -12170,11 +12170,9 @@
     "retained": 0
    },
    "heraldcorp.com": {
-    "candidates": 4,
-    "rejected": {
-     "topic": 2
-    },
-    "duplicates": 2,
+    "candidates": 0,
+    "rejected": {},
+    "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 415
    },
@@ -12189,7 +12187,7 @@
   "daily": [
    {
     "date": "2026-12-15",
-    "checkedAt": 1797327006717,
+    "checkedAt": 1797327050949,
     "retained": 2323,
     "outlets": 13,
     "counts": {
