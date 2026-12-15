@@ -391,6 +391,32 @@ def poll_data():
         assert all(https(x[1]) and all(pct(v[1]) for v in x[2]) for x in q["questions"])
     return raw
 
+# Keep the 30-day archive separate from frequently fetched live metadata.
+ARCHIVE_PATH = Path("archive.json")
+def archive_snapshot(old, recent, now):
+    start = (now-dt.timedelta(days=30)).strftime(STAMP)
+    end = (now+dt.timedelta(minutes=10)).strftime(STAMP)
+    unique_urls = {}
+    for a in old + recent:
+        if not isinstance(a, dict) or not all(isinstance(a.get(k), str) for k in ("title","url","seendate")):
+            continue
+        if not start <= a["seendate"] <= end or not source_domain(a["url"]) or len(a["title"])>350 or len(a["url"])>1800:
+            continue
+        try:
+            dt.datetime.strptime(a["seendate"],STAMP)
+        except ValueError:
+            continue
+        if a["url"] not in unique_urls or unique_urls[a["url"]]["seendate"] < a["seendate"]:
+            unique_urls[a["url"]] = a
+    buckets = defaultdict(list)
+    for a in dedup(unique_urls.values()):
+        d=dt.datetime.strptime(a["seendate"],STAMP)+dt.timedelta(hours=9)
+        buckets[d.date().isoformat()].append(a)
+    result = []
+    for d in sorted(buckets,reverse=True):
+        result.extend(balanced(buckets[d],200))
+    return {"schema":1,"updatedAt":int(now.timestamp()*1000),"articles":sorted(result,key=lambda a:a["seendate"],reverse=True)}
+
 def self_test():
     assert title_key("[속보] 금리 동결｜동아일보") == title_key("금리 동결")
     assert source_domain("https://biz.chosun.com/news/123") == "biz.chosun.com"
@@ -403,6 +429,8 @@ def self_test():
     assert backoff_after_429(2, now_ms=0) == 3600000
     assert backoff_after_429(1, "7200", 0) == 7200000
     assert poll_data()["records"]
+    assert archive_snapshot([], sample, dt.datetime(2026,12,15,10,tzinfo=dt.timezone.utc))["articles"]
+    assert not archive_snapshot([], sample, dt.datetime(2027,2,1,10,tzinfo=dt.timezone.utc))["articles"]
     print("Collector self-tests passed.")
 
 if "--self-test" in sys.argv:
@@ -449,4 +477,10 @@ except (OSError, ValueError, KeyError, TypeError, AssertionError, IndexError) as
     if previous.get("pollData"):
         payload["pollData"] = previous["pollData"]
 payload["pollCandidates"] = [a for a in items if POLL_SIGNAL.search(a["title"])][:80]
+try:
+    archive_old = json.loads(ARCHIVE_PATH.read_text(encoding="utf-8")).get("articles",[]) if ARCHIVE_PATH.exists() else []
+    archive_data = archive_snapshot(archive_old, previous.get("articles",[])+items+payload["milestones"], NOW)
+    ARCHIVE_PATH.write_text(json.dumps(archive_data, ensure_ascii=False, separators=(",",":"))+"\n",encoding="utf-8")
+except (OSError, ValueError, KeyError, TypeError) as err:
+    print("Archive preservation failed:",type(err).__name__,flush=True)
 path.write_text(json.dumps(payload, ensure_ascii=False, indent=1)+"\n", encoding="utf-8")

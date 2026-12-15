@@ -28,16 +28,16 @@ jobs:
           python3 collect.py --self-test
       - name: Collect GDELT metadata
         run: python3 collect.py
-      - name: Publish news.json only
+      - name: Publish news and archive metadata
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
-          git add -- news.json
+          git add -- news.json archive.json
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Update GDELT news index" -- news.json
+          git commit -m "Update GDELT news index and archive" -- news.json archive.json
           gh auth setup-git
           git pull --rebase origin main
           git push origin HEAD:main
