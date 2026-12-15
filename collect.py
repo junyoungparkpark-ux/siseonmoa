@@ -11,6 +11,7 @@ import urllib.error
 import unicodedata
 import sys
 import email.utils
+import xml.etree.ElementTree as ET
 import urllib.parse
 import zipfile
 from pathlib import Path
@@ -341,6 +342,61 @@ def doc():
         print("DOC", domain, state, flush=True)
 
 
+# Additional official GDELT metadata path. Never scrape the linked publishers.
+# Only fresh, dated headline/link records from the official rolling GAL RSS feed.
+GAL_URL = "https://data.gdeltproject.org/gdeltv3/gal/feed.rss"
+gal_state = {"status":"not_checked","checkedAt":int(NOW.timestamp()*1000)}
+def rss_date(value):
+    if not value:
+        return None
+    try:
+        parsed = email.utils.parsedate_to_datetime(value.strip())
+        return parsed.astimezone(dt.timezone.utc) if parsed.tzinfo else None
+    except (TypeError, ValueError, OverflowError):
+        try:
+            parsed = dt.datetime.fromisoformat(value.strip().replace("Z","+00:00"))
+            return parsed.astimezone(dt.timezone.utc) if parsed.tzinfo else None
+        except (TypeError, ValueError, OverflowError):
+            return None
+
+def gal_records(blob, now):
+    if b"<!DOCTYPE" in blob.upper() or b"<!ENTITY" in blob.upper():
+        raise ValueError("Unexpected XML declaration")
+    root = ET.fromstring(blob)
+    channel = root.find("channel")
+    if channel is None:
+        raise ValueError("Expected RSS channel")
+    latest = rss_date(channel.findtext("lastBuildDate") or channel.findtext("pubDate"))
+    if latest and not now-dt.timedelta(hours=2)<=latest<=now+dt.timedelta(minutes=10):
+        raise ValueError("Stale RSS channel")
+    out=[]
+    for item in channel.findall("item"):
+        url=(item.findtext("link") or "").strip()
+        if not url or not source_domain(url):
+            continue
+        title=(item.findtext("title") or "").strip()
+        at=rss_date(item.findtext("pubDate")) or latest
+        if not at or not now-dt.timedelta(hours=48)<=at<=now+dt.timedelta(minutes=10):
+            continue
+        out.append((title,url,at.strftime(STAMP)))
+    return out,len(channel.findall("item"))
+
+def supplement_gal():
+    global active_audit, gal_state
+    checked = int(time.time()*1000)
+    before=set(rows)
+    try:
+        parsed,total=gal_records(download(GAL_URL, 15_000_000),NOW)
+        active_audit={}
+        for title,url,mark in parsed:
+            add(title,url,mark)
+        gal_state={"status":"ok","checkedAt":checked,"feedItems":total,"matched":len(parsed),"newReports":len(set(rows)-before),"sources":active_audit}
+    except Exception as err:
+        gal_state={"status":"error","checkedAt":checked,"error":("HTTP "+str(err.code)) if isinstance(err,urllib.error.HTTPError) else type(err).__name__}
+    finally:
+        active_audit=None
+    print("GAL supplemental feed",gal_state,flush=True)
+
 def archive(base):
     global active_audit
     index = download(base+"lastupdate-translation.txt").decode()
@@ -466,12 +522,18 @@ def self_test():
     add("", "https://news.kbs.co.kr/news/view/view.do?ncd=123", NOW.strftime(STAMP))
     assert active_audit["kbs.co.kr"] == {"raw":1,"missingTitle":1}
     active_audit = None
+    now_test=dt.datetime(2026,12,15,10,tzinfo=dt.timezone.utc)
+    rss=b'<rss><channel><lastBuildDate>Tue, 15 Dec 2026 10:00:00 GMT</lastBuildDate><item><title>test</title><link>https://news.kbs.co.kr/news/view/view.do?ncd=123</link></item><item><title>unrelated</title><link>https://example.com/test</link></item></channel></rss>'
+    assert gal_records(rss,now_test)[0]==[("test","https://news.kbs.co.kr/news/view/view.do?ncd=123","20261215T100000Z")]
+    assert gal_records(rss,now_test)[1]==2
     print("Collector self-tests passed.")
 
 if "--self-test" in sys.argv:
     self_test()
     raise SystemExit(0)
 
+# Try the independent metadata feed first; its failure must not stop the main collection.
+supplement_gal()
 # Reserve time for individual queries, then fill missing GKG intervals.
 doc()
 for base in ("https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/", "https://data.gdeltproject.org/gdeltv2/"):
@@ -504,7 +566,7 @@ for slot in audit_slots.values():
     for domain,stats in slot.items():
         if domain in audit_summary:
             audit_summary[domain].update(stats)
-monitor = {"gkgAuditSlots": audit_slots, "gkgAudit": {"intervals":len(audit_slots), "sources":{d:dict(v) for d,v in audit_summary.items()}}, "checkedAt": int(NOW.timestamp()*1000), "doc": doc_status, "docBackoff": doc_backoff, "sources": report, "daily": [history[d] for d in sorted(history)[-7:]], "archiveIntervals": len(completed), "archiveErrors": run_errors}
+monitor = {"gal": gal_state, "gkgAuditSlots": audit_slots, "gkgAudit": {"intervals":len(audit_slots), "sources":{d:dict(v) for d,v in audit_summary.items()}}, "checkedAt": int(NOW.timestamp()*1000), "doc": doc_status, "docBackoff": doc_backoff, "sources": report, "daily": [history[d] for d in sorted(history)[-7:]], "archiveIntervals": len(completed), "archiveErrors": run_errors}
 # Failed attempts do not pretend to be a new successful collection.
 updated = int(NOW.timestamp()*1000) if current or len(completed) > old_count else previous.get("updatedAt", int(NOW.timestamp()*1000))
 print(len(current), "received;", len(items), "retained;", len(kept_counts), "outlets", flush=True)
