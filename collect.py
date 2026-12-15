@@ -10,6 +10,7 @@ import urllib.request
 import urllib.error
 import unicodedata
 import sys
+import email.utils
 import urllib.parse
 import zipfile
 from pathlib import Path
@@ -66,6 +67,23 @@ old_count = len(completed)
 prior_monitor = previous.get('monitor', {})
 doc_status = {d: dict(v) for d, v in prior_monitor.get('doc', {}).items() if d in DOMAINS and isinstance(v, dict)}
 doc_last = 0.0
+doc_backoff = dict(prior_monitor.get("docBackoff", {}))
+if not doc_backoff:
+    last_429 = max((v.get("attemptAt", 0) for v in doc_status.values() if v.get("error") == "HTTP 429"), default=0)
+    if last_429:
+        doc_backoff = {"streak": 1, "until": last_429 + 30*60*1000}
+def backoff_after_429(streak, retry_after=None, now_ms=None):
+    now_ms = int(time.time()*1000) if now_ms is None else now_ms
+    delay = min(6*3600, 1800 * 2**min(4, max(0, streak-1)))
+    if retry_after:
+        try:
+            delay = max(delay, int(retry_after))
+        except (ValueError, TypeError):
+            try:
+                delay = max(delay, email.utils.parsedate_to_datetime(retry_after).timestamp() - now_ms/1000)
+            except (ValueError, TypeError, OverflowError, AttributeError):
+                pass
+    return int(now_ms + max(0, delay)*1000)
 DOMAIN_BYTES = tuple(d.encode() for d in DOMAINS)
 
 print("UTC", NOW.isoformat(), flush=True)
@@ -235,16 +253,19 @@ def doc():
     # Up to four sources per run, oldest attempt first; zero-coverage sources break ties.
     # Domain search includes subdomains; source_domain() enforces the exact allowed suffix.
     # A saturated result is split into two 24-hour windows, within a strict per-run call budget.
-    global doc_last
+    global doc_last, doc_backoff
+    if int(time.time()*1000) < doc_backoff.get("until", 0):
+        print("DOC rate-limit cooldown; GKG collection continues.", flush=True)
+        return
     existing = Counter(source_domain(a["url"]) for a in rows.values())
     domains = sorted(DOMAINS, key=lambda d: (doc_status.get(d, {}).get("attemptAt", 0), existing[d] > 0, existing[d], d))
     calls = 0
     def fetch_domain(domain, begin, end):
         nonlocal calls
         global doc_last
-        if calls >= 8 or time.monotonic() - started > 100:
+        if calls >= 4 or time.monotonic() - started > 100:
             return None
-        time.sleep(max(0, 5.5 - (time.monotonic() - doc_last)))
+        time.sleep(max(0, 12.0 - (time.monotonic() - doc_last)))
         doc_last = time.monotonic()
         calls += 1
         params = urllib.parse.urlencode(dict(query="domain:" + domain + " sourcelang:korean", mode="artlist", format="json", sort="datedesc", maxrecords=250, startdatetime=begin.strftime("%Y%m%d%H%M%S"), enddatetime=end.strftime("%Y%m%d%H%M%S")))
@@ -257,8 +278,8 @@ def doc():
                 add(a.get("title"), a["url"], a.get("seendate"))
         return len(articles)
 
-    for domain in domains[:4]:
-        if time.monotonic() - started > 85 or calls >= 8:
+    for domain in domains[:2]:
+        if time.monotonic() - started > 85 or calls >= 4:
             break
         state = {"attemptAt": int(time.time()*1000), "status": "ok", "returned": 0, "capped": False}
         doc_status[domain] = state
@@ -276,11 +297,15 @@ def doc():
                 older = fetch_domain(domain, begin, middle)
                 state["capped"] = newer is None or older is None or newer >= 250 or older >= 250
             state["status"] = "empty" if total == 0 else "ok"
+            doc_backoff = {"streak": 0, "until": 0}
         except Exception as err:
             state["status"] = "error"
             state["error"] = ("HTTP " + str(err.code)) if isinstance(err, urllib.error.HTTPError) else type(err).__name__
             print("DOC", domain, state["error"], flush=True)
             if isinstance(err, urllib.error.HTTPError) and err.code == 429:
+                streak = int(doc_backoff.get("streak", 0)) + 1
+                doc_backoff = {"streak": streak, "until": backoff_after_429(streak, err.headers.get("Retry-After") if err.headers else None)}
+                print("DOC rate limited until", doc_backoff["until"], flush=True)
                 break
         print("DOC", domain, state, flush=True)
 
@@ -343,6 +368,9 @@ def self_test():
     sample += [{"url": "https://news.kbs.co.kr/" + str(i), "title": "기사 " + str(i), "seendate": "20261214T080000Z"} for i in range(2)]
     assert {source_domain(a["url"]) for a in balanced(sample, 4)} == {"hani.co.kr", "kbs.co.kr"}
     assert len(dedup([sample[0], dict(sample[0], url="https://www.hani.co.kr/other", title="[속보] 기사 0")])) == 1
+    assert backoff_after_429(1, now_ms=0) == 1800000
+    assert backoff_after_429(2, now_ms=0) == 3600000
+    assert backoff_after_429(1, "7200", 0) == 7200000
     print("Collector self-tests passed.")
 
 if "--self-test" in sys.argv:
@@ -376,7 +404,7 @@ report = {d: {"candidates": candidates[d], "rejected": dict(rejected[d]), "dupli
 kst = NOW.astimezone(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
 history = {x["date"]: x for x in prior_monitor.get("daily", []) if isinstance(x, dict) and "date" in x}
 history[kst] = {"date": kst, "checkedAt": int(NOW.timestamp()*1000), "retained": len(items), "outlets": sum(v > 0 for v in kept_counts.values()), "counts": dict(kept_counts)}
-monitor = {"checkedAt": int(NOW.timestamp()*1000), "doc": doc_status, "sources": report, "daily": [history[d] for d in sorted(history)[-7:]], "archiveIntervals": len(completed), "archiveErrors": run_errors}
+monitor = {"checkedAt": int(NOW.timestamp()*1000), "doc": doc_status, "docBackoff": doc_backoff, "sources": report, "daily": [history[d] for d in sorted(history)[-7:]], "archiveIntervals": len(completed), "archiveErrors": run_errors}
 # Failed attempts do not pretend to be a new successful collection.
 updated = int(NOW.timestamp()*1000) if current or len(completed) > old_count else previous.get("updatedAt", int(NOW.timestamp()*1000))
 print(len(current), "received;", len(items), "retained;", len(kept_counts), "outlets", flush=True)
