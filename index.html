@@ -153,15 +153,97 @@ footer.wrap{margin-top:48px;padding:23px 0 28px;font-size:.81rem}footer p{font-s
 .outletHint{font-size:.88rem;margin:10px 0 16px;line-height:1.7}.outletHint a{color:var(--p);font-weight:600;white-space:nowrap}
 .collectionInfo{margin-top:18px}.collectionInfo .countHelp{margin-top:8px;line-height:1.6}.counts{width:100%;border-collapse:collapse;font-size:.93rem;margin:1em 0;font-variant-numeric:tabular-nums}
 .counts td,.counts th{padding:10px 4px;text-align:right;border-bottom:1px solid var(--bd);font-weight:500}.counts th:first-child{text-align:left}.counts thead th,.countHelp{color:var(--muted);font-size:.85rem}.counts tbody a{color:var(--fg);text-decoration:none}.counts tbody a:hover{color:var(--p);text-decoration:underline}
+/* 사건별 관점 비교 */
+.toTopics{color:var(--p);font-weight:670;text-decoration:underline;text-underline-offset:4px}
+.topicsTop{padding:39px 0 22px}
+.topicsTop h1{font-size:clamp(1.55rem,3vw,2rem);font-weight:735;margin:0;line-height:1.36}
+.topicsTop p{margin-top:9px;font-size:.99rem}
+.topicTools,.topicCats,.eventFoot,.topicStatus,.topicViews,.eventOpen,.topicCount,.titleGuide,.byPress{display:flex;align-items:center}
+.topicTools,.topicStatus,.eventFoot,.titleGuide,.byPress{justify-content:space-between;gap:12px}
+.topicTools{border-bottom:1px solid var(--bd);padding-bottom:17px;flex-wrap:wrap}
+.topicCats{gap:7px;flex-wrap:wrap}
+.topicCats button{padding:8px 16px;border-radius:30px;font-size:.94rem;color:var(--muted)}
+.topicCats button.chosen{background:var(--active);color:var(--ink);font-weight:680}
+.topicStatus{padding:23px 0 14px;flex-wrap:wrap}
+.topicStatus h2{font-size:1.16rem;font-weight:690}
+.topicStatus h2 span{font-size:1rem;color:var(--p);margin-left:3px}
+.topicSwitch{font-size:.86rem;font-weight:500;color:var(--muted);text-decoration:underline;text-underline-offset:4px}
+.topicGrid{display:grid;gap:12px}
+.eventRow{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:21px 24px;text-align:left;width:100%;background:var(--surface);border:1px solid var(--bd);border-radius:17px;white-space:normal;line-height:1.5;min-width:0;font-weight:470;color:var(--fg)}
+.eventRow:hover,.eventRow:focus-visible{border-color:var(--line);color:var(--fg)}
+.eventMeta,.eventFoot{font-size:.84rem;color:var(--muted)}
+.eventRow strong{font-size:1.22rem;font-weight:690;margin:7px 0 4px;letter-spacing:-.035em}
+.eventRow:hover strong,.eventRow:focus-visible strong{color:var(--p)}
+.topicFact{font-size:1rem;color:var(--muted);font-weight:440}
+.eventFoot{margin-top:15px;flex-wrap:wrap}
+.topicViews{gap:16px;flex-wrap:wrap}
+.topicCount{gap:5px;font-variant-numeric:tabular-nums}
+.topicCount .badge{font-size:.85rem;color:var(--muted)}
+.eventOpen{color:var(--p);gap:3px;font-weight:660;font-size:.91rem}
+#facts .featuredFact{padding:0;background:none;border:0;border-radius:6px}
+.featuredFact strong{font-size:1.21rem;margin:11px 0 2px}
+.featuredFact .eventMeta{display:none}
+.featuredFact .topicFact{font-size:.97rem;color:var(--fg)}
+.featuredFact .eventFoot{margin-top:12px}
+.eventCompare .brief{background:var(--l);border-radius:14px;padding:18px 21px;margin:19px 0}
+.eventCompare .brief small{font-size:.86rem;font-weight:670;color:var(--p)}
+.eventCompare .brief p{color:var(--fg);font-weight:620;font-size:1.09rem;line-height:1.53;margin:4px 0}
+.eventCompare .brief span{font-size:.9rem;color:var(--muted)}
+.titleGuide{margin:21px 0 12px}
+.titleGuide span{font-size:.86rem;color:var(--muted)}
+.eventCompare .columns{align-items:stretch}
+.eventCompare .col{min-width:0;background:var(--bg);padding:16px}
+.eventCompare .col h3{justify-content:space-between;margin:0}
+.eventCompare .report{margin-top:13px;padding-top:14px}
+.eventCompare .report a{display:block;font-size:1rem;line-height:1.55;font-weight:590;letter-spacing:-.027em}
+.eventCompare .report a svg{color:var(--muted);vertical-align:-2px}
+.eventCompare .report mark{background:transparent;color:inherit;box-shadow:inset 0 -.4em 0 color-mix(in srgb,var(--line) 33%,transparent)}
+.eventCompare .byPress b{font-size:.85rem;font-weight:620;color:var(--muted)}
+.eventCompare .byPress small{font-size:.79rem;font-weight:430}
+.unrated{margin:18px 0 0}
+.absent{font-size:.92rem}
+.eventCompare .caption{font-size:.84rem;font-weight:450;margin-bottom:0}
+@media(max-width:800px){
+ .eventCompare .columns{display:block}
+ .eventCompare .col:not(.active),.eventCompare .col h3{display:none}
+ .eventCompare .mobiletabs{display:flex;gap:6px;margin-bottom:12px}
+ .eventCompare .mobiletabs button{flex:1;min-width:0;font-size:.87rem;gap:5px;padding:0;height:40px}
+ .eventCompare .col .report:first-of-type{margin-top:0;border-top:0;padding-top:0}
+}
+@media(max-width:620px){
+ .topicsTop{padding:27px 0 17px}
+ .topicsTop p{font-size:.91rem}
+ .topicTools{gap:8px;padding-bottom:11px}
+ .topicCats{flex:1;justify-content:space-between;gap:2px}
+ .topicCats button{font-size:.84rem;padding:7px 6px}
+ .topicTools .filterBtn{font-size:.8rem;gap:3px}
+ .topicStatus{padding:18px 0 12px;gap:6px}
+ .topicStatus h2{font-size:1.02rem}
+ .topicSwitch{font-size:.79rem}
+ .eventRow{padding:16px;border-radius:14px}
+ .eventRow strong,#facts .featuredFact strong{font-size:1.08rem}
+ .eventMeta{font-size:.78rem}
+ .eventRow .topicFact,#facts .featuredFact .topicFact{font-size:.91rem}
+ .eventFoot{gap:7px;font-size:.78rem}
+ .topicViews{gap:9px}.topicCount{gap:3px}.topicCount .badge{font-size:.77rem;gap:4px}
+ .eventOpen{font-size:.81rem;gap:0}
+ .eventCompare{padding:17px}
+ .eventCompare #dialog-title{font-size:1.2rem;line-height:1.4}
+ .eventCompare .brief{padding:14px;margin:15px 0}
+ .eventCompare .brief p{font-size:1rem}
+ .eventCompare .brief span{font-size:.85rem}
+ .eventCompare .col{padding:15px}
+ .titleGuide{margin:16px 0 10px}
+}
 </style></head><body>
 <header><div class="wrap head"><button data-act="home" class="logo" aria-label="시선모아 홈"><svg width="38" height="34" viewBox="0 0 42 36"><g transform="skewX(-18) translate(10 0)"><rect y="10" width="10" height="22" rx="4" fill="#ffd780"/><rect x="12" y="3" width="10" height="29" rx="4" fill="#e9ad30"/><rect x="24" y="7" width="10" height="25" rx="4" fill="#ae7823"/></g></svg>시선모아</button><nav></nav><div id="actions" class="line"></div></div></header>
 <main class="wrap"><section id="hero" aria-labelledby="intro-title"><div>
 <h1 id="intro-title">뉴스, 어디서부터 <br>읽어야 할지 모르겠다면<span>.</span></h1>
 <p>같은 사건도 언론사마다 제목과 강조하는 내용이 달라요. <br>시선모아는 정치가 낯선 분도 그 차이를 쉽게 살펴볼 수 있도록 만들었어요.</p>
-<p>내 성향을 정할 필요 없이, 여러 매체의 보도를 대조해 확인한 사실부터 읽고 <br>진보·중도·보수 매체의 기사 제목을 나란히 비교해 보세요.</p>
+<p>내 성향을 정할 필요 없이, 여러 매체의 보도를 대조해 확인한 사실부터 읽고 <br><button data-act="compare" class="toTopics">관점 비교</button>에서 진보·중도·보수 매체의 제목을 나란히 읽어보세요.</p>
 <div class="introLinks"><button data-act="all">전체 뉴스 가기 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button><button data-act="guide">정치 뉴스 첫걸음</button></div>
 </div></section>
-<div id="searchbar" hidden><input id="q" type="search" placeholder="기사 제목 또는 언론사 검색" aria-label="뉴스 검색"><button data-act="closeSearch">닫기</button></div>
+<div id="searchbar" hidden><input id="q" type="search" placeholder="사건, 기사 제목 또는 언론사 검색" aria-label="뉴스 검색"><button data-act="closeSearch">닫기</button></div>
 <section id="facts" aria-labelledby="facts-title" hidden></section>
 <div id="filters"></div><div id="main"></div><div id="syncInfo" role="status" hidden></div></main>
 <footer class="wrap"><button data-act="about">서비스 소개</button><button data-act="sources">언론사 분류 기준</button><button data-act="settings">설정</button><p>시선모아 · 비영리 시험판　뉴스 검색 데이터 <a href="https://www.gdeltproject.org/" target="_blank" rel="noreferrer">The GDELT Project</a><br>기사 저작권은 각 언론사에 있습니다.</p></footer>
@@ -1595,6 +1677,25 @@ const initial=[
   {"key":"mbc-20261215-0116","src":"mb","c":0,"date":"2026-12-15","time":"01:16","title":"논란의 한준호‥이 대통령 선택은 임명 재가","url":"https://imnews.imbc.com/replay/2026/nw2500/article/10000526_36989.html","first":1797266400000,"last":1797266400000}
 ]
 ;
+const topicNames={
+ "i3": "한준호 행정안전부 장관 임명",
+ "i1": "한준호 후보자 청문보고서 채택",
+ "i4": "강유정 후보자 청문보고서 채택",
+ "sbp98": "강유정 문화체육관광부 장관 임명",
+ "i13": "2025년 신혼부부 통계 발표",
+ "i0": "조희대 대법원장 탄핵심판 대리인 선임",
+ "i2": "대통령 국정 수행 평가 조사",
+ "i6": "트럼프 대통령의 한미 정상 만남 예고",
+ "i7": "청와대의 부동산감독원 설치 계획",
+ "sbe102": "HD현대중공업 안전·보건 점검 결과",
+ "ye41": "목동8단지·신월시영 재건축 수주",
+ "khp95": "대학가 탄핵 찬반 의견에 대한 청와대 입장",
+ "sbp97": "국방백서 북한 관련 표현에 대한 합참의장 후보자 입장",
+ "yn232": "한미 국방장관 회담 일정 발표",
+ "khp105": "방위사업청 군용 무전기 양산 계약",
+ "khp87": "인천대 교수 채용 관련 감사 결과",
+ "dap62": "홍익표 후보자 인사청문회 여야 공방"
+}
 const verified=[
  [
   "i3 sbp94 i9 i14 newcs0 newmb0 newjt0 newjo0 newtv0 newytn0 newca0 newns0 newn10 newoh0 newhk1",
@@ -1673,7 +1774,7 @@ const verified=[
   "dap62 yp43",
   "홍익표 통일부 장관 후보자 인사청문회에서 여야 의원들 사이에 고성이 오갔습니다."
  ]
-].map(([ids,text,context])=>({ids:ids.split(' '),text,context,checked:'2026-12-14'}))
+].map(([ids,text,context])=>({ids:ids.split(' '),title:topicNames[ids.split(' ')[0]],text,context,checked:'2026-12-14'}))
 const catalog=new Map(initial.map(a=>[a.key,a]))
 const matchIndex=new Map()
 for(const record of verified)for(const id of record.ids){
@@ -1917,31 +2018,45 @@ const navs={home:'홈',all:'전체',...Object.fromEntries(categories.map((x,i)=>
 function badge(v){return '<span class="badge"><i class="v'+v+'"></i>'+views[v]+'</span>'}
 const match=(list,a)=>list.some(x=>x.url===a.url)
 const when=a=>(a.gdelt?'포착 ':'')+(a.date===day(Date.now())&&a.time?'':a.date.slice(5).replace('-','.')+' ')+a.time
-let factList=[],factsSignature='',pickHTML='',currentRows=[],currentLabel='',storyGroups=''
-function factLine({g,i}){
- const f=g.fact
- const refs=g.items.map(x=>'<a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer" data-read="'+all.indexOf(x)+'"><strong>'+sources[x.src].name+'</strong>'+esc(x.title)+'</a>').join('')
- return '<details class="factLine"><summary><span class="cat c'+g.lead.c+'">'+categories[g.lead.c]+'</span><span>'+esc(f.text)+'</span><span class="factCount">근거 '+g.n+'곳 '+icon('next',15)+'</span></summary><div class="factBody">'+(f.context?'<p>'+esc(f.context)+'</p>':'')+'<div class="evidence">'+refs+'</div><div class="between"><small>'+esc(f.checked.replaceAll('-','.'))+' 확인</small>'+btn('inspect:'+i,icon('compare',15)+'관점 비교','compare')+'</div></div></details>'
+let factList=[],pickHTML='',currentRows=[],currentLabel=''
+function factLine({g,i},compact=false){
+ const f=g.fact,counts=[1,2,3].map(v=>g.items.filter(a=>sources[a.src].v===v).length)
+ const chips=counts.map((n,k)=>'<span class="topicCount">'+badge(k+1)+' '+n+'</span>').join('')
+ return btn('inspect:'+i,'<span class="eventMeta">'+categories[g.lead.c]+' · '+esc(f.checked.replaceAll('-','.'))+' 확인 · '+g.n+'개 매체</span><strong>'+esc(f.title)+'</strong><span class="topicFact">'+esc(f.text)+'</span><span class="eventFoot"><span class="topicViews">'+chips+'</span><span class="eventOpen">관점 비교 '+icon('next',16)+'</span></span>',compact?'eventRow featuredFact':'eventRow')
 }
 function matchingFacts(needle){
- return gs.map((g,i)=>({g,i})).filter(({g})=>g.fact&&g.n>=2&&(!needle||[g.fact.text,g.fact.context,...g.items.map(x=>x.title+' '+sources[x.src].name)].join(' ').toLowerCase().includes(needle)))
+ const key=t=>String(t||'').toLowerCase().replace(/\s+/g,'')
+ const terms=needle.toLowerCase().split(/\s+/).filter(Boolean)
+ return gs.map((g,i)=>({g,i})).filter(({g})=>g.fact&&g.n>=2&&(!needle||[g.fact.title,g.fact.text,g.fact.context,...g.items.map(x=>x.title+' '+sources[x.src].name)].some(t=>key(t).includes(key(needle))||terms.every(part=>key(t).includes(part)))))
 }
 function showFacts(){
- const box=$('#facts'),needle=query.toLowerCase()
- factList=matchingFacts(needle)
- const clusters=gs.map((g,i)=>({g,i})).filter(({g})=>!g.fact&&g.n>=2&&g.items.some(x=>x.gdelt)&&g.items.some(x=>(x.title+' '+sources[x.src].name).toLowerCase().includes(needle))).sort((a,b)=>stamp(b.g.lead)-stamp(a.g.lead)).slice(0,4)
- storyGroups=clusters.map(({g,i})=>btn("inspect:"+i,esc(g.shared.slice(0,3).join(" · ")||g.lead.title)+"　"+g.n+"곳")).join("")
- const signature=JSON.stringify([cat,date,query,clusters.map(({g,i})=>[i,g.lead.url,g.lead.title,g.n]),factList.map(({g,i})=>[i,g.items.map(x=>[x.url,all.indexOf(x)])])])
- if(factsSignature===signature)return
- factsSignature=signature
- const picked=[],used=new Set()
- for(const entry of factList)if(!used.has(entry.g.lead.c)){picked.push(entry);used.add(entry.g.lead.c)}
- for(const entry of factList)if(!picked.includes(entry))picked.push(entry)
- const label=factList.length?btn('factList','전체 '+factList.length+'건 '+icon('next',15),'factAll'):''
- const lines=picked.slice(0,1).map(factLine).join('')
- const last=factList.map(x=>x.g.fact.checked).sort().at(-1)
- box.innerHTML='<div class="between factHeading"><h2 id="facts-title"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>확인된 사실</h2>'+label+'</div>'+(lines||'<p class="noFacts">이 조건에서 두 곳 이상의 보도를 대조한 사실이 아직 없습니다.</p>')
-
+ const box=$('#facts')
+ factList=matchingFacts(query)
+ box.hidden=!factList.length
+ if(!factList.length){box.innerHTML='';return}
+ const first=factList[0]
+ const label=btn('factList','사건 전체 '+factList.length+'건 '+icon('next',15),'factAll')
+ box.innerHTML='<div class="between factHeading"><h2 id="facts-title">'+icon('compare',17)+'확인된 사실</h2>'+label+'</div>'+factLine(first,true)
+}
+let autoTopics=false
+function topicPage(filtered,chosen){
+ gs=groups(filtered)
+ all=filtered
+ currentRows=chosen
+ const eligible=g=>!outlet||g.items.some(a=>a.src===outlet)
+ factList=matchingFacts(query).filter(({g})=>eligible(g))
+ const visible=new Set(chosen.map(a=>a.url))
+ const related=gs.map((g,i)=>({g,i})).filter(({g})=>!g.fact&&g.n>=2&&g.items.some(a=>visible.has(a.url)))
+ const cats=['전체',...categories].map((label,k)=>btn('topicCat:'+k,label,cat===k-1?'chosen':'').replace('<button ','<button aria-pressed="'+(cat===k-1)+'" ')).join('')
+ const mode=btn('autoTopics',autoTopics?'확인된 사실로 돌아가기':'자동으로 묶은 보도 보기','topicSwitch')
+ let head='<div class="topicsTop"><h1>같은 사건, 다른 시선</h1><p>'+(autoTopics?'제목과 시각이 비슷한 보도입니다. 서로 다른 사건이 섞일 수 있어요.':'사건을 선택하면 확인된 사실과 함께 진보·중도·보수 매체의 기사 제목을 비교할 수 있어요.')+'</p></div>'
+ head+='<div class="topicTools"><div class="topicCats" role="group" aria-label="사건 분야">'+cats+'</div>'+btn('filterMenu',icon('filters',16)+'필터','filterBtn'+(outlet||date?' picked':''))+'</div>'
+ if(outlet||date)head+='<div class="chips">'+(outlet?btn('unoutlet',sources[outlet].name+icon('close',14),'compare'):'')+(date?btn('undate',esc(date)+icon('close',14),'compare'):'')+'</div>'
+ const list=autoTopics?related:factList
+ head+='<div class="topicStatus"><h2>'+(autoTopics?'자동 분류':'확인된 사실')+' <span>'+list.length+'</span></h2>'+mode+'</div>'
+ const cards=list.slice(0,limit).map(({g,i})=>autoTopics?btn('inspect:'+i,'<span class="eventMeta">'+categories[g.lead.c]+' · '+esc(when(g.lead))+' · '+g.n+'개 매체</span><strong>'+esc(g.lead.title)+'</strong><span class="eventFoot"><span>대표 제목 · '+sources[g.lead.src].name+'</span><span class="eventOpen">관점 비교 '+icon('next',16)+'</span></span>','eventRow'):factLine({g,i})).join('')
+ const empty='<div class="empty">'+(autoTopics?'함께 볼 수 있는 보도가 없어요.':'이 조건에서 두 곳 이상 대조한 사실이 없어요.')+'<br>'+btn('compare','전체 사건 보기','compare')+'</div>'
+ $('#main').innerHTML='<section class="topics">'+head+'<div class="topicGrid">'+(cards||empty)+'</div>'+(list.length>limit?btn('more','더 보기 · '+limit+' / '+list.length+'건','more'):'')+'</section>'
 }
 function card(a,g,idx,inside=false){
  let id=all.indexOf(a),s=sources[a.src],is=match(saved,a)
@@ -1967,27 +2082,65 @@ function modal(title,html,css=''){
  dialog.className=css;dialog.innerHTML='<div class="between"><h2 id="dialog-title">'+esc(title)+'</h2>'+ib('close','close','닫기')+'</div>'+html
  if(!dialog.open)dialog.showModal();dialog.scrollTop=0
 }
+function topicPath(fact){
+ const key=fact.ids[0]
+ return '#topic/'+(key==='i3'?'han-junho-appointment':key)
+}
+function openTopicLink(){
+ const hash=globalThis.location?.hash||''
+ if(hash!=='#compare'&&!hash.startsWith('#topic/'))return false
+ const fact=verified.find(f=>topicPath(f)===hash)
+ if(globalThis.history?.replaceState)history.replaceState(null,'',location.pathname+location.search)
+ go('compare')
+ if(hash==='#compare')return true
+ const item=factList.find(x=>x.g.fact===fact)
+ if(!item){note('현재 언론사 설정에서 이 사건을 비교할 수 없어요.');return true}
+ tab=[1,2,3].find(v=>item.g.items.some(a=>sources[a.src].v===v))||1
+ details(item.g,true)
+ return true
+}
+const markedPhrases={
+ i3:'순방 중 재가',sbp94:'임명안 재가',i14:'‘거짓말 논란’에도 강행',newcs0:'후보자 임명',newmb0:'순방 중',newjt0:'청문보고서 채택 당일',newjo0:'범여권 반대',newtv0:'임명 재가',newca0:'초고속',newhk1:'임명안 재가'
+}
+function reportTitle(a){
+ const phrase=markedPhrases[a.key]
+ const pos=phrase?a.title.indexOf(phrase):-1
+ if(pos<0)return esc(a.title)
+ return esc(a.title.slice(0,pos))+'<mark>'+esc(phrase)+'</mark>'+esc(a.title.slice(pos+phrase.length))
+}
 function details(g,compare=false){
  selected=g
- let rows=g.items,first=rows.map(a=>a.first).filter(Boolean).sort()[0]
+ const rows=g.items,first=rows.map(a=>a.first).filter(Boolean).sort()[0]
+ const fact=g.fact&&g.n>=2?g.fact:null
  let intro='<p class="caption">'+categories[g.lead.c]+' · 관련 기사 '+rows.length+'건 · '+g.n+'개 매체<br>최초 확인 '+(first?day(first)+' '+clock(first):'2026.12.14')+' · 최근 확인 '+day(Math.max(...rows.map(a=>a.last||a.first||0)))+' '+clock(Math.max(...rows.map(a=>a.last||a.first||0)))+'</p>'
  if(!compare)return modal('관련 뉴스',intro+btn('switch',icon('compare',16)+'관점 비교하기','compare')+rows.map(a=>card(a,null,gs.indexOf(g),true)).join(''))
+ const byView=v=>rows.filter(a=>sources[a.src].v===v).sort((a,b)=>fact?fact.ids.indexOf(a.key)-fact.ids.indexOf(b.key):0)
+ const count=v=>byView(v).length
+ const ids=[1,2,3]
+ const extra=byView(4)
+ const hidden=!!(fact&&fact.ids.length>rows.length)
+ const summary=fact?'<section class="brief"><small>확인된 사실 · '+esc(fact.checked.replaceAll('-','.'))+'</small><p>'+esc(fact.text)+'</p>'+(fact.context?'<span>'+esc(fact.context)+'</span>':'')+'</section>':intro+'<div class="shared">공통 표현　'+esc(g.shared.filter(x=>rows.filter(a=>a.title.toLowerCase().includes(x)).length>1).slice(0,5).join(' · ')||'확인된 공통어 없음')+'</div>'
  function column(v){
- let subset=rows.filter(a=>sources[a.src].v===v)
- return '<section class="col '+(v===tab?'active':'')+'"><h3>'+badge(v)+'</h3>'+(subset.length?subset.map(a=>{
- let distinct=a.keys.filter(x=>!g.shared.includes(x)&&a.title.toLowerCase().includes(x)).slice(0,5)
- return '<div class="report"><small>'+sources[a.src].name+' · '+when(a)+'</small><a data-read="'+all.indexOf(a)+'" href="'+esc(a.url)+'" target="_blank" rel="noreferrer">'+esc(a.title)+'</a>'+(distinct.length?'<p>개별 표현<br><b>'+esc(distinct.join(' · '))+'</b></p>':'')+(quote(a.title)?'<p>제목 속 인용<br>'+esc(quote(a.title))+'</p>':'')+'</div>'
- }).join(''):'<p>관련 보도가 확인되지 않았습니다.</p>')+'</section>'
+  const subset=byView(v)
+  const reports=subset.map(a=>{
+   const distinct=a.keys.filter(x=>!g.shared.includes(x)&&a.title.toLowerCase().includes(x)).slice(0,4)
+   const words=!fact&&distinct.length?'<p>개별 표현 · '+esc(distinct.join(' · '))+'</p>':''
+   return '<div class="report"><div class="byPress"><b>'+esc(sources[a.src].name)+'</b> <small>'+esc(when(a))+'</small></div><a data-read="'+all.indexOf(a)+'" href="'+esc(a.url)+'" target="_blank" rel="noopener noreferrer">'+(fact?reportTitle(a):esc(a.title))+' '+icon('next',14)+'</a>'+words+(quote(a.title)?'<p>제목 속 인용 · '+esc(quote(a.title))+'</p>':'')+'</div>'
+  }).join('')
+  return '<section class="col '+(v===tab?'active':'')+'" data-perspective="'+v+'"><h3>'+badge(v)+' <small>'+subset.length+'건</small></h3>'+(reports||'<p class="absent">'+(hidden?'현재 선택한 범위에서 관련 보도가 확인되지 않았습니다.':'관련 보도가 확인되지 않았습니다.')+'</p>')+'</section>'
  }
- let extra=rows.filter(a=>sources[a.src].v===4)
- modal('같은 사건, 다른 시선',intro+'<div class="shared">공통 표현　'+esc(g.shared.filter(x=>rows.filter(a=>a.title.toLowerCase().includes(x)).length>1).slice(0,5).join(' · ')||'확인된 공통어 없음')+'</div><div class="mobiletabs">'+[1,2,3].map(v=>btn('tab:'+v,badge(v),tab===v?'pick':'')).join('')+'</div><div class="columns">'+[1,2,3].map(column).join('')+'</div>'+(extra.length?'<details><summary>분류 보류 · '+extra.length+'건</summary>'+extra.map(a=>card(a,null,gs.indexOf(g),true)).join('')+'</details>':'')+'<p class="caption">제목과 발행 또는 포착 시각으로 관련 기사를 자동으로 묶었습니다. 같은 사건의 다른 단계가 섞이거나 일부 보도가 빠질 수 있습니다. 표현과 인용은 제목에서만 추출합니다.</p>','wide')
+ const tabs='<div class="mobiletabs" role="group" aria-label="비교 관점">'+ids.map(v=>btn('tab:'+v,badge(v)+' '+count(v),tab===v?'pick':'').replace('<button ','<button aria-pressed="'+(v===tab)+'" ')).join('')+'</div>'
+ const more=extra.length?'<details class="unrated" '+(extra.length===rows.length?'open':'')+'><summary>분류 보류 매체의 보도 · '+extra.length+'건</summary>'+extra.map(a=>card(a,null,gs.indexOf(g),true)).join('')+'</details>':''
+ const labels=fact?'<div class="titleGuide"><b>언론사별 제목</b><span>'+g.n+'개 매체 · '+rows.length+'건</span></div>':''
+ const note=fact?(fact.ids[0]==='i3'?'밑줄은 제목 표현을 비교하기 위해 시선모아가 표시했습니다. ':'')+'제목을 누르면 원문으로 이동합니다. 성향 표시는 언론사 기준이며 개별 기사의 입장과 다를 수 있습니다.':'제목과 시각으로 자동 분류한 보도입니다. 같은 사건의 다른 단계가 섞이거나 일부 보도가 빠질 수 있습니다. 표현과 인용은 제목에서만 추출합니다.'
+ modal(fact?esc(fact.title):'같은 사건, 다른 시선',summary+labels+tabs+'<div class="columns">'+ids.map(column).join('')+'</div>'+more+'<p class="caption">'+note+'</p>'+(fact?btn('topicLink',icon('share',15)+'이 사건 링크 복사','compare'):''),'wide eventCompare')
 }
 const sectionPage=content=>'<div class="doc"><h2>'+navs[page]+'</h2>'+content+'</div>'
 const definitions=items=>items.map(w=>'<details><summary>'+w[0]+'</summary><p>'+w[1]+'</p>'+(w[2]?'<p>'+w[2]+'</p>':'')+'</details>').join('')
 function doc(){
  if(page==='dict')return sectionPage('<div id="word">'+wordBox()+'</div><input id="dictionary" placeholder="용어 찾기" aria-label="용어 찾기"><div id="defs">'+definitions(words)+'</div>')
  if(page==='guide')return sectionPage('<p>제목 하나를 골라 읽다가 궁금한 부분부터 펼쳐 보세요.</p>'+definitions(guide)+btn('dict','용어 사전 보기','compare'))
- if(page==='about')return sectionPage('<h3>한 사건을 여러 시선으로</h3><p>먼저 확인된 사실에서 근거 기사를 펼친 뒤, 관점 비교에서 같은 사건의 제목과 인용을 나란히 읽어보세요. 새 보도는 제목에 공통으로 등장한 표현만 자동으로 모읍니다. 여러 매체가 같은 주장을 실어도 그 주장이 사실이라고 판정하지 않습니다.</p><h3>어떤 뉴스를 보여주나요?</h3><p>정치·경제·외교·국방과 안보를 다룹니다. 주요 뉴스는 선택한 날짜의 보도 매체 수와 최신 시각 순으로 최대 5건을 보여줍니다. 필터를 선택해도 비교 화면에서는 다른 관점까지 살펴볼 수 있습니다. 날짜와 시간은 한국 기준입니다. </p><p>'+link('https://www.gdeltproject.org/','The GDELT Project')+'의 검색 데이터와 2026년 12월 14~15일에 별도로 확인한 언론사 원문 링크를 사용합니다. 기사 본문과 사진은 해당 언론사에서 볼 수 있습니다.</p><h3>개인정보</h3><p>검색어·관점 선택·저장·열람 기록은 이 브라우저 안에서만 처리합니다. GitHub에서 모든 독자에게 같은 뉴스 목록을 제공합니다. 목록을 불러올 때 GitHub에, 원문을 열면 해당 언론사에 IP 등 접속 정보가 전달될 수 있습니다. 브라우저가 저장 기능을 차단하면 창을 닫을 때 기록이 사라집니다.</p>'+btn('sources','분류와 이용 조건','accent'))
+ if(page==='about')return sectionPage('<h3>한 사건을 여러 시선으로</h3><p>관점 비교에서 하나의 사건을 누르면 먼저 확인된 사실을 읽고, 그 근거가 된 매체별 기사 제목을 나란히 볼 수 있습니다. 새 보도는 제목에 공통으로 등장한 표현만 자동으로 모읍니다. 여러 매체가 같은 주장을 실어도 그 주장이 사실이라고 판정하지 않습니다.</p><h3>어떤 뉴스를 보여주나요?</h3><p>정치·경제·외교·국방과 안보를 다룹니다. 주요 뉴스는 선택한 날짜의 보도 매체 수와 최신 시각 순으로 최대 5건을 보여줍니다. 필터를 선택해도 비교 화면에서는 다른 관점까지 살펴볼 수 있습니다. 날짜와 시간은 한국 기준입니다. </p><p>'+link('https://www.gdeltproject.org/','The GDELT Project')+'의 검색 데이터와 2026년 12월 14~15일에 별도로 확인한 언론사 원문 링크를 사용합니다. 기사 본문과 사진은 해당 언론사에서 볼 수 있습니다.</p><h3>개인정보</h3><p>검색어·관점 선택·저장·열람 기록은 이 브라우저 안에서만 처리합니다. GitHub에서 모든 독자에게 같은 뉴스 목록을 제공합니다. 목록을 불러올 때 GitHub에, 원문을 열면 해당 언론사에 IP 등 접속 정보가 전달될 수 있습니다. 브라우저가 저장 기능을 차단하면 창을 닫을 때 기록이 사라집니다.</p>'+btn('sources','분류와 이용 조건','accent'))
  if(page==='sources')return sectionPage('<p>2026년 12월 15일 검토 · 신문은 보도 연구를, 방송은 주로 시청자 구성과 공개 분석을 참고했습니다. 방송사 분류는 잠정적입니다. 근거가 약한 매체는 전체에만 포함합니다. 각 분류는 개별 기사의 논조나 신뢰도 평가가 아니며 중도가 더 정확하다는 뜻도 아닙니다.</p>'+catalogue().map(([,s])=>'<section><h3>'+s.name+' '+badge(s.v)+'</h3><p>'+s.kind+' · '+s.basis+'</p>'+(s.rule?'<p>기존 RSS 조건 · '+s.rule+'</p>':'')+(s.ref?link(s.ref,'분류 참고 자료')+'　':'')+(s.terms?link(s.terms,'공식 RSS 이용 안내'):link(s.home,'언론사 홈페이지'))+'</section>').join('')+'<p>'+link('https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003328681','조성권·정진원(2026), 공정성 이슈 보도 연구')+'<br>'+link('https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001057406','남북문제 사설 비교 연구')+'</p><p>확인된 사실은 서로 다른 매체 두 곳 이상의 보도를 대조해 직접 정리합니다. 같은 기관의 발표를 옮긴 보도는 발표 내용만 확인합니다. 조사 결과와 발언은 그 주체를 밝히고 예정된 일을 완료된 일과 구분합니다. 제목과 날짜를 기준으로 자동으로 묶은 기사에는 확인 표시를 붙이지 않습니다.</p><p>초기 기사 '+initial.length+'건은 2026년 12월 14~15일 공식 기사와 언론사 목록에서 확인한 제목 및 링크입니다. 시각이 확인되지 않은 기사는 날짜만 표시하며 해당 날짜의 마지막에 배치합니다. 개인 구독용 RSS는 이 버전에서 요청하지 않습니다.</p><h3>검색 데이터와 이용 범위</h3><p>'+link('https://www.gdeltproject.org/','The GDELT Project')+'는 출처와 링크를 표시하면 자체 데이터의 재배포를 허용합니다. '+link('https://www.gdeltproject.org/about.html','이용 조건')+' · '+link('https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/','검색 API 설명')+'</p><p>언론사의 기사 권리는 각 언론사에 있습니다. 비영리 시험용으로 제목·매체·날짜와 원문 링크 위주로 제공합니다. 정식 공개·상업화 전 언론사별 계약, 이용 조건과 인터넷뉴스서비스 등록 대상 여부를 확인하세요.</p><p>'+link('https://www.kcopa.or.kr/download.do?uuid=b351b81c-5b26-4a00-93ee-a213863e47de.pdf#page=134','한국저작권보호원 안내')+' · '+link('https://www.law.go.kr/법령/신문등의진흥에관한법률','신문법')+'</p>')
  if(page==='settings')return sectionPage('<h3>화면 색상</h3><select id="skin" aria-label="화면 색상">'+Object.entries(skins).map(([key,label])=>'<option value="'+key+'" '+(skin===key?'selected':'')+'>'+label+'</option>').join('')+'</select><h3>관심 언론사</h3><p>뉴스 목록과 관점 비교에서 볼 매체를 선택하세요. 숫자는 현재 보관한 기사 수입니다. 방송사 분류는 시청자 구성 등을 참고한 잠정 표기입니다.</p>'+[1,2,3,4].map(v=>'<section class="outletset"><h4>'+badge(v)+'</h4><div>'+catalogue().filter(([,s])=>s.v===v).map(([id,s])=>'<label><input type="checkbox" data-src="'+id+'" '+(off.includes(id)?'':'checked')+'>'+s.name+'<small>'+ (data.some(x=>x.src===id)?data.filter(x=>x.src===id).length+'건':'수신 대기')+'</small></label>').join('')+'</div></section>').join('')+btn('allSources','모두 선택','accent')+'<h3>수집 상태</h3><p>'+link('https://www.gdeltproject.org/','The GDELT Project')+'의 공개 데이터 파일과 검색 API에서 최근 48시간 내 포착한 한국어 기사 제목과 링크를 최대 2,500건 보관합니다. 수집 대상 '+Object.keys(sources).length+'개 매체 중 GDELT가 포착한 기사만 자동 수집합니다. 추가 매체는 기사가 확인되면 목록에 나타납니다. 기사 주소의 분야와 제목을 대조하므로 언론사에 실린 기사 중 일부가 빠지거나 다른 분야로 표시될 수 있습니다. <b>포착</b>은 GDELT에서 해당 기사를 포착한 시각입니다. 실제 발행 시각은 원문을 확인하세요.</p><p>GitHub에서 매시 12분과 42분에 수집을 예약합니다. 실행이 지연될 수 있습니다. 화면을 열어 두면 30분마다 확인하고, 새로고침을 누르면 저장된 목록을 다시 읽습니다. 같은 목록이면 새 기사가 추가되지 않습니다.</p><p>최근 자동·수동 요청　'+formatTime(cache.at)+'<br>서버 목록 수집 시각　'+formatTime(cache.success)+'<br>파일 가져오기　'+formatTime(cache.imported)+'<br>기본 목록 '+initial.length+'건 · 현재 보관 '+data.length+'건</p>'+collectStats()+btn('refresh',busy?'확인 중':'새 기사 확인','accent')+'<details><summary>직접 연결이 막힌 경우</summary><p>'+link(gdeltURL,'공식 검색 결과 열기')+'에서 JSON 응답을 파일로 저장하고 아래에서 선택하세요. 파일은 이 브라우저 안에서만 처리합니다.</p><input type="file" id="import" accept=".json,application/json" aria-label="GDELT 결과 불러오기"></details><h3>이 브라우저의 기록</h3>'+btn('recent','최근 읽은 뉴스','accent')+'　'+btn('clear','읽은 기록 지우기','accent'))
 
@@ -2007,7 +2160,7 @@ function restoreScreen(){
   if(!Object.hasOwn(navs,state.page)||state.page.startsWith('cat'))return
   page=state.page
   if(Object.hasOwn(sources,state.outlet)&&!off.includes(state.outlet))outlet=state.outlet
-  if([0,1,2,3].includes(state.view))view=state.view
+  if(page!=='compare'&&[0,1,2,3].includes(state.view))view=state.view
   if([-1,0,1,2,3].includes(state.cat))cat=state.cat
   if(/^\d{4}-\d\d-\d\d$/.test(state.date))date=state.date
   if(state.mode==='new')mode='new'
@@ -2026,13 +2179,12 @@ function render(){
  $('nav').innerHTML=Object.entries(navs).slice(0,7).map(([k,n])=>btn(k,n,(news&&cat!==-1?'cat'+cat:page)===k?'active':'')).join('')
  $('#actions').innerHTML=ib('search','search','뉴스 검색',23)+ib('saved','bookmark','저장한 뉴스',23,page==='saved'?'on':'')+ib('menu','menu','전체 메뉴',24)
  $('#hero').hidden=page!=='home'
- $('#filters').hidden=!feed
- $('#facts').hidden=!news||!!query
+ $('#filters').hidden=!feed||page==='compare'
+ $('#facts').hidden=!news
  if(page==='home'){
   $('#main').replaceChildren()
   $('#filters').replaceChildren()
   $('#facts').replaceChildren()
-  factsSignature=''
   currentRows=filterBy(data,0,-1,off)
   gs=groups(currentRows)
   factList=matchingFacts('')
@@ -2049,17 +2201,17 @@ function render(){
  const opts=catalogue().filter(([id,s])=>(library||!off.includes(id))&&(!view||view===s.v)).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko'))
  const picker='<select id="outlets" aria-label="언론사 선택"><option value="">언론사 전체</option>'+opts.map(([id,s])=>'<option value="'+id+'" '+(id===outlet?'selected':'')+'>'+s.name+' · '+bySource.filter(a=>a.src===id).length+'건</option>').join('')+'</select>'
  pickHTML=picker;currentRows=chosen
+ if(page==='compare')return topicPage(filtered,chosen)
  currentLabel=busy?'업데이트 확인 중':label+(syncWarn?' · '+(cache.issue||'연결 지연'):'')
  $('#filters').innerHTML='<div class="tabs" role="group" aria-label="관점 선택">'+views.slice(0,4).map((x,i)=>btn('view:'+i,i?badge(i):x,view===i?'pick':'').replace('<button ','<button aria-pressed="'+(i===view)+'" ')).join('')+'</div>'+btn('filterMenu',icon('filters',17)+'필터','filterBtn'+(date||outlet?' picked':''),'언론사 및 날짜 필터')
- let top=news&&mode==='top'&&!query&&!outlet,compare=page==='compare'
+ let top=news&&mode==='top'&&!query&&!outlet
  let within=filtered
  gs=groups(within)
  let visible=new Set(chosen.map(a=>a.url))
- let list=gs.map((g,i)=>({a:g.items.find(a=>visible.has(a.url)),g,i})).filter(x=>x.a&&(!top||x.a.date===most)&&(!compare||x.g.n>=2))
+ let list=gs.map((g,i)=>({a:g.items.find(a=>visible.has(a.url)),g,i})).filter(x=>x.a&&(!top||x.a.date===most))
  all=[...new Set([...filtered,...chosen])]
  if(!library)showFacts()
- else factsSignature=''
- let heading=library||compare?navs[page]:query?'검색 결과':top?'주요 뉴스':outlet?sources[outlet].name+' 기사':news&&cat===-1&&!view?'전체 뉴스' :'최신 뉴스'
+ let heading=library?navs[page]:query?'검색 결과':top?'주요 뉴스':outlet?sources[outlet].name+' 기사':news&&cat===-1&&!view?'전체 뉴스' :'최신 뉴스'
  let head='<div class="between sectionHead"><h2>'+heading+'</h2><div class="line">'+(news&&!query&&!outlet?btn('mode',mode==='top'?'최신순':'주요순','sort'):'')+btn('settings',esc(currentLabel),'stamp','뉴스 수집 상태') +ib('refresh','refresh','새로고침',15,busy?'spin':'')+'</div></div>'
  if(cat!==-1||date||outlet)head+='<div class="chips">'+(outlet?btn('unoutlet',sources[outlet].name+icon('close',14),'compare'):'')+(cat!==-1?btn('uncat',categories[cat]+icon('close',14),'compare'):'')+(date?btn('undate',date+icon('close',14),'compare'):'')+'</div>'
  if(outlet&&!library){
@@ -2067,10 +2219,9 @@ function render(){
   const coverage=cache.counts&&!count?'최근 자동 수집 목록에 이 매체의 기사가 없어요.':'일부 보도는 목록에서 빠질 수 있어요.'
   head+='<p class="outletHint">'+coverage+' '+link(outletURL(outlet),sources[outlet].name+'에서 더 보기 ↗')+'</p>'
  }
- let show=top||compare
+ let show=top
  let cards=show?list.slice(0,top?5:limit).map(x=>card(x.a,x.g,x.i)).join(''):chosen.slice(0,limit).map(a=>card(a,null,gs.findIndex(g=>g.items.includes(a)))).join('')
- if(compare&&storyGroups)head+='<details><summary>제목이 비슷한 보도 · 확인 전</summary><div class="menu">'+storyGroups+'</div></details>'
- if(!cards)cards='<div class="empty">'+(library&&!base.length?(page==='saved'?'기사 메뉴에서 저장하면 여기에 저장됩니다.':'원문을 열어 본 기사가 여기에 표시됩니다.'):compare?'조건에 맞는 여러 매체의 보도가 아직 없습니다.':'조건에 맞는 기사가 없습니다.')+'<br>'+btn('all','전체 뉴스 보기','compare')+'</div>'
+ if(!cards)cards='<div class="empty">'+(library&&!base.length?(page==='saved'?'기사 메뉴에서 저장하면 여기에 저장됩니다.':'원문을 열어 본 기사가 여기에 표시됩니다.'):'조건에 맞는 기사가 없습니다.')+'<br>'+btn('all','전체 뉴스 보기','compare')+'</div>'
  else if(top){
   if(chosen.length>Math.min(5,list.length))cards+=btn('mode','전체 기사 '+chosen.length+'건 보기 '+icon('next',15),'readMore')
 
@@ -2080,6 +2231,7 @@ function render(){
 }
 
 function go(k){
+ autoTopics=false
  outlet=''
  dialog.close()
  $('#searchbar').hidden=true;$('#q').value=query='';date='';limit=15
@@ -2095,7 +2247,9 @@ document.addEventListener('click',async e=>{
  if(!button)return
  let [k,id]=button.dataset.act.split(':'),n=+id
  if(navs[k])return go(k)
- if(k==='factList')return modal('확인된 사실','<p class="caption">서로 다른 매체 두 곳 이상의 보도를 대조한 내용입니다. 같은 발표를 인용한 경우에는 발표 내용만 정리했습니다. 항목을 펼치면 근거 기사를 읽을 수 있습니다.</p><div class="factList">'+factList.map(factLine).join('')+'</div>','wide')
+ if(k==='factList'){page='compare';autoTopics=false;outlet='';view=0;limit=15;render();window.scrollTo(0,0);return}
+ if(k==='topicCat'){cat=n-1;limit=15;render();return}
+ if(k==='autoTopics'){autoTopics=!autoTopics;limit=15;render();return}
  if(k==='collectionInfo')return modal('언론사별 수집 현황',btn('filterMenu','‹ 필터로 돌아가기','accent')+'<div class="collectionInfo">'+collectStats(false)+'</div>')
  if(k==='filterMenu')return modal('뉴스 필터','<div class="filterPanel"><label>언론사'+pickHTML+'</label>'+btn('date','날짜 <span>'+esc(date||'전체 날짜')+' '+icon('next',16)+'</span>')+btn('collectionInfo','언론사별 수집 현황 <span>'+(cache.counts?Object.keys(cache.counts).length+'곳 확인':'자세히 보기')+icon('next',15)+'</span>')+'<div class="between">'+btn('resetFilters','초기화')+btn('close','완료','compare')+'</div></div>')
  if(k==='resetFilters'){date='';outlet='';limit=15;dialog.close();render();return}
@@ -2112,12 +2266,24 @@ document.addEventListener('click',async e=>{
  if(dialog.open&&dialog.className==="optionsDialog"){dialog.close();render();return}
  if(dialog.open){button.classList.toggle('on',!del);button.title=del?'기사 저장':'저장 취소';button.setAttribute('aria-label',button.title);return}
  }
+ if(k==='topicLink'&&selected?.fact){
+  const url=location.origin+location.pathname+topicPath(selected.fact)
+  try{await navigator.clipboard.writeText(url);button.textContent='링크를 복사했어요'}catch{prompt('사건 링크를 복사하세요.',url)}
+  return
+ }
  if(k==='share'){
  let a=all[n]
  try{if(navigator.share)await navigator.share({title:a.title,url:a.url});else{await navigator.clipboard.writeText(a.url);note('원문 링크를 복사했습니다.')}}catch(err){if(err.name!=='AbortError')prompt('원문 링크',a.url)}return
  }
  if(k==='related'||k==='inspect'){tab=view||[1,2,3].find(v=>gs[n].items.some(a=>sources[a.src].v===v))||1;return details(gs[n],k==='inspect')}
- if(k==='switch'||k==='tab'){if(k==='tab')tab=n;return details(selected,true)}
+ if(k==='switch'){tab=view||[1,2,3].find(v=>selected.items.some(a=>sources[a.src].v===v))||1;return details(selected,true)}
+ if(k==='tab'){
+  tab=n
+  if(!dialog.querySelectorAll)return details(selected,true)
+  dialog.querySelectorAll('[data-perspective]').forEach(el=>el.classList.toggle('active',+el.dataset.perspective===tab))
+  dialog.querySelectorAll('.mobiletabs button').forEach(el=>{const on=el.dataset.act==='tab:'+tab;el.classList.toggle('pick',on);el.setAttribute('aria-pressed',String(on))})
+  return
+ }
  if(k==='term')return modal(words[n][0],'<p>'+words[n][1]+'</p><p>'+words[n][2]+'</p>'+btn('dict','용어 사전 보기','compare'))
  if(k==='next'||k==='prev'){term=(term+words.length+(k==='next'?1:-1))%words.length;$('#word').innerHTML=wordBox();return}
  if(k==='date'){
@@ -2148,7 +2314,7 @@ document.addEventListener('input',e=>{
  if(o.id==='outlets'){outlet=o.value;limit=15;render();return}
  if(o.id==='q'){query=o.value.trim();limit=15;render()}
  if(o.id==='dictionary')$('#defs').innerHTML=definitions(words.filter(x=>x.join(' ').includes(o.value.trim())))||'<p>검색한 용어가 없습니다.</p>'
- if(o.dataset.src){off=o.checked?off.filter(k=>k!==o.dataset.src):[...off,o.dataset.src];set('off',off);factsSignature=''}
+ if(o.dataset.src){off=o.checked?off.filter(k=>k!==o.dataset.src):[...off,o.dataset.src];set('off',off)}
 })
 dialog.addEventListener('click',e=>{if(e.target===dialog){let r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}})
 dialog.addEventListener('close',()=>{if(!dialog.open)render()})
@@ -2166,7 +2332,6 @@ function addRows(fresh,now){
  const oldUrls=new Set(data.map(a=>a.url))
  data=trimRows([...prior.values()])
  cache.rows=data.map(({keys,...a})=>a)
- factsSignature=''
  return data.filter(a=>!oldUrls.has(a.url)).length
 }
 async function loadNews(manual=false){
@@ -2258,5 +2423,7 @@ for(const a of [...initial,...data,...saved,...read]){
  const at=a.key?.startsWith('new')?Date.parse('2026-12-15T00:05:00+09:00'):Date.parse('2026-12-14T'+(/^i[0-9]+$/.test(a.key||'')?'14:43':'15:07')+':00+09:00')
  a.first??=at;a.last??=a.first
 }
-restoreScreen();render();loadNews();setInterval(()=>{if(!document.hidden)loadNews()},60000)
+if(!openTopicLink()){restoreScreen();render()}
+window.addEventListener?.('hashchange',openTopicLink)
+loadNews();setInterval(()=>{if(!document.hidden)loadNews()},60000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(cache.at||0)>=period)loadNews()})</script></body></html>
