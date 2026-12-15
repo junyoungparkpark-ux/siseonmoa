@@ -56,6 +56,27 @@ jobs:
                   print('Initial, dark and restored page colors:',colors,flush=True)
                   assert colors==['rgb(249, 250, 250)','rgb(24, 28, 29)','rgb(249, 250, 250)']
               assert js('return !document.querySelector("#hero").hidden && document.querySelector("#hero").innerText.includes("시선모아")')
+              def check_polls():
+                  if 'id="pollBanner"' not in html:
+                      return
+                  assert js('return document.querySelector("#pollBanner .pollBody").offsetHeight>0')
+                  js('document.querySelector("#pollBanner .pollBody").click()')
+                  assert js('return dialog.open && dialog.querySelectorAll(".pollListTable strong").length===activePoll().districts.length')
+                  for key in js('return pollList().map(p=>p.id)'):
+                      js('dialog.querySelector(\'[data-act="agencyIn:'+key+'"]\')?.click()')
+                      assert js('return activePoll().id')==key
+                      for section in ['region','age','history','issues']:
+                          js('dialog.querySelector(\'[data-act="pollTab:'+section+'"]\').click()')
+                          view=js('return [pollTab,dialog.clientWidth,dialog.scrollWidth,dialog.querySelector(".surveyContent").innerText.length,dialog.querySelectorAll(".questionBar").length]')
+                          assert view[0]==section and view[2]<=view[1]+1 and view[3]>0,view
+                          if section=='issues':
+                              assert view[4]>0
+                              js('dialog.querySelectorAll(".pollQuestions details").forEach(x=>x.open=true)')
+                              assert js('return dialog.scrollWidth<=dialog.clientWidth+1')
+                              assert js('return dialog.querySelector(".pollMethods a").href.startsWith("https://")')
+                  js('dialog.close()')
+                  print('Published poll card, regions, age, trend and issues passed at',js('return innerWidth'),flush=True)
+              check_polls()
               js('document.querySelector("nav [data-act=all]").click()')
               assert js('return document.querySelector("#hero").hidden && [...document.querySelectorAll("#main article")].filter(a=>a.offsetHeight>0).length===5')
               time.sleep(5)
@@ -79,6 +100,7 @@ jobs:
               dims=js('return [innerWidth,document.body.scrollWidth,document.querySelector("nav").scrollWidth,document.querySelector("nav").clientWidth]')
               print('Mobile width, content, nav scroll, nav box:', dims)
               assert dims[1]<=dims[0] and dims[2]<=dims[3]+1
+              check_polls()
               post(session+'/url',{'url':url+'#topic/han-junho-appointment'})
               time.sleep(.8)
               assert js('return document.querySelector("dialog").open && document.querySelector("#dialog-title").innerText.includes("한준호")')
