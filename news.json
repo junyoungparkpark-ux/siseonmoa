@@ -11920,7 +11920,7 @@
   }
  ],
  "monitor": {
-  "checkedAt": 1797327050949,
+  "checkedAt": 1797327184925,
   "doc": {
    "asiae.co.kr": {
     "attemptAt": 1797327006845,
@@ -11938,6 +11938,13 @@
    },
    "imbc.com": {
     "attemptAt": 1797327051009,
+    "status": "error",
+    "returned": 0,
+    "capped": false,
+    "error": "HTTP 429"
+   },
+   "joongang.co.kr": {
+    "attemptAt": 1797327185030,
     "status": "error",
     "returned": 0,
     "capped": false,
@@ -12187,7 +12194,7 @@
   "daily": [
    {
     "date": "2026-12-15",
-    "checkedAt": 1797327050949,
+    "checkedAt": 1797327184925,
     "retained": 2323,
     "outlets": 13,
     "counts": {
