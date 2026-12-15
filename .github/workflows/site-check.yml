@@ -56,12 +56,34 @@ jobs:
               time.sleep(5)
               js('document.querySelector("#main [data-act=refresh]").click()')
               wait()
+              js('document.querySelector("#facts .featuredFact").click()')
+              assert js('return document.querySelector("dialog[open] .brief") !== null')
+              js('document.querySelector("dialog").close()')
+              time.sleep(.25)
+              js('document.querySelector("nav [data-act=compare]").click()')
+              assert js('return document.querySelectorAll("#main .eventRow").length > 0')
+              js('document.querySelector("#main .eventRow").click()')
+              coords=js('return [...document.querySelectorAll("dialog .col")].map(e=>Math.round(e.getBoundingClientRect().left))')
+              print('Comparison column positions:', coords,flush=True)
+              assert len(coords)==3 and coords[0]<coords[1]<coords[2]
+              js('document.querySelector("dialog").close()')
+              time.sleep(.25)
               post(session+'/goog/cdp/execute', {'cmd':'Emulation.setDeviceMetricsOverride','params':{'width':375,'height':812,'mobile':True,'deviceScaleFactor':2}})
               js('document.querySelector("nav [data-act=home]").click()')
               time.sleep(.5)
               dims=js('return [innerWidth,document.body.scrollWidth,document.querySelector("nav").scrollWidth,document.querySelector("nav").clientWidth]')
               print('Mobile width, content, nav scroll, nav box:', dims)
               assert dims[1]<=dims[0] and dims[2]<=dims[3]+1
+              post(session+'/url',{'url':url+'#topic/han-junho-appointment'})
+              time.sleep(.8)
+              assert js('return document.querySelector("dialog").open && document.querySelector("#dialog-title").innerText.includes("한준호")')
+              print('Topic, source counts:',js('return [selected.fact.title, ...[1,2,3,4].map(v=>selected.items.filter(a=>sources[a.src].v===v).length)]'),flush=True)
+              for v in [1,2,3]:
+                  js('document.querySelectorAll(".mobiletabs button")['+str(v-1)+'].click()')
+                  state=js('return [...document.querySelectorAll("dialog .col")].filter(e=>e.offsetWidth>0).map(e=>Number(e.dataset.perspective))')
+                  assert state==[v], state
+                  assert js('return document.querySelector("dialog").scrollWidth <= document.querySelector("dialog").clientWidth+1')
+              print('Mobile perspective switching passed')
           finally:
               driver.terminate()
           PY
