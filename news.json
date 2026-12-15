@@ -1,7 +1,6 @@
 {
  "schema": 3,
  "intervals": [
-  "20261213T001500Z",
   "20261213T003000Z",
   "20261213T004500Z",
   "20261213T010000Z",
@@ -192,11 +191,27 @@
   "20261214T231500Z",
   "20261214T233000Z",
   "20261214T234500Z",
-  "20261215T000000Z"
+  "20261215T000000Z",
+  "20261215T001500Z"
  ],
  "source": "The GDELT Project https://www.gdeltproject.org/",
- "updatedAt": 1797293292182,
+ "updatedAt": 1797294315312,
  "articles": [
+  {
+   "title": "'나노급 반도체 결함 잡아낸다'…KAIST, 고출력 극자외선 기술 확보",
+   "url": "https://biz.heraldcorp.com/article/10969422",
+   "seendate": "20261215T001500Z"
+  },
+  {
+   "title": "국힘, 민주당 국민배당 추진에 \"국민저항, 포퓰리즘으로 못꺾어\"",
+   "url": "https://biz.heraldcorp.com/article/10969428",
+   "seendate": "20261215T001500Z"
+  },
+  {
+   "title": "청년 고용보험 51개월째 뒷걸음질…'65세 정년'에 취업문 더 좁아질라",
+   "url": "https://biz.heraldcorp.com/article/10969434",
+   "seendate": "20261215T001500Z"
+  },
   {
    "title": "SK하이닉스, 日에 반도체공장 짓나⋯닛케이 \"후공정 시설 추진\" 보도",
    "url": "https://www.kmib.co.kr/article/20261215500051",
@@ -7836,11 +7851,6 @@
    "title": "백악관 \"트럼프, G20때 골프 일정 없어... 여러 약식 회담\"-국제ㅣ한국일보",
    "url": "https://www.hankookilbo.com/news/article/A2026121307010002136",
    "seendate": "20261213T003000Z"
-  },
-  {
-   "title": "'영원한 사랑의 증표' 다이아몬드, AI시대 핵심 소재로 반짝인다",
-   "url": "https://www.chosun.com/economy/weeklybiz/2026/12/12/IQX2CNXMCJEXFLBAJXZNDM2UFM/",
-   "seendate": "20261213T001500Z"
   }
  ]
 }
