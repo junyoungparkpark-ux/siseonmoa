@@ -1,7 +1,6 @@
 {
  "schema": 3,
  "intervals": [
-  "20261213T000000Z",
   "20261213T001500Z",
   "20261213T003000Z",
   "20261213T004500Z",
@@ -192,11 +191,47 @@
   "20261214T230000Z",
   "20261214T231500Z",
   "20261214T233000Z",
-  "20261214T234500Z"
+  "20261214T234500Z",
+  "20261215T000000Z"
  ],
  "source": "The GDELT Project https://www.gdeltproject.org/",
- "updatedAt": 1797292303413,
+ "updatedAt": 1797293292182,
  "articles": [
+  {
+   "title": "SK하이닉스, 日에 반도체공장 짓나⋯닛케이 \"후공정 시설 추진\" 보도",
+   "url": "https://www.kmib.co.kr/article/20261215500051",
+   "seendate": "20261215T000000Z"
+  },
+  {
+   "title": "BGF리테일, CU 가맹점 AI발주 적용 '기업혁신대상' 대통령상 수상",
+   "url": "https://biz.heraldcorp.com/article/10969406",
+   "seendate": "20261215T000000Z"
+  },
+  {
+   "title": "대학가 시국선언에 민주당 당혹⋯김민석 \"탄핵 이유 명료하게 알려야\"",
+   "url": "https://www.kmib.co.kr/article/20261215500058",
+   "seendate": "20261215T000000Z"
+  },
+  {
+   "title": "김정은, 핵무기기지 방문…한-미NCG에 \"핵활동 가속력 부가\"",
+   "url": "https://www.hani.co.kr/arti/politics/defense/1292018.html",
+   "seendate": "20261215T000000Z"
+  },
+  {
+   "title": "트럼프 맘대로 안되는 G20⋯시진핑은 보호주의 반박, 유럽은 우크라 전쟁 비판",
+   "url": "https://www.kmib.co.kr/article/20261215500040",
+   "seendate": "20261215T000000Z"
+  },
+  {
+   "title": "트럼프 리조트에서 G20 개최…가족 기업 이익 챙겨",
+   "url": "https://www.hani.co.kr/arti/international/international_general/1292017.html",
+   "seendate": "20261215T000000Z"
+  },
+  {
+   "title": "김민석, 국힘 '연성 내란' 주장에 \"내란 정당 콤플렉스 아닌가\"",
+   "url": "https://www.hani.co.kr/arti/politics/politics_general/1292019.html",
+   "seendate": "20261215T000000Z"
+  },
   {
    "title": "푸틴, G20 화상연설서 서방 제재 비판… \"경제전쟁에는 승자 없어\"",
    "url": "https://biz.chosun.com/international/international_general/2026/12/15/KHW6ZWCROVGVTFU4YUZJLX7RSQ/",
@@ -7806,81 +7841,6 @@
    "title": "'영원한 사랑의 증표' 다이아몬드, AI시대 핵심 소재로 반짝인다",
    "url": "https://www.chosun.com/economy/weeklybiz/2026/12/12/IQX2CNXMCJEXFLBAJXZNDM2UFM/",
    "seendate": "20261213T001500Z"
-  },
-  {
-   "title": "광주 군공항 특별법 처리 지연…1월 무안 주민투표도 미지수",
-   "url": "https://biz.heraldcorp.com/article/10967659",
-   "seendate": "20261213T000000Z"
-  },
-  {
-   "title": "연저점 찍고 반등한 환율…日·유럽 추가 긴축 변수[주간외환전망]",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01102086645678192&mediaCodeNo=257",
-   "seendate": "20261213T000000Z"
-  },
-  {
-   "title": "美트럼프 리조트서 G20 내일 개막…시험대 오른 다자주의",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01177526645678192&mediaCodeNo=257",
-   "seendate": "20261213T000000Z"
-  },
-  {
-   "title": "해커는 못 잡고 기업만 때리나…'과징금 만능주의'의 함정 [김현아의 IT세상읽기]",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01134886645678192&mediaCodeNo=257",
-   "seendate": "20261213T000000Z"
-  },
-  {
-   "title": "SKT, AI 맞춤 추천 기술로 구매 전환율 50%↑",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01174246645678192&mediaCodeNo=257",
-   "seendate": "20261213T000000Z"
-  },
-  {
-   "title": "\"아파트도 아닌데 53억\"…장윤정이 선택한 여의도 레지던스[누구집]",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01138166645678192&mediaCodeNo=257",
-   "seendate": "20261213T000000Z"
-  },
-  {
-   "title": "탄핵심판 180일 대혼란, 민주당은 어떻게 책임지나 [이슈 현미경]",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01121766645678192&mediaCodeNo=257",
-   "seendate": "20261213T000000Z"
-  },
-  {
-   "title": "'경제범죄 수사통' 모으는 조작기소 특검…대북송금 겨누나[세상&]",
-   "url": "https://biz.heraldcorp.com/article/10967667",
-   "seendate": "20261213T000000Z"
-  },
-  {
-   "title": "\"월 7700원 더 내면 월 7만원 더 받는다\"…국민연금 내년 첫 10%[연금술사]",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01128326645678192&mediaCodeNo=257",
-   "seendate": "20261213T000000Z"
-  },
-  {
-   "title": "5억 받은 손녀, 전화·문자 다 피하더니…끝내 못 피한 이것[세금GO]",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01148006645678192&mediaCodeNo=257",
-   "seendate": "20261213T000000Z"
-  },
-  {
-   "title": "성동구, 동물약품 기업과 손잡고 유실·유기동물 건강 챙긴다",
-   "url": "https://biz.heraldcorp.com/article/10967663",
-   "seendate": "20261213T000000Z"
-  },
-  {
-   "title": "'한양의 수도성곽' 세계유산 등재가 서울 정비사업에 끼칠 영향은?",
-   "url": "https://biz.heraldcorp.com/article/10967639",
-   "seendate": "20261213T000000Z"
-  },
-  {
-   "title": "금천구, 2년 연속 교육부장관상…지역사회 함께하는 초등돌봄 성과 인정",
-   "url": "https://biz.heraldcorp.com/article/10967670",
-   "seendate": "20261213T000000Z"
-  },
-  {
-   "title": "세계가 인정한 함창 명주마을⋯\"유엔관광기구 최우수 관광마을 선정\"",
-   "url": "https://www.kmib.co.kr/article/20261213500068",
-   "seendate": "20261213T000000Z"
-  },
-  {
-   "title": "월가·가상자산업계, 비트코인 지키려 손잡았다⋯블랙록·코인베이스 등 9곳 보안 연대, 국내 거래소 대비는 어디까지",
-   "url": "https://www.kmib.co.kr/article/20261210501503",
-   "seendate": "20261213T000000Z"
   }
  ]
 }
