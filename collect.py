@@ -47,11 +47,12 @@ STAMP = "%Y%m%dT%H%M%SZ"
 cutoff = (NOW - dt.timedelta(hours=48)).strftime(STAMP)
 path = Path("news.json")
 rows = {}
+editorials = {}
 current = set()
 started = time.monotonic()
 previous = json.loads(path.read_text()) if path.exists() else {}
 completed = {s for s in previous.get("intervals", []) if cutoff <= s <= NOW.strftime(STAMP)}
-if previous.get("schema") != 3:
+if previous.get("schema") != 4:
     completed.clear()
 old_count = len(completed)
 DOMAIN_BYTES = tuple(d.encode() for d in DOMAINS)
@@ -66,6 +67,13 @@ def download(url, limit=5_000_000):
         if len(data) > limit:
             raise ValueError("Oversize response")
         return data
+
+
+# Keep editorials in a separate feed. A general opinion URL is not sufficient.
+EDITORIAL = re.compile(r"[\[【［]\s*사\s*설\s*[\]】］]")
+EDITORIAL_PATH = re.compile(r"^(?:(?:www|m)\.)?(?:hani\.co\.kr/arti/opinion/editorial/\d+\.html|chosun\.com/opinion/editorial/\d{4}/\d{2}/\d{2}/[A-Z0-9]+/?)$", re.I)
+OPINION_PATH = re.compile(r"^(?:(?:www|m)\.)?(?:mk\.co\.kr/news/editorial/\d+|hankookilbo\.com/news/(?:article|read)/amp/[a-z0-9]+|seoul\.co\.kr/news/editOpinion/editorial/[\d/]+|mt\.co\.kr/opinion/[\d/]+)/?$", re.I)
+OFF_TOPIC = re.compile(r"/(?:sports?|entertainment|culture|life|golf|travel|photo|baseball|soccer|movies|lifestyle|column)/", re.I)
 
 
 def add(title, url, stamp, live=True):
@@ -90,6 +98,17 @@ def add(title, url, stamp, live=True):
     topic_ok = TOPIC.search(title) or MORE.search(title) or SECTION.search(u.path)
     if host == "news.kbs.co.kr" and live:
         kbs_counts["invalid path" if not path_ok else "missing topic" if not topic_ok else "topic found"] += 1
+    if EDITORIAL.search(title) or EDITORIAL_PATH.match(host + u.path):
+        if not (path_ok or OPINION_PATH.match(host + u.path) or EDITORIAL_PATH.match(host + u.path)):
+            return
+        cleaned = EDITORIAL.sub("", title).replace("오피니언", "")
+        if OFF_TOPIC.search(u.path) or EXCLUDE.search(cleaned) or not (TOPIC.search(cleaned) or MORE.search(cleaned)):
+            return
+        if live:
+            current.add(url)
+        if url not in editorials or editorials[url]["seendate"] < stamp:
+            editorials[url] = dict(title=title, url=url, seendate=stamp)
+        return
     if not path_ok or not topic_ok:
         return
     if EXCLUDE.search(title.replace(" ", "")) or EXCLUDE.search(title) or "/opinion/" in url.lower():
@@ -103,7 +122,7 @@ def add(title, url, stamp, live=True):
 
 
 if path.exists():
-    for a in previous["articles"]:
+    for a in previous["articles"] + previous.get("editorials", []):
         add(a["title"], a["url"], a["seendate"], False)
 
 
@@ -188,10 +207,16 @@ if time.monotonic()-started < 235:
 
 if not current and not (rows and len(completed)>old_count):
     raise SystemExit("No current metadata received. Keeping previous news.json.")
+for url in editorials:
+    rows.pop(url, None)
+opinions = sorted(editorials.values(), key=lambda x: x["seendate"], reverse=True)[:250]
+print("Editorials retained:", len(opinions))
+if not rows:
+    raise SystemExit("No regular reports. Keeping previous news.json.")
 items = sorted(rows.values(), key=lambda x: x["seendate"], reverse=True)[:2500]
 print(len(current), "received;", len(items), "retained;", items[0]["seendate"])
 print("Archive intervals", len(completed), "of 192; domains", sorted(set(urllib.parse.urlsplit(a["url"]).hostname for a in items)))
 print("KBS topic check", kbs_counts)
 print("Candidate URLs before topic and path filters:", counts.most_common(50))
-payload = {"schema":3, "intervals":sorted(completed),"source": "The GDELT Project https://www.gdeltproject.org/", "updatedAt": int(NOW.timestamp()*1000), "articles": items}
+payload = {"schema":4, "editorials":opinions, "intervals":sorted(completed),"source": "The GDELT Project https://www.gdeltproject.org/", "updatedAt": int(NOW.timestamp()*1000), "articles": items}
 path.write_text(json.dumps(payload, ensure_ascii=False, indent=1)+"\n", encoding="utf-8")
