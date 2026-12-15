@@ -48,16 +48,21 @@ jobs:
                           break
                   result=js('return [skin, currentLabel, data.length, cache.status, cache.error, factList.length]')
                   print(result, flush=True)
-                  assert result[0]=='dark' and not result[4] and result[3] and result[5]>0
+                  expected='light' if '<html lang="ko" data-skin="light">' in html else 'dark'
+                  assert result[0]==expected and not result[4] and result[3] and result[5]>0
               wait()
+              if '<html lang="ko" data-skin="light">' in html:
+                  colors=js("const bg=()=>getComputedStyle(document.body).backgroundColor; const light=bg();changeSkin('dark');const dark=bg();changeSkin('light');return [light,dark,bg()]")
+                  print('Initial, dark and restored page colors:',colors,flush=True)
+                  assert colors==['rgb(249, 250, 250)','rgb(24, 28, 29)','rgb(249, 250, 250)']
               assert js('return !document.querySelector("#hero").hidden && document.querySelector("#hero").innerText.includes("시선모아")')
               js('document.querySelector("nav [data-act=all]").click()')
-              assert js('return document.querySelector("#hero").hidden && document.querySelectorAll("#main article").length>5')
+              assert js('return document.querySelector("#hero").hidden && [...document.querySelectorAll("#main article")].filter(a=>a.offsetHeight>0).length===5')
               time.sleep(5)
               js('document.querySelector("#main [data-act=refresh]").click()')
               wait()
               js('document.querySelector("#facts .featuredFact").click()')
-              assert js('return document.querySelector("dialog[open] .brief") !== null')
+              assert js('return document.querySelector("dialog[open] .brief,dialog[open] .chronology") !== null')
               js('document.querySelector("dialog").close()')
               time.sleep(.25)
               js('document.querySelector("nav [data-act=compare]").click()')
@@ -84,6 +89,12 @@ jobs:
                   assert state==[v], state
                   assert js('return document.querySelector("dialog").scrollWidth <= document.querySelector("dialog").clientWidth+1')
               print('Mobile perspective switching passed')
+              js('document.querySelector("dialog").close()')
+              post(session+'/url',{'url':url+'#story/court'})
+              time.sleep(1)
+              check=js('return [document.querySelectorAll("dialog .occurred li").length, document.querySelectorAll("dialog .scheduled li,dialog .previous li").length,document.querySelector("dialog").scrollWidth<=document.querySelector("dialog").clientWidth+1]')
+              print('Mobile timeline, schedule and width:',check,flush=True)
+              assert check[0]>=1 and check[2]
           finally:
               driver.terminate()
           PY
