@@ -12176,7 +12176,7 @@
   }
  ],
  "monitor": {
-  "checkedAt": 1797327495986,
+  "checkedAt": 1797327547658,
   "doc": {
    "asiae.co.kr": {
     "attemptAt": 1797327006845,
@@ -12227,11 +12227,8 @@
     "retained": 0
    },
    "donga.com": {
-    "candidates": 7,
-    "rejected": {
-     "excluded": 1,
-     "topic": 1
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 289
@@ -12244,19 +12241,15 @@
     "retained": 0
    },
    "ohmynews.com": {
-    "candidates": 7,
-    "rejected": {
-     "topic": 4
-    },
-    "duplicates": 1,
+    "candidates": 0,
+    "rejected": {},
+    "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 129
    },
    "hani.co.kr": {
-    "candidates": 36,
-    "rejected": {
-     "path": 4
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 249
@@ -12409,10 +12402,8 @@
     "retained": 173
    },
    "edaily.co.kr": {
-    "candidates": 15,
-    "rejected": {
-     "topic": 5
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 365
@@ -12446,10 +12437,8 @@
     "retained": 0
    },
    "heraldcorp.com": {
-    "candidates": 3,
-    "rejected": {
-     "topic": 1
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 417
@@ -12465,7 +12454,7 @@
   "daily": [
    {
     "date": "2026-12-15",
-    "checkedAt": 1797327495986,
+    "checkedAt": 1797327547658,
     "retained": 2372,
     "outlets": 13,
     "counts": {
@@ -12728,6 +12717,545 @@
    "title": "시진핑, G20 정상회의 참석차 미국행…트럼프와 올해 4번째 회동",
    "url": "https://www.fnnews.com/news/202612131158512160",
    "seendate": "20261213T060000Z"
+  }
+ ],
+ "pollData": {
+  "schema": 1,
+  "records": [
+   {
+    "id": "fair",
+    "agency": "여론조사공정",
+    "client": "펜앤마이크",
+    "release": "2026-12-15",
+    "from": "2026-12-13",
+    "to": "2026-12-14",
+    "sample": 1003,
+    "rate": 3.6,
+    "register": 19672,
+    "regNo": 17408,
+    "trend": [
+     [
+      "2026-10-20",
+      "10.18~19",
+      32.6,
+      66.1,
+      "https://www.pennmike.com/news/articleView.html?idxno=129855"
+     ],
+     [
+      "2026-11-03",
+      "11.01~02",
+      35.7,
+      61.3,
+      "https://www.pennmike.com/news/articleView.html?idxno=130846"
+     ],
+     [
+      "2026-11-17",
+      "11.15~16",
+      33.4,
+      64.5,
+      "https://www.pennmike.com/news/articleView.html?idxno=131983"
+     ],
+     [
+      "2026-12-01",
+      "11.29~30",
+      32,
+      64.9,
+      "https://www.pennmike.com/news/articleView.html?idxno=133177"
+     ],
+     [
+      "2026-12-15",
+      "12.13~14",
+      30.2,
+      67.1,
+      "https://www.pennmike.com/news/articleView.html?idxno=134374"
+     ]
+    ],
+    "unsure": 2.7,
+    "districts": [
+     [
+      204,
+      29.3,
+      67.7
+     ],
+     [
+      315,
+      31,
+      66.7
+     ],
+     [
+      99,
+      31.5,
+      64.7
+     ],
+     [
+      104,
+      45.3,
+      51.7
+     ],
+     [
+      99,
+      19.5,
+      77.4
+     ],
+     [
+      141,
+      30,
+      67.1
+     ],
+     [
+      41,
+      15.1,
+      84.9
+     ]
+    ],
+    "ages": [
+     [
+      127,
+      18.9,
+      78
+     ],
+     [
+      124,
+      19.5,
+      77.9
+     ],
+     [
+      171,
+      31,
+      65.7
+     ],
+     [
+      207,
+      36.8,
+      60.7
+     ],
+     [
+      207,
+      37,
+      61.5
+     ],
+     [
+      167,
+      34.1,
+      62.5
+     ]
+    ],
+    "questions": [
+     [
+      "한준호 행정안전부 장관 임명의 적절성",
+      "https://www.pennmike.com/news/articleView.html?idxno=134377",
+      [
+       [
+        "적절",
+        16.9
+       ],
+       [
+        "부적절",
+        77.7
+       ],
+       [
+        "잘 모르겠다",
+        5.4
+       ]
+      ],
+      "han"
+     ],
+     [
+      "조희대 대법원장 탄핵에 대한 의견",
+      "https://www.pennmike.com/news/articleView.html?idxno=134376",
+      [
+       [
+        "찬성",
+        34.9
+       ],
+       [
+        "반대",
+        61.5
+       ],
+       [
+        "잘 모르겠다",
+        3.7
+       ]
+      ],
+      "court"
+     ],
+     [
+      "강유정 문화체육관광부 장관 임명의 적절성",
+      "https://www.pennmike.com/news/articleView.html?idxno=134378",
+      [
+       [
+        "적절",
+        24.4
+       ],
+       [
+        "부적절",
+        67.8
+       ],
+       [
+        "잘 모르겠다",
+        7.7
+       ]
+      ]
+     ],
+     [
+      "현 정부·여당과 사법부 독립",
+      "https://www.pennmike.com/news/articleView.html?idxno=134375",
+      [
+       [
+        "독립 침해",
+        61.7
+       ],
+       [
+        "독립 보장",
+        32.6
+       ],
+       [
+        "잘 모르겠다",
+        5.8
+       ]
+      ]
+     ],
+     [
+      "한반도 전쟁 시 승리 가능성을 높일 전작권 보유국",
+      "https://www.pennmike.com/news/articleView.html?idxno=134379",
+      [
+       [
+        "미국",
+        55
+       ],
+       [
+        "한국",
+        36.4
+       ],
+       [
+        "잘 모르겠다",
+        8.5
+       ]
+      ]
+     ],
+     [
+      "이재명 대통령 재판 진행에 대한 의견",
+      "https://www.pennmike.com/news/articleView.html?idxno=134380",
+      [
+       [
+        "즉각 재개",
+        51.2
+       ],
+       [
+        "임기 후 진행",
+        25.1
+       ],
+       [
+        "공소 취소",
+        21.6
+       ]
+      ],
+      null,
+      "보도에서 확인한 세 가지 응답만 표시합니다."
+     ],
+     [
+      "정당 지지도",
+      "https://www.pennmike.com/news/articleView.html?idxno=134373",
+      [
+       [
+        "더불어민주당",
+        30.1
+       ],
+       [
+        "국민의힘",
+        49.6
+       ],
+       [
+        "조국혁신당",
+        5.2
+       ],
+       [
+        "개혁신당",
+        2.6
+       ],
+       [
+        "진보당",
+        0.5
+       ],
+       [
+        "기타 정당",
+        2
+       ],
+       [
+        "지지 정당 없음",
+        9.6
+       ],
+       [
+        "잘 모르겠다",
+        0.4
+       ]
+      ]
+     ]
+    ],
+    "reviewStatus": "existing",
+    "method": "무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD)",
+    "margin": 3.1,
+    "population": "전국 만 18세 이상"
+   },
+   {
+    "id": "every",
+    "agency": "에브리리서치",
+    "client": "에브리뉴스",
+    "release": "2026-12-15",
+    "from": "2026-12-11",
+    "to": "2026-12-12",
+    "sample": 1000,
+    "rate": 2.7,
+    "register": 19666,
+    "regNo": 17403,
+    "trend": [
+     [
+      "2026-10-13",
+      "10.09~10",
+      35.6,
+      61.8,
+      "https://www.everynews.co.kr/news/articleView.html?idxno=48712"
+     ],
+     [
+      "2026-11-17",
+      "11.13~14",
+      35,
+      61.9,
+      "https://www.everynews.co.kr/news/articleView.html?idxno=48877"
+     ],
+     [
+      "2026-12-15",
+      "12.11~12",
+      33.4,
+      63,
+      "https://www.everynews.co.kr/news/articleView.html?idxno=48996"
+     ]
+    ],
+    "unsure": 3.6,
+    "districts": [
+     [
+      205
+     ],
+     [
+      356
+     ],
+     [
+      114
+     ],
+     [
+      84,
+      47,
+      48.2
+     ],
+     [
+      79
+     ],
+     [
+      122
+     ],
+     [
+      40
+     ]
+    ],
+    "ages": [
+     [
+      130,
+      25.4,
+      71.8
+     ],
+     [
+      138
+     ],
+     [
+      168
+     ],
+     [
+      212
+     ],
+     [
+      196
+     ],
+     [
+      156
+     ]
+    ],
+    "questions": [
+     [
+      "정당 지지도",
+      "https://www.everynews.co.kr/news/articleView.html?idxno=48995",
+      [
+       [
+        "더불어민주당",
+        32.6
+       ],
+       [
+        "국민의힘",
+        34.2
+       ],
+       [
+        "조국혁신당",
+        6.9
+       ],
+       [
+        "개혁신당",
+        2.9
+       ],
+       [
+        "진보당",
+        1.6
+       ],
+       [
+        "기타 정당",
+        3.8
+       ],
+       [
+        "지지 정당 없음",
+        17.2
+       ],
+       [
+        "잘 모르겠다",
+        0.8
+       ]
+      ]
+     ]
+    ],
+    "reviewStatus": "existing",
+    "method": "무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD)",
+    "margin": 3.1,
+    "population": "전국 만 18세 이상"
+   }
+  ]
+ },
+ "pollCandidates": [
+  {
+   "title": "대법원, 윤석열·명태균 '무상 여론조사' 24일 선고… 2심은 무죄-사회ㅣ한국일보",
+   "url": "https://www.hankookilbo.com/news/article/A2026121516000004443",
+   "seendate": "20261215T090000Z"
+  },
+  {
+   "title": "李 지지율 30% 턱걸이…'민주당 텃밭' 호남 민심 봤더니",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=04234486645678848&mediaCodeNo=257",
+   "seendate": "20261215T084500Z"
+  },
+  {
+   "title": "지지율 위기 민주당, '김장 물가 방어전' 성과 홍보…\"올해는 '금치' 없다\"",
+   "url": "https://www.pressian.com/pages/articles/2026121510405473921",
+   "seendate": "20261215T071500Z"
+  },
+  {
+   "title": "20%대 문턱에 선 李 지지율…국정운영의 변곡점",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=03562086645678848&mediaCodeNo=257",
+   "seendate": "20261215T063000Z"
+  },
+  {
+   "title": "이 대통령 일간 지지율 첫 20%대…2030 급락",
+   "url": "https://ichannela.com/news/detail/000000564452.do",
+   "seendate": "20261214T121500Z"
+  },
+  {
+   "title": "이 대통령, 한밤중에 '속전속결' 한준호 임명... 지지율, 취임 후 최저-정치ㅣ한국일보",
+   "url": "https://www.hankookilbo.com/news/article/A2026121416260001310",
+   "seendate": "20261214T114500Z"
+  },
+  {
+   "title": "'조희대·한준호' 악재에 李대통령 지지율 레임덕 직전? [여론 뒤집기]",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=03870406645678520&mediaCodeNo=257",
+   "seendate": "20261214T111500Z"
+  },
+  {
+   "title": "조 탄핵·한준호 논란 여파 李 지지율 최저치로⋯ 일간으론 20%대 첫 기록",
+   "url": "https://www.kmib.co.kr/article/20261214501729",
+   "seendate": "20261214T103000Z"
+  },
+  {
+   "title": "[정치 인사이드] 李, 지지율 급락에도 한준호 임명 강행... 민심에 기름 부은 꼴",
+   "url": "https://biz.chosun.com/policy/politics/president_office/2026/12/14/4IBPJNYEV5BT3LJZNISZY7B75A/",
+   "seendate": "20261214T080000Z"
+  },
+  {
+   "title": "李대통령 지지율 33.2%, 취임후 최저…일간집계 20%대 첫 기록도[리얼미터](종합)",
+   "url": "https://www.fnnews.com/news/202612140929286164",
+   "seendate": "20261214T060000Z"
+  },
+  {
+   "title": "한준호 논란·조희대 탄핵 여파에 이 대통령 국정지지율 33.2%",
+   "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003294104&PAGE_CD=ET001&BLCK_NO=1&CMPT_CD=T0016",
+   "seendate": "20261214T033000Z"
+  },
+  {
+   "title": "與, 겉으로는 한준호 엄호…지지율 추락에 의원들은 전전긍긍",
+   "url": "https://www.fnnews.com/news/202612141041113645",
+   "seendate": "20261214T031500Z"
+  },
+  {
+   "title": "조희대 탄핵 다음날 李 지지율 일간 29.6%까지 급락[리얼미터]",
+   "url": "https://www.fnnews.com/news/202612140929150583",
+   "seendate": "20261214T031500Z"
+  },
+  {
+   "title": "[리얼미터] 탄핵 역풍? 李대통령·민주당 최저치, 국힘 최고치 경신",
+   "url": "https://www.pressian.com/pages/articles/2026121409144635607",
+   "seendate": "20261214T024500Z"
+  },
+  {
+   "title": "청와대, 이 대통령 지지율 최저치에 \"외교안보·민생경제에 집중할 것\"",
+   "url": "https://www.hani.co.kr/arti/politics/politics_general/1291884.html",
+   "seendate": "20261214T024500Z"
+  },
+  {
+   "title": "李대통령 국정 지지도 33.2%…취임 후 최저[리얼미터]",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=01702326645678520&mediaCodeNo=257",
+   "seendate": "20261214T021500Z"
+  },
+  {
+   "title": "이 대통령 지지율 33.2%로 '최저'…조희대 탄핵 가결 다음날엔 첫 20%대 [리얼미터]",
+   "url": "https://www.hani.co.kr/arti/politics/politics_general/1291849.html",
+   "seendate": "20261214T014500Z"
+  },
+  {
+   "title": "李지지율 33.2% 취임 후 최저…曺탄핵 다음날 첫 20%대 급락[리얼미터]",
+   "url": "https://www.fnnews.com/news/202612140808547480",
+   "seendate": "20261214T013000Z"
+  },
+  {
+   "title": "조희대 탄핵·한준호 논란 직격탄…李대통령 지지율 취임 후 최저 33.2% [리얼미터]",
+   "url": "https://biz.heraldcorp.com/article/10968271",
+   "seendate": "20261214T010000Z"
+  },
+  {
+   "title": "'취임 후 최저' 찍은 이 대통령 지지율... 2.1%p 내린 33.2% [리얼미터]-정치ㅣ한국일보",
+   "url": "https://www.hankookilbo.com/news/article/A2026121407510002741",
+   "seendate": "20261214T004500Z"
+  },
+  {
+   "title": "李 지지율, 33.2% 취임 후 최저⋯\"조희대 탄핵·한준호 검증 여파\"",
+   "url": "https://www.kmib.co.kr/article/20261214500055",
+   "seendate": "20261214T004500Z"
+  },
+  {
+   "title": "李 지지율 33%·민주 31%…대통령·여당 나란히 취임 후 최저[리얼미터]",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=01420246645678520&mediaCodeNo=257",
+   "seendate": "20261214T003000Z"
+  },
+  {
+   "title": "李 지지율 33.2%…취임 후 최저, 국힘은 현 정부 들어 최고 [리얼미터]",
+   "url": "https://biz.chosun.com/policy/politics/president_office/2026/12/14/CENQC74KSNCHJO3V52YQQQERKU/",
+   "seendate": "20261213T234500Z"
+  },
+  {
+   "title": "[속보] 李대통령 지지율 취임 후 최저 33.2%[리얼미터]",
+   "url": "https://biz.heraldcorp.com/article/10968114",
+   "seendate": "20261213T234500Z"
+  },
+  {
+   "title": "'보복 탄핵'에 인사 참사… 대통령 지지율 35% 최저 추락",
+   "url": "https://www.chosun.com/politics/politics_general/2026/12/14/44Z433KJDZGA5FFL75HW5DKOHE/",
+   "seendate": "20261213T214500Z"
+  },
+  {
+   "title": "'조희대 탄핵·한준호 논란' 지지율 급락 속 정면 돌파…여권 속내는? [이런 정치]",
+   "url": "https://biz.heraldcorp.com/article/10967967",
+   "seendate": "20261213T121500Z"
   }
  ]
 }
