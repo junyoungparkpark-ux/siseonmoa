@@ -23,6 +23,10 @@ jobs:
           # A previous job may have published a newer archive while this job waited.
           ref: main
           persist-credentials: false
+      - name: Test collector
+        run: |
+          python3 -m py_compile collect.py
+          python3 collect.py --self-test
       - name: Collect GDELT metadata
         run: python3 collect.py
       - name: Publish news.json only

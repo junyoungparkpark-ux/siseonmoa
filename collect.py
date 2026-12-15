@@ -1,12 +1,15 @@
 """Collect public GDELT title/link metadata only. Standard library, no user inputs."""
 import datetime as dt
-from collections import Counter
+from collections import Counter, defaultdict, deque
 import html
 import io
 import json
 import re
 import time
 import urllib.request
+import urllib.error
+import unicodedata
+import sys
 import urllib.parse
 import zipfile
 from pathlib import Path
@@ -36,6 +39,9 @@ DOMAINS += list(MORE_PATHS)
 EXTRA_ARTICLE = re.compile("|".join(MORE_PATHS.values()), re.I)
 counts = Counter()
 kbs_counts = Counter()
+candidates = Counter()
+rejected = defaultdict(Counter)
+run_errors = []
 # Keep only article paths supported by the site. Recheck in the browser.
 ARTICLE = re.compile("^(?:www\\.|m\\.)?hani\\.co\\.kr/arti/(?:politics|economy|international|society|area|education|health|science|environment)/[^/]+/\\d+\\.html|^imnews\\.imbc\\.com/(?:news|replay)/\\d{4}/[^/]+/article/\\d+_\\d+\\.html|^news\\.jtbc\\.co\\.kr/article/NB\\d+|^news\\.kbs\\.co\\.kr/news/(?:pc/|mobile/)?view/view\\.do\\?.*?ncd=\\d+|^(?:www\\.)?chosun\\.com/(?:politics|economy|international|national|education|health|science|environment|tech)/[^/]+/\\d{4}/\\d{2}/\\d{2}/[A-Z0-9]+/?|^(?:www\\.|m\\.)?joongang\\.co\\.kr/article/\\d+|^news\\.tvchosun\\.com/site/data/html_dir/\\d{4}/\\d{2}/\\d{2}/\\d+\\.html|^(?:www\\.)?ichannela\\.com/news/detail/(?:amp/)?\\d+\\.do|^(?:www\\.|m\\.)?ytn\\.co\\.kr/_ln/\\d{4}_\\d+|^(?:(?:www|mobile|m|nwww)\\.)?newsis\\.com/view/(?:\\?id=)?NISX\\d+_\\d+|^(?:www\\.|m\\.)?news1\\.kr/(?:politics|economy|finance|realestate|world|industry|local|it-science|society|education|health|science|environment)/[^/]+/\\d+|^(?:www\\.|m\\.)?khan\\.co\\.kr/(?:article/|[^?]+/article/)\\d+|^news\\.sbs\\.co\\.kr/news/endPage\\.do\\?.*?news_id=N\\d+|^(?:www\\.|m\\.)?donga\\.com/(?:[a-z]+/)?news/.*?article/.+|^(?:www\\.|m\\.)?yna\\.co\\.kr/view/[A-Z]+\\d+|^(?:www\\.|m\\.)?ohmynews\\.com/NWS_Web/(?:View/at_pg|Mobile/at_pg)\\.aspx\\?.*?CNTN_CD=A\\d+", re.I)
 EXCLUDE = re.compile("연예|드라마|프로야구|축구|월드컵|KBO|올림픽|야구|스포츠|감독상|가수 |팬미팅|개봉|음원|[가-힣]배우 |예능|로또|날씨|[부인]고\\]|인사\\]|오피니언|사설\\]|칼럼\\]", re.I)
@@ -57,6 +63,9 @@ completed = {s for s in previous.get("intervals", []) if cutoff <= s <= NOW.strf
 if previous.get("schema") != 5:
     completed.clear()
 old_count = len(completed)
+prior_monitor = previous.get('monitor', {})
+doc_status = {d: dict(v) for d, v in prior_monitor.get('doc', {}).items() if d in DOMAINS and isinstance(v, dict)}
+doc_last = 0.0
 DOMAIN_BYTES = tuple(d.encode() for d in DOMAINS)
 
 print("UTC", NOW.isoformat(), flush=True)
@@ -116,6 +125,48 @@ OPINION_PATH = re.compile(r"^(?:(?:www|m)\.)?(?:mk\.co\.kr/news/editorial/\d+|ha
 OFF_TOPIC = re.compile(r"/(?:sports?|entertainment|culture|life|golf|travel|photo|baseball|soccer|movies|lifestyle|column)/", re.I)
 
 
+DOMAIN_ORDER = sorted(DOMAINS, key=len, reverse=True)
+TRACKING = re.compile(r"^(?:utm_.*|influxDiv|kakao_from|plink|cooper|ref|fbclid|gclid)$", re.I)
+NON_REPORT = re.compile(r"^\s*[\[【［]\s*(?:칼럼|기고|시론|논단|오피니언|외부기고|독자투고|기자수첩|만평|횡설수설|여의춘추)(?:[\s/·][^\]】］]*)?[\]】］]", re.I)
+PUBLISHER_SUFFIX = re.compile(r"\s*(?:[|｜ㅣ]\s*|[-–—]\s*)(?:정치[|｜ㅣ]|경제[|｜ㅣ]|사회[|｜ㅣ]|국제[|｜ㅣ])?\s*(?:한국일보|동아일보|한겨레|경향신문|조선일보|중앙일보|서울신문|국민일보|세계일보|문화일보|매일경제|한국경제|서울경제|이데일리|파이낸셜뉴스|헤럴드경제|연합뉴스|뉴스1|뉴시스|오마이뉴스|프레시안|노컷뉴스|KBS|MBC|SBS|JTBC|YTN|MBN|TV조선|채널A|조선비즈|머니투데이|아시아경제|연합뉴스TV)\s*$", re.I)
+
+def source_domain(url):
+    host = urllib.parse.urlsplit(url).hostname or ""
+    return next((d for d in DOMAIN_ORDER if host == d or host.endswith("." + d)), "")
+
+def canonical_url(u):
+    query = urllib.parse.urlencode([(k, v) for k, v in urllib.parse.parse_qsl(u.query, keep_blank_values=True) if not TRACKING.match(k)])
+    return urllib.parse.urlunsplit(("https", u.netloc.lower(), u.path, query, ""))
+
+def title_key(title):
+    t = PUBLISHER_SUFFIX.sub("", title)
+    t = re.sub(r"^\[(?:속보|종합|단독|영상|사진|1보|2보|3보)\]\s*", "", t)
+    t = unicodedata.normalize("NFKC", t).lower()
+    return "".join(ch for ch in t if ch.isalnum())
+
+def balanced(items, limit):
+    # Fill the bounded list in source rounds; no publisher loses all its slots to a high-volume publisher.
+    buckets = defaultdict(deque)
+    for a in sorted(items, key=lambda x: x["seendate"], reverse=True):
+        buckets[source_domain(a["url"])].append(a)
+    result = []
+    while buckets and len(result) < limit:
+        for domain in sorted(buckets, key=lambda d: buckets[d][0]["seendate"], reverse=True):
+            result.append(buckets[domain].popleft())
+            if not buckets[domain]:
+                del buckets[domain]
+            if len(result) >= limit:
+                break
+    return sorted(result, key=lambda x: x["seendate"], reverse=True)
+
+def dedup(items):
+    unique = {}
+    for a in sorted(items, key=lambda x: x["seendate"], reverse=True):
+        key = (source_domain(a["url"]), title_key(a["title"]))
+        if key not in unique:
+            unique[key] = a
+    return list(unique.values())
+
 def add(title, url, stamp, live=True):
     if not all(isinstance(x, str) for x in (title, url, stamp)):
         return
@@ -131,8 +182,14 @@ def add(title, url, stamp, live=True):
             return
     except ValueError:
         return
+    domain = source_domain(url)
     if live:
         counts[host] += 1
+        candidates[domain] += 1
+    def reject(reason):
+        if live:
+            rejected[domain][reason] += 1
+    url = canonical_url(u)
     full = host+u.path + ("?"+u.query if u.query else "")
     path_ok = ARTICLE.match(full) or EXTRA_ARTICLE.match(host+u.path) or EXTRA_ARTICLE.match(full)
     topic_ok = TOPIC.search(title) or MORE.search(title) or SECTION.search(u.path) or EXTRA_TOPIC.search(title) or EXTRA_SECTION.search(u.path)
@@ -140,9 +197,11 @@ def add(title, url, stamp, live=True):
         kbs_counts["invalid path" if not path_ok else "missing topic" if not topic_ok else "topic found"] += 1
     if EDITORIAL.search(title) or EDITORIAL_PATH.match(host + u.path):
         if not (path_ok or OPINION_PATH.match(host + u.path) or EDITORIAL_PATH.match(host + u.path)):
+            reject('path')
             return
         cleaned = EDITORIAL.sub("", title).replace("오피니언", "")
         if OFF_TOPIC.search(u.path) or EXCLUDE.search(cleaned) or not (TOPIC.search(cleaned) or MORE.search(cleaned) or EXTRA_TOPIC.search(cleaned)):
+            reject('topic')
             return
         if live:
             current.add(url)
@@ -150,10 +209,13 @@ def add(title, url, stamp, live=True):
             editorials[url] = dict(title=title, url=url, seendate=stamp)
         return
     if not path_ok or not topic_ok:
+        reject('path' if not path_ok else 'topic')
         return
-    if EXCLUDE.search(title.replace(" ", "")) or EXCLUDE.search(title) or "/opinion/" in url.lower():
+    if EXCLUDE.search(title.replace(" ", "")) or EXCLUDE.search(title) or NON_REPORT.search(title) or "/opinion/" in url.lower():
+        reject("excluded")
         return
     if re.search(r"/(?:sports?|entertainment|culture|life|golf|opinion|travel|photo|baseball|soccer|movies|lifestyle)/",u.path,re.I):
+        reject("excluded")
         return
     if live:
         current.add(url)
@@ -167,19 +229,56 @@ if path.exists():
 
 
 def doc():
-    # One supplementary query, alternating between groups on successive runs.
-    offset = (int(NOW.timestamp()) // 1800 % ((len(DOMAINS)+7)//8))*8
-    subset = DOMAINS[offset:offset+8]
-    q = "(" + " OR ".join("domain:"+d for d in subset) + ") sourcelang:korean"
-    params = urllib.parse.urlencode(dict(query=q, mode="artlist", format="json", sort="datedesc", maxrecords=250, timespan="48h"))
-    data = download("https://api.gdeltproject.org/api/v2/doc/doc?" + params)
-    if not data.strip().startswith(b"{"):
-        print("No JSON from DOC")
-        return
-    articles = json.loads(data)["articles"]
-    print("DOC", offset, len(articles), flush=True)
-    for a in articles:
-        add(a.get("title"), a.get("url"), a.get("seendate"))
+    # Four distinct sources per run, oldest attempt first; zero-coverage sources break ties.
+    # A saturated result is split into two 24-hour windows, within a strict per-run call budget.
+    global doc_last
+    existing = Counter(source_domain(a["url"]) for a in rows.values())
+    domains = sorted(DOMAINS, key=lambda d: (doc_status.get(d, {}).get("attemptAt", 0), existing[d] > 0, existing[d], d))
+    calls = 0
+    def fetch_domain(domain, begin, end):
+        nonlocal calls
+        global doc_last
+        if calls >= 8 or time.monotonic() - started > 100:
+            return None
+        time.sleep(max(0, 5.5 - (time.monotonic() - doc_last)))
+        doc_last = time.monotonic()
+        calls += 1
+        params = urllib.parse.urlencode(dict(query="domainis:" + domain + " sourcelang:korean", mode="artlist", format="json", sort="datedesc", maxrecords=250, startdatetime=begin.strftime("%Y%m%d%H%M%S"), enddatetime=end.strftime("%Y%m%d%H%M%S")))
+        payload = json.loads(download("https://api.gdeltproject.org/api/v2/doc/doc?" + params))
+        articles = payload.get("articles")
+        if not isinstance(articles, list):
+            raise ValueError("Invalid DOC response")
+        for a in articles:
+            if isinstance(a, dict) and isinstance(a.get("url"), str) and source_domain(a["url"]) == domain:
+                add(a.get("title"), a["url"], a.get("seendate"))
+        return len(articles)
+
+    for domain in domains[:4]:
+        if time.monotonic() - started > 85 or calls >= 8:
+            break
+        state = {"attemptAt": int(time.time()*1000), "status": "ok", "returned": 0, "capped": False}
+        doc_status[domain] = state
+        try:
+            begin = NOW - dt.timedelta(hours=48)
+            total = fetch_domain(domain, begin, NOW)
+            if total is None:
+                state["status"] = "deferred"
+                continue
+            state["returned"] = total
+            if total >= 250:
+                middle = NOW - dt.timedelta(hours=24)
+                # Leave budget for the next distinct source whenever possible.
+                newer = fetch_domain(domain, middle, NOW)
+                older = fetch_domain(domain, begin, middle)
+                state["capped"] = newer is None or older is None or newer >= 250 or older >= 250
+            state["status"] = "empty" if total == 0 else "ok"
+        except Exception as err:
+            state["status"] = "error"
+            state["error"] = ("HTTP " + str(err.code)) if isinstance(err, urllib.error.HTTPError) else type(err).__name__
+            print("DOC", domain, state["error"], flush=True)
+            if isinstance(err, urllib.error.HTTPError) and err.code == 429:
+                break
+        print("DOC", domain, state, flush=True)
 
 
 def archive(base):
@@ -193,14 +292,14 @@ def archive(base):
     # Skip a duplicate request only after checking the live index and all relevant slots.
     expected = {(end - dt.timedelta(minutes=15*i)).strftime(STAMP) for i in range(192)}
     if rows and all(slot in completed for slot in expected if slot >= cutoff):
-        print("GKG already up to date; no outstanding intervals. Preserving collection time.")
-        raise SystemExit(0)
+        print("GKG already up to date; no outstanding intervals.")
+        return
     # 192 quarter-hour files cover 48 hours. Save progress, so only gaps need backfilling.
     failures = 0
     for i in range(192):
         when = end - dt.timedelta(minutes=15*i)
         mark = when.strftime(STAMP)
-        if mark < cutoff or time.monotonic()-started > 200:
+        if mark < cutoff or time.monotonic()-started > 245:
             break
         if mark in completed:
             continue
@@ -232,33 +331,51 @@ def archive(base):
         completed.add(mark)
 
 
+def self_test():
+    assert title_key("[속보] 금리 동결｜동아일보") == title_key("금리 동결")
+    assert source_domain("https://biz.chosun.com/news/123") == "biz.chosun.com"
+    assert canonical_url(urllib.parse.urlsplit("http://news.kbs.co.kr/news/view/view.do?ncd=123&utm_source=a#x")) == "https://news.kbs.co.kr/news/view/view.do?ncd=123"
+    sample = [{"url": "https://www.hani.co.kr/" + str(i), "title": "기사 " + str(i), "seendate": "20261215T080000Z"} for i in range(10)]
+    sample += [{"url": "https://news.kbs.co.kr/" + str(i), "title": "기사 " + str(i), "seendate": "20261214T080000Z"} for i in range(2)]
+    assert {source_domain(a["url"]) for a in balanced(sample, 4)} == {"hani.co.kr", "kbs.co.kr"}
+    assert len(dedup([sample[0], dict(sample[0], url="https://www.hani.co.kr/other", title="[속보] 기사 0")])) == 1
+    print("Collector self-tests passed.")
+
+if "--self-test" in sys.argv:
+    self_test()
+    raise SystemExit(0)
+
+# Reserve time for individual queries, then fill missing GKG intervals.
+doc()
 for base in ("https://storage.googleapis.com/data.gdeltproject.org/gdeltv2/", "https://data.gdeltproject.org/gdeltv2/"):
+    if time.monotonic() - started > 245:
+        break
     try:
         archive(base)
         break
     except Exception as err:
+        run_errors.append(type(err).__name__)
         print("Archive", base, type(err).__name__, str(err)[:160], flush=True)
-if time.monotonic()-started < 235:
-    try:
-        doc()
-    except Exception as err:
-        print("DOC", type(err).__name__, str(err)[:160], flush=True)
 
-
-if not current and not (rows and len(completed)>old_count):
-    raise SystemExit("No current metadata received. Keeping previous news.json.")
 for url in editorials:
     rows.pop(url, None)
-opinions = sorted(editorials.values(), key=lambda x: x["seendate"], reverse=True)[:250]
-print("Editorials retained:", len(opinions))
+opinion_unique = dedup(editorials.values())
+opinions = balanced(opinion_unique, 250)
 if not rows:
     raise SystemExit("No regular reports. Keeping previous news.json.")
-items = sorted(rows.values(), key=lambda x: x["seendate"], reverse=True)[:2500]
-print(len(current), "received;", len(items), "retained;", items[0]["seendate"])
-print("Archive intervals", len(completed), "of 192; domains", sorted(set(urllib.parse.urlsplit(a["url"]).hostname for a in items)))
-print("KBS topic check", kbs_counts)
-print("Candidate URLs before topic and path filters:", counts.most_common(50))
-payload = {"schema":5, "editorials":opinions, "intervals":sorted(completed),"source": "The GDELT Project https://www.gdeltproject.org/", "updatedAt": int(NOW.timestamp()*1000), "articles": items}
+unique = dedup(rows.values())
+items = balanced(unique, 2500)
+raw_counts = Counter(source_domain(a["url"]) for a in rows.values())
+unique_counts = Counter(source_domain(a["url"]) for a in unique)
+kept_counts = Counter(source_domain(a["url"]) for a in items)
+report = {d: {"candidates": candidates[d], "rejected": dict(rejected[d]), "duplicates": raw_counts[d]-unique_counts[d], "capacityExcluded": unique_counts[d]-kept_counts[d], "retained": kept_counts[d]} for d in DOMAINS}
+kst = NOW.astimezone(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
+history = {x["date"]: x for x in prior_monitor.get("daily", []) if isinstance(x, dict) and "date" in x}
+history[kst] = {"date": kst, "checkedAt": int(NOW.timestamp()*1000), "retained": len(items), "outlets": sum(v > 0 for v in kept_counts.values()), "counts": dict(kept_counts)}
+monitor = {"checkedAt": int(NOW.timestamp()*1000), "doc": doc_status, "sources": report, "daily": [history[d] for d in sorted(history)[-7:]], "archiveIntervals": len(completed), "archiveErrors": run_errors}
+# Failed attempts do not pretend to be a new successful collection.
+updated = int(NOW.timestamp()*1000) if current or len(completed) > old_count else previous.get("updatedAt", int(NOW.timestamp()*1000))
+print(len(current), "received;", len(items), "retained;", len(kept_counts), "outlets", flush=True)
+payload = {"schema":5, "editorials":opinions, "intervals":sorted(completed), "source": "The GDELT Project https://www.gdeltproject.org/", "updatedAt": updated, "articles":items, "monitor":monitor}
 payload["milestones"] = previous_milestones(previous, items, NOW)
-print("Earlier timeline candidates:", len(payload["milestones"]))
 path.write_text(json.dumps(payload, ensure_ascii=False, indent=1)+"\n", encoding="utf-8")
