@@ -2817,7 +2817,7 @@ async function snapshot(url){
   if(payload.articles.length&&!rows.length&&now-at<period*3)throw Error('format')
   const counts={}
   for(const row of rows)counts[row.src]=(counts[row.src]||0)+1
-  return {rows,at,counts,monitor:payload.monitor||null,history:fromGdelt({articles:Array.isArray(payload.milestones)?payload.milestones:[]},now,false,true),edits:fromGdelt({articles:payload.editorials},now,true)}
+  return {rows,at,counts,monitor:payload.monitor||null,pollData:payload.pollData||null,pollCandidates:fromGdelt({articles:Array.isArray(payload.pollCandidates)?payload.pollCandidates:[]},now),history:fromGdelt({articles:Array.isArray(payload.milestones)?payload.milestones:[]},now,false,true),edits:fromGdelt({articles:payload.editorials},now,true)}
  }finally{clearTimeout(timer)}
 }
 async function collect(){
@@ -2861,6 +2861,10 @@ if(cache.version!==13){
 function catalogue(){
  const ids=new Set([...data,...opinions,...saved,...read].map(a=>a.src))
  return Object.entries(sources)
+}
+function pollReviewPanel(){
+ const rows=pollReviewRows.length?pollReviewRows:pollPosts(),latest=pollList()[0]?.release||'—'
+ return '<h3>여론조사 갱신 점검</h3><p>현재 표시 중인 가장 최근 발표일: '+esc(latest)+' · 자동 수집은 관련 보도 후보를 찾는 단계입니다. 새 수치·조사방법·등록정보는 대조 후 반영합니다.</p><p>'+link(officialPollURL,'중앙선거여론조사심의위원회 등록 현황 ↗')+'</p><details><summary>검토할 관련 기사 '+rows.length+'건 (최대 15건 표시)</summary>'+rows.slice(0,15).map(a=>'<p><small>'+esc(sources[a.src].name+' · '+when(a))+'</small><br>'+link(a.url,a.title)+'</p>').join('')+'</details>'
 }
 function collectStats(heading=true){
  const counts=cache.counts,monitor=cache.monitor||{},active=Object.entries(sources).sort(([a,s],[b,t])=>(counts?.[b]||0)-(counts?.[a]||0)||s.name.localeCompare(t.name,'ko'))
@@ -3519,47 +3523,35 @@ const pen=n=>'https://www.pennmike.com/news/articleView.html?idxno='+n
 const every=n=>'https://www.everynews.co.kr/news/articleView.html?idxno='+n
 const districtNames=['서울','경기·인천','대전·세종·충청','광주·전라','대구·경북','부산·울산·경남','강원·제주']
 const ageNames=['18~29세','30대','40대','50대','60대','70세 이상']
-const polls=[
- {id:'fair',agency:'여론조사공정',client:'펜앤마이크',release:'2026-12-15',from:'2026-12-13',to:'2026-12-14',sample:1003,rate:3.6,register:19672,regNo:17408,
-  trend:[
-   ['2026-10-20','10.18~19',32.6,66.1,pen(129855)],
-   ['2026-11-03','11.01~02',35.7,61.3,pen(130846)],
-   ['2026-11-17','11.15~16',33.4,64.5,pen(131983)],
-   ['2026-12-01','11.29~30',32.0,64.9,pen(133177)],
-   ['2026-12-15','12.13~14',30.2,67.1,pen(134374)]],
-  unsure:2.7,
-  districts:[[204,29.3,67.7],[315,31.0,66.7],[99,31.5,64.7],[104,45.3,51.7],[99,19.5,77.4],[141,30.0,67.1],[41,15.1,84.9]],
-  ages:[[127,18.9,78.0],[124,19.5,77.9],[171,31,65.7],[207,36.8,60.7],[207,37,61.5],[167,34.1,62.5]],
-  questions:[
-   ['한준호 행정안전부 장관 임명의 적절성',pen(134377),[['적절',16.9],['부적절',77.7],['잘 모르겠다',5.4]],'han'],
-   ['조희대 대법원장 탄핵에 대한 의견',pen(134376),[['찬성',34.9],['반대',61.5],['잘 모르겠다',3.7]],'court'],
-   ['강유정 문화체육관광부 장관 임명의 적절성',pen(134378),[['적절',24.4],['부적절',67.8],['잘 모르겠다',7.7]]],
-   ['현 정부·여당과 사법부 독립',pen(134375),[['독립 침해',61.7],['독립 보장',32.6],['잘 모르겠다',5.8]]],
-   ['한반도 전쟁 시 승리 가능성을 높일 전작권 보유국',pen(134379),[['미국',55.0],['한국',36.4],['잘 모르겠다',8.5]]],
-   ['이재명 대통령 재판 진행에 대한 의견',pen(134380),[['즉각 재개',51.2],['임기 후 진행',25.1],['공소 취소',21.6]],null,'보도에서 확인한 세 가지 응답만 표시합니다.'],
-   ['정당 지지도',pen(134373),[['더불어민주당',30.1],['국민의힘',49.6],['조국혁신당',5.2],['개혁신당',2.6],['진보당',0.5],['기타 정당',2.0],['지지 정당 없음',9.6],['잘 모르겠다',0.4]]]
-  ]},
- {id:'every',agency:'에브리리서치',client:'에브리뉴스',release:'2026-12-15',from:'2026-12-11',to:'2026-12-12',sample:1000,rate:2.7,register:19666,regNo:17403,
-  trend:[
-   ['2026-10-13','10.09~10',35.6,61.8,every(48712)],
-   ['2026-11-17','11.13~14',35.0,61.9,every(48877)],
-   ['2026-12-15','12.11~12',33.4,63.0,every(48996)]],
-  unsure:3.6,
-  districts:[[205],[356],[114],[84,47,48.2],[79],[122],[40]],
-  ages:[[130,25.4,71.8],[138],[168],[212],[196],[156]],
-  questions:[
-   ['정당 지지도',every(48995),[['더불어민주당',32.6],['국민의힘',34.2],['조국혁신당',6.9],['개혁신당',2.9],['진보당',1.6],['기타 정당',3.8],['지지 정당 없음',17.2],['잘 모르겠다',0.8]]]
-  ]}
-]
+let polls=[{"id":"fair","agency":"여론조사공정","client":"펜앤마이크","release":"2026-12-15","from":"2026-12-13","to":"2026-12-14","sample":1003,"rate":3.6,"register":19672,"regNo":17408,"trend":[["2026-10-20","10.18~19",32.6,66.1,"https://www.pennmike.com/news/articleView.html?idxno=129855"],["2026-11-03","11.01~02",35.7,61.3,"https://www.pennmike.com/news/articleView.html?idxno=130846"],["2026-11-17","11.15~16",33.4,64.5,"https://www.pennmike.com/news/articleView.html?idxno=131983"],["2026-12-01","11.29~30",32,64.9,"https://www.pennmike.com/news/articleView.html?idxno=133177"],["2026-12-15","12.13~14",30.2,67.1,"https://www.pennmike.com/news/articleView.html?idxno=134374"]],"unsure":2.7,"districts":[[204,29.3,67.7],[315,31,66.7],[99,31.5,64.7],[104,45.3,51.7],[99,19.5,77.4],[141,30,67.1],[41,15.1,84.9]],"ages":[[127,18.9,78],[124,19.5,77.9],[171,31,65.7],[207,36.8,60.7],[207,37,61.5],[167,34.1,62.5]],"questions":[["한준호 행정안전부 장관 임명의 적절성","https://www.pennmike.com/news/articleView.html?idxno=134377",[["적절",16.9],["부적절",77.7],["잘 모르겠다",5.4]],"han"],["조희대 대법원장 탄핵에 대한 의견","https://www.pennmike.com/news/articleView.html?idxno=134376",[["찬성",34.9],["반대",61.5],["잘 모르겠다",3.7]],"court"],["강유정 문화체육관광부 장관 임명의 적절성","https://www.pennmike.com/news/articleView.html?idxno=134378",[["적절",24.4],["부적절",67.8],["잘 모르겠다",7.7]]],["현 정부·여당과 사법부 독립","https://www.pennmike.com/news/articleView.html?idxno=134375",[["독립 침해",61.7],["독립 보장",32.6],["잘 모르겠다",5.8]]],["한반도 전쟁 시 승리 가능성을 높일 전작권 보유국","https://www.pennmike.com/news/articleView.html?idxno=134379",[["미국",55],["한국",36.4],["잘 모르겠다",8.5]]],["이재명 대통령 재판 진행에 대한 의견","https://www.pennmike.com/news/articleView.html?idxno=134380",[["즉각 재개",51.2],["임기 후 진행",25.1],["공소 취소",21.6]],null,"보도에서 확인한 세 가지 응답만 표시합니다."],["정당 지지도","https://www.pennmike.com/news/articleView.html?idxno=134373",[["더불어민주당",30.1],["국민의힘",49.6],["조국혁신당",5.2],["개혁신당",2.6],["진보당",0.5],["기타 정당",2],["지지 정당 없음",9.6],["잘 모르겠다",0.4]]]],"reviewStatus":"existing","method":"무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD)","margin":3.1,"population":"전국 만 18세 이상"},{"id":"every","agency":"에브리리서치","client":"에브리뉴스","release":"2026-12-15","from":"2026-12-11","to":"2026-12-12","sample":1000,"rate":2.7,"register":19666,"regNo":17403,"trend":[["2026-10-13","10.09~10",35.6,61.8,"https://www.everynews.co.kr/news/articleView.html?idxno=48712"],["2026-11-17","11.13~14",35,61.9,"https://www.everynews.co.kr/news/articleView.html?idxno=48877"],["2026-12-15","12.11~12",33.4,63,"https://www.everynews.co.kr/news/articleView.html?idxno=48996"]],"unsure":3.6,"districts":[[205],[356],[114],[84,47,48.2],[79],[122],[40]],"ages":[[130,25.4,71.8],[138],[168],[212],[196],[156]],"questions":[["정당 지지도","https://www.everynews.co.kr/news/articleView.html?idxno=48995",[["더불어민주당",32.6],["국민의힘",34.2],["조국혁신당",6.9],["개혁신당",2.9],["진보당",1.6],["기타 정당",3.8],["지지 정당 없음",17.2],["잘 모르겠다",0.8]]]],"reviewStatus":"existing","method":"무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD)","margin":3.1,"population":"전국 만 18세 이상"}]
+
+const officialPollURL='https://www.nesdc.go.kr/portal/bbs/B0000005/list.do?menuNo=200467'
+let pollReviewRows=[],pollDataSignature=''
+function pollDataValid(raw){
+ if(!raw||raw.schema!==1||!Array.isArray(raw.records)||!raw.records.length||raw.records.length>100)return false
+ const pct=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=100
+ const dt=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))
+ const url=x=>{try{const u=new URL(x);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port}catch{return false}}
+ const txt=x=>typeof x==='string'&&x.length>0&&x.length<=400&&!/[<>]/.test(x)
+ const row=x=>Array.isArray(x)&&Number.isInteger(x[0])&&x[0]>=0&&(x.length===1||(x.length===3&&pct(x[1])&&pct(x[2])))
+ return new Set(raw.records.map(q=>q?.id)).size===raw.records.length&&raw.records.every(q=>q&&/^[a-z0-9-]+$/.test(q.id)&&['existing','reviewed'].includes(q.reviewStatus)&&txt(q.agency)&&txt(q.client)&&txt(q.method)&&txt(q.population)&&dt(q.release)&&dt(q.from)&&dt(q.to)&&q.from<=q.to&&q.to<=q.release&&Number.isInteger(q.sample)&&q.sample>0&&pct(q.rate)&&pct(q.margin)&&Number.isInteger(q.register)&&q.register>0&&Number.isInteger(q.regNo)&&q.regNo>0&&pct(q.unsure)&&Array.isArray(q.trend)&&q.trend.length>0&&q.trend.every(x=>Array.isArray(x)&&dt(x[0])&&txt(x[1])&&pct(x[2])&&pct(x[3])&&x[2]+x[3]<=100.2&&url(x[4]))&&q.trend.at(-1)[0]===q.release&&Math.abs(q.trend.at(-1)[2]+q.trend.at(-1)[3]+q.unsure-100)<.3&&Array.isArray(q.districts)&&q.districts.length===7&&Array.isArray(q.ages)&&q.ages.length===6&&[...q.districts,...q.ages].every(row)&&Array.isArray(q.questions)&&q.questions.every(x=>Array.isArray(x)&&txt(x[0])&&url(x[1])&&Array.isArray(x[2])&&x[2].every(z=>Array.isArray(z)&&txt(z[0])&&pct(z[1])))&&(q.reviewStatus!=='reviewed'||(dt(q.reviewedOn)&&q.reviewedOn>=q.release)))
+}
+function acceptPollData(raw){
+ if(!pollDataValid(raw))return false
+ const sig=JSON.stringify(raw.records);if(sig===pollDataSignature)return false
+ polls=raw.records;pollDataSignature=sig;pollSignal='';return true
+}
+
 
 let pollChoice='',pollTab='region',pollDay='',pollSignal=''
+if(cache.pollData)acceptPollData(cache.pollData)
 const pct=v=>Number.isFinite(v)?v.toFixed(1)+'%':'—'
 const md=d=>d.slice(5).replace('-','.')
 const periodText=p=>md(p.from)+'~'+(p.to.slice(0,7)===p.from.slice(0,7)?p.to.slice(-2):md(p.to))
 const pollList=()=>polls.filter(p=>p.release<=day(Date.now())).sort((a,b)=>b.release.localeCompare(a.release)||b.to.localeCompare(a.to))
 const activePoll=()=>pollList().find(p=>p.id===pollChoice)||pollList()[0]
 const pollRegistration=p=>'https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?nttId='+p.register+'&menuNo=200467'
-const byPoll=p=>p.agency+' · '+p.client+' 의뢰 · '+periodText(p)+' 조사 · 무선 ARS'
+const byPoll=p=>p.agency+' · '+p.client+' 의뢰 · '+periodText(p)+' 조사 · '+(p.method.includes('ARS')?'무선 ARS':p.method)
 const pollRef=p=>'<span class="pRef">자세한 내용은 '+link(pollRegistration(p),'중앙선거여론조사심의위원회 참조 ↗')+'</span>'
 function pollTrend(p,wide=false){
  const series=p.trend.slice(-6)
@@ -3596,19 +3588,19 @@ function pollBanner(force=false){
  root.hidden=!p||!(page==='home'||(page==='all'&&(cat===-1||cat===0)&&!date&&!query&&!outlet&&$('#searchbar').hidden))
  if(root.hidden)return
  const reports=pollPosts(),posts=reports.length
- const flag=today+page+p.id+posts+cat
+ const flag=today+page+p.id+p.release+posts+cat+pollDataSignature
  if(!force&&pollSignal===flag&&root.innerHTML)return
  pollSignal=flag
  const current=p.release===today,compact=page!=='home'
- const status=current?'오늘 발표':p.release.replaceAll('-','.')+' 발표'
+ const status=current?'오늘 발표':p.release.replaceAll('-','.')+' 발표 · 이전 조사'
  const stamp='<span class="surveyStamp">'+(current?'<i></i>':'')+status+'<span>'+(current?p.release.replaceAll('-','.'):'')+'</span></span>'
  const meta='<span class="pollSource">'+esc(byPoll(p))+pollRef(p)+'</span>'
  const action='<span class="pExplore">지역별 결과와 현안 보기 '+icon('next',16)+'</span>'
  const main='<span class="pollLeft"><span class="pollTitle">대통령 국정 지지율</span>'+pollNumber(p)+'</span>'
  const plot='<span class="plotBox"><span class="plotCaption">긍정 평가 추이 <span>조사 기간 · %</span></span>'+pollTrend(p)+'</span>'
- const related=posts&&!current?btn('todayPoll','<b>오늘 수집한 여론조사 보도 '+posts+'건</b><span>'+esc(reports[0].title)+'</span>'+icon('next',16),'pNews pLatest'):''
+ const related=posts?btn('todayPoll','<b>오늘 수집한 여론조사 관련 보도 '+posts+'건</b><span>새 조사 여부와 수치는 원문에서 확인하세요.</span>'+icon('next',16),'pNews pLatest'):''
  root.className=compact?'pollWrap tight':'pollWrap'
- root.innerHTML=related+'<div class="pollHead">'+stamp+pollSelect(p)+'</div>'+btn('openPoll',main+plot,'pollBody')+'<div class="pollFoot">'+meta+btn('openPoll',action,'pollOpen')+'</div>'
+ root.innerHTML='<div class="pollHead">'+stamp+pollSelect(p)+'</div>'+btn('openPoll',main+plot,'pollBody')+'<div class="pollFoot">'+meta+btn('openPoll',action,'pollOpen')+'</div>'+related+'<p class="pNote">수록된 조사 기준입니다. 최신 등록 결과: '+link(officialPollURL,'중앙여심위 ↗')+'</p>'
 }
 function pollTable(p,age=false){
  const arr=age?p.ages:p.districts
@@ -3628,7 +3620,7 @@ function pollHistory(p){
  return '<div class="historyPlot">'+pollTrend(p,true)+'</div><div class="pollCols label"><span>발표일</span><span>조사 기간</span><span>긍정</span><span>부정</span><span>출처</span></div>'+[...p.trend].reverse().map(([d,dates,pos,neg,url])=>'<div class="pollCols historyRow"><strong>'+md(d)+'</strong><span>'+dates+'</span><b>'+pct(pos)+'</b><b>'+pct(neg)+'</b>'+link(url,'원문 ↗')+'</div>').join('')+'<p class="pNote">'+p.client+' 의뢰 · '+p.agency+'의 2026년 조사입니다. 기관 간 수치는 합산하지 않습니다. 증감은 표에 실린 이전 조사와 비교한 값입니다.</p>'
 }
 function pollSources(p){
- return '<details class="pollMethods"><summary>조사 개요와 출처 '+icon('next',15)+'</summary><p>'+esc(p.client)+' 의뢰 · '+esc(p.agency)+' 조사<br>'+p.release.replaceAll('-','.')+' 발표 · '+periodText(p)+' 조사<br>전국 만 18세 이상 '+p.sample.toLocaleString('ko-KR')+'명 · 무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD)<br>응답률 '+pct(p.rate)+' · 전국 표본오차 95% 신뢰수준 ±3.1%p</p><div class="pollLinks">'+link(p.trend.at(-1)[4],'결과 보도 ↗')+link(pollRegistration(p),'중앙선거여론조사심의위원회 제'+p.regNo+'호 ↗')+'</div><p>자세한 사항은 중앙선거여론조사심의위원회 홈페이지를 참조하세요. 발표 자료를 확인한 조사만 수록합니다.</p></details>'
+ return '<details class="pollMethods"><summary>조사 개요와 출처 '+icon('next',15)+'</summary><p>'+esc(p.client)+' 의뢰 · '+esc(p.agency)+' 조사<br>'+p.release.replaceAll('-','.')+' 발표 · '+periodText(p)+' 조사<br>'+esc(p.population)+' '+p.sample.toLocaleString('ko-KR')+'명 · '+esc(p.method)+'<br>응답률 '+pct(p.rate)+' · 전국 표본오차 95% 신뢰수준 ±'+Number(p.margin).toFixed(1)+'%p</p><div class="pollLinks">'+link(p.trend.at(-1)[4],'결과 보도 ↗')+link(pollRegistration(p),'중앙선거여론조사심의위원회 제'+p.regNo+'호 ↗')+'</div><p>자세한 사항은 중앙선거여론조사심의위원회 홈페이지를 참조하세요. 등록 자료는 중앙여심위의 사전 검증을 뜻하지 않습니다. 새 수치는 운영자가 공표 자료 및 등록 정보를 대조한 뒤 수록합니다.</p></details>'
 }
 function showPoll(tab='region',focus=''){
  const p=activePoll()
@@ -3645,7 +3637,7 @@ function showPoll(tab='region',focus=''){
 function showPollNews(){
  const entries=pollPosts()
  const html=entries.map(a=>'<div class="pollPost"><small>'+esc(sources[a.src].name+' · '+when(a))+'</small>'+link(a.url,a.title+' ↗')+'</div>').join('')
- modal('오늘의 여론조사 보도',btn('openPoll','‹ 여론조사 결과','pText')+'<p class="pNote">오늘 수집한 기사에 이전 조사 결과가 포함될 수 있어요.</p>'+html)
+ modal('오늘의 여론조사 보도',btn('openPoll','‹ 여론조사 결과','pText')+'<p>'+link(officialPollURL,'공식 여론조사 등록 현황 ↗')+'</p>'+'<p class="pNote">오늘 수집한 기사에 이전 조사 결과가 포함될 수 있어요. 제목만으로는 새로운 조사나 수치를 확정할 수 없습니다. 공식 등록 자료와 원문을 확인하세요.</p>'+html)
 }
 
 function openTopicLink(){
@@ -3789,7 +3781,7 @@ function doc(){
  if(page==='guide')return sectionPage('<p>제목 하나를 골라 읽다가 궁금한 부분부터 펼쳐 보세요.</p>'+definitions(guide)+btn('dict','용어 사전 보기','compare'))
  if(page==='about')return sectionPage('<h3>사설은 어떻게 보나요?</h3><p>전체와 분야별 화면에서 사설을 선택하세요. 같은 주제에 연결된 사설이 있으면 보도와 사설을 전환해 읽을 수 있습니다. 사설은 사실 확인과 보도 순위에서 제외합니다. 제목에 사설 표시가 있거나 사설 전용 주소인 글을 수집하며, 최종 표시 전에 중복을 거릅니다. 한준호 장관 임명 사설 5건과 정년 연장 사설 3건은 별도로 확인한 원문입니다. 정책 주제는 다른 날짜의 사설을 함께 보여주기도 합니다. 포착은 검색 데이터에 잡힌 시각입니다.</p><h3>한 사건을 여러 시선으로</h3><p>전체와 모든 분야에서 주제 하나를 누르면 매체별 제목을 비교할 수 있어요. 두 곳 이상의 보도를 직접 대조한 경우에만 ‘확인된 사실’과 근거를 표시해요. </p><h3>새 주제도 자동으로 묶이나요?</h3><p>같은 분야에서 30시간 이내의 제목을 비교해 세부 이슈를 찾습니다. 이어서 인물과 직책, 정책 이름, 여러 매체에서 반복된 단어 조합 등을 보고 72시간 안의 관련 보도를 큰 주제로 묶어요. 자주 나오는 쟁점에는 별도 연결 규칙도 사용합니다. 사건 연표에는 출처에서 날짜를 대조한 기록과 두 매체 이상의 제목에서 날짜·대상·절차가 일치하는 기록을 담습니다. 제목 대조는 독립적인 사실 검증이 아니며 오류가 있을 수 있어요. 원인을 추측하지 않으며 일정은 실제 진행 여부와 구분합니다. 사건 날짜를 특정하기 어려우면 보도일로 따로 표시합니다. 기록이 부족한 주제는 기사만 보여줍니다.</p><p>최근 보도와 연결할 목적으로 일부 제목과 원문 링크를 최대 30일간 별도로 보관합니다. 분량 제한과 수집 누락으로 연표가 비어 있을 수 있어요. 보도 흐름은 대표 기사와 직접 대조한 내용을 최대 다섯 개까지 발행 또는 포착 시각순으로 보여줍니다. 실제 사건이 발생한 순서와 다를 수 있어요. 같은 주제를 두 곳 이상이 다루면 비교할 수 있어요. 관점은 미리 정한 언론사 분류를 따릅니다. 새 주제의 사실 요약은 자동으로 만들지 않아요. 자동 연결에는 서로 다른 사건이 섞이거나 같은 사건이 나뉠 수 있어요. 여러 매체가 같은 주장을 실어도 그 주장이 사실이라고 판정하지 않습니다.</p><h3>어떤 뉴스를 보여주나요?</h3><p>정치·경제·사회·외교·국제·국방·안보·교육·의료·보건·과학·환경을 다룹니다. 사건의 핵심 주제에 따라 대표 분야를 표시하며, 여러 분야가 실질적으로 관련된 경우에만 추가합니다. 모든 사건과 기사는 핵심 주제에 따라 최대 두 분야로 분류합니다. 자동 분류는 실제 기사 내용과 다를 수 있고, 분야별 기사 수를 합하면 중복이 생길 수 있습니다. 기본 목록에는 최신 보도 기준으로 72시간 안에 기사가 있는 주제 중 다섯 개를 먼저 펼쳐 놓습니다. 같은 주소 또는 같은 매체의 정규화된 동일 제목은 한 번만 세고, 보도 매체 수(45%), 최신성(25%), 진보·중도·보수 관점 다양성(20%), 기사 수(10%)로 주요 뉴스순을 계산해요. 이 점수는 사회적 중요도나 정확성의 객관적 평가가 아닙니다. 최신순으로 바꾸거나 검색과 날짜 필터로 지난 주제를 찾을 수 있어요. 특정 매체를 고르면 그 매체가 다룬 주제를 찾고, 기사 수는 비교 가능한 전체 매체 기준으로 표시해요. ‘관점 비교’ 메뉴에서는 두 곳 이상이 보도한 주제만 모아볼 수 있어요. 필터를 선택해도 비교 화면에서는 다른 관점까지 살펴볼 수 있습니다. 날짜와 시간은 한국 기준입니다. </p><p>'+link('https://www.gdeltproject.org/','The GDELT Project')+'의 검색 데이터와 2026년 12월 14~15일에 별도로 확인한 언론사 원문 링크를 사용합니다. 기사 본문과 사진은 해당 언론사에서 볼 수 있습니다.</p><h3>개인정보</h3><p>검색어·언론사 설정·저장·열람 기록은 이 브라우저 안에서만 처리합니다. GitHub에서 모든 독자에게 같은 뉴스 목록을 제공합니다. 목록을 불러올 때 GitHub에, 원문을 열면 해당 언론사에 IP 등 접속 정보가 전달될 수 있습니다. 브라우저가 저장 기능을 차단하면 창을 닫을 때 기록이 사라집니다.</p>'+btn('sources','분류와 이용 조건','accent'))
  if(page==='sources')return sectionPage(sourceList()+'<p>'+link('https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003328681','조성권·정진원(2026), 공정성 이슈 보도 연구')+'<br>'+link('https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART001057406','남북문제 사설 비교 연구')+'</p><p>확인된 사실은 서로 다른 매체 두 곳 이상의 보도를 대조해 직접 정리합니다. 같은 기관의 발표를 옮긴 보도는 발표 내용만 확인합니다. 조사 결과와 발언은 그 주체를 밝히고 예정된 일을 완료된 일과 구분합니다. 제목과 날짜를 기준으로 자동으로 묶은 기사에는 확인 표시를 붙이지 않습니다.</p><p>초기 기사 '+initial.length+'건은 2026년 12월 14~15일 공식 기사와 언론사 목록에서 확인한 제목 및 링크입니다. 시각이 확인되지 않은 기사는 날짜만 표시하며 해당 날짜의 마지막에 배치합니다. 개인 구독용 RSS는 이 버전에서 요청하지 않습니다.</p><h3>검색 데이터와 이용 범위</h3><p>'+link('https://www.gdeltproject.org/','The GDELT Project')+'는 출처와 링크를 표시하면 자체 데이터의 재배포를 허용합니다. '+link('https://www.gdeltproject.org/about.html','이용 조건')+' · '+link('https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/','검색 API 설명')+'</p><p>언론사의 기사 권리는 각 언론사에 있습니다. 비영리 시험용으로 제목·매체·날짜와 원문 링크 위주로 제공합니다. 정식 공개·상업화 전 언론사별 계약, 이용 조건과 인터넷뉴스서비스 등록 대상 여부를 확인하세요.</p><p>'+link('https://www.kcopa.or.kr/download.do?uuid=b351b81c-5b26-4a00-93ee-a213863e47de.pdf#page=134','한국저작권보호원 안내')+' · '+link('https://www.law.go.kr/법령/신문등의진흥에관한법률','신문법')+'</p>')
- if(page==='settings')return sectionPage('<h3>화면 색상</h3><select id="skin" aria-label="화면 색상">'+Object.entries(skins).map(([key,label])=>'<option value="'+key+'" '+(skin===key?'selected':'')+'>'+label+'</option>').join('')+'</select>'+categoryPreferences()+provisionalSetting()+'<h3>관심 언론사</h3><p>뉴스 목록과 관점 비교에서 볼 매체를 선택하세요. 숫자는 현재 보관한 기사 수입니다. 잠정 표시는 분석 자료의 범위가 제한된 경우예요.</p>'+[1,2,3,4].map(v=>'<section class="outletset"><h4>'+badge(v)+'</h4><div>'+Object.entries(sources).filter(([,s])=>s.v===v).map(([id,s])=>'<label><input type="checkbox" data-src="'+id+'" '+(off.includes(id)?'':'checked')+'> '+s.name+sourceMark(s)+'<small>'+ (data.some(x=>x.src===id)?data.filter(x=>x.src===id).length+'건':'수신 대기')+'</small></label>').join('')+'</div></section>').join('')+btn('allSources','모두 선택','accent')+'<h3>수집 상태</h3><p>'+link('https://www.gdeltproject.org/','The GDELT Project')+'의 공개 데이터 파일과 검색 API에서 최근 48시간 내 포착한 한국어 기사 제목과 링크를 최대 2,500건 보관합니다. 수집 대상 '+Object.keys(sources).length+'개 매체 중 GDELT가 포착한 기사만 자동 수집합니다. 등록한 모든 매체의 상태를 확인할 수 있으며, 매번 수집이 적거나 오래 확인하지 않은 매체를 개별 검색합니다. 기사 주소의 분야와 제목을 대조하므로 언론사에 실린 기사 중 일부가 빠지거나 다른 분야로 표시될 수 있습니다. <b>포착</b>은 GDELT에서 해당 기사를 포착한 시각입니다. 실제 발행 시각은 원문을 확인하세요.</p><p>GitHub에서 매시 12분·27분·42분·57분, 15분 간격으로 수집을 예약합니다. 개별 검색은 호출 제한을 고려해 순환하며, 검색 상한에 도달하면 시간대를 나눠 확인합니다. HTTP 429가 발생하면 개별 검색을 최소 30분 중단하고, 반복 오류 시 재시도 간격을 늘립니다. GKG 파일 수집은 계속합니다. 실행 및 GDELT 포착이 지연될 수 있습니다. 화면이 활성화되어 있으면 1분마다 새 목록을 확인하며, 실제 연결 오류 시에는 5분 간격으로 다시 확인합니다. 새로고침은 서버에 저장된 최근 목록을 불러와 주제를 다시 묶어요. 언론사에 바로 수집을 요청하지는 않습니다. 최근 5초 안에 확인했다면 다시 요청하지 않아요. 새 보도는 전체 → 최신순에서 찾아보세요.</p><p>최근 자동·수동 요청　'+formatTime(cache.at)+'<br>서버 목록 수집 시각　'+formatTime(cache.success)+'<br>파일 가져오기　'+formatTime(cache.imported)+'<br>기본 목록 '+initial.length+'건 · 현재 보관 '+data.length+'건 · 별도 사설 '+opinions.length+'건</p>'+collectStats()+btn('refresh',busy?'확인 중':'새 기사 확인','accent')+'<details><summary>직접 연결이 막힌 경우</summary><p>'+link(gdeltURL,'공식 검색 결과 열기')+'에서 JSON 응답을 파일로 저장하고 아래에서 선택하세요. 파일은 이 브라우저 안에서만 처리합니다.</p><input type="file" id="import" accept=".json,application/json" aria-label="GDELT 결과 불러오기"></details><h3>이 브라우저의 기록</h3>'+btn('recent','최근 읽은 뉴스','accent')+'　'+btn('clear','읽은 기록 지우기','accent'))
+ if(page==='settings')return sectionPage('<h3>화면 색상</h3><select id="skin" aria-label="화면 색상">'+Object.entries(skins).map(([key,label])=>'<option value="'+key+'" '+(skin===key?'selected':'')+'>'+label+'</option>').join('')+'</select>'+categoryPreferences()+provisionalSetting()+'<h3>관심 언론사</h3><p>뉴스 목록과 관점 비교에서 볼 매체를 선택하세요. 숫자는 현재 보관한 기사 수입니다. 잠정 표시는 분석 자료의 범위가 제한된 경우예요.</p>'+[1,2,3,4].map(v=>'<section class="outletset"><h4>'+badge(v)+'</h4><div>'+Object.entries(sources).filter(([,s])=>s.v===v).map(([id,s])=>'<label><input type="checkbox" data-src="'+id+'" '+(off.includes(id)?'':'checked')+'> '+s.name+sourceMark(s)+'<small>'+ (data.some(x=>x.src===id)?data.filter(x=>x.src===id).length+'건':'수신 대기')+'</small></label>').join('')+'</div></section>').join('')+btn('allSources','모두 선택','accent')+'<h3>수집 상태</h3><p>'+link('https://www.gdeltproject.org/','The GDELT Project')+'의 공개 데이터 파일과 검색 API에서 최근 48시간 내 포착한 한국어 기사 제목과 링크를 최대 2,500건 보관합니다. 수집 대상 '+Object.keys(sources).length+'개 매체 중 GDELT가 포착한 기사만 자동 수집합니다. 등록한 모든 매체의 상태를 확인할 수 있으며, 매번 수집이 적거나 오래 확인하지 않은 매체를 개별 검색합니다. 기사 주소의 분야와 제목을 대조하므로 언론사에 실린 기사 중 일부가 빠지거나 다른 분야로 표시될 수 있습니다. <b>포착</b>은 GDELT에서 해당 기사를 포착한 시각입니다. 실제 발행 시각은 원문을 확인하세요.</p><p>GitHub에서 매시 12분·27분·42분·57분, 15분 간격으로 수집을 예약합니다. 개별 검색은 호출 제한을 고려해 순환하며, 검색 상한에 도달하면 시간대를 나눠 확인합니다. HTTP 429가 발생하면 개별 검색을 최소 30분 중단하고, 반복 오류 시 재시도 간격을 늘립니다. GKG 파일 수집은 계속합니다. 실행 및 GDELT 포착이 지연될 수 있습니다. 화면이 활성화되어 있으면 1분마다 새 목록을 확인하며, 실제 연결 오류 시에는 5분 간격으로 다시 확인합니다. 새로고침은 서버에 저장된 최근 목록을 불러와 주제를 다시 묶어요. 언론사에 바로 수집을 요청하지는 않습니다. 최근 5초 안에 확인했다면 다시 요청하지 않아요. 새 보도는 전체 → 최신순에서 찾아보세요.</p><p>최근 자동·수동 요청　'+formatTime(cache.at)+'<br>서버 목록 수집 시각　'+formatTime(cache.success)+'<br>파일 가져오기　'+formatTime(cache.imported)+'<br>기본 목록 '+initial.length+'건 · 현재 보관 '+data.length+'건 · 별도 사설 '+opinions.length+'건</p>'+collectStats()+pollReviewPanel()+btn('refresh',busy?'확인 중':'새 기사 확인','accent')+'<details><summary>직접 연결이 막힌 경우</summary><p>'+link(gdeltURL,'공식 검색 결과 열기')+'에서 JSON 응답을 파일로 저장하고 아래에서 선택하세요. 파일은 이 브라우저 안에서만 처리합니다.</p><input type="file" id="import" accept=".json,application/json" aria-label="GDELT 결과 불러오기"></details><h3>이 브라우저의 기록</h3>'+btn('recent','최근 읽은 뉴스','accent')+'　'+btn('clear','읽은 기록 지우기','accent'))
 
 
 
@@ -3981,14 +3973,15 @@ async function loadNews(manual=false,recheck=false){
  if(busy){if(manual)note('이미 확인하고 있습니다.');return}
  const wait=(cache.at||0)+(manual||recheck?manualPeriod:cache.error&&cache.issue!=='수집 지연'?5*60000:refreshPeriod)-Date.now()
  if(wait>0){if(manual)note('방금 확인했어요. '+Math.ceil(wait/1000)+'초 뒤에 다시 확인할 수 있어요.');return}
- const previousState=[cache.success,cache.monitor?.checkedAt,cache.error,cache.issue,cache.status].join('|')
+ const previousState=[cache.success,cache.monitor?.checkedAt,cache.error,cache.issue,cache.status,pollDataSignature].join('|')
  busy=true;syncMessage='';syncWarn=false;cache.at=Date.now()
  if(!dialog.open&&(manual||page==='settings'||!cache.counts))render()
  try{
-  const {rows,at,counts,edits,history,monitor}=await collect()
+  const {rows,at,counts,edits,history,monitor,pollData,pollCandidates}=await collect()
   if(at<(cache.success||0)||Date.now()-at>72*3600000)throw Error('stale')
+  const pollChanged=acceptPollData(pollData);pollReviewRows=pollCandidates||[];if(pollChanged)cache.pollData=pollData
   const before=manual||recheck?new Set(data.map(a=>a.url)):null
-  const changedSnapshot=at!==cache.success||monitor?.checkedAt!==cache.monitor?.checkedAt||!cache.counts||manual||recheck
+  const changedSnapshot=at!==cache.success||monitor?.checkedAt!==cache.monitor?.checkedAt||!cache.counts||manual||recheck||pollChanged
   const added=changedSnapshot&&rows.length?addRows(rows,at):0
   if(changedSnapshot){historyRows=history;cache.edits=edits;opinions=combineOpinions(edits)}
   cache.success=at;cache.counts=counts;cache.monitor=monitor;cache.error='';cache.issue=''
@@ -4009,7 +4002,7 @@ async function loadNews(manual=false,recheck=false){
   syncWarn=true;cache.error=syncMessage=reason+' 기존 기사를 유지하고 '+(cache.issue==='수집 지연'?'1분':'5분')+' 뒤 다시 확인합니다.'
  }finally{
   busy=false;set('news',cache)
-  const changed=previousState!==[cache.success,cache.monitor?.checkedAt,cache.error,cache.issue,cache.status].join('|')
+  const changed=previousState!==[cache.success,cache.monitor?.checkedAt,cache.error,cache.issue,cache.status,pollDataSignature].join('|')
   if(!dialog.open){if(changed||manual||recheck||page==='settings')render()}
   else if(changed||manual||recheck)dialog.addEventListener('close',()=>render(),{once:true})
   if(manual)note(syncMessage)

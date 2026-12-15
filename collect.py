@@ -360,6 +360,37 @@ def archive(base):
         completed.add(mark)
 
 
+POLL_SIGNAL = re.compile(r"여론조사|리얼미터|한국갤럽|에브리리서치|여론조사공정|전국지표조사|지지율|지지도|국정\s*수행평가")
+def poll_data():
+    raw = json.loads(Path("polls.json").read_text(encoding="utf-8"))
+    assert raw["schema"] == 1 and isinstance(raw["records"], list) and 0 < len(raw["records"]) <= 100
+    ids = set()
+    def pct(x):
+        return type(x) in (int, float) and 0 <= x <= 100
+    def day(x):
+        return dt.date.fromisoformat(x)
+    def https(x):
+        u = urllib.parse.urlsplit(x)
+        return u.scheme == "https" and bool(u.hostname) and not u.username and not u.password and not u.port
+    for q in raw["records"]:
+        assert re.fullmatch(r"[a-z0-9-]+", q["id"]) and q["id"] not in ids
+        ids.add(q["id"])
+        assert q["reviewStatus"] in ("existing", "reviewed")
+        if q["reviewStatus"] == "reviewed":
+            assert day(q["reviewedOn"]) >= day(q["release"])
+        assert day(q["from"]) <= day(q["to"]) <= day(q["release"])
+        assert type(q["sample"]) is int and q["sample"] > 0
+        assert all(pct(q[x]) for x in ("rate", "margin", "unsure"))
+        assert all(isinstance(q[x], str) and q[x] and not re.search("[<>]",q[x]) for x in ("agency", "client", "method", "population"))
+        assert all(type(q[x]) is int and q[x] > 0 for x in ("register", "regNo"))
+        assert q["trend"] and q["trend"][-1][0] == q["release"]
+        assert all(day(x[0]) <= day(q["release"]) and pct(x[2]) and pct(x[3]) and x[2]+x[3]<=100.2 and https(x[4]) for x in q["trend"])
+        assert abs(q["trend"][-1][2] + q["trend"][-1][3] + q["unsure"] - 100) < .3
+        assert len(q["districts"]) == 7 and len(q["ages"]) == 6
+        assert all(len(x) in (1,3) and type(x[0]) is int and x[0]>=0 and all(pct(v) for v in x[1:]) for x in q["districts"]+q["ages"])
+        assert all(https(x[1]) and all(pct(v[1]) for v in x[2]) for x in q["questions"])
+    return raw
+
 def self_test():
     assert title_key("[속보] 금리 동결｜동아일보") == title_key("금리 동결")
     assert source_domain("https://biz.chosun.com/news/123") == "biz.chosun.com"
@@ -371,6 +402,7 @@ def self_test():
     assert backoff_after_429(1, now_ms=0) == 1800000
     assert backoff_after_429(2, now_ms=0) == 3600000
     assert backoff_after_429(1, "7200", 0) == 7200000
+    assert poll_data()["records"]
     print("Collector self-tests passed.")
 
 if "--self-test" in sys.argv:
@@ -410,4 +442,11 @@ updated = int(NOW.timestamp()*1000) if current or len(completed) > old_count els
 print(len(current), "received;", len(items), "retained;", len(kept_counts), "outlets", flush=True)
 payload = {"schema":5, "editorials":opinions, "intervals":sorted(completed), "source": "The GDELT Project https://www.gdeltproject.org/", "updatedAt": updated, "articles":items, "monitor":monitor}
 payload["milestones"] = previous_milestones(previous, items, NOW)
+try:
+    payload["pollData"] = poll_data()
+except (OSError, ValueError, KeyError, TypeError, AssertionError, IndexError) as err:
+    print("Poll validation failed; keeping prior data:", type(err).__name__, flush=True)
+    if previous.get("pollData"):
+        payload["pollData"] = previous["pollData"]
+payload["pollCandidates"] = [a for a in items if POLL_SIGNAL.search(a["title"])][:80]
 path.write_text(json.dumps(payload, ensure_ascii=False, indent=1)+"\n", encoding="utf-8")

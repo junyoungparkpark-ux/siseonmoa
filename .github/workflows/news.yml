@@ -5,7 +5,7 @@ on:
     - cron: '12,27,42,57 * * * *'
   push:
     branches: [main]
-    paths: ['collect.py', '.github/workflows/news.yml', 'index.html']
+    paths: ['collect.py', '.github/workflows/news.yml', 'index.html', 'polls.json']
 permissions:
   contents: write
 concurrency:
