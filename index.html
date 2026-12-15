@@ -758,6 +758,16 @@ dialog>.between:first-child .ib{background:var(--soft);height:33px;width:33px;bo
 
 .newsRank{display:inline-flex;align-items:center;justify-content:center;min-width:1.65em;height:1.65em;padding:0 .27em;margin-right:.55em;border-radius:7px;font-size:.82em;font-weight:760;line-height:1;color:var(--p);background:var(--soft);vertical-align:.06em;font-variant-numeric:tabular-nums}
 #facts .newsRank{background:var(--p);color:var(--surface)}
+.agencyMenu{position:relative;display:inline-flex;align-items:center;max-width:100%;background:var(--soft);border-radius:12px;color:var(--p)}
+.agencyMenu select{background:transparent;font:inherit;color:inherit;border:none;appearance:none;max-width:100%;padding:10px 35px 10px 14px;cursor:pointer;font-size:.92rem;font-weight:640;letter-spacing:-.02em}
+.agencyMenu select option{color:var(--fg);background:var(--surface)}
+.agencyMenu svg{pointer-events:none;position:absolute;right:12px;transform:rotate(90deg)}
+.singlePoll{display:block;margin-top:22px;color:var(--muted);font-size:.91rem;white-space:normal}
+#pollBanner .pNote{font-size:.79rem;color:var(--faint);margin-top:0}
+.pollWrap .pNews{margin-bottom:12px}
+.surveyModal .agencyMenu,.pollHead .agencyMenu{min-width:0;max-width:min(100%,330px)}
+.surveyTop,.pollHead{flex-wrap:wrap}
+@media(max-width:740px){.agencyMenu select{padding:9px 27px 9px 10px;font-size:.8rem}.agencyMenu svg{right:7px}.surveyModal .agencyMenu,.pollHead .agencyMenu{max-width:100%}.pollHead .agencyMenu{margin-left:auto}.pollHead .surveyStamp{white-space:nowrap}}
 </style></head><body>
 <header><div class="wrap head"><button data-act="home" class="logo" aria-label="시선모아 홈"><svg width="38" height="34" viewBox="0 0 42 36"><g transform="skewX(-18) translate(10 0)"><rect y="10" width="10" height="22" rx="4" fill="var(--m1)"/><rect x="12" y="3" width="10" height="29" rx="4" fill="var(--m2)"/><rect x="24" y="7" width="10" height="25" rx="4" fill="var(--m3)"/></g></svg>시선모아</button><nav></nav><div id="actions" class="line"></div></div></header>
 <main class="wrap"><section id="pollBanner" hidden aria-label="여론조사"></section><section id="hero" aria-labelledby="intro-title"><div>
@@ -2867,7 +2877,7 @@ function catalogue(){
 }
 function pollReviewPanel(){
  const rows=pollReviewRows.length?pollReviewRows:pollPosts(),latest=pollList()[0]?.release||'—'
- return '<h3>여론조사 갱신 점검</h3><p>현재 표시 중인 가장 최근 발표일: '+esc(latest)+' · 자동 수집은 관련 보도 후보를 찾는 단계입니다. 새 수치·조사방법·등록정보는 대조 후 반영합니다.</p><p>'+link(officialPollURL,'중앙선거여론조사심의위원회 등록 현황 ↗')+'</p><details><summary>검토할 관련 기사 '+rows.length+'건 (최대 15건 표시)</summary>'+rows.slice(0,15).map(a=>'<p><small>'+esc(sources[a.src].name+' · '+when(a))+'</small><br>'+link(a.url,a.title)+'</p>').join('')+'</details>'
+ return '<h3>여론조사 갱신 점검</h3><p>최근 발표일 '+esc(latest)+'<br>조사 파일 확인 '+(pollLastOK?formatTime(pollLastOK):'확인 중')+(pollCheckFailed?' · 연결 지연으로 기존 결과를 표시합니다.':'')+'</p><p>뉴스와 별도로 조사 결과를 확인합니다. 등록 정보와 발표 자료가 일치하는 전국 조사부터 반영하며, 확인이 늦어지는 항목은 비워 둡니다.</p><p>'+link(officialPollURL,'중앙선거여론조사심의위원회 등록 현황 ↗')+'</p><details><summary>검토할 관련 기사 '+rows.length+'건 (최대 15건 표시)</summary>'+rows.slice(0,15).map(a=>'<p><small>'+esc(sources[a.src].name+' · '+when(a))+'</small><br>'+link(a.url,a.title)+'</p>').join('')+'</details>'
 }
 function coverageAudit(monitor){
  const gal=monitor.gal,galInfo=gal?'<p class="countHelp">추가 GDELT 기사 목록(GAL) · '+(gal.status==='ok'?'응답 '+Number(gal.feedItems||0)+'건 / 대상 매체 후보 '+Number(gal.matched||0)+'건 / 새 보도 '+Number(gal.newReports||0)+'건':'조회 실패 · '+esc(gal.error||gal.status))+' · '+esc(formatTime(gal.checkedAt))+'</p>':''
@@ -3570,39 +3580,98 @@ const pen=n=>'https://www.pennmike.com/news/articleView.html?idxno='+n
 const every=n=>'https://www.everynews.co.kr/news/articleView.html?idxno='+n
 const districtNames=['서울','경기·인천','대전·세종·충청','광주·전라','대구·경북','부산·울산·경남','강원·제주']
 const ageNames=['18~29세','30대','40대','50대','60대','70세 이상']
-let polls=[{"id":"fair","agency":"여론조사공정","client":"펜앤마이크","release":"2026-12-15","from":"2026-12-13","to":"2026-12-14","sample":1003,"rate":3.6,"register":19672,"regNo":17408,"trend":[["2026-10-20","10.18~19",32.6,66.1,"https://www.pennmike.com/news/articleView.html?idxno=129855"],["2026-11-03","11.01~02",35.7,61.3,"https://www.pennmike.com/news/articleView.html?idxno=130846"],["2026-11-17","11.15~16",33.4,64.5,"https://www.pennmike.com/news/articleView.html?idxno=131983"],["2026-12-01","11.29~30",32,64.9,"https://www.pennmike.com/news/articleView.html?idxno=133177"],["2026-12-15","12.13~14",30.2,67.1,"https://www.pennmike.com/news/articleView.html?idxno=134374"]],"unsure":2.7,"districts":[[204,29.3,67.7],[315,31,66.7],[99,31.5,64.7],[104,45.3,51.7],[99,19.5,77.4],[141,30,67.1],[41,15.1,84.9]],"ages":[[127,18.9,78],[124,19.5,77.9],[171,31,65.7],[207,36.8,60.7],[207,37,61.5],[167,34.1,62.5]],"questions":[["한준호 행정안전부 장관 임명의 적절성","https://www.pennmike.com/news/articleView.html?idxno=134377",[["적절",16.9],["부적절",77.7],["잘 모르겠다",5.4]],"han"],["조희대 대법원장 탄핵에 대한 의견","https://www.pennmike.com/news/articleView.html?idxno=134376",[["찬성",34.9],["반대",61.5],["잘 모르겠다",3.7]],"court"],["강유정 문화체육관광부 장관 임명의 적절성","https://www.pennmike.com/news/articleView.html?idxno=134378",[["적절",24.4],["부적절",67.8],["잘 모르겠다",7.7]]],["현 정부·여당과 사법부 독립","https://www.pennmike.com/news/articleView.html?idxno=134375",[["독립 침해",61.7],["독립 보장",32.6],["잘 모르겠다",5.8]]],["한반도 전쟁 시 승리 가능성을 높일 전작권 보유국","https://www.pennmike.com/news/articleView.html?idxno=134379",[["미국",55],["한국",36.4],["잘 모르겠다",8.5]]],["이재명 대통령 재판 진행에 대한 의견","https://www.pennmike.com/news/articleView.html?idxno=134380",[["즉각 재개",51.2],["임기 후 진행",25.1],["공소 취소",21.6]],null,"보도에서 확인한 세 가지 응답만 표시합니다."],["정당 지지도","https://www.pennmike.com/news/articleView.html?idxno=134373",[["더불어민주당",30.1],["국민의힘",49.6],["조국혁신당",5.2],["개혁신당",2.6],["진보당",0.5],["기타 정당",2],["지지 정당 없음",9.6],["잘 모르겠다",0.4]]]],"reviewStatus":"existing","method":"무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD)","margin":3.1,"population":"전국 만 18세 이상"},{"id":"every","agency":"에브리리서치","client":"에브리뉴스","release":"2026-12-15","from":"2026-12-11","to":"2026-12-12","sample":1000,"rate":2.7,"register":19666,"regNo":17403,"trend":[["2026-10-13","10.09~10",35.6,61.8,"https://www.everynews.co.kr/news/articleView.html?idxno=48712"],["2026-11-17","11.13~14",35,61.9,"https://www.everynews.co.kr/news/articleView.html?idxno=48877"],["2026-12-15","12.11~12",33.4,63,"https://www.everynews.co.kr/news/articleView.html?idxno=48996"]],"unsure":3.6,"districts":[[205],[356],[114],[84,47,48.2],[79],[122],[40]],"ages":[[130,25.4,71.8],[138],[168],[212],[196],[156]],"questions":[["정당 지지도","https://www.everynews.co.kr/news/articleView.html?idxno=48995",[["더불어민주당",32.6],["국민의힘",34.2],["조국혁신당",6.9],["개혁신당",2.9],["진보당",1.6],["기타 정당",3.8],["지지 정당 없음",17.2],["잘 모르겠다",0.8]]]],"reviewStatus":"existing","method":"무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD)","margin":3.1,"population":"전국 만 18세 이상"}]
+let polls=[{"from":"2026-12-12","to":"2026-12-14","release":"2026-12-16","population":"전국 만 18세 이상","reviewedOn":"2026-12-16","reviewStatus":"reviewed","id":"jowon","agency":"조원씨앤아이","client":"스트레이트뉴스","sample":2001,"rate":3.4,"margin":2.2,"register":19673,"regNo":17409,"method":"무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD)","trend":[["2026-12-02","11.28~30",35.8,61.4,"https://www.straightnews.co.kr/news/articleView.html?idxno=316684"],["2026-12-16","12.12~14",29.4,68.3,"https://www.straightnews.co.kr/news/articleView.html?idxno=317747"]],"unsure":2.3,"breakdownURL":"https://www.edaily.co.kr/News/Read?newsId=01656406645679176&mediaCodeNo=257","districts":[[414,26.3,71.3],[648,29.1,68.5],[201,24.8,72.7],[203,48.9,50],[171,17.6,81.9],[289,31.7,64.3],[75,30.9,67.8]],"ages":[[203,20.7,74.9],[254,21.8,75.5],[344,29.2,69.3],[452,35.4,63.1],[422,31.2,66.6],[326,34.8,63.1]],"questions":[["한준호 행정안전부 장관 적합도","https://www.straightnews.co.kr/news/articleView.html?idxno=317761",[["적합",19.7],["부적합",75.8]],"han","임명 전에 실시한 조사입니다. 보도에서 확인한 두 응답만 표시합니다."],["촉법소년 기준 연령을 만 14세 미만에서 13세 미만으로 낮추는 방안","https://www.straightnews.co.kr/news/articleView.html?idxno=317757",[["찬성",86.4],["반대",9.9]],null,"보도에서 확인한 찬반 응답만 표시합니다."],["정당 지지도","https://www.straightnews.co.kr/news/articleView.html?idxno=317763",[["더불어민주당",35.2],["국민의힘",43.5],["조국혁신당",4.3],["개혁신당",2],["진보당",0.3],["기타 정당",1.4],["지지 정당 없음",12.7],["잘 모르겠다",0.5]]]]},{"from":"2026-12-12","to":"2026-12-14","release":"2026-12-16","population":"전국 만 18세 이상","reviewedOn":"2026-12-16","reviewStatus":"reviewed","id":"hangil","agency":"한길리서치","client":"쿠키뉴스","sample":1000,"rate":2.3,"margin":3.1,"register":19674,"regNo":17410,"method":"무선 ARS 97.8% · 유선 전화면접 2.2% (RDD)","trend":[["2026-11-11","11.07~09",35.1,62.8,"https://www.kukinews.com/article/print/kuk202611100187"],["2026-12-16","12.12~14",29.8,68.5,"https://www.koreadaily.com/article/20261215143020896"]],"unsure":1.8,"districts":[[208,19.7,78.1],[306,null,70.1],[90],[103,52.8,46.3],[103,null,73.1],[147],[43]],"ages":[[134,null,71.2],[131,15.4,82.4],[169,35.4,null],[195,33,null],[200,31.2,null],[171,33.3,null]],"questions":[]},{"id":"fair","agency":"여론조사공정","client":"펜앤마이크","release":"2026-12-15","from":"2026-12-13","to":"2026-12-14","sample":1003,"rate":3.6,"register":19672,"regNo":17408,"trend":[["2026-10-20","10.18~19",32.6,66.1,"https://www.pennmike.com/news/articleView.html?idxno=129855"],["2026-11-03","11.01~02",35.7,61.3,"https://www.pennmike.com/news/articleView.html?idxno=130846"],["2026-11-17","11.15~16",33.4,64.5,"https://www.pennmike.com/news/articleView.html?idxno=131983"],["2026-12-01","11.29~30",32,64.9,"https://www.pennmike.com/news/articleView.html?idxno=133177"],["2026-12-15","12.13~14",30.2,67.1,"https://www.pennmike.com/news/articleView.html?idxno=134374"]],"unsure":2.7,"districts":[[204,29.3,67.7],[315,31,66.7],[99,31.5,64.7],[104,45.3,51.7],[99,19.5,77.4],[141,30,67.1],[41,15.1,84.9]],"ages":[[127,18.9,78],[124,19.5,77.9],[171,31,65.7],[207,36.8,60.7],[207,37,61.5],[167,34.1,62.5]],"questions":[["한준호 행정안전부 장관 임명의 적절성","https://www.pennmike.com/news/articleView.html?idxno=134377",[["적절",16.9],["부적절",77.7],["잘 모르겠다",5.4]],"han"],["조희대 대법원장 탄핵에 대한 의견","https://www.pennmike.com/news/articleView.html?idxno=134376",[["찬성",34.9],["반대",61.5],["잘 모르겠다",3.7]],"court"],["강유정 문화체육관광부 장관 임명의 적절성","https://www.pennmike.com/news/articleView.html?idxno=134378",[["적절",24.4],["부적절",67.8],["잘 모르겠다",7.7]]],["현 정부·여당과 사법부 독립","https://www.pennmike.com/news/articleView.html?idxno=134375",[["독립 침해",61.7],["독립 보장",32.6],["잘 모르겠다",5.8]]],["한반도 전쟁 시 승리 가능성을 높일 전작권 보유국","https://www.pennmike.com/news/articleView.html?idxno=134379",[["미국",55],["한국",36.4],["잘 모르겠다",8.5]]],["이재명 대통령 재판 진행에 대한 의견","https://www.pennmike.com/news/articleView.html?idxno=134380",[["즉각 재개",51.2],["임기 후 진행",25.1],["공소 취소",21.6]],null,"보도에서 확인한 세 가지 응답만 표시합니다."],["정당 지지도","https://www.pennmike.com/news/articleView.html?idxno=134373",[["더불어민주당",30.1],["국민의힘",49.6],["조국혁신당",5.2],["개혁신당",2.6],["진보당",0.5],["기타 정당",2],["지지 정당 없음",9.6],["잘 모르겠다",0.4]]]],"reviewStatus":"existing","method":"무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD)","margin":3.1,"population":"전국 만 18세 이상"},{"id":"every","agency":"에브리리서치","client":"에브리뉴스","release":"2026-12-15","from":"2026-12-11","to":"2026-12-12","sample":1000,"rate":2.7,"register":19666,"regNo":17403,"trend":[["2026-10-13","10.09~10",35.6,61.8,"https://www.everynews.co.kr/news/articleView.html?idxno=48712"],["2026-11-17","11.13~14",35,61.9,"https://www.everynews.co.kr/news/articleView.html?idxno=48877"],["2026-12-15","12.11~12",33.4,63,"https://www.everynews.co.kr/news/articleView.html?idxno=48996"]],"unsure":3.6,"districts":[[205],[356],[114],[84,47,48.2],[79],[122],[40]],"ages":[[130,25.4,71.8],[138],[168],[212],[196],[156]],"questions":[["정당 지지도","https://www.everynews.co.kr/news/articleView.html?idxno=48995",[["더불어민주당",32.6],["국민의힘",34.2],["조국혁신당",6.9],["개혁신당",2.9],["진보당",1.6],["기타 정당",3.8],["지지 정당 없음",17.2],["잘 모르겠다",0.8]]]],"reviewStatus":"existing","method":"무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD)","margin":3.1,"population":"전국 만 18세 이상"}]
 
 const officialPollURL='https://www.nesdc.go.kr/portal/bbs/B0000005/list.do?menuNo=200467'
 let pollReviewRows=[],pollDataSignature=''
 function pollDataValid(raw){
  if(!raw||raw.schema!==1||!Array.isArray(raw.records)||!raw.records.length||raw.records.length>100)return false
  const pct=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=100
- const dt=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))
- const url=x=>{try{const u=new URL(x);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port}catch{return false}}
- const txt=x=>typeof x==='string'&&x.length>0&&x.length<=400&&!/[<>]/.test(x)
- const row=x=>Array.isArray(x)&&Number.isInteger(x[0])&&x[0]>=0&&(x.length===1||(x.length===3&&pct(x[1])&&pct(x[2])))
- return new Set(raw.records.map(q=>q?.id)).size===raw.records.length&&raw.records.every(q=>q&&/^[a-z0-9-]+$/.test(q.id)&&['existing','reviewed'].includes(q.reviewStatus)&&txt(q.agency)&&txt(q.client)&&txt(q.method)&&txt(q.population)&&dt(q.release)&&dt(q.from)&&dt(q.to)&&q.from<=q.to&&q.to<=q.release&&Number.isInteger(q.sample)&&q.sample>0&&pct(q.rate)&&pct(q.margin)&&Number.isInteger(q.register)&&q.register>0&&Number.isInteger(q.regNo)&&q.regNo>0&&pct(q.unsure)&&Array.isArray(q.trend)&&q.trend.length>0&&q.trend.every(x=>Array.isArray(x)&&dt(x[0])&&txt(x[1])&&pct(x[2])&&pct(x[3])&&x[2]+x[3]<=100.2&&url(x[4]))&&q.trend.at(-1)[0]===q.release&&Math.abs(q.trend.at(-1)[2]+q.trend.at(-1)[3]+q.unsure-100)<.3&&Array.isArray(q.districts)&&q.districts.length===7&&Array.isArray(q.ages)&&q.ages.length===6&&[...q.districts,...q.ages].every(row)&&Array.isArray(q.questions)&&q.questions.every(x=>Array.isArray(x)&&txt(x[0])&&url(x[1])&&Array.isArray(x[2])&&x[2].every(z=>Array.isArray(z)&&txt(z[0])&&pct(z[1])))&&(q.reviewStatus!=='reviewed'||(dt(q.reviewedOn)&&q.reviewedOn>=q.release)))
+ const dt=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x
+ const url=x=>{try{const u=new URL(x);return typeof x==='string'&&u.protocol==='https:'&&!u.username&&!u.password&&!u.port}catch{return false}}
+ const txt=x=>typeof x==='string'&&x.trim().length>0&&x.length<=400&&!/[<>]/.test(x)
+ const row=x=>Array.isArray(x)&&Number.isInteger(x[0])&&x[0]>=0&&(x.length===1||(x.length===3&&x.slice(1).every(v=>v===null||pct(v))&&Number(x[1])+Number(x[2])<=100.2))
+ const validGroup=(a,labels,len,n)=>Array.isArray(a)&&a.length<=25&&a.every(row)&&(!a.length||a.reduce((s,r)=>s+r[0],0)===n)&&(labels?Array.isArray(labels)&&labels.length===a.length&&labels.every(txt):!a.length||a.length===len)
+ const question=x=>Array.isArray(x)&&txt(x[0])&&url(x[1])&&Array.isArray(x[2])&&x[2].length>=2&&x[2].every(z=>Array.isArray(z)&&txt(z[0])&&pct(z[1]))&&(x[3]==null||['han','court'].includes(x[3]))&&(x[4]==null||txt(x[4]))
+ return new Set(raw.records.map(q=>q?.id)).size===raw.records.length&&raw.records.every(q=>{
+  if(!q||typeof q.id!=='string'||!(/^[a-z0-9-]+$/.test(q.id))||!['existing','reviewed'].includes(q.reviewStatus)||![q.agency,q.client,q.method,q.population].every(txt))return false
+  if(![q.from,q.to,q.release].every(dt)||q.from>q.to||q.to>q.release||q.release>day(Date.now()))return false
+  if(![q.sample,q.register,q.regNo].every(n=>Number.isSafeInteger(n)&&n>0)||![q.rate,q.margin,q.unsure].every(pct))return false
+  if(!Array.isArray(q.trend)||!q.trend.length||q.trend.at(-1)?.[0]!==q.release||!q.trend.every((x,i)=>Array.isArray(x)&&dt(x[0])&&(!i||q.trend[i-1][0]<x[0])&&txt(x[1])&&pct(x[2])&&pct(x[3])&&x[2]+x[3]<=100.2&&url(x[4])))return false
+  if(Math.abs(q.trend.at(-1)[2]+q.trend.at(-1)[3]+q.unsure-100)>.31||q.breakdownURL&&!url(q.breakdownURL))return false
+  if(!validGroup(q.districts,q.districtLabels,7,q.sample)||!validGroup(q.ages,q.ageLabels,6,q.sample)||!Array.isArray(q.questions)||!q.questions.every(question))return false
+  return q.reviewStatus!=='reviewed'||(dt(q.reviewedOn)&&q.reviewedOn>=q.release)
+ })
 }
+let pollRevision=1,pollChecking=false,pollLastAttempt=0,pollLastOK=0,pollCheckFailed=false
 function acceptPollData(raw){
- if(!pollDataValid(raw))return false
+ if(!raw||!Number.isSafeInteger(raw.revision)||raw.revision<=pollRevision||!pollDataValid(raw))return false
+ const latest=records=>records.reduce((d,q)=>q.release>d?q.release:d,'')
+ if(latest(raw.records)<latest(polls))return false
+ pollRevision=raw.revision
  const sig=JSON.stringify(raw.records);if(sig===pollDataSignature)return false
  polls=raw.records;pollDataSignature=sig;pollSignal='';return true
 }
-
-
 let pollChoice='',pollTab='region',pollDay='',pollSignal=''
+pollDataSignature=JSON.stringify(polls)
+acceptPollData(get('polls',null))
 if(cache.pollData)acceptPollData(cache.pollData)
+function receivePollUpdate(raw){
+ if(!acceptPollData(raw))return false
+ set('polls',raw)
+ pollBanner(true)
+ if(dialog.open&&dialog.classList?.contains?.('surveyModal')){
+  const oldScroll=dialog.scrollTop
+  const act=document.activeElement?.dataset?.act||''
+  showPoll(pollTab,/^(agencyIn|pollTab):[a-z0-9-]+$/.test(act)?act:'')
+  dialog.scrollTop=oldScroll
+ }
+ return true
+}
+async function refreshPolls(manual=false){
+ if(pollChecking||Date.now()-pollLastAttempt<(manual?5000:55000))return
+ pollChecking=true;pollLastAttempt=Date.now()
+ try{
+  const endpoints=[newsURL.replace(/news\.json$/,'polls.json'),'./polls.json']
+  for(const endpoint of endpoints){
+   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),6500)
+   try{
+    const r=await fetch(endpoint+'?v='+Math.floor(pollLastAttempt/60000),{credentials:'omit',referrerPolicy:'no-referrer',signal:ctrl.signal,cache:'no-store'})
+    if(!r.ok)continue
+    const body=await r.text()
+    if(body.length>650000)continue
+    const raw=JSON.parse(body)
+    if(!Number.isSafeInteger(raw.revision)||raw.revision<pollRevision||!pollDataValid(raw))continue
+    pollLastOK=Date.now();pollCheckFailed=false
+    receivePollUpdate(raw)
+    return
+   }catch{}finally{clearTimeout(timer)}
+  }
+  pollCheckFailed=true
+ }finally{
+  pollChecking=false
+  if(page==='settings'&&!dialog.open)render()
+ }
+}
 const pct=v=>Number.isFinite(v)?v.toFixed(1)+'%':'—'
 const md=d=>d.slice(5).replace('-','.')
 const periodText=p=>md(p.from)+'~'+(p.to.slice(0,7)===p.from.slice(0,7)?p.to.slice(-2):md(p.to))
 const pollList=()=>polls.filter(p=>p.release<=day(Date.now())).sort((a,b)=>b.release.localeCompare(a.release)||b.to.localeCompare(a.to))
 const activePoll=()=>pollList().find(p=>p.id===pollChoice)||pollList()[0]
+document.addEventListener('change',e=>{
+ const sel=e.target
+ if(!sel?.dataset?.pollSelect||!pollList().some(p=>p.id===sel.value))return
+ const inside=sel.dataset.pollSelect==='inside'
+ pollChoice=sel.value;pollBanner(true)
+ if(inside)showPoll(pollTab)
+ ;(inside?dialog:$('#pollBanner')).querySelector?.('[data-poll-select]')?.focus({preventScroll:true})
+})
 const pollRegistration=p=>'https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?nttId='+p.register+'&menuNo=200467'
-const byPoll=p=>p.agency+' · '+p.client+' 의뢰 · '+periodText(p)+' 조사 · '+(p.method.includes('ARS')?'무선 ARS':p.method)
+const byPoll=p=>p.agency+' · '+p.client+' 의뢰 · '+periodText(p)+' 조사 · '+(p.method.includes('ARS')&&p.method.includes('100%')&&!p.method.includes('유선')?'무선 ARS':p.method)
 const pollRef=p=>'<span class="pRef">자세한 내용은 '+link(pollRegistration(p),'중앙선거여론조사심의위원회 참조 ↗')+'</span>'
 function pollTrend(p,wide=false){
- const series=p.trend.slice(-6)
- if(series.length<2)return ''
+ const series=p.trend.slice(-5)
+ if(series.length<2)return '<span class="singlePoll">첫 수록 조사입니다. 다음 조사부터 추이를 표시합니다.</span>'
  const w=408,h=125,values=series.map(x=>x[2]),span=Math.max(10,Math.ceil((Math.max(...values)-Math.min(...values))/5)*5+5)
  const low=Math.max(0,Math.min(100-span,Math.floor((Math.min(...values)+Math.max(...values)-span)/2)))
  const start=Date.parse(series[0][0]),total=Date.parse(series.at(-1)[0])-start
@@ -3615,6 +3684,11 @@ function pollTrend(p,wide=false){
 function pollSelect(p,inside=false){
  const series=pollList()
  if(series.length<2)return ''
+ if(series.length>3){
+  const label=q=>q.agency+(series.filter(r=>r.agency===q.agency).length>1?' · '+q.client:'')+'  '+md(q.release)
+  const choices=series.map(q=>'<option value="'+esc(q.id)+'" '+(q===p?'selected':'')+'>'+esc(label(q))+'</option>').join('')
+  return '<label class="agencyMenu"><select aria-label="조사기관과 발표일 선택" data-poll-select="'+(inside?'inside':'outside')+'">'+choices+'</select>'+icon('next',15)+'</label>'
+ }
  return '<div class="agencyPick" role="group" aria-label="조사기관 선택">'+series.map(q=>btn((inside?'agencyIn:':'agency:')+q.id,q.agency+(q.release!==series[0].release?' '+md(q.release):''),q===p?'picked':'').replace('<button ','<button aria-pressed="'+(q===p)+'" ')).join('')+'</div>'
 }
 function pollNumber(p){
@@ -3635,7 +3709,7 @@ function pollBanner(force=false){
  root.hidden=!p||!(page==='home'||(page==='all'&&(cat===-1||cat===0)&&!date&&!query&&!outlet&&$('#searchbar').hidden))
  if(root.hidden)return
  const reports=pollPosts(),posts=reports.length
- const flag=today+page+p.id+p.release+posts+cat+pollDataSignature
+ const flag=today+page+p.id+p.release+posts+cat+pollRevision
  if(!force&&pollSignal===flag&&root.innerHTML)return
  pollSignal=flag
  const current=p.release===today,compact=page!=='home'
@@ -3647,27 +3721,32 @@ function pollBanner(force=false){
  const plot='<span class="plotBox"><span class="plotCaption">긍정 평가 추이 <span>조사 기간 · %</span></span>'+pollTrend(p)+'</span>'
  const related=posts?btn('todayPoll','<b>오늘 수집한 여론조사 관련 보도 '+posts+'건</b><span>새 조사 여부와 수치는 원문에서 확인하세요.</span>'+icon('next',16),'pNews pLatest'):''
  root.className=compact?'pollWrap tight':'pollWrap'
- root.innerHTML='<div class="pollHead">'+stamp+pollSelect(p)+'</div>'+btn('openPoll',main+plot,'pollBody')+'<div class="pollFoot">'+meta+btn('openPoll',action,'pollOpen')+'</div>'+related+'<p class="pNote">수록된 조사 기준입니다. 최신 등록 결과: '+link(officialPollURL,'중앙여심위 ↗')+'</p>'
+ root.innerHTML='<div class="pollHead">'+stamp+pollSelect(p)+'</div>'+btn('openPoll',main+plot,'pollBody')+'<div class="pollFoot">'+meta+btn('openPoll',action,'pollOpen')+'</div>'+related+'<p class="pNote">조사기관을 바꾸면 다른 조사 결과도 볼 수 있어요. '+link(officialPollURL,'중앙여심위 ↗')+'</p>'
 }
 function pollTable(p,age=false){
  const arr=age?p.ages:p.districts
- const incomplete=arr.some(x=>x.length<3)
+ if(!arr.length)return '<p class="pNote">이 조사에서 확인한 '+(age?'연령':'지역')+'별 자료가 아직 없습니다. '+link(pollRegistration(p),'등록 자료 확인 ↗')+'</p>'
+ const incomplete=arr.some(x=>x.length<3||x.includes(null))
  return '<div class="pollListTable"><div class="pollCols label"><span>'+(age?'연령':'지역')+'</span><span>응답자</span><span>긍정</span><span>부정</span><span class="plotLabel">응답 분포</span></div>'+arr.map(([n,yes,no],i)=>{
-  const bars=yes==null?'':'<span style="width:'+yes+'%"></span><span style="width:'+no+'%"></span>'
-  return '<div class="pollCols"><strong>'+(age?ageNames:districtNames)[i]+'</strong><span>'+n+'명</span><b>'+pct(yes)+'</b><b>'+pct(no)+'</b><span class="pairBar" aria-hidden="true">'+bars+'</span></div>'
- }).join('')+'</div>'+(incomplete?'<p class="pNote">— 는 원문에서 비율을 확인하지 못한 항목입니다. '+btn('agencyIn:fair','여론조사공정 결과 보기','pText')+'</p>':'')+'<p class="pNote">응답자 수는 가중치 적용 전 조사 완료 인원입니다. 비율은 가중치를 적용한 결과로, 전국 표본오차를 지역·연령별 수치에 그대로 적용할 수 없습니다.</p>'
+  const bars=yes==null||no==null?'':'<span style="width:'+yes+'%"></span><span style="width:'+no+'%"></span>'
+  return '<div class="pollCols"><strong>'+esc((age?p.ageLabels||ageNames:p.districtLabels||districtNames)[i])+'</strong><span>'+n+'명</span><b>'+pct(yes)+'</b><b>'+pct(no)+'</b><span class="pairBar" aria-hidden="true">'+bars+'</span></div>'
+ }).join('')+'</div>'+(incomplete?'<p class="pNote">‘—’는 공개 자료에서 아직 확인되지 않은 항목입니다.</p>':'')+'<p class="pNote">응답자 수는 가중치 적용 전 조사 완료 인원입니다. 비율은 가중치를 적용한 결과로, 전국 표본오차를 지역·연령별 수치에 그대로 적용할 수 없습니다.</p>'+(p.breakdownURL?'<div class="pollLinks">'+link(p.breakdownURL,'세부 결과 출처 ↗')+'</div>':'')
 }
 function pollTopics(p){
+ if(!p.questions.length){
+  const other=pollList().find(q=>q.questions.length)
+  return '<p class="pNote">이 조사에서 확인된 추가 문항이 아직 없어요.</p>'+(other?btn('agencyIn:'+other.id,esc(other.agency)+' 현안 보기 · '+md(other.release),'pText'):'')
+ }
  return '<div class="pollQuestions">'+p.questions.map(([q,url,answers,story,note],i)=>{
   const bars=answers.map(([lab,val])=>'<div class="questionBar"><span>'+esc(lab)+'</span><i><i style="width:'+val+'%"></i></i><b>'+pct(val)+'</b></div>').join('')
   return '<details '+(i===0?'open':'')+'><summary>'+esc(q)+icon('next',16)+'</summary>'+bars+(note?'<p class="pNote">'+esc(note)+'</p>':'')+'<div class="pollLinks">'+link(url,'문항 보도 ↗')+(story?btn('surveyStory:'+story,'사건 연표 보기 '+icon('next',14),'pText'):'')+'</div></details>'
  }).join('')+'</div><p class="pNote">같은 조사에서 확인한 문항을 담았습니다. 질문은 짧게 정리했으며 반올림에 따라 응답 합계가 100%와 다를 수 있어요.</p>'
 }
 function pollHistory(p){
- return '<div class="historyPlot">'+pollTrend(p,true)+'</div><div class="pollCols label"><span>발표일</span><span>조사 기간</span><span>긍정</span><span>부정</span><span>출처</span></div>'+[...p.trend].reverse().map(([d,dates,pos,neg,url])=>'<div class="pollCols historyRow"><strong>'+md(d)+'</strong><span>'+dates+'</span><b>'+pct(pos)+'</b><b>'+pct(neg)+'</b>'+link(url,'원문 ↗')+'</div>').join('')+'<p class="pNote">'+p.client+' 의뢰 · '+p.agency+'의 2026년 조사입니다. 기관 간 수치는 합산하지 않습니다. 증감은 표에 실린 이전 조사와 비교한 값입니다.</p>'
+ return '<div class="historyPlot">'+pollTrend(p,true)+'</div><div class="pollCols label"><span>발표일</span><span>조사 기간</span><span>긍정</span><span>부정</span><span>출처</span></div>'+[...p.trend].reverse().map(([d,dates,pos,neg,url])=>'<div class="pollCols historyRow"><strong>'+md(d)+'</strong><span>'+dates+'</span><b>'+pct(pos)+'</b><b>'+pct(neg)+'</b>'+link(url,'원문 ↗')+'</div>').join('')+'<p class="pNote">'+esc(p.client)+' 의뢰 · '+esc(p.agency)+' 조사입니다. 기관 간 수치는 합산하지 않습니다. 증감은 표에 실린 이전 조사와 비교한 값입니다.</p>'
 }
 function pollSources(p){
- return '<details class="pollMethods"><summary>조사 개요와 출처 '+icon('next',15)+'</summary><p>'+esc(p.client)+' 의뢰 · '+esc(p.agency)+' 조사<br>'+p.release.replaceAll('-','.')+' 발표 · '+periodText(p)+' 조사<br>'+esc(p.population)+' '+p.sample.toLocaleString('ko-KR')+'명 · '+esc(p.method)+'<br>응답률 '+pct(p.rate)+' · 전국 표본오차 95% 신뢰수준 ±'+Number(p.margin).toFixed(1)+'%p</p><div class="pollLinks">'+link(p.trend.at(-1)[4],'결과 보도 ↗')+link(pollRegistration(p),'중앙선거여론조사심의위원회 제'+p.regNo+'호 ↗')+'</div><p>자세한 사항은 중앙선거여론조사심의위원회 홈페이지를 참조하세요. 등록 자료는 중앙여심위의 사전 검증을 뜻하지 않습니다. 새 수치는 운영자가 공표 자료 및 등록 정보를 대조한 뒤 수록합니다.</p></details>'
+ return '<details class="pollMethods"><summary>조사 개요와 출처 '+icon('next',15)+'</summary><p>'+esc(p.client)+' 의뢰 · '+esc(p.agency)+' 조사<br>'+p.release.replaceAll('-','.')+' 발표 · '+periodText(p)+' 조사<br>'+esc(p.population)+' '+p.sample.toLocaleString('ko-KR')+'명 · '+esc(p.method)+'<br>응답률 '+pct(p.rate)+' · 전국 표본오차 95% 신뢰수준 ±'+Number(p.margin).toFixed(1)+'%p</p><div class="pollLinks">'+link(p.trend.at(-1)[4],'결과 보도 ↗')+link(pollRegistration(p),'중앙선거여론조사심의위원회 제'+p.regNo+'호 ↗')+'</div><p>자세한 사항은 중앙선거여론조사심의위원회 홈페이지를 참조하세요. 등록 자료는 중앙여심위의 사전 검증을 뜻하지 않습니다. 조사기관과 의뢰처, 조사 기간, 표본 수를 발표 자료와 대조한 결과입니다.</p></details>'
 }
 function showPoll(tab='region',focus=''){
  const p=activePoll()
@@ -3988,7 +4067,7 @@ document.addEventListener('click',async e=>{
  if(k==='dismissSync'){syncMessage='';$('#syncInfo').hidden=true;return}
  if(k==='otherMedia')return showOthers()
  if(k==='refreshArchive'){loadArchive(true);archivePage();return}
- if(k==='refresh')return loadNews(true)
+ if(k==='refresh'){refreshPolls(true);return loadNews(true)}
  render()
 })
 document.addEventListener('input',e=>{
@@ -4028,7 +4107,7 @@ async function loadNews(manual=false,recheck=false){
  try{
   const {rows,at,counts,edits,history,monitor,pollData,pollCandidates}=await collect()
   if(at<(cache.success||0)||Date.now()-at>72*3600000)throw Error('stale')
-  const pollChanged=acceptPollData(pollData);pollReviewRows=pollCandidates||[];if(pollChanged)cache.pollData=pollData
+  const pollChanged=receivePollUpdate(pollData);pollReviewRows=pollCandidates||[];if(pollChanged)cache.pollData=pollData
   const before=manual||recheck?new Set(data.map(a=>a.url)):null
   const changedSnapshot=at!==cache.success||monitor?.checkedAt!==cache.monitor?.checkedAt||!cache.counts||manual||recheck||pollChanged
   const added=changedSnapshot&&rows.length?addRows(rows,at):0
@@ -4044,7 +4123,9 @@ async function loadNews(manual=false,recheck=false){
   else syncMessage=cache.status
   if(Date.now()-at>=3*period){
    cache.issue='수집 지연';syncWarn=true
-   cache.error=syncMessage='수집이 늦어지고 있어요. '+formatTime(at)+'에 수집한 목록입니다.'
+   const tried=Number(monitor?.checkedAt)||0
+   const since=Math.floor((Date.now()-at)/60000)
+   cache.error=syncMessage='뉴스 갱신이 '+(since<60?since+'분':Math.floor(since/60)+'시간 '+since%60+'분')+' 늦어졌어요. 마지막 수집은 '+formatTime(at)+'입니다. '+(tried>at?'이후 수집에서 새 목록을 받지 못했습니다.':'이후 수집 실행 기록을 확인하지 못했습니다.')+' 1분마다 다시 확인합니다.'
   }
  }catch(e){
   cache.issue=e.message==='stale'?'수집 지연':e.message==='format'?'파일 오류':'연결 지연'
@@ -4127,5 +4208,5 @@ for(const a of [...initial,...data,...saved,...read]){
 }
 if(!openTopicLink()){restoreScreen();render()}
 window.addEventListener?.('hashchange',openTopicLink)
-loadNews(false,isReload);setInterval(()=>{if(!document.hidden){if(day(Date.now())!==pollDay)pollBanner();loadNews()}},refreshPeriod)
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(cache.at||0)>=refreshPeriod)loadNews()})</script></body></html>
+refreshPolls();loadNews(false,isReload);setInterval(()=>{if(!document.hidden){if(day(Date.now())!==pollDay)pollBanner();refreshPolls();loadNews()}},refreshPeriod)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshPolls();if(day(Date.now())!==pollDay)pollBanner();if(Date.now()-(cache.at||0)>=refreshPeriod)loadNews()}})</script></body></html>

@@ -450,6 +450,7 @@ POLL_SIGNAL = re.compile(r"여론조사|리얼미터|한국갤럽|에브리리�
 def poll_data():
     raw = json.loads(Path("polls.json").read_text(encoding="utf-8"))
     assert raw["schema"] == 1 and isinstance(raw["records"], list) and 0 < len(raw["records"]) <= 100
+    assert type(raw.get("revision", 0)) is int
     ids = set()
     def pct(x):
         return type(x) in (int, float) and 0 <= x <= 100
@@ -472,8 +473,16 @@ def poll_data():
         assert q["trend"] and q["trend"][-1][0] == q["release"]
         assert all(day(x[0]) <= day(q["release"]) and pct(x[2]) and pct(x[3]) and x[2]+x[3]<=100.2 and https(x[4]) for x in q["trend"])
         assert abs(q["trend"][-1][2] + q["trend"][-1][3] + q["unsure"] - 100) < .3
-        assert len(q["districts"]) == 7 and len(q["ages"]) == 6
-        assert all(len(x) in (1,3) and type(x[0]) is int and x[0]>=0 and all(pct(v) for v in x[1:]) for x in q["districts"]+q["ages"])
+        if q.get("breakdownURL"):
+            assert https(q["breakdownURL"])
+        for group, labels, expected in (("districts","districtLabels",7), ("ages","ageLabels",6)):
+            rows = q[group]
+            if not rows:
+                continue
+            assert len(rows) == (len(q[labels]) if labels in q else expected) <= 25
+            assert all(len(x) in (1,3) and type(x[0]) is int and x[0]>=0 and all(v is None or pct(v) for v in x[1:]) and sum(v or 0 for v in x[1:]) <= 100.2 for x in rows)
+            assert sum(x[0] for x in rows) == q["sample"]
+        assert all(a[0] < b[0] for a,b in zip(q["trend"],q["trend"][1:]))
         assert all(https(x[1]) and all(pct(v[1]) for v in x[2]) for x in q["questions"])
     return raw
 

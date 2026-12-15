@@ -63,19 +63,23 @@ jobs:
                   js('document.querySelector("#pollBanner .pollBody").click()')
                   assert js('return dialog.open && dialog.querySelectorAll(".pollListTable strong").length===activePoll().districts.length')
                   for key in js('return pollList().map(p=>p.id)'):
-                      js('dialog.querySelector(\'[data-act="agencyIn:'+key+'"]\')?.click()')
+                      if js('return !!dialog.querySelector("[data-poll-select]")'):
+                          js('const s=dialog.querySelector("[data-poll-select]");s.value='+json.dumps(key)+';s.dispatchEvent(new Event("change",{bubbles:true}))')
+                      else:
+                          js('dialog.querySelector(\'[data-act="agencyIn:'+key+'"]\')?.click()')
                       assert js('return activePoll().id')==key
                       for section in ['region','age','history','issues']:
                           js('dialog.querySelector(\'[data-act="pollTab:'+section+'"]\').click()')
                           view=js('return [pollTab,dialog.clientWidth,dialog.scrollWidth,dialog.querySelector(".surveyContent").innerText.length,dialog.querySelectorAll(".questionBar").length]')
                           assert view[0]==section and view[2]<=view[1]+1 and view[3]>0,view
                           if section=='issues':
-                              assert view[4]>0
+                              assert view[4]==js("return activePoll().questions.reduce((n,x)=>n+x[2].length,0)")
                               js('dialog.querySelectorAll(".pollQuestions details").forEach(x=>x.open=true)')
                               assert js('return dialog.scrollWidth<=dialog.clientWidth+1')
                               assert js('return dialog.querySelector(".pollMethods a").href.startsWith("https://")')
                   js('dialog.close()')
                   print('Published poll card, regions, age, trend and issues passed at',js('return innerWidth'),flush=True)
+              print("Poll feed revision:",js("return typeof pollRevision=='number'?[pollRevision,pollLastOK,activePoll().release,activePoll().agency]:'legacy'"),flush=True)
               check_polls()
               js('document.querySelector("nav [data-act=all]").click()')
               assert js('return document.querySelector("#hero").hidden && [...document.querySelectorAll("#main article")].filter(a=>a.offsetHeight>0).length===5')
