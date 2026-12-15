@@ -60,6 +60,44 @@ DOMAIN_BYTES = tuple(d.encode() for d in DOMAINS)
 print("UTC", NOW.isoformat(), flush=True)
 
 
+
+# Preserve only a bounded selection of older headline/link metadata, outside the ranking.
+MILESTONE = re.compile(
+    r"지명|임명|재가|청문회|청문.{0,3}보고서|취임|첫 국무회의|발의|표결|가결|부결|의결|입법예고|시행|공포|"
+    r"탄핵소추|선임계|심판청구|변론|준비기일|선고|파기환송|기각|인용 결정|출범|체결|타결|정상회담|정상회의|"
+    r"개막|폐막|서명|비준|공동성명|합의문|기준금리|금리 동결|준공|착공|국방장관.{0,5}회담|출국|출시|개최|"
+    r"\d{1,2}일.{0,16}(?:예정|회담|회의|투표|재판|개시)|일정 변경|연기 결정|취소 결정|정정보도"
+)
+
+def previous_milestones(old, live, now):
+    start = (now - dt.timedelta(days=30)).strftime(STAMP)
+    end = now.strftime(STAMP)
+    active = {a["url"] for a in live}
+    chosen = {}
+    for a in old.get("milestones", []) + old.get("articles", []):
+        at, title, url = a.get("seendate", ""), a.get("title", ""), a.get("url", "")
+        if not start <= at <= end or url in active or not MILESTONE.search(title):
+            continue
+        if not (0 < len(title) <= 350 and 0 < len(url) <= 1800) or EDITORIAL.search(title):
+            continue
+        if url not in chosen or at < chosen[url]["seendate"]:
+            chosen[url] = dict(title=title, url=url, seendate=at)
+    days, domains = Counter(), Counter()
+    result, used = [], 0
+    for a in sorted(chosen.values(), key=lambda x: x["seendate"], reverse=True):
+        date = a["seendate"][:8]
+        host = urllib.parse.urlsplit(a["url"]).hostname
+        if days[date] >= 72 or domains[date, host] >= 13:
+            continue
+        size = len(json.dumps(a, ensure_ascii=False).encode("utf-8")) + 30
+        if used + size > 395000:
+            break
+        days[date] += 1
+        domains[date, host] += 1
+        result.append(a)
+        used += size
+    return result
+
 def download(url, limit=5_000_000):
     req = urllib.request.Request(url, headers={"User-Agent": "Siseonmoa/1.0 (+https://github.com/junyoungparkpark-ux/siseonmoa)"})
     with urllib.request.urlopen(req, timeout=18) as res:
@@ -219,4 +257,6 @@ print("Archive intervals", len(completed), "of 192; domains", sorted(set(urllib.
 print("KBS topic check", kbs_counts)
 print("Candidate URLs before topic and path filters:", counts.most_common(50))
 payload = {"schema":4, "editorials":opinions, "intervals":sorted(completed),"source": "The GDELT Project https://www.gdeltproject.org/", "updatedAt": int(NOW.timestamp()*1000), "articles": items}
+payload["milestones"] = previous_milestones(previous, items, NOW)
+print("Earlier timeline candidates:", len(payload["milestones"]))
 path.write_text(json.dumps(payload, ensure_ascii=False, indent=1)+"\n", encoding="utf-8")
