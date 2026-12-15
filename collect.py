@@ -65,6 +65,12 @@ if previous.get("schema") != 5:
     completed.clear()
 old_count = len(completed)
 prior_monitor = previous.get('monitor', {})
+audit_slots = {k:v for k,v in prior_monitor.get("gkgAuditSlots",{}).items() if cutoff <= k <= NOW.strftime(STAMP) and isinstance(v,dict)}
+active_audit = None
+def audit_inc(domain, stage):
+    if active_audit is not None and domain in DOMAINS:
+        bucket = active_audit.setdefault(domain,{})
+        bucket[stage] = bucket.get(stage,0)+1
 doc_status = {d: dict(v) for d, v in prior_monitor.get('doc', {}).items() if d in DOMAINS and isinstance(v, dict)}
 doc_last = 0.0
 doc_backoff = dict(prior_monitor.get("docBackoff", {}))
@@ -189,12 +195,31 @@ def dedup(items):
     return list(unique.values())
 
 def add(title, url, stamp, live=True):
+    domain = source_domain(url) if isinstance(url,str) else ""
+    if live:
+        audit_inc(domain,"raw")
     if not all(isinstance(x, str) for x in (title, url, stamp)):
+        if live:
+            audit_inc(domain,"missingTitle")
         return
     title = " ".join(title.split())
-    if len(title) > 350 or len(url) > 1800 or not re.search("[가-힣]", title) or re.search(r"[<>]", title):
+    if not title:
+        if live:
+            audit_inc(domain,"missingTitle")
+        return
+    if not re.search("[가-힣]", title):
+        if live:
+            audit_inc(domain,"nonKorean")
+        return
+    if live:
+        audit_inc(domain,"koreanTitle")
+    if len(title) > 350 or len(url) > 1800 or re.search(r"[<>]", title):
+        if live:
+            audit_inc(domain,"invalid")
         return
     if not re.fullmatch(r"\d{8}T\d{6}Z", stamp) or not cutoff <= stamp <= (NOW + dt.timedelta(minutes=10)).strftime(STAMP):
+        if live:
+            audit_inc(domain,"invalid")
         return
     try:
         u = urllib.parse.urlsplit(url)
@@ -202,14 +227,18 @@ def add(title, url, stamp, live=True):
         if u.scheme not in ("http", "https") or u.username or u.password or u.port or not any(host == d or host.endswith("."+d) for d in DOMAINS):
             return
     except ValueError:
+        if live:
+            audit_inc(domain,"invalid")
         return
     domain = source_domain(url)
     if live:
         counts[host] += 1
+        audit_inc(domain,"validMetadata")
         candidates[domain] += 1
     def reject(reason):
         if live:
             rejected[domain][reason] += 1
+            audit_inc(domain,"excluded_"+reason)
     url = canonical_url(u)
     full = host+u.path + ("?"+u.query if u.query else "")
     path_ok = ARTICLE.match(full) or EXTRA_ARTICLE.match(host+u.path) or EXTRA_ARTICLE.match(full)
@@ -226,6 +255,7 @@ def add(title, url, stamp, live=True):
             return
         if live:
             current.add(url)
+            audit_inc(domain,"acceptedEditorial")
         if url not in editorials or editorials[url]["seendate"] < stamp:
             editorials[url] = dict(title=title, url=url, seendate=stamp)
         return
@@ -240,6 +270,7 @@ def add(title, url, stamp, live=True):
         return
     if live:
         current.add(url)
+        audit_inc(domain,"acceptedReport")
     if url not in rows or rows[url]["seendate"] < stamp:
         rows[url] = dict(title=title, url=url, seendate=stamp)
 
@@ -311,27 +342,24 @@ def doc():
 
 
 def archive(base):
+    global active_audit
     index = download(base+"lastupdate-translation.txt").decode()
     last = re.search(r"(\d{14})\.translation\.gkg\.csv\.zip", index).group(1)
     end = dt.datetime.strptime(last, "%Y%m%d%H%M%S").replace(tzinfo=dt.timezone.utc)
     print("GKG latest", end.isoformat(), flush=True)
     if end < NOW - dt.timedelta(hours=48):
         return
-    # A deployment and a scheduled run can hit the same GDELT release.
-    # Skip a duplicate request only after checking the live index and all relevant slots.
-    expected = {(end - dt.timedelta(minutes=15*i)).strftime(STAMP) for i in range(192)}
-    if rows and all(slot in completed for slot in expected if slot >= cutoff):
-        print("GKG already up to date; no outstanding intervals.")
-        return
-    # 192 quarter-hour files cover 48 hours. Save progress, so only gaps need backfilling.
+    # New source files first. Revisit up to four previously collected files per run
+    # until all intervals in the rolling window have pre-filter audit statistics.
+    eligible = [(end-dt.timedelta(minutes=15*i)) for i in range(192)]
+    eligible = [w for w in eligible if w.strftime(STAMP)>=cutoff]
+    pending = [w for w in eligible if w.strftime(STAMP) not in completed]
+    audit_pending = [w for w in eligible if w.strftime(STAMP) in completed and w.strftime(STAMP) not in audit_slots][:4]
     failures = 0
-    for i in range(192):
-        when = end - dt.timedelta(minutes=15*i)
+    for when in pending + audit_pending:
         mark = when.strftime(STAMP)
-        if mark < cutoff or time.monotonic()-started > 245:
+        if time.monotonic()-started > 245:
             break
-        if mark in completed:
-            continue
         name = when.strftime("%Y%m%d%H%M%S.translation.gkg.csv.zip")
         try:
             blob = download(base+name, 45_000_000)
@@ -343,6 +371,7 @@ def archive(base):
             continue
         failures = 0
         count = 0
+        active_audit = {}
         with zipfile.ZipFile(io.BytesIO(blob)) as z:
             info = z.infolist()[0]
             if info.file_size > 300_000_000:
@@ -353,9 +382,10 @@ def archive(base):
                     if len(fields) < 27 or not any(d in fields[4] for d in DOMAIN_BYTES):
                         continue
                     count += 1
-                    title = re.search(rb"<PAGE_TITLE>(.*?)</PAGE_TITLE>", fields[26])
-                    if title:
-                        add(html.unescape(title[1].decode("utf-8", "replace")), fields[4].decode("utf-8", "replace"), when.strftime(STAMP))
+                    title = re.search(rb"<PAGE_TITLE>(.*?)</PAGE_TITLE>", fields[26], re.I)
+                    add(html.unescape(title[1].decode("utf-8", "replace")) if title else "", fields[4].decode("utf-8", "replace"), mark)
+        audit_slots[mark] = active_audit
+        active_audit = None
         print(name, count, "matches;", len(current), "valid", flush=True)
         completed.add(mark)
 
@@ -431,6 +461,11 @@ def self_test():
     assert poll_data()["records"]
     assert archive_snapshot([], sample, dt.datetime(2026,12,15,10,tzinfo=dt.timezone.utc))["articles"]
     assert not archive_snapshot([], sample, dt.datetime(2027,2,1,10,tzinfo=dt.timezone.utc))["articles"]
+    global active_audit
+    active_audit = {}
+    add("", "https://news.kbs.co.kr/news/view/view.do?ncd=123", NOW.strftime(STAMP))
+    assert active_audit["kbs.co.kr"] == {"raw":1,"missingTitle":1}
+    active_audit = None
     print("Collector self-tests passed.")
 
 if "--self-test" in sys.argv:
@@ -464,7 +499,12 @@ report = {d: {"candidates": candidates[d], "rejected": dict(rejected[d]), "dupli
 kst = NOW.astimezone(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
 history = {x["date"]: x for x in prior_monitor.get("daily", []) if isinstance(x, dict) and "date" in x}
 history[kst] = {"date": kst, "checkedAt": int(NOW.timestamp()*1000), "retained": len(items), "outlets": sum(v > 0 for v in kept_counts.values()), "counts": dict(kept_counts)}
-monitor = {"checkedAt": int(NOW.timestamp()*1000), "doc": doc_status, "docBackoff": doc_backoff, "sources": report, "daily": [history[d] for d in sorted(history)[-7:]], "archiveIntervals": len(completed), "archiveErrors": run_errors}
+audit_summary = {d:Counter() for d in DOMAINS}
+for slot in audit_slots.values():
+    for domain,stats in slot.items():
+        if domain in audit_summary:
+            audit_summary[domain].update(stats)
+monitor = {"gkgAuditSlots": audit_slots, "gkgAudit": {"intervals":len(audit_slots), "sources":{d:dict(v) for d,v in audit_summary.items()}}, "checkedAt": int(NOW.timestamp()*1000), "doc": doc_status, "docBackoff": doc_backoff, "sources": report, "daily": [history[d] for d in sorted(history)[-7:]], "archiveIntervals": len(completed), "archiveErrors": run_errors}
 # Failed attempts do not pretend to be a new successful collection.
 updated = int(NOW.timestamp()*1000) if current or len(completed) > old_count else previous.get("updatedAt", int(NOW.timestamp()*1000))
 print(len(current), "received;", len(items), "retained;", len(kept_counts), "outlets", flush=True)
