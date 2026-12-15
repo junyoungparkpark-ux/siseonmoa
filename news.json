@@ -332,7 +332,7 @@
   "20261215T233000Z"
  ],
  "source": "The GDELT Project https://www.gdeltproject.org/",
- "updatedAt": 1797377936867,
+ "updatedAt": 1797378256576,
  "articles": [
   {
    "title": "“G2인가 G20인가” 시진핑 거듭 치켜세운 트럼프… “그도 날 좋아해”",
@@ -12673,10 +12673,10 @@
  "monitor": {
   "gal": {
    "status": "ok",
-   "checkedAt": 1797377936931,
+   "checkedAt": 1797378256664,
    "feedItems": 4601,
    "matched": 38,
-   "newReports": 19,
+   "newReports": 0,
    "sources": {
     "ohmynews.com": {
      "raw": 16,
@@ -14209,19 +14209,103 @@
      "excluded_topic": 3,
      "acceptedReport": 4
     }
+   },
+   "20261215T053000Z": {
+    "heraldcorp.com": {
+     "raw": 2,
+     "koreanTitle": 2,
+     "validMetadata": 2,
+     "excluded_topic": 1,
+     "acceptedReport": 1
+    },
+    "donga.com": {
+     "raw": 5,
+     "koreanTitle": 5,
+     "validMetadata": 5,
+     "acceptedReport": 5
+    }
+   },
+   "20261215T051500Z": {
+    "kbs.co.kr": {
+     "raw": 2,
+     "nonKorean": 2
+    },
+    "fnnews.com": {
+     "raw": 15,
+     "koreanTitle": 15,
+     "validMetadata": 15,
+     "acceptedReport": 11,
+     "excluded_topic": 4
+    },
+    "heraldcorp.com": {
+     "raw": 15,
+     "koreanTitle": 15,
+     "validMetadata": 15,
+     "excluded_topic": 8,
+     "acceptedReport": 7
+    },
+    "chosun.com": {
+     "raw": 1,
+     "koreanTitle": 1,
+     "validMetadata": 1,
+     "acceptedReport": 1
+    }
+   },
+   "20261215T050000Z": {
+    "biz.chosun.com": {
+     "raw": 12,
+     "koreanTitle": 12,
+     "validMetadata": 12,
+     "excluded_path": 2,
+     "acceptedReport": 10
+    },
+    "edaily.co.kr": {
+     "raw": 14,
+     "koreanTitle": 14,
+     "validMetadata": 14,
+     "excluded_topic": 8,
+     "acceptedReport": 6
+    },
+    "heraldcorp.com": {
+     "raw": 5,
+     "koreanTitle": 5,
+     "validMetadata": 5,
+     "acceptedReport": 3,
+     "excluded_topic": 2
+    },
+    "kmib.co.kr": {
+     "raw": 9,
+     "koreanTitle": 9,
+     "validMetadata": 9,
+     "excluded_topic": 4,
+     "acceptedReport": 5
+    },
+    "kbs.co.kr": {
+     "raw": 6,
+     "nonKorean": 6
+    }
+   },
+   "20261215T044500Z": {
+    "heraldcorp.com": {
+     "raw": 3,
+     "koreanTitle": 3,
+     "validMetadata": 3,
+     "acceptedReport": 2,
+     "excluded_topic": 1
+    }
    }
   },
   "gkgAudit": {
-   "intervals": 72,
+   "intervals": 76,
    "sources": {
     "khan.co.kr": {},
     "sbs.co.kr": {},
     "donga.com": {
-     "raw": 215,
-     "koreanTitle": 215,
-     "validMetadata": 215,
+     "raw": 220,
+     "koreanTitle": 220,
+     "validMetadata": 220,
      "excluded_topic": 64,
-     "acceptedReport": 130,
+     "acceptedReport": 135,
      "excluded_excluded": 9,
      "excluded_path": 6,
      "acceptedEditorial": 6
@@ -14246,18 +14330,18 @@
     "imbc.com": {},
     "jtbc.co.kr": {},
     "kbs.co.kr": {
-     "raw": 29,
-     "nonKorean": 20,
+     "raw": 37,
+     "nonKorean": 28,
      "koreanTitle": 9,
      "validMetadata": 9,
      "excluded_topic": 9
     },
     "chosun.com": {
-     "raw": 9,
-     "koreanTitle": 9,
-     "validMetadata": 9,
+     "raw": 10,
+     "koreanTitle": 10,
+     "validMetadata": 10,
      "excluded_path": 2,
-     "acceptedReport": 7
+     "acceptedReport": 8
     },
     "joongang.co.kr": {},
     "tvchosun.com": {},
@@ -14272,12 +14356,12 @@
     "newsis.com": {},
     "news1.kr": {},
     "biz.chosun.com": {
-     "raw": 92,
-     "koreanTitle": 92,
-     "validMetadata": 92,
+     "raw": 104,
+     "koreanTitle": 104,
+     "validMetadata": 104,
      "excluded_topic": 11,
-     "acceptedReport": 52,
-     "excluded_path": 29
+     "acceptedReport": 62,
+     "excluded_path": 31
     },
     "mk.co.kr": {},
     "hankyung.com": {},
@@ -14314,19 +14398,19 @@
      "koreanTitle": 55
     },
     "kmib.co.kr": {
-     "raw": 156,
-     "koreanTitle": 156,
-     "validMetadata": 156,
-     "excluded_topic": 85,
-     "acceptedReport": 69,
+     "raw": 165,
+     "koreanTitle": 165,
+     "validMetadata": 165,
+     "excluded_topic": 89,
+     "acceptedReport": 74,
      "acceptedEditorial": 2
     },
     "edaily.co.kr": {
-     "raw": 265,
-     "koreanTitle": 265,
-     "validMetadata": 261,
-     "acceptedReport": 136,
-     "excluded_topic": 121,
+     "raw": 279,
+     "koreanTitle": 279,
+     "validMetadata": 275,
+     "acceptedReport": 142,
+     "excluded_topic": 129,
      "invalid": 4,
      "acceptedEditorial": 2,
      "excluded_excluded": 2
@@ -14341,25 +14425,25 @@
     },
     "yonhapnewstv.co.kr": {},
     "fnnews.com": {
-     "raw": 129,
-     "koreanTitle": 129,
-     "validMetadata": 129,
-     "excluded_topic": 32,
-     "acceptedReport": 95,
+     "raw": 144,
+     "koreanTitle": 144,
+     "validMetadata": 144,
+     "excluded_topic": 36,
+     "acceptedReport": 106,
      "acceptedEditorial": 2
     },
     "asiae.co.kr": {},
     "heraldcorp.com": {
-     "raw": 225,
-     "koreanTitle": 225,
-     "validMetadata": 225,
-     "acceptedReport": 133,
-     "excluded_topic": 92
+     "raw": 250,
+     "koreanTitle": 250,
+     "validMetadata": 250,
+     "acceptedReport": 146,
+     "excluded_topic": 104
     },
     "mbn.co.kr": {}
    }
   },
-  "checkedAt": 1797377936867,
+  "checkedAt": 1797378256576,
   "doc": {
    "asiae.co.kr": {
     "attemptAt": 1797327006845,
@@ -14424,13 +14508,9 @@
     "retained": 0
    },
    "donga.com": {
-    "candidates": 175,
-    "rejected": {
-     "topic": 57,
-     "excluded": 7,
-     "path": 4
-    },
-    "duplicates": 26,
+    "candidates": 7,
+    "rejected": {},
+    "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 291
    },
@@ -14442,20 +14522,18 @@
     "retained": 0
    },
    "ohmynews.com": {
-    "candidates": 50,
+    "candidates": 16,
     "rejected": {
-     "topic": 18,
-     "path": 12
+     "topic": 4,
+     "path": 6
     },
-    "duplicates": 8,
+    "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 132
    },
    "hani.co.kr": {
-    "candidates": 79,
-    "rejected": {
-     "path": 16
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 267
@@ -14475,19 +14553,15 @@
     "retained": 0
    },
    "kbs.co.kr": {
-    "candidates": 9,
-    "rejected": {
-     "topic": 9
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 0
    },
    "chosun.com": {
-    "candidates": 8,
-    "rejected": {
-     "path": 1
-    },
+    "candidates": 1,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 19
@@ -14507,11 +14581,9 @@
     "retained": 0
    },
    "ichannela.com": {
-    "candidates": 30,
-    "rejected": {
-     "topic": 17
-    },
-    "duplicates": 1,
+    "candidates": 0,
+    "rejected": {},
+    "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 49
    },
@@ -14537,10 +14609,9 @@
     "retained": 0
    },
    "biz.chosun.com": {
-    "candidates": 63,
+    "candidates": 12,
     "rejected": {
-     "topic": 9,
-     "path": 21
+     "path": 2
     },
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -14568,29 +14639,24 @@
     "retained": 0
    },
    "hankookilbo.com": {
-    "candidates": 54,
+    "candidates": 10,
     "rejected": {
-     "topic": 19,
-     "excluded": 4
+     "topic": 2
     },
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 107
    },
    "seoul.co.kr": {
-    "candidates": 2,
-    "rejected": {
-     "path": 1
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 3
    },
    "pressian.com": {
-    "candidates": 14,
-    "rejected": {
-     "topic": 2
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 52
@@ -14617,29 +14683,26 @@
     "retained": 0
    },
    "kmib.co.kr": {
-    "candidates": 95,
+    "candidates": 9,
     "rejected": {
-     "topic": 54
+     "topic": 4
     },
-    "duplicates": 1,
+    "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 175
    },
    "edaily.co.kr": {
-    "candidates": 175,
+    "candidates": 14,
     "rejected": {
-     "topic": 89,
-     "excluded": 2
+     "topic": 8
     },
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 396
    },
    "mt.co.kr": {
-    "candidates": 2,
-    "rejected": {
-     "topic": 1
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 0
@@ -14652,9 +14715,9 @@
     "retained": 0
    },
    "fnnews.com": {
-    "candidates": 69,
+    "candidates": 15,
     "rejected": {
-     "topic": 19
+     "topic": 4
     },
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -14668,9 +14731,9 @@
     "retained": 0
    },
    "heraldcorp.com": {
-    "candidates": 150,
+    "candidates": 35,
     "rejected": {
-     "topic": 64
+     "topic": 19
     },
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -14708,7 +14771,7 @@
    },
    {
     "date": "2026-12-16",
-    "checkedAt": 1797377936867,
+    "checkedAt": 1797378256576,
     "retained": 2467,
     "outlets": 13,
     "counts": {
@@ -15182,6 +15245,280 @@
   "schema": 1,
   "records": [
    {
+    "from": "2026-12-12",
+    "to": "2026-12-14",
+    "release": "2026-12-16",
+    "population": "전국 만 18세 이상",
+    "reviewedOn": "2026-12-16",
+    "reviewStatus": "reviewed",
+    "id": "jowon",
+    "agency": "조원씨앤아이",
+    "client": "스트레이트뉴스",
+    "sample": 2001,
+    "rate": 3.4,
+    "margin": 2.2,
+    "register": 19673,
+    "regNo": 17409,
+    "method": "무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD)",
+    "trend": [
+     [
+      "2026-12-02",
+      "11.28~30",
+      35.8,
+      61.4,
+      "https://www.straightnews.co.kr/news/articleView.html?idxno=316684"
+     ],
+     [
+      "2026-12-16",
+      "12.12~14",
+      29.4,
+      68.3,
+      "https://www.straightnews.co.kr/news/articleView.html?idxno=317747"
+     ]
+    ],
+    "unsure": 2.3,
+    "breakdownURL": "https://www.edaily.co.kr/News/Read?newsId=01656406645679176&mediaCodeNo=257",
+    "districts": [
+     [
+      414,
+      26.3,
+      71.3
+     ],
+     [
+      648,
+      29.1,
+      68.5
+     ],
+     [
+      201,
+      24.8,
+      72.7
+     ],
+     [
+      203,
+      48.9,
+      50
+     ],
+     [
+      171,
+      17.6,
+      81.9
+     ],
+     [
+      289,
+      31.7,
+      64.3
+     ],
+     [
+      75,
+      30.9,
+      67.8
+     ]
+    ],
+    "ages": [
+     [
+      203,
+      20.7,
+      74.9
+     ],
+     [
+      254,
+      21.8,
+      75.5
+     ],
+     [
+      344,
+      29.2,
+      69.3
+     ],
+     [
+      452,
+      35.4,
+      63.1
+     ],
+     [
+      422,
+      31.2,
+      66.6
+     ],
+     [
+      326,
+      34.8,
+      63.1
+     ]
+    ],
+    "questions": [
+     [
+      "한준호 행정안전부 장관 적합도",
+      "https://www.straightnews.co.kr/news/articleView.html?idxno=317761",
+      [
+       [
+        "적합",
+        19.7
+       ],
+       [
+        "부적합",
+        75.8
+       ]
+      ],
+      "han",
+      "임명 전에 실시한 조사입니다. 보도에서 확인한 두 응답만 표시합니다."
+     ],
+     [
+      "촉법소년 기준 연령을 만 14세 미만에서 13세 미만으로 낮추는 방안",
+      "https://www.straightnews.co.kr/news/articleView.html?idxno=317757",
+      [
+       [
+        "찬성",
+        86.4
+       ],
+       [
+        "반대",
+        9.9
+       ]
+      ],
+      null,
+      "보도에서 확인한 찬반 응답만 표시합니다."
+     ],
+     [
+      "정당 지지도",
+      "https://www.straightnews.co.kr/news/articleView.html?idxno=317763",
+      [
+       [
+        "더불어민주당",
+        35.2
+       ],
+       [
+        "국민의힘",
+        43.5
+       ],
+       [
+        "조국혁신당",
+        4.3
+       ],
+       [
+        "개혁신당",
+        2
+       ],
+       [
+        "진보당",
+        0.3
+       ],
+       [
+        "기타 정당",
+        1.4
+       ],
+       [
+        "지지 정당 없음",
+        12.7
+       ],
+       [
+        "잘 모르겠다",
+        0.5
+       ]
+      ]
+     ]
+    ]
+   },
+   {
+    "from": "2026-12-12",
+    "to": "2026-12-14",
+    "release": "2026-12-16",
+    "population": "전국 만 18세 이상",
+    "reviewedOn": "2026-12-16",
+    "reviewStatus": "reviewed",
+    "id": "hangil",
+    "agency": "한길리서치",
+    "client": "쿠키뉴스",
+    "sample": 1000,
+    "rate": 2.3,
+    "margin": 3.1,
+    "register": 19674,
+    "regNo": 17410,
+    "method": "무선 ARS 97.8% · 유선 전화면접 2.2% (RDD)",
+    "trend": [
+     [
+      "2026-11-11",
+      "11.07~09",
+      35.1,
+      62.8,
+      "https://www.kukinews.com/article/print/kuk202611100187"
+     ],
+     [
+      "2026-12-16",
+      "12.12~14",
+      29.8,
+      68.5,
+      "https://www.koreadaily.com/article/20261215143020896"
+     ]
+    ],
+    "unsure": 1.8,
+    "districts": [
+     [
+      208,
+      19.7,
+      78.1
+     ],
+     [
+      306,
+      null,
+      70.1
+     ],
+     [
+      90
+     ],
+     [
+      103,
+      52.8,
+      46.3
+     ],
+     [
+      103,
+      null,
+      73.1
+     ],
+     [
+      147
+     ],
+     [
+      43
+     ]
+    ],
+    "ages": [
+     [
+      134,
+      null,
+      71.2
+     ],
+     [
+      131,
+      15.4,
+      82.4
+     ],
+     [
+      169,
+      35.4,
+      null
+     ],
+     [
+      195,
+      33,
+      null
+     ],
+     [
+      200,
+      31.2,
+      null
+     ],
+     [
+      171,
+      33.3,
+      null
+     ]
+    ],
+    "questions": []
+   },
+   {
     "id": "fair",
     "agency": "여론조사공정",
     "client": "펜앤마이크",
@@ -15583,7 +15920,8 @@
     "margin": 3.1,
     "population": "전국 만 18세 이상"
    }
-  ]
+  ],
+  "revision": 1
  },
  "pollCandidates": [
   {
