@@ -103,7 +103,6 @@
   }
  ],
  "intervals": [
-  "20261213T044500Z",
   "20261213T050000Z",
   "20261213T051500Z",
   "20261213T053000Z",
@@ -294,11 +293,17 @@
   "20261215T034500Z",
   "20261215T040000Z",
   "20261215T041500Z",
-  "20261215T043000Z"
+  "20261215T043000Z",
+  "20261215T044500Z"
  ],
  "source": "The GDELT Project https://www.gdeltproject.org/",
- "updatedAt": 1797309446099,
+ "updatedAt": 1797310366502,
  "articles": [
+  {
+   "title": "수도권 기업 8곳, 전남광주 문화산업진흥지구 투자협약",
+   "url": "https://biz.heraldcorp.com/article/10969993",
+   "seendate": "20261215T044500Z"
+  },
   {
    "title": "\"수출은 좋은데\" 중국 소비·투자 부진 심화…경기 부양책 언제",
    "url": "https://www.edaily.co.kr/News/Read?newsId=02850326645678848&mediaCodeNo=257",
@@ -8723,16 +8728,6 @@
    "title": "BNK금융, 자회사 5곳 중 4곳 수장 교체 추진… 3곳 외부 수혈",
    "url": "https://www.kmib.co.kr/article/20261213500161",
    "seendate": "20261213T050000Z"
-  },
-  {
-   "title": "무역보험公, '5극 3특' 기반 중소·중견기업 수출 확대 지원 총력",
-   "url": "https://biz.heraldcorp.com/article/10967823",
-   "seendate": "20261213T044500Z"
-  },
-  {
-   "title": "한동훈 \"대통령, '존재 허위사실' 장관 시켜려 '허위사실 경고' 코미디\"",
-   "url": "https://biz.heraldcorp.com/article/10967825",
-   "seendate": "20261213T044500Z"
   }
  ]
 }
