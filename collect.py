@@ -14,34 +14,36 @@ from pathlib import Path
 DOMAINS = ["khan.co.kr","sbs.co.kr","donga.com","yna.co.kr","ohmynews.com","hani.co.kr","imbc.com","jtbc.co.kr","kbs.co.kr","chosun.com","joongang.co.kr","tvchosun.com","ichannela.com","ytn.co.kr","newsis.com","news1.kr"]
 MORE_PATHS = {
     "biz.chosun.com": "^biz\\.chosun\\.com/(?:policy|stock|real_estate|real-estate|industry|international|it-science|finance|distribution|auto|economy|business)/[a-zA-Z0-9_/-]*\\d{4}/\\d{2}/\\d{2}/[A-Z0-9]{18,32}/?$",
-    "mk.co.kr": "^(?:(?:www|m)\\.)?mk\\.co\\.kr/news/(?:politics|economy|business|stock|realestate|world|it)/\\d{6,}/?$",
+    "mk.co.kr": "^(?:(?:www|m)\\.)?mk\\.co\\.kr/news/(?:politics|economy|business|stock|realestate|world|it|society|education|health|science|environment)/\\d{6,}/?$",
     "hankyung.com": "^(?:(?:www|m)\\.)?hankyung\\.com/article/\\d{8}[a-z0-9]{4,}/?$",
     "sedaily.com": "^(?:(?:www|m)\\.)?sedaily\\.com/(?:NewsView(?:Amp)?|article)/[a-z0-9]{7,}/?$",
     "hankookilbo.com": "^(?:(?:www|m)\\.)?hankookilbo\\.com/news/(?:read|article)/[a-z0-9]{8,}/?$",
-    "seoul.co.kr": "^(?:(?:www|m)\\.)?seoul\\.co\\.kr/news/(?:politics|economy|international|plan)/[a-z0-9_/-]*\\d{4}/\\d{2}/\\d{2}/\\d{8,}/?$",
+    "seoul.co.kr": "^(?:(?:www|m)\\.)?seoul\\.co\\.kr/news/(?:politics|economy|international|plan|society|education|health|science|environment)/[a-z0-9_/-]*\\d{4}/\\d{2}/\\d{2}/\\d{8,}/?$",
     "pressian.com": "^(?:(?:www|m)\\.)?pressian\\.com/pages/articles/\\d{12,}/?$",
     "nocutnews.co.kr": "^(?:(?:www|m)\\.)?nocutnews\\.co\\.kr/news/\\d{6,}/?$",
     "segye.com": "^(?:(?:www|m)\\.)?segye\\.com/newsView/\\d{10,}/?$",
     "munhwa.com": "^(?:(?:www|m)\\.)?munhwa\\.com/article/\\d{6,}/?$",
     "kmib.co.kr": "^(?:(?:www|m|news)\\.)?kmib\\.co\\.kr/article/(?:\\d{6,}/?$|view\\.asp\\?.*?arcid=\\d+)",
     "edaily.co.kr": "^(?:(?:www|m)\\.)?edaily\\.co\\.kr/(?:News/Read|news/read)\\?.*?newsId=\\d+",
-    "mt.co.kr": "^(?:(?:www|m)\\.)?mt\\.co\\.kr/(?:politics|economy|industry|world|finance|stock|real_estate|policy|market)/\\d{4}/\\d{2}/\\d{2}/\\d{10,}/?$",
+    "mt.co.kr": "^(?:(?:www|m)\\.)?mt\\.co\\.kr/(?:politics|economy|industry|world|finance|stock|real_estate|policy|market|society|education|health|science|environment|tech)/\\d{4}/\\d{2}/\\d{2}/\\d{10,}/?$",
     "yonhapnewstv.co.kr": "^(?:www\\.)?yonhapnewstv\\.co\\.kr/news/[A-Z]{2,}\\d{8,}[A-Z0-9]*/?$",
     "fnnews.com": "^(?:(?:www|m)\\.)?fnnews\\.com/news/\\d{12,}/?$",
     "asiae.co.kr": "^(?:(?:www|view|m)\\.)?asiae\\.co\\.kr/article/\\d{12,}/?$",
     "heraldcorp.com": "^biz\\.heraldcorp\\.com/article/\\d{6,}/?$",
-    "mbn.co.kr": "^(?:(?:www|m)\\.)?mbn\\.co\\.kr/news/(?:politics|economy|world|stock)/\\d{6,}/?$"
+    "mbn.co.kr": "^(?:(?:www|m)\\.)?mbn\\.co\\.kr/news/(?:politics|economy|world|stock|society|education|health|science|environment|it)/\\d{6,}/?$"
 }
 DOMAINS += list(MORE_PATHS)
 EXTRA_ARTICLE = re.compile("|".join(MORE_PATHS.values()), re.I)
 counts = Counter()
 kbs_counts = Counter()
 # Keep only article paths supported by the site. Recheck in the browser.
-ARTICLE = re.compile("^(?:www\\.|m\\.)?hani\\.co\\.kr/arti/(?:politics|economy|international|society|area)/[^/]+/\\d+\\.html|^imnews\\.imbc\\.com/(?:news|replay)/\\d{4}/[^/]+/article/\\d+_\\d+\\.html|^news\\.jtbc\\.co\\.kr/article/NB\\d+|^news\\.kbs\\.co\\.kr/news/(?:pc/|mobile/)?view/view\\.do\\?.*?ncd=\\d+|^(?:www\\.)?chosun\\.com/(?:politics|economy|international|national)/[^/]+/\\d{4}/\\d{2}/\\d{2}/[A-Z0-9]+/?|^(?:www\\.|m\\.)?joongang\\.co\\.kr/article/\\d+|^news\\.tvchosun\\.com/site/data/html_dir/\\d{4}/\\d{2}/\\d{2}/\\d+\\.html|^(?:www\\.)?ichannela\\.com/news/detail/(?:amp/)?\\d+\\.do|^(?:www\\.|m\\.)?ytn\\.co\\.kr/_ln/\\d{4}_\\d+|^(?:(?:www|mobile|m|nwww)\\.)?newsis\\.com/view/(?:\\?id=)?NISX\\d+_\\d+|^(?:www\\.|m\\.)?news1\\.kr/(?:politics|economy|finance|realestate|world|industry|local|it-science|society)/[^/]+/\\d+|^(?:www\\.|m\\.)?khan\\.co\\.kr/(?:article/|[^?]+/article/)\\d+|^news\\.sbs\\.co\\.kr/news/endPage\\.do\\?.*?news_id=N\\d+|^(?:www\\.|m\\.)?donga\\.com/(?:[a-z]+/)?news/.*?article/.+|^(?:www\\.|m\\.)?yna\\.co\\.kr/view/[A-Z]+\\d+|^(?:www\\.|m\\.)?ohmynews\\.com/NWS_Web/(?:View/at_pg|Mobile/at_pg)\\.aspx\\?.*?CNTN_CD=A\\d+", re.I)
-EXCLUDE = re.compile("연예|드라마|프로야구|축구|월드컵|KBO|올림픽|야구|스포츠|감독상|가수 |팬미팅|개봉|음원|[가-힣]배우 |예능|로또|교통사고|날씨|[부인]고\\]|인사\\]|오피니언|사설\\]|칼럼\\]", re.I)
+ARTICLE = re.compile("^(?:www\\.|m\\.)?hani\\.co\\.kr/arti/(?:politics|economy|international|society|area|education|health|science|environment)/[^/]+/\\d+\\.html|^imnews\\.imbc\\.com/(?:news|replay)/\\d{4}/[^/]+/article/\\d+_\\d+\\.html|^news\\.jtbc\\.co\\.kr/article/NB\\d+|^news\\.kbs\\.co\\.kr/news/(?:pc/|mobile/)?view/view\\.do\\?.*?ncd=\\d+|^(?:www\\.)?chosun\\.com/(?:politics|economy|international|national|education|health|science|environment|tech)/[^/]+/\\d{4}/\\d{2}/\\d{2}/[A-Z0-9]+/?|^(?:www\\.|m\\.)?joongang\\.co\\.kr/article/\\d+|^news\\.tvchosun\\.com/site/data/html_dir/\\d{4}/\\d{2}/\\d{2}/\\d+\\.html|^(?:www\\.)?ichannela\\.com/news/detail/(?:amp/)?\\d+\\.do|^(?:www\\.|m\\.)?ytn\\.co\\.kr/_ln/\\d{4}_\\d+|^(?:(?:www|mobile|m|nwww)\\.)?newsis\\.com/view/(?:\\?id=)?NISX\\d+_\\d+|^(?:www\\.|m\\.)?news1\\.kr/(?:politics|economy|finance|realestate|world|industry|local|it-science|society|education|health|science|environment)/[^/]+/\\d+|^(?:www\\.|m\\.)?khan\\.co\\.kr/(?:article/|[^?]+/article/)\\d+|^news\\.sbs\\.co\\.kr/news/endPage\\.do\\?.*?news_id=N\\d+|^(?:www\\.|m\\.)?donga\\.com/(?:[a-z]+/)?news/.*?article/.+|^(?:www\\.|m\\.)?yna\\.co\\.kr/view/[A-Z]+\\d+|^(?:www\\.|m\\.)?ohmynews\\.com/NWS_Web/(?:View/at_pg|Mobile/at_pg)\\.aspx\\?.*?CNTN_CD=A\\d+", re.I)
+EXCLUDE = re.compile("연예|드라마|프로야구|축구|월드컵|KBO|올림픽|야구|스포츠|감독상|가수 |팬미팅|개봉|음원|[가-힣]배우 |예능|로또|날씨|[부인]고\\]|인사\\]|오피니언|사설\\]|칼럼\\]", re.I)
 TOPIC = re.compile("국방|전작권|군사|안보|합참|북한|김정은|조선인민군|한미동맹|방위비|미사일|비핵화|징병|병무청|휴전|계엄군|해군|육군|공군|한미연합|군축|전쟁|핵실험|방산|외교|정상회의|정상회담|양자회담|대사관|국빈|외무|한미일|한중일|한일관계|국제정세|안보리|주한미|유엔|유럽연합|G20|G7|NATO|APEC|아세안|순방|국교|중동 정세|우크라이나|금리|주식|금 매입|물가|부동산|금융|증시|주가|경제|은행|코스피|코스닥|환율|원화|예산|추경|재정|세제|세금|관세|수출|수입액|무역|가계부채|고용률|실업률|주택|아파트|전세|월세|대출|산업|기업|반도체|채권|증권|투자|GDP|소비자|물가지수|최저임금|유가 |경기침체|통화정책|연준|공정위|기재부|한은|국채|재경부|금감원|배당금|세수|코인|경상수지|자영업|생산지수|제조업|국회|행안장관|임명|청문보고서|대통령|임명안|여당|야당|여야|국민의힘|국힘|민주당|개혁신당|조국혁신당|정당법|총선|대선|지방선거|선관위|탄핵|청문|개헌|법안|의원|당대표|원내대표|장관|총리|청와대|헌재|헌법재판|국정|국무회의|본회의|의결|국감|특검|공천|지지율|국정조사|대법원장|선거법|비상계엄|시행령|거부권|필리버스터|여소야대|정책위|세액공제|집값|자산운용|연말정산|세법|정년 연장|금값|양도세")
 SECTION = re.compile("/(?:politics|political|econo|economy|business|finance|realestate|industry|diplomacy|defense|national-defense|northkorea|north-korea)/", re.I)
 MORE = re.compile("감사원|청탁금지법|정무위|법사위|기재위|국방위|행안위|정개특위|국무위원|대법관|교섭단체|시정연설|원내지도부|지자체장|특별법|법률안|청문회|당정협의|지방의회|정년\\s*\\d+세|근로소득|평균소득|순자산|맞벌이|가구소득|가계소득|자산격차|고용보험|노동시장|고용동향|고용지표|취업자|청년고용|산업재해|중대재해|노사협상|임금협상|분양가|토허구역|토지거래허가|재건축|재개발|정비사업|공시가격|매매가|공급망|실적발표|영업이익|매출액|수주액|인수합병|기업공개|시가총액|나스닥|뉴욕증시|원달러|원·달러|기준금리|국제유가|원유가|무역수지|소비심리|물가지표|소득세|법인세|상속세|국민연금|정상\\s*간|정상통화|회담|다자회의|국제회의|국제기구|재외동포|인도·태평양|국제협력|통상협상|반정부 시위|국교정상화|외신기자회견|대사급|공동성명|다자안보|방위사업청|방위산업|군용|군부대|국방부|주한미군|핵시설|핵연료|핵잠|핵탄두|핵물질|군사훈련|연합훈련|대북|남북관계|남북회담|통일부|접경지역|예비군|병역|군단장|참모총장|파병|순환배치|무력충돌|정전협정|휴전협정")
+EXTRA_TOPIC = re.compile("복지|저출생|저출산|고령화|인구감소|인구절벽|신혼부부|출생아|연금개혁|국민연금|기초연금|최저임금|정년\\s*(?:연장|\\d+세)|노동|노사|노조|파업|근로시간|근로기준|임금협상|고용보험|고용노동부|산업재해|중대재해|산재|안전·보건|장애인|사회보장|기초생활|돌봄|아동학대|학교폭력|가정폭력|성폭력|범죄|재판|법원|검찰|경찰|구속|기소|수사|재난|교통사고|화재|이민|난민|차별|주거복지|사회갈등|교육부|교육청|교육정책|교권|교사|학생|교원|교수\\s*채용|대학입시|대입|입시|수능|수험생|사교육|등록금|대학\\s*정원|의대\\s*(?:정원|증원|입시)|의과대학\\s*정원|유보통합|고교학점제|초등학교|중학교|고등학교|특수교육|교육과정|학폭|의료|보건복지부|보건정책|공중보건|건강보험|건보료|의대\\s*(?:정원|증원)|의사\\s*(?:인력|정원|파업)|전공의|간호사|응급실|응급의료|의료기관|병원|환자|감염병|질병관리청|백신|치료제|신약|제약|의약품|한의약|한의사|정신건강|필수의료|공공의대|의료비|인공지능|\\bAI\\b|생성형|반도체|과학기술|양자컴퓨터|우주항공|우주청|발사체|인공위성|로봇|데이터센터|사이버보안|정보보호|기후변화|기후위기|탄소중립|온실가스|탄소배출|미세먼지|환경부|기후부|기후에너지|재생에너지|신재생|태양광|풍력|원자력|원전|전력망|전기요금|에너지정책|배터리|이차전지|과학연구|연구개발|녹조|생물다양성|플라스틱|폐기물|미국 대선|해외 선거|유럽 의회|국제사회|외신|해외 정상", re.I)
+EXTRA_SECTION = re.compile("/(?:society|social|national|area|local|labor|welfare|law|justice|education|edu|school|health|healthcare|medical|medicine|bio|science|technology|tech|it|it-science|environment|energy|climate|digital|international|world|global)/", re.I)
 NOW = dt.datetime.now(dt.timezone.utc)
 STAMP = "%Y%m%dT%H%M%SZ"
 cutoff = (NOW - dt.timedelta(hours=48)).strftime(STAMP)
@@ -52,7 +54,7 @@ current = set()
 started = time.monotonic()
 previous = json.loads(path.read_text()) if path.exists() else {}
 completed = {s for s in previous.get("intervals", []) if cutoff <= s <= NOW.strftime(STAMP)}
-if previous.get("schema") != 4:
+if previous.get("schema") != 5:
     completed.clear()
 old_count = len(completed)
 DOMAIN_BYTES = tuple(d.encode() for d in DOMAINS)
@@ -133,14 +135,14 @@ def add(title, url, stamp, live=True):
         counts[host] += 1
     full = host+u.path + ("?"+u.query if u.query else "")
     path_ok = ARTICLE.match(full) or EXTRA_ARTICLE.match(host+u.path) or EXTRA_ARTICLE.match(full)
-    topic_ok = TOPIC.search(title) or MORE.search(title) or SECTION.search(u.path)
+    topic_ok = TOPIC.search(title) or MORE.search(title) or SECTION.search(u.path) or EXTRA_TOPIC.search(title) or EXTRA_SECTION.search(u.path)
     if host == "news.kbs.co.kr" and live:
         kbs_counts["invalid path" if not path_ok else "missing topic" if not topic_ok else "topic found"] += 1
     if EDITORIAL.search(title) or EDITORIAL_PATH.match(host + u.path):
         if not (path_ok or OPINION_PATH.match(host + u.path) or EDITORIAL_PATH.match(host + u.path)):
             return
         cleaned = EDITORIAL.sub("", title).replace("오피니언", "")
-        if OFF_TOPIC.search(u.path) or EXCLUDE.search(cleaned) or not (TOPIC.search(cleaned) or MORE.search(cleaned)):
+        if OFF_TOPIC.search(u.path) or EXCLUDE.search(cleaned) or not (TOPIC.search(cleaned) or MORE.search(cleaned) or EXTRA_TOPIC.search(cleaned)):
             return
         if live:
             current.add(url)
@@ -256,7 +258,7 @@ print(len(current), "received;", len(items), "retained;", items[0]["seendate"])
 print("Archive intervals", len(completed), "of 192; domains", sorted(set(urllib.parse.urlsplit(a["url"]).hostname for a in items)))
 print("KBS topic check", kbs_counts)
 print("Candidate URLs before topic and path filters:", counts.most_common(50))
-payload = {"schema":4, "editorials":opinions, "intervals":sorted(completed),"source": "The GDELT Project https://www.gdeltproject.org/", "updatedAt": int(NOW.timestamp()*1000), "articles": items}
+payload = {"schema":5, "editorials":opinions, "intervals":sorted(completed),"source": "The GDELT Project https://www.gdeltproject.org/", "updatedAt": int(NOW.timestamp()*1000), "articles": items}
 payload["milestones"] = previous_milestones(previous, items, NOW)
 print("Earlier timeline candidates:", len(payload["milestones"]))
 path.write_text(json.dumps(payload, ensure_ascii=False, indent=1)+"\n", encoding="utf-8")
