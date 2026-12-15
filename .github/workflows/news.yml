@@ -1,11 +1,12 @@
 name: Update Siseonmoa news
 on:
   workflow_dispatch:
+  # Restore the schedule and leave room for the quarter-hour source updates.
   schedule:
-    - cron: '12,27,42,57 * * * *'
+    - cron: '7,22,37,52 * * * *'
   push:
     branches: [main]
-    paths: ['collect.py', '.github/workflows/news.yml', 'index.html', 'polls.json']
+    paths: ['collect.py', '.github/workflows/news.yml', 'index.html', 'polls.json', 'refresh.json']
 permissions:
   contents: write
 concurrency:
