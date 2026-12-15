@@ -131,7 +131,10 @@ NON_REPORT = re.compile(r"^\s*[\[【［]\s*(?:칼럼|기고|시론|논단|오피
 PUBLISHER_SUFFIX = re.compile(r"\s*(?:[|｜ㅣ]\s*|[-–—]\s*)(?:정치[|｜ㅣ]|경제[|｜ㅣ]|사회[|｜ㅣ]|국제[|｜ㅣ])?\s*(?:한국일보|동아일보|한겨레|경향신문|조선일보|중앙일보|서울신문|국민일보|세계일보|문화일보|매일경제|한국경제|서울경제|이데일리|파이낸셜뉴스|헤럴드경제|연합뉴스|뉴스1|뉴시스|오마이뉴스|프레시안|노컷뉴스|KBS|MBC|SBS|JTBC|YTN|MBN|TV조선|채널A|조선비즈|머니투데이|아시아경제|연합뉴스TV)\s*$", re.I)
 
 def source_domain(url):
-    host = urllib.parse.urlsplit(url).hostname or ""
+    try:
+        host = urllib.parse.urlsplit(url).hostname or ""
+    except ValueError:
+        return ""
     return next((d for d in DOMAIN_ORDER if host == d or host.endswith("." + d)), "")
 
 def canonical_url(u):
@@ -229,7 +232,8 @@ if path.exists():
 
 
 def doc():
-    # Four distinct sources per run, oldest attempt first; zero-coverage sources break ties.
+    # Up to four sources per run, oldest attempt first; zero-coverage sources break ties.
+    # Domain search includes subdomains; source_domain() enforces the exact allowed suffix.
     # A saturated result is split into two 24-hour windows, within a strict per-run call budget.
     global doc_last
     existing = Counter(source_domain(a["url"]) for a in rows.values())
@@ -243,7 +247,7 @@ def doc():
         time.sleep(max(0, 5.5 - (time.monotonic() - doc_last)))
         doc_last = time.monotonic()
         calls += 1
-        params = urllib.parse.urlencode(dict(query="domainis:" + domain + " sourcelang:korean", mode="artlist", format="json", sort="datedesc", maxrecords=250, startdatetime=begin.strftime("%Y%m%d%H%M%S"), enddatetime=end.strftime("%Y%m%d%H%M%S")))
+        params = urllib.parse.urlencode(dict(query="domain:" + domain + " sourcelang:korean", mode="artlist", format="json", sort="datedesc", maxrecords=250, startdatetime=begin.strftime("%Y%m%d%H%M%S"), enddatetime=end.strftime("%Y%m%d%H%M%S")))
         payload = json.loads(download("https://api.gdeltproject.org/api/v2/doc/doc?" + params))
         articles = payload.get("articles")
         if not isinstance(articles, list):
