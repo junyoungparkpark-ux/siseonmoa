@@ -448,16 +448,312 @@ dialog::backdrop{backdrop-filter:blur(2px)}
  .eventCompare .col{padding:14px}
  footer.wrap{margin-top:24px}
 }
+
+:root{--bars:#84959d;--shadeText:#41514f;--tint:#f1f8f6;--pale:#e0f1ea;--page-shadow:0 5px 24px #1d393006;--ease:cubic-bezier(.21,.82,.31,1)}
+:root[data-skin=dark]{--bars:#90a0a8;--shadeText:#cfddda;--tint:#1d2a28;--pale:#2e4940}
+@media(prefers-color-scheme:dark){:root[data-skin=auto]{--bars:#90a0a8;--shadeText:#cfddda;--tint:#1d2a28;--pale:#2e4940}}
+.wrap{width:min(1020px,91%)}
+header{background:var(--bg);border-bottom:1px solid var(--bd)}
+.logo{font-size:1.34rem;letter-spacing:-.065em}
+.logo svg{width:31px;height:28px}
+.head{height:74px}
+nav{gap:clamp(19px,2.35vw,34px)}
+nav button{font-size:.98rem;font-weight:520}
+nav button.active{color:var(--p);font-weight:700}
+nav button.active:after{height:2.5px;border-radius:4px 4px 0 0}
+#actions{gap:5px}
+#actions .ib{border-radius:50%;height:37px;width:37px}
+#actions .ib:hover{background:var(--soft)}
+.pollWrap{display:block;margin:32px auto 0;background:var(--surface);border-radius:24px;overflow:hidden;padding:22px 34px 0;box-shadow:var(--page-shadow);border:1px solid var(--bd);font-variant-numeric:tabular-nums}
+.pollWrap[hidden]{display:none}
+.pollHead,.pollFoot,.pollBody,.surveyTop,.plotCaption,.surveyStamp,.pExplore,.pollSub,.agencyPick,.pctHero,.pollLinks,.surveyTabs{display:flex;align-items:center}
+.pollHead,.pollFoot,.pollBody,.surveyTop,.plotCaption{justify-content:space-between;gap:16px}
+.surveyStamp{color:var(--p);font-size:.88rem;font-weight:670;gap:8px}
+.surveyStamp i{width:7px;height:7px;border-radius:50%;background:var(--p);box-shadow:0 0 0 4px var(--l);margin:0 3px}
+.surveyStamp span{font-size:.85rem;font-weight:490;color:var(--faint);margin-left:4px}
+.agencyPick{padding:4px;background:var(--soft);border-radius:12px;gap:3px}
+.agencyPick button{font-size:.86rem;height:31px;color:var(--muted);border-radius:9px;padding:0 13px;font-weight:520}
+.agencyPick .picked{background:var(--surface);color:var(--p);box-shadow:0 1px 5px #0f3c3012;font-weight:680}
+.pollBody{width:100%;line-height:1.4;white-space:normal;text-align:left;margin:10px 0 22px;padding:0}
+.pollBody:hover{color:var(--fg)}
+.pollTitle{font-size:1.26rem;font-weight:665;letter-spacing:-.038em}
+.pollLeft{display:block;flex:1;min-width:0}
+.pctHero{gap:15px;margin:2px 0 10px;align-items:baseline}
+.pctHero>b{color:var(--p);font-size:3.45rem;line-height:1.18;letter-spacing:-.055em;font-weight:710;font-variant-numeric:tabular-nums}
+.pctHero small{font-size:.59em;font-weight:600;margin-left:3px;color:inherit}
+.pollChange{font-size:.9rem;font-weight:550;color:var(--muted)}
+.pollSub{font-size:.9rem;color:var(--muted);gap:18px;flex-wrap:wrap;font-weight:460}
+.pollSub span{display:flex;align-items:center;gap:5px}
+.pollSub b{font-weight:655;color:var(--fg)}
+.pollSub span:before{content:'';height:7px;width:7px;border-radius:50%;background:var(--bd)}
+.pollSub span:first-child:before{background:var(--p)}
+.pollSub span:nth-child(2):before{background:var(--bars)}
+.plotBox{display:block;width:46%;position:relative}
+.plotCaption{font-size:.85rem;font-weight:635;color:var(--shadeText);padding:0 9px;margin-bottom:0}
+.plotCaption span{font-size:.76rem;color:var(--faint);font-weight:430}
+.pollPlot{display:block;width:100%;color:var(--p);overflow:visible;font-size:12px;font-weight:575}
+.pollPlot text{fill:var(--shadeText);text-anchor:middle;font-family:inherit;letter-spacing:0}
+.pollPlot circle{fill:var(--surface);stroke:currentColor;stroke-width:2.2}
+.pollPlot .nowDot circle{fill:var(--p);stroke:var(--surface);stroke-width:2}
+.pollPlot .nowDot text{fill:var(--p);font-weight:740}
+.pollPlot .plotDate,.pollPlot .nowDot .plotDate{fill:var(--faint);font-size:11.5px;font-weight:450}
+.pollFoot{border-top:1px solid var(--bd);padding:15px 0;line-height:1.5}
+.pollSource,.detailMeta{font-size:.86rem;color:var(--muted);font-weight:430}
+.pExplore{color:var(--p);gap:5px;font-size:.92rem;font-weight:645}
+.pollWrap.tight{margin-top:22px;padding:16px 28px 0}
+.tight .pollBody{margin:3px 0 14px}
+.tight .plotBox{width:37%}
+.tight .plotCaption{display:none}
+.tight .pctHero>b{font-size:2.48rem}
+.tight .pollTitle{font-size:1.08rem}
+.tight .pollFoot{padding:11px 0}
+.tight .pctHero{margin:1px 0 5px}
+.tight .pollSub{font-size:.85rem}
+.surveyModal{width:min(695px,95%);padding:25px 30px 22px;font-variant-numeric:tabular-nums}
+.surveyModal>.between h2{font-weight:700;font-size:1.38rem}
+.surveyModal .surveyTop{margin:14px 0}
+.surveyModal .pctHero>b{font-size:2.6rem}
+.surveyModal .pctHero{margin-bottom:5px}
+.surveyModal .detailMeta{margin:10px 0 0}
+.surveyTabs{margin:12px 0 10px;gap:25px;border-bottom:1px solid var(--bd)}
+.surveyTabs button{color:var(--muted);font-size:.96rem;height:48px;margin-bottom:-1px;border-bottom:2px solid transparent}
+.surveyTabs .picked{color:var(--p);border-color:var(--p);font-weight:695}
+.pollCols{display:grid;align-items:center;gap:12px;grid-template-columns:1.72fr .96fr .9fr .9fr 1.85fr;font-size:.91rem;min-height:42px;border-bottom:1px solid var(--bd)}
+.pollCols.label{font-size:.8rem;color:var(--muted);min-height:34px}
+.pollCols strong{font-weight:550}
+.pollCols b{font-weight:620}
+.pollCols b:nth-child(3){color:var(--p)}
+.pollCols>*:not(:first-child){text-align:right}
+.pollCols .plotLabel{text-align:center}
+.pairBar{height:7px;margin-left:7px;display:flex;gap:0;border-radius:6px;background:var(--bd);overflow:hidden}
+.pairBar:empty{background:none}
+.pairBar span:first-child{background:var(--p)}
+.pairBar span+span{background:var(--bars)}
+.surveyModal .pNote,.pNote,.surveyModal .pollMethods p{font-size:.83rem;color:var(--muted);line-height:1.65;margin:13px 0}
+.surveyModal details{padding:0}
+.pollMethods summary,.pollQuestions summary{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px 0;color:var(--fg);font-weight:620;list-style:none;font-size:1rem}
+.pollMethods summary::-webkit-details-marker,.pollQuestions summary::-webkit-details-marker{display:none}
+.pollQuestions details[open] summary svg,.pollMethods[open] summary svg{transform:rotate(90deg)}
+.pollQuestions details[open]{padding-bottom:16px}
+.pollLinks{gap:16px;flex-wrap:wrap;margin:12px 0 0}
+.pollMethods .pollLinks{margin-bottom:14px}
+.pText,.pollLinks a,.historyRow a,.pNews{font-size:.87rem;color:var(--p);font-weight:595}
+.pNews{padding:10px 0 14px}
+.questionBar{display:grid;grid-template-columns:118px 1fr 60px;gap:15px;align-items:center;font-size:.94rem;padding:6px 0}
+.questionBar i{display:block;height:8px;border-radius:9px;background:var(--soft)}
+.questionBar i>i{background:var(--p)}
+.questionBar b{text-align:right;font-weight:640}
+.questionBar span{color:var(--muted)}
+.pollPost{padding:14px 0;border-bottom:1px solid var(--bd)}
+.pollPost a{display:block;font-weight:575;margin-top:4px}
+.historyPlot{width:min(95%,450px);margin:19px auto 12px}
+.historyRow,.historyPlot+.label{grid-template-columns:1fr 1.4fr .9fr .9fr .9fr}
+
+#hero:not([hidden]){position:relative;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);padding:64px 30px 38px;text-align:left;gap:6px;min-height:unset}
+#hero h1{font-size:clamp(2.18rem,3vw,2.82rem);line-height:1.28;letter-spacing:-.056em;font-weight:715}
+#hero .purpose{margin:21px 0 0;font-size:1.04rem;font-weight:460;line-height:1.78;letter-spacing:-.023em}
+#hero .introLinks{margin-top:28px;justify-content:flex-start}
+#hero .introLinks button{font-size:.96rem;min-height:49px;padding:0 21px;border-radius:13px}
+#hero .whyStory{font-size:.88rem;color:var(--muted);margin-top:22px;display:inline-flex;gap:6px;font-weight:510}
+.paperArt{width:100%;max-width:395px;justify-self:center;position:relative}
+.paperArt svg{width:100%;height:auto;display:block;filter:brightness(var(--imageLight))}
+.storyNote{padding:8px 0;font-weight:450;line-height:1.8;font-size:1rem}
+.storyNote p{margin:16px 0}
+.storyNote strong{color:var(--fg)}
+.topics .sectionHead h2{font-size:1.34rem;letter-spacing:-.04em}
+.topics .otherStories>summary{font-weight:555}
+.topicGrid{border:0;background:none;gap:12px}
+.topicGrid .topicCard+.topicCard{border:0}
+.topicGrid .topicCard .eventRow,#facts.topicCard .featuredFact,.topicGrid .topicCard:last-child .eventRow{border:1px solid var(--bd);border-radius:18px;padding:23px 27px;background:var(--surface);box-shadow:var(--page-shadow)}
+.topicGrid .topicCard .eventRow:hover,#facts.topicCard .featuredFact:hover{border-color:var(--activeBorder);background:var(--surface)}
+.topicCard .eventRow strong,#facts .featuredFact strong{font-size:1.26rem;margin:9px 0 5px}
+.topicCard .eventRow .eventMeta>span{color:var(--p);font-weight:665}
+.topicCard .eventFoot{margin-top:16px}
+.topicCard .eventFoot .coverage b{color:var(--muted);font-weight:610}
+.eventCompare .eventDates li summary{padding:13px 0}
+.eventDates li:before{top:21px}
+.eventDates li:not(:last-child):after{top:28px}
+.doc>h2{margin-top:10px;font-size:1.65rem}
+.doc>details,.doc .sourceGroup details{padding:18px 3px}
+.doc p,.doc details{line-height:1.76}
+.doc summary{font-weight:605}
+footer.wrap{padding:24px 0 30px;margin-top:34px}
+footer.wrap button{font-size:.86rem}
+footer.wrap p{font-size:.77rem;color:var(--faint)}
+.menu button{text-align:left;justify-content:flex-start;background:none;padding:13px 16px}
+.menu button:hover{background:var(--soft)}
+body:has(dialog[open]) header{z-index:1}
+dialog>.between:first-child .ib{background:var(--soft);height:33px;width:33px;border-radius:50%}
+@media(max-width:940px){
+ .head{height:auto}
+ .pollWrap{padding:18px 24px 0;margin-top:23px}
+ .pollSub{gap:12px;font-size:.83rem}
+ .pctHero>b{font-size:3.1rem}
+ .plotBox{width:44%}
+ #hero:not([hidden]){padding:48px 13px 32px}
+ #hero h1{font-size:2.06rem}
+ #hero .purpose{font-size:.95rem}
+}
+@media(max-width:740px){
+ .wrap{width:min(92%,630px)}
+ header .wrap{width:94%}
+ .head{padding-top:10px}
+ nav{margin-top:2px;gap:5px}
+ nav button{font-size:clamp(.78rem,3.51vw,.95rem);letter-spacing:-.04em}
+ #actions .ib{height:34px;width:34px}
+ .logo{font-size:1.25rem}
+ .logo svg{width:28px}
+ .pollWrap,.pollWrap.tight{padding:16px 17px 0;margin-top:18px;border-radius:18px}
+ .pollHead{align-items:center;gap:6px;flex-wrap:wrap}
+ .pollHead .surveyStamp{font-size:.76rem;gap:6px}
+ .pollHead .surveyStamp span{display:none}
+ .surveyStamp i{width:6px;height:6px}
+ .agencyPick{gap:2px;border-radius:10px;padding:3px}
+ .agencyPick button{font-size:.76rem;padding:0 9px;height:28px;border-radius:8px}
+ .pollBody{display:block;margin:13px 0 14px}
+ .pollLeft{display:block}
+ .pollTitle{font-size:1.06rem}
+ .pctHero{gap:12px;margin:2px 0 5px}
+ .pctHero>b,.surveyModal .pctHero>b{font-size:2.62rem}
+ .pollChange{font-size:.82rem}
+ .pollSub,.tight .pollSub{gap:6px 13px;font-size:.81rem}
+ .pollSub span{gap:3px}
+ .pollSub span:before{width:6px;height:6px}
+ .plotBox{margin:14px auto 0;width:100%;max-width:400px}
+ .plotCaption{font-size:.76rem;padding:0;display:none}
+ .pollPlot text{font-size:14.5px}
+ .pollPlot .plotDate,.pollPlot .nowDot .plotDate{font-size:13px}
+ .pollFoot,.tight .pollFoot{display:block;padding:9px 0 13px}
+ .pollSource{font-size:.755rem;display:block;line-height:1.5}
+ .pollOpen{display:flex;margin-top:6px;width:100%}
+ .pExplore{font-size:.88rem;width:100%;justify-content:space-between}
+ .tight .plotBox{display:none}
+ .tight .pollBody{margin:10px 0}
+ .tight .pctHero>b{font-size:2.2rem}
+ .tight .pctHero{margin-bottom:4px}
+ .tight .pollTitle{font-size:1.02rem}
+ #hero:not([hidden]){display:block;padding:35px 5px 12px}
+ #hero h1{font-size:clamp(1.6rem,6.9vw,2.15rem);line-height:1.34}
+ #hero .paperArt{position:absolute;width:30%;right:-4px;top:19px;opacity:.95}
+ #hero .purpose{font-size:.94rem;margin-top:16px;text-align:left;line-height:1.71;max-width:none}
+ #hero .purpose br{display:none}
+ #hero .introLinks{margin-top:19px;gap:9px}
+ #hero .introLinks button{padding:0 15px;font-size:.91rem;min-height:46px}
+ #hero .whyStory{font-size:.82rem;margin-top:18px}
+ footer.wrap{margin-top:25px}
+ .topicGrid{gap:10px}
+ .topicGrid .topicCard .eventRow,#facts.topicCard .featuredFact,.topicGrid .topicCard:last-child .eventRow{border-radius:15px;padding:17px 16px}
+ .topicCard .eventRow strong,#facts .featuredFact strong{font-size:1.08rem}
+ .topics .sectionHead h2{font-size:1.2rem}
+ .topicCard .eventFoot{margin-top:12px}
+ .eventCompare .eventDates li summary{padding:10px 0}
+ .eventDates li:before{top:18px}
+ .eventDates li:not(:last-child):after{top:25px}
+ dialog.surveyModal{padding:17px 17px 20px;width:96%;max-height:93dvh;border-radius:18px}
+ .surveyModal .surveyTop{gap:6px;margin:10px 0 12px;flex-wrap:wrap}
+ .surveyModal .surveyTop small{font-size:.76rem}
+ .surveyModal>.between h2{font-size:1.18rem}
+ .surveyModal .detailMeta{font-size:.77rem}
+ .surveyTabs{gap:7px;justify-content:space-between;margin:8px 0 3px}
+ .surveyTabs button{font-size:.88rem;height:44px}
+ .pollCols{grid-template-columns:1.62fr .94fr .8fr .8fr;gap:5px;font-size:.82rem}
+ .pollCols .plotLabel,.pairBar{display:none}
+ .pollCols.label{font-size:.77rem}
+ .historyRow,.historyPlot+.label{grid-template-columns:1fr 1.4fr .87fr .87fr .94fr;font-size:.76rem}
+ .historyRow a{font-size:.76rem}
+ .surveyModal .pollMethods p,.surveyModal .pNote{font-size:.79rem}
+ .pollMethods summary,.pollQuestions summary{font-size:.94rem}
+ .questionBar{grid-template-columns:90px 1fr 54px;font-size:.85rem;gap:8px}
+}
+@media(max-width:370px){
+ #hero .paperArt{display:none}
+ .agencyPick button{font-size:.71rem;padding:0 6px}
+ .surveyModal .surveyTop small{font-size:.69rem}
+ .pollSub,.tight .pollSub{font-size:.76rem;gap:6px 8px}
+ .pollSub span:before{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes settle{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+ @keyframes openPanel{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+ @keyframes soften{from{opacity:.28}to{opacity:1}}
+ button,a,summary,summary svg,button svg{transition:background-color .2s var(--ease),color .2s var(--ease),border-color .22s var(--ease),transform .28s var(--ease),box-shadow .28s var(--ease)}
+ .pageIn,#hero:not([hidden]),.surveyContent,.pollBody,.pollQuestions details[open] .questionBar,.eventProof,.eventCompare .col.active,.menu{animation:settle .32s var(--ease) both}
+ dialog[open]{animation:openPanel .28s var(--ease)}
+ dialog[open]::backdrop{animation:soften .22s ease}
+ .pollBody:hover+.pollFoot .pExplore svg,.pollOpen:hover svg,.introLinks button:hover svg,.eventRow:hover .eventOpen svg{transform:translateX(3px)}
+ .topicGrid .eventRow:active,.introLinks button:active{transform:scale(.995)}
+ .plotBox path{transition:opacity .25s ease}
+ .paperArt{animation:settle .52s var(--ease)}
+}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.pRef{display:block;margin-top:2px;font-size:.78rem;font-weight:425;color:var(--faint)}
+.pRef a:hover{text-decoration:underline}
+.pLatest{display:flex;align-items:center;text-align:left;gap:15px;max-width:100%;width:100%;padding:0 0 18px;margin:0 0 16px;border-bottom:1px solid var(--bd)}
+.pLatest span{color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0;font-weight:520}
+.pollPlot .plotDate{letter-spacing:-.025em}
+.pollQuestions details+details,.pollMethods{border-top:1px solid var(--bd)}
+.pollQuestions summary svg,.pollMethods summary svg{flex-shrink:0}
+.surveyModal .pollMethods{margin-top:8px}
+.pollCols strong{word-break:keep-all}
+@media(max-width:740px){
+ #hero .paperArt{width:24%;right:0;top:23px}
+ .pLatest{display:grid;grid-template-columns:1fr auto;gap:6px}
+ .pLatest span{grid-column:1/-1;grid-row:2}
+ .pRef{font-size:.73rem}
+ .pollPlot .plotDate,.pollPlot .nowDot .plotDate{font-size:12.8px}
+ .pollFoot,.tight .pollFoot{padding:12px 0}
+ .pollOpen{margin-top:12px}
+ .pollChange{font-size:.79rem}
+ .pollCols{min-height:44px}
+ .surveyTabs button{font-size:clamp(.76rem,3.8vw,.9rem)}
+}
+@media(max-width:400px){.pollHead .surveyStamp{font-size:.71rem}.agencyPick button{padding:0 7px}}
+@media(max-width:355px){.pollCols{font-size:.75rem}.historyRow,.historyPlot+.label,.historyRow a{font-size:.7rem}.surveyModal{padding-left:13px!important;padding-right:13px!important}}
 </style></head><body>
 <header><div class="wrap head"><button data-act="home" class="logo" aria-label="시선모아 홈"><svg width="38" height="34" viewBox="0 0 42 36"><g transform="skewX(-18) translate(10 0)"><rect y="10" width="10" height="22" rx="4" fill="var(--m1)"/><rect x="12" y="3" width="10" height="29" rx="4" fill="var(--m2)"/><rect x="24" y="7" width="10" height="25" rx="4" fill="var(--m3)"/></g></svg>시선모아</button><nav></nav><div id="actions" class="line"></div></div></header>
-<main class="wrap"><section id="hero" aria-labelledby="intro-title"><div>
+<main class="wrap"><section id="pollBanner" hidden aria-label="여론조사"></section><section id="hero" aria-labelledby="intro-title"><div>
 <h1 id="intro-title">뉴스, 어디서부터 <br>읽어야 할지 모르겠다면<span>.</span></h1>
-<p>저도 처음엔 신문을 읽고 싶어도 어디서부터 시작해야 할지 몰랐어요.<br> 낯선 단어도 많았지만, 그동안 무슨 일이 있었는지 몰라 기사 한 편을 읽어도 막막했어요.</p>
-<p>뉴스를 자주 읽게 되니 또 다른 고민이 생겼어요.<br> 어느새 제 생각과 비슷한 기사에만 손이 가고, 시야가 좁아지는 것 같았어요.</p>
-<p><strong>‘같은 일을 다른 쪽에서는 어떻게 썼을까?’</strong><br> 궁금해도 매번 여러 신문을 찾아 읽기는 쉽지 않았어요.</p>
-<p>그래서 시선모아를 만들었어요.<br> 주제 하나를 고르면 지금까지의 흐름을 따라가며 여러 매체의 보도를 나란히 읽을 수 있어요.</p>
-<div class="introLinks"><button data-act="all">전체 뉴스 가기 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button><button data-act="guide">정치 뉴스 첫걸음</button></div>
-</div></section>
+<p class="purpose">저도 처음엔 정치 뉴스가 막막했어요.<br> 읽다 보니 어느새 제 생각과 비슷한 기사만 찾게 됐고요.<br> 그래서 한 사건의 흐름과 서로 다른 시선을 한곳에 모았어요.</p><div class="introLinks"><button data-act="all">전체 뉴스 가기 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button><button data-act="guide">정치 뉴스 첫걸음</button></div>
+<button class="whyStory" data-act="why">시선모아를 만든 이야기 <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="paperArt" aria-hidden="true">
+<svg viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="sheet" x1=".2" y1="0" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#ecf4f2"/></linearGradient>
+ <linearGradient id="deep" x1="0" y1="1" x2="1" y2=".1"><stop stop-color="#165444"/><stop offset="1" stop-color="#52ae92"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1=".7" x2=".9" y2="0"><stop stop-color="#a2e3cc" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity=".43"/></linearGradient>
+ <filter id="paperShadow" x="-50%" y="-40%" width="220%" height="220%"><feDropShadow dx="1" dy="12" stdDeviation="11" flood-color="#153c36" flood-opacity=".14"/></filter>
+</defs>
+<g filter="url(#paperShadow)">
+ <g transform="translate(100 55) rotate(-15 81 96)">
+  <rect width="155" height="192" rx="15" fill="url(#deep)"/>
+  <path d="M18 24H110M18 35H124M18 46H100" stroke="#b2ebd8" stroke-width="4" stroke-linecap="round" opacity=".63"/>
+  <rect x="16" y="62" width="121" height="61" rx="5" fill="#b2ebd8" opacity=".32"/>
+ </g>
+ <g transform="translate(162 49) rotate(15 81 96)">
+  <rect width="155" height="192" rx="15" fill="#a4d9c7"/>
+  <path d="M19 32H135M19 48H135M19 64H120M19 144H135M19 160H119" stroke="#def8ef" stroke-width="6" stroke-linecap="round"/>
+ </g>
+ <g transform="translate(126 39) rotate(3 78 98)">
+  <rect x="0" y="3" width="156" height="198" rx="14" fill="#dbeae5"/>
+  <rect width="156" height="198" rx="14" fill="url(#sheet)" stroke="#d8e7e1"/>
+  <path d="M20 24H74" stroke="#237861" stroke-width="8" stroke-linecap="round"/>
+  <path d="M18 43H137" stroke="#d2e2dc" stroke-width="2"/>
+  <path d="M21 61H131M21 72H88" stroke="#445e56" stroke-width="6" stroke-linecap="round"/>
+  <rect x="18" y="90" width="52" height="43" rx="4" fill="#b7ddce"/>
+  <path d="M18 125L34 105 48 119 56 111 70 125V129Q70 133 66 133H22Q18 133 18 129Z" fill="#68ac96"/>
+  <circle cx="55" cy="101" r="5" fill="#edf9f4"/>
+  <path d="M82 93H136M82 105H129M82 117H136M82 129H115M20 149H137M20 160H124M20 172H132" stroke="#c4d7d1" stroke-width="5" stroke-linecap="round"/>
+ </g>
+</g>
+<g transform="translate(263 166) rotate(-6)" filter="url(#paperShadow)">
+ <path d="M30 32L73 75" stroke="#21483e" stroke-width="18" stroke-linecap="round"/>
+ <path d="M44 46L74 76" stroke="#247760" stroke-width="18" stroke-linecap="round"/>
+ <path d="M46 44L75 73" stroke="#62a993" stroke-width="4" stroke-linecap="round"/>
+ <circle r="47" fill="url(#glass)" stroke="#1e5547" stroke-width="9"/>
+ <circle r="47" stroke="#41937a" stroke-width="4"/>
+ <path d="M-30 -14 A33 33 0 0 1 -7 -32" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</g>
+</svg></div></section>
 <div id="searchbar" hidden><input id="q" type="search" placeholder="사건, 기사 제목 또는 언론사 검색" aria-label="뉴스 검색"><button data-act="closeSearch">닫기</button></div>
 
 <div id="main"></div><div id="syncInfo" role="status" hidden></div></main>
@@ -3035,8 +3331,145 @@ function topicPath(fact){
  const key=fact.ids[0]
  return '#topic/'+(key==='i3'?'han-junho-appointment':key)
 }
+
+// One release per pollster and commissioning organisation. Dates use KST.
+// Add a checked release with its fieldwork dates and direct sources. No imputation.
+const pen=n=>'https://www.pennmike.com/news/articleView.html?idxno='+n
+const every=n=>'https://www.everynews.co.kr/news/articleView.html?idxno='+n
+const districtNames=['서울','경기·인천','대전·세종·충청','광주·전라','대구·경북','부산·울산·경남','강원·제주']
+const ageNames=['18~29세','30대','40대','50대','60대','70세 이상']
+const polls=[
+ {id:'fair',agency:'여론조사공정',client:'펜앤마이크',release:'2026-12-15',from:'2026-12-13',to:'2026-12-14',sample:1003,rate:3.6,register:19672,regNo:17408,
+  trend:[
+   ['2026-10-20','10.18~19',32.6,66.1,pen(129855)],
+   ['2026-11-03','11.01~02',35.7,61.3,pen(130846)],
+   ['2026-11-17','11.15~16',33.4,64.5,pen(131983)],
+   ['2026-12-01','11.29~30',32.0,64.9,pen(133177)],
+   ['2026-12-15','12.13~14',30.2,67.1,pen(134374)]],
+  unsure:2.7,
+  districts:[[204,29.3,67.7],[315,31.0,66.7],[99,31.5,64.7],[104,45.3,51.7],[99,19.5,77.4],[141,30.0,67.1],[41,15.1,84.9]],
+  ages:[[127,18.9,78.0],[124,19.5,77.9],[171,31,65.7],[207,36.8,60.7],[207,37,61.5],[167,34.1,62.5]],
+  questions:[
+   ['한준호 행정안전부 장관 임명의 적절성',pen(134377),[['적절',16.9],['부적절',77.7],['잘 모르겠다',5.4]],'han'],
+   ['조희대 대법원장 탄핵에 대한 의견',pen(134376),[['찬성',34.9],['반대',61.5],['잘 모르겠다',3.7]],'court'],
+   ['강유정 문화체육관광부 장관 임명의 적절성',pen(134378),[['적절',24.4],['부적절',67.8],['잘 모르겠다',7.7]]],
+   ['현 정부·여당과 사법부 독립',pen(134375),[['독립 침해',61.7],['독립 보장',32.6],['잘 모르겠다',5.8]]],
+   ['한반도 전쟁 시 승리 가능성을 높일 전작권 보유국',pen(134379),[['미국',55.0],['한국',36.4],['잘 모르겠다',8.5]]],
+   ['이재명 대통령 재판 진행에 대한 의견',pen(134380),[['즉각 재개',51.2],['임기 후 진행',25.1],['공소 취소',21.6]],null,'보도에서 확인한 세 가지 응답만 표시합니다.'],
+   ['정당 지지도',pen(134373),[['더불어민주당',30.1],['국민의힘',49.6],['조국혁신당',5.2],['개혁신당',2.6],['진보당',0.5],['기타 정당',2.0],['지지 정당 없음',9.6],['잘 모르겠다',0.4]]]
+  ]},
+ {id:'every',agency:'에브리리서치',client:'에브리뉴스',release:'2026-12-15',from:'2026-12-11',to:'2026-12-12',sample:1000,rate:2.7,register:19666,regNo:17403,
+  trend:[
+   ['2026-10-13','10.09~10',35.6,61.8,every(48712)],
+   ['2026-11-17','11.13~14',35.0,61.9,every(48877)],
+   ['2026-12-15','12.11~12',33.4,63.0,every(48996)]],
+  unsure:3.6,
+  districts:[[205],[356],[114],[84,47,48.2],[79],[122],[40]],
+  ages:[[130,25.4,71.8],[138],[168],[212],[196],[156]],
+  questions:[
+   ['정당 지지도',every(48995),[['더불어민주당',32.6],['국민의힘',34.2],['조국혁신당',6.9],['개혁신당',2.9],['진보당',1.6],['기타 정당',3.8],['지지 정당 없음',17.2],['잘 모르겠다',0.8]]]
+  ]}
+]
+
+let pollChoice='',pollTab='region',pollDay='',pollSignal=''
+const pct=v=>Number.isFinite(v)?v.toFixed(1)+'%':'—'
+const md=d=>d.slice(5).replace('-','.')
+const periodText=p=>md(p.from)+'~'+(p.to.slice(0,7)===p.from.slice(0,7)?p.to.slice(-2):md(p.to))
+const pollList=()=>polls.filter(p=>p.release<=day(Date.now())).sort((a,b)=>b.release.localeCompare(a.release)||b.to.localeCompare(a.to))
+const activePoll=()=>pollList().find(p=>p.id===pollChoice)||pollList()[0]
+const pollRegistration=p=>'https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?nttId='+p.register+'&menuNo=200467'
+const byPoll=p=>p.agency+' · '+p.client+' 의뢰 · '+periodText(p)+' 조사 · 무선 ARS'
+const pollRef=p=>'<span class="pRef">자세한 내용은 '+link(pollRegistration(p),'중앙선거여론조사심의위원회 참조 ↗')+'</span>'
+function pollTrend(p,wide=false){
+ const series=p.trend.slice(-6)
+ if(series.length<2)return ''
+ const w=408,h=125,values=series.map(x=>x[2]),span=Math.max(10,Math.ceil((Math.max(...values)-Math.min(...values))/5)*5+5)
+ const low=Math.max(0,Math.min(100-span,Math.floor((Math.min(...values)+Math.max(...values)-span)/2)))
+ const start=Date.parse(series[0][0]),total=Date.parse(series.at(-1)[0])-start
+ const points=series.map(([d,,value])=>[25+358*(Date.parse(d)-start)/(total||1),95-(value-low)*76/span])
+ const path=points.map(([x,y],i)=>(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)).join(' ')
+ const id=wide?'pFillBig':'pFill'
+ const labels=points.map(([x,y],i)=>'<g class="'+(i===series.length-1?'nowDot':'')+'"><circle cx="'+x+'" cy="'+y+'" r="'+(i===series.length-1?5:3.6)+'"/><text x="'+x+'" y="'+(y-12)+'">'+values[i].toFixed(1)+'</text><text class="plotDate" x="'+x+'" y="120">'+(wide?md(series[i][0]):series[i][1])+'</text></g>').join('')
+ return '<svg class="pollPlot" role="img" aria-label="'+esc('발표일별 긍정평가 '+series.map(r=>md(r[0])+' '+pct(r[2])).join(', '))+'" viewBox="0 0 408 125"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".18"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path d="M25 22H383 M25 59H383 M25 96H383" stroke="var(--bd)" stroke-dasharray="3 4" fill="none"/><path d="'+path+' L383 100 H25 Z" fill="url(#'+id+')"/><path d="'+path+'" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2.4"/>'+labels+'</svg>'
+}
+function pollSelect(p,inside=false){
+ const series=pollList()
+ if(series.length<2)return ''
+ return '<div class="agencyPick" role="group" aria-label="조사기관 선택">'+series.map(q=>btn((inside?'agencyIn:':'agency:')+q.id,q.agency+(q.release!==series[0].release?' '+md(q.release):''),q===p?'picked':'').replace('<button ','<button aria-pressed="'+(q===p)+'" ')).join('')+'</div>'
+}
+function pollNumber(p){
+ const [, ,pos,neg]=p.trend.at(-1),prev=p.trend.at(-2)
+ const diff=prev?Math.round((pos-prev[2])*10)/10:0
+ const delta=prev?'<span class="pollChange">이전 조사 대비 '+(diff===0?'변동 없음':(diff>0?'+':'−')+Math.abs(diff).toFixed(1)+'%p')+'</span>':''
+ return '<span class="pctHero"><b>'+pos.toFixed(1)+'<small>%</small></b>'+delta+'</span><span class="pollSub"><span>긍정 <b>'+pct(pos)+'</b></span><span>부정 <b>'+pct(neg)+'</b></span><span>잘 모름 <b>'+pct(p.unsure)+'</b></span></span>'
+}
+function pollPosts(){
+ const today=day(Date.now())
+ return data.filter(a=>!off.includes(a.src)&&a.date===today&&/여론조사|리얼미터|한국갤럽|에브리리서치|여론조사공정|전국지표조사|지지율|지지도|국정수행평가/.test(a.title)).sort((a,b)=>stamp(b)-stamp(a))
+}
+function pollBanner(force=false){
+ const root=$('#pollBanner')
+ const today=day(Date.now())
+ if(today!==pollDay){pollDay=today;pollChoice=''}
+ const p=activePoll()
+ root.hidden=!p||!(page==='home'||(page==='all'&&(cat===-1||cat===0)&&!date&&!query&&!outlet&&$('#searchbar').hidden))
+ if(root.hidden)return
+ const reports=pollPosts(),posts=reports.length
+ const flag=today+page+p.id+posts+cat
+ if(!force&&pollSignal===flag&&root.innerHTML)return
+ pollSignal=flag
+ const current=p.release===today,compact=page!=='home'
+ const status=current?'오늘 발표':p.release.replaceAll('-','.')+' 발표'
+ const stamp='<span class="surveyStamp">'+(current?'<i></i>':'')+status+'<span>'+(current?p.release.replaceAll('-','.'):'')+'</span></span>'
+ const meta='<span class="pollSource">'+esc(byPoll(p))+pollRef(p)+'</span>'
+ const action='<span class="pExplore">지역별 결과와 현안 보기 '+icon('next',16)+'</span>'
+ const main='<span class="pollLeft"><span class="pollTitle">대통령 국정 지지율</span>'+pollNumber(p)+'</span>'
+ const plot='<span class="plotBox"><span class="plotCaption">긍정 평가 추이 <span>조사 기간 · %</span></span>'+pollTrend(p)+'</span>'
+ const related=posts&&!current?btn('todayPoll','<b>오늘 수집한 여론조사 보도 '+posts+'건</b><span>'+esc(reports[0].title)+'</span>'+icon('next',16),'pNews pLatest'):''
+ root.className=compact?'pollWrap tight':'pollWrap'
+ root.innerHTML=related+'<div class="pollHead">'+stamp+pollSelect(p)+'</div>'+btn('openPoll',main+plot,'pollBody')+'<div class="pollFoot">'+meta+btn('openPoll',action,'pollOpen')+'</div>'
+}
+function pollTable(p,age=false){
+ const arr=age?p.ages:p.districts
+ const incomplete=arr.some(x=>x.length<3)
+ return '<div class="pollListTable"><div class="pollCols label"><span>'+(age?'연령':'지역')+'</span><span>응답자</span><span>긍정</span><span>부정</span><span class="plotLabel">응답 분포</span></div>'+arr.map(([n,yes,no],i)=>{
+  const bars=yes==null?'':'<span style="width:'+yes+'%"></span><span style="width:'+no+'%"></span>'
+  return '<div class="pollCols"><strong>'+(age?ageNames:districtNames)[i]+'</strong><span>'+n+'명</span><b>'+pct(yes)+'</b><b>'+pct(no)+'</b><span class="pairBar" aria-hidden="true">'+bars+'</span></div>'
+ }).join('')+'</div>'+(incomplete?'<p class="pNote">— 는 원문에서 비율을 확인하지 못한 항목입니다. '+btn('agencyIn:fair','여론조사공정 결과 보기','pText')+'</p>':'')+'<p class="pNote">응답자 수는 가중치 적용 전 조사 완료 인원입니다. 비율은 가중치를 적용한 결과로, 전국 표본오차를 지역·연령별 수치에 그대로 적용할 수 없습니다.</p>'
+}
+function pollTopics(p){
+ return '<div class="pollQuestions">'+p.questions.map(([q,url,answers,story,note],i)=>{
+  const bars=answers.map(([lab,val])=>'<div class="questionBar"><span>'+esc(lab)+'</span><i><i style="width:'+val+'%"></i></i><b>'+pct(val)+'</b></div>').join('')
+  return '<details '+(i===0?'open':'')+'><summary>'+esc(q)+icon('next',16)+'</summary>'+bars+(note?'<p class="pNote">'+esc(note)+'</p>':'')+'<div class="pollLinks">'+link(url,'문항 보도 ↗')+(story?btn('surveyStory:'+story,'사건 연표 보기 '+icon('next',14),'pText'):'')+'</div></details>'
+ }).join('')+'</div><p class="pNote">같은 조사에서 확인한 문항을 담았습니다. 질문은 짧게 정리했으며 반올림에 따라 응답 합계가 100%와 다를 수 있어요.</p>'
+}
+function pollHistory(p){
+ return '<div class="historyPlot">'+pollTrend(p,true)+'</div><div class="pollCols label"><span>발표일</span><span>조사 기간</span><span>긍정</span><span>부정</span><span>출처</span></div>'+[...p.trend].reverse().map(([d,dates,pos,neg,url])=>'<div class="pollCols historyRow"><strong>'+md(d)+'</strong><span>'+dates+'</span><b>'+pct(pos)+'</b><b>'+pct(neg)+'</b>'+link(url,'원문 ↗')+'</div>').join('')+'<p class="pNote">'+p.client+' 의뢰 · '+p.agency+'의 2026년 조사입니다. 기관 간 수치는 합산하지 않습니다. 증감은 표에 실린 이전 조사와 비교한 값입니다.</p>'
+}
+function pollSources(p){
+ return '<details class="pollMethods"><summary>조사 개요와 출처 '+icon('next',15)+'</summary><p>'+esc(p.client)+' 의뢰 · '+esc(p.agency)+' 조사<br>'+p.release.replaceAll('-','.')+' 발표 · '+periodText(p)+' 조사<br>전국 만 18세 이상 '+p.sample.toLocaleString('ko-KR')+'명 · 무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD)<br>응답률 '+pct(p.rate)+' · 전국 표본오차 95% 신뢰수준 ±3.1%p</p><div class="pollLinks">'+link(p.trend.at(-1)[4],'결과 보도 ↗')+link(pollRegistration(p),'중앙선거여론조사심의위원회 제'+p.regNo+'호 ↗')+'</div><p>자세한 사항은 중앙선거여론조사심의위원회 홈페이지를 참조하세요. 발표 자료를 확인한 조사만 수록합니다.</p></details>'
+}
+function showPoll(tab='region',focus=''){
+ const p=activePoll()
+ if(!p)return
+ pollTab=tab
+ const segments=[['region','지역별'],['issues','현안·정당'],['age','연령별'],['history','지지율 추이']]
+ const menu='<div class="surveyTabs" role="group" aria-label="여론조사 상세">'+segments.map(([key,name])=>btn('pollTab:'+key,name,key===tab?'picked':'').replace('<button ','<button aria-pressed="'+(key===tab)+'" ')).join('')+'</div>'
+ const content=tab==='history'?pollHistory(p):tab==='issues'?pollTopics(p):pollTable(p,tab==='age')
+ const top='<div class="surveyTop">'+pollSelect(p,true)+'<small>'+p.release.replaceAll('-','.')+' 발표</small></div>'+pollNumber(p)+'<p class="detailMeta">'+esc(byPoll(p))+' · '+p.sample.toLocaleString('ko-KR')+'명'+pollRef(p)+'</p>'
+ const related=pollPosts().length?btn('todayPoll','오늘 수집한 관련 보도 '+pollPosts().length+'건 '+icon('next',14),'pNews'):''
+ modal('대통령 국정 지지율',top+menu+'<div class="surveyContent">'+content+'</div>'+pollSources(p)+related,'surveyModal')
+ if(focus)dialog.querySelector?.('[data-act="'+focus+'"]')?.focus({preventScroll:true})
+}
+function showPollNews(){
+ const entries=pollPosts()
+ const html=entries.map(a=>'<div class="pollPost"><small>'+esc(sources[a.src].name+' · '+when(a))+'</small>'+link(a.url,a.title+' ↗')+'</div>').join('')
+ modal('오늘의 여론조사 보도',btn('openPoll','‹ 여론조사 결과','pText')+'<p class="pNote">오늘 수집한 기사에 이전 조사 결과가 포함될 수 있어요.</p>'+html)
+}
+
 function openTopicLink(){
  const hash=globalThis.location?.hash||''
+ if(["#polls","#polls/issues","#polls/history","#polls/age"].includes(hash)){if(globalThis.history?.replaceState)history.replaceState(null,"",location.pathname+location.search);go("home");showPoll(hash.split("/")[1]||"region");return true}
  if(hash==='#story/han'||hash==='#story/court'){
   const anchor=hash.split('/')[1]
   const match=datedTopics.find(t=>t.slug===anchor)
@@ -3203,6 +3636,7 @@ function render(){
  $('nav').innerHTML=Object.entries(navs).slice(0,7).map(([k,n])=>btn(k,n,(news?(cat===-1?'all':'cat'+cat):page)===k?'active':'')).join('')
  $('#actions').innerHTML=ib('search','search','뉴스 검색',23)+ib('saved','bookmark','저장한 뉴스',23,page==='saved'?'on':'')+ib('menu','menu','전체 메뉴',24)
  $('#hero').hidden=page!=='home'
+ pollBanner()
  if(page==='home'){
   $('#main').replaceChildren()
   currentRows=filterBy(data,-1,off)
@@ -3239,6 +3673,7 @@ function go(k){
  else if(k.startsWith('cat')){if(page!=='all')mode='top';cat=+k.slice(3);if(page!=='editorials')page='all'}
  else{page=k;cat=-1;mode='top'}
  render();window.scrollTo(0,0)
+ const surface=$('#main');if(surface.classList?.remove){surface.classList.remove('pageIn');void surface.offsetWidth;surface.classList.add('pageIn')}
 }
 document.addEventListener('click',async e=>{
  let a=e.target.closest('[data-read]')
@@ -3247,6 +3682,17 @@ document.addEventListener('click',async e=>{
  if(!button)return
  let [k,id]=button.dataset.act.split(':'),n=+id
  if(navs[k])return go(k)
+ if(k==='why')return modal('시선모아를 만든 이야기',"<div class=\"storyNote\"><p>저도 처음엔 신문을 읽고 싶어도 어디서부터 시작해야 할지 몰랐어요.<br> 낯선 단어도 많았지만, 그동안 무슨 일이 있었는지 몰라 기사 한 편을 읽어도 막막했어요.</p>\n<p>뉴스를 자주 읽게 되니 또 다른 고민이 생겼어요.<br> 어느새 제 생각과 비슷한 기사에만 손이 가고, 시야가 좁아지는 것 같았어요.</p>\n<p><strong>‘같은 일을 다른 쪽에서는 어떻게 썼을까?’</strong><br> 궁금해도 매번 여러 신문을 찾아 읽기는 쉽지 않았어요.</p>\n<p>그래서 시선모아를 만들었어요.<br> 주제 하나를 고르면 지금까지의 흐름을 따라가며 여러 매체의 보도를 나란히 읽을 수 있어요.</p>\n</div>")
+ if(k==='openPoll')return showPoll()
+ if(k==='pollTab')return showPoll(id,'pollTab:'+id)
+ if(k==='agency'||k==='agencyIn'){
+  if(!pollList().some(p=>p.id===id))return
+  pollChoice=id;pollBanner(true)
+  if(k==='agencyIn')return showPoll(pollTab,k+':'+id)
+  $('#pollBanner').querySelector?.('[data-act="agency:'+id+'"]')?.focus({preventScroll:true});return
+ }
+ if(k==='todayPoll')return showPollNews()
+ if(k==='surveyStory'){dialog.close();location.hash='story/'+id;return}
  if(k==='reportsMode'||k==='opinionMode'){page=k==='reportsMode'?'all':'editorials';limit=15;render();return}
  if(k==='openOpinions'||k==='openReports'){const dest=k==='openOpinions'?selected.linked:selected.report;if(dest){tab=[1,2,3].find(v=>dest.items.some(a=>sources[a.src].v===v))||1;return details(dest,true)}return}
  if(k==='topicCat'){cat=n-1;limit=15;render();return}
@@ -3257,7 +3703,7 @@ document.addEventListener('click',async e=>{
  const item=all[n],idx=gs.findIndex(g=>g.items.includes(item)),g=gs[idx],yes=match(saved,item)
  return modal('기사 메뉴','<p class="storyName">'+esc(item.title)+'</p><div class="menu">'+btn('save:'+n,icon('bookmark')+(yes?'저장 취소':'기사 저장'))+btn('share:'+n,icon('share')+'원문 공유')+(g?btn('related:'+idx,icon('list')+'관련 기사 '+g.items.length+'건')+(g.n>1?btn('inspect:'+idx,icon('compare')+'관점 비교'):''):'')+'</div>','optionsDialog')
  }
- if(k==='menu')return modal('메뉴','<div class="menu">'+Object.entries(navs).map(([a,b])=>btn(a,b)).join('')+btn('focusWords','주요 키워드')+'</div>')
+ if(k==='menu')return modal('메뉴','<div class="menu">'+btn('openPoll','여론조사')+Object.entries(navs).map(([a,b])=>btn(a,b)).join('')+btn('focusWords','주요 키워드')+'</div>')
  if(k==='close')return dialog.close()
  if(k==='save'){
  let a=all[n],del=match(saved,a)
@@ -3442,5 +3888,5 @@ for(const a of [...initial,...data,...saved,...read]){
 }
 if(!openTopicLink()){restoreScreen();render()}
 window.addEventListener?.('hashchange',openTopicLink)
-loadNews(false,isReload);setInterval(()=>{if(!document.hidden)loadNews()},60000)
+loadNews(false,isReload);setInterval(()=>{if(!document.hidden){if(day(Date.now())!==pollDay)pollBanner();loadNews()}},60000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(cache.at||0)>=period)loadNews()})</script></body></html>
