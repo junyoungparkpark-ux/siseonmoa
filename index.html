@@ -710,11 +710,33 @@ dialog>.between:first-child .ib{background:var(--soft);height:33px;width:33px;bo
 }
 @media(max-width:400px){.pollHead .surveyStamp{font-size:.71rem}.agencyPick button{padding:0 7px}}
 @media(max-width:355px){.pollCols{font-size:.75rem}.historyRow,.historyPlot+.label,.historyRow a{font-size:.7rem}.surveyModal{padding-left:13px!important;padding-right:13px!important}}
+
+/* Founder story: comfortable line length and responsive paragraph rhythm. */
+#hero:not([hidden]){align-items:start;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);column-gap:clamp(20px,4vw,54px)}
+#hero .purpose{max-width:42rem}
+#hero .purpose p{max-width:none;margin:0;font:inherit;line-height:1.85;letter-spacing:inherit;text-wrap:pretty;word-break:keep-all}
+#hero .purpose p+p{margin-top:1em}
+#hero .purpose .purposeEnd,.storyNote .purposeEnd{font-weight:650;color:var(--p)}
+#hero .paperArt{align-self:start;margin-top:52px}
+@media(max-width:650px){
+ #hero .purpose{max-width:none;margin-top:23px}
+ #hero .purpose p{line-height:1.8;font-size:.96rem}
+ #hero .purpose p+p{margin-top:1em}
+ #hero .paperArt{margin-top:0}
+}
 </style></head><body>
 <header><div class="wrap head"><button data-act="home" class="logo" aria-label="시선모아 홈"><svg width="38" height="34" viewBox="0 0 42 36"><g transform="skewX(-18) translate(10 0)"><rect y="10" width="10" height="22" rx="4" fill="var(--m1)"/><rect x="12" y="3" width="10" height="29" rx="4" fill="var(--m2)"/><rect x="24" y="7" width="10" height="25" rx="4" fill="var(--m3)"/></g></svg>시선모아</button><nav></nav><div id="actions" class="line"></div></div></header>
 <main class="wrap"><section id="pollBanner" hidden aria-label="여론조사"></section><section id="hero" aria-labelledby="intro-title"><div>
 <h1 id="intro-title">뉴스, 어디서부터 <br>읽어야 할지 모르겠다면<span>.</span></h1>
-<p class="purpose">저도 처음엔 정치 뉴스가 막막했어요.<br> 읽다 보니 어느새 제 생각과 비슷한 기사만 찾게 됐고요.<br> 그래서 한 사건의 흐름과 서로 다른 시선을 한곳에 모았어요.</p><div class="introLinks"><button data-act="all">전체 뉴스 가기 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button><button data-act="guide">정치 뉴스 첫걸음</button></div>
+<div class="purpose"><p>저도 처음에는 정치에 관심을 가져보고 싶었지만, 어디서부터 시작해야 할지 막막했습니다. 어떤 언론사의 기사를 읽어야 하는지, 지금 일어나고 있는 일이 어떤 배경에서 시작된 것인지조차 이해하기 어려웠습니다.</p>
+<p>조금씩 뉴스를 읽기 시작하면서 또 다른 고민이 생겼습니다. 분명 같은 사건인데 언론사마다 강조하는 내용이 달랐고, 때로는 같은 사건을 다룬 기사라고 믿기 어려울 정도로 서로 다른 이야기를 하고 있었습니다.</p>
+<p>그러다 보니 저 역시 어느 순간부터 제 생각과 비슷한 기사에는 쉽게 공감하고, 다른 생각을 담은 기사는 자연스럽게 멀리하고 있었습니다. 제가 알고 있는 것이 전부가 아닐 수도 있는데 말입니다.</p>
+<p>그렇다고 매번 여러 언론사의 홈페이지에 들어가 같은 사건을 검색하고 비교하는 것도 쉽지 않았습니다.</p>
+<p>그래서 한곳에서 사건의 흐름을 이해하고, 같은 사건을 바라보는 진보·중도·보수의 다양한 시선을 함께 살펴볼 수 있는 공간이 있으면 좋겠다고 생각했습니다.</p>
+<p>저는 정치에 대해 누구보다 잘 아는 사람도 아니고, 무엇이 옳고 그른지 정답을 알려드릴 수 있는 사람도 아닙니다. 시선모아 역시 어느 한쪽의 생각이 옳다고 이야기하기 위해 만든 공간이 아닙니다.</p>
+<p>다만 저처럼 정치에 관심을 가져보고 싶지만 시작이 어려웠던 분들에게는 작은 출발점이, 이미 뉴스를 읽고 계신 분들에게는 미처 접하지 못했던 다른 시선을 발견하는 공간이 되었으면 좋겠습니다.</p>
+<p>서로 다른 생각을 모두 받아들일 필요는 없지만, 적어도 어떤 생각들이 존재하는지 알고 나서 자신의 생각을 정립할 수 있으면 좋겠습니다.</p>
+<p class="purposeEnd">그런 마음으로 시선모아를 만들었습니다.</p></div><div class="introLinks"><button data-act="all">전체 뉴스 가기 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button><button data-act="guide">정치 뉴스 첫걸음</button></div>
 <button class="whyStory" data-act="why">시선모아를 만든 이야기 <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="paperArt" aria-hidden="true">
 <svg viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -3711,7 +3733,7 @@ document.addEventListener('click',async e=>{
  if(!button)return
  let [k,id]=button.dataset.act.split(':'),n=+id
  if(navs[k])return go(k)
- if(k==='why')return modal('시선모아를 만든 이야기',"<div class=\"storyNote\"><p>저도 처음엔 신문을 읽고 싶어도 어디서부터 시작해야 할지 몰랐어요.<br> 낯선 단어도 많았지만, 그동안 무슨 일이 있었는지 몰라 기사 한 편을 읽어도 막막했어요.</p>\n<p>뉴스를 자주 읽게 되니 또 다른 고민이 생겼어요.<br> 어느새 제 생각과 비슷한 기사에만 손이 가고, 시야가 좁아지는 것 같았어요.</p>\n<p><strong>‘같은 일을 다른 쪽에서는 어떻게 썼을까?’</strong><br> 궁금해도 매번 여러 신문을 찾아 읽기는 쉽지 않았어요.</p>\n<p>그래서 시선모아를 만들었어요.<br> 주제 하나를 고르면 지금까지의 흐름을 따라가며 여러 매체의 보도를 나란히 읽을 수 있어요.</p>\n</div>")
+ if(k==='why')return modal('시선모아를 만든 이야기',"<div class=\"storyNote\"><p>저도 처음에는 정치에 관심을 가져보고 싶었지만, 어디서부터 시작해야 할지 막막했습니다. 어떤 언론사의 기사를 읽어야 하는지, 지금 일어나고 있는 일이 어떤 배경에서 시작된 것인지조차 이해하기 어려웠습니다.</p>\n<p>조금씩 뉴스를 읽기 시작하면서 또 다른 고민이 생겼습니다. 분명 같은 사건인데 언론사마다 강조하는 내용이 달랐고, 때로는 같은 사건을 다룬 기사라고 믿기 어려울 정도로 서로 다른 이야기를 하고 있었습니다.</p>\n<p>그러다 보니 저 역시 어느 순간부터 제 생각과 비슷한 기사에는 쉽게 공감하고, 다른 생각을 담은 기사는 자연스럽게 멀리하고 있었습니다. 제가 알고 있는 것이 전부가 아닐 수도 있는데 말입니다.</p>\n<p>그렇다고 매번 여러 언론사의 홈페이지에 들어가 같은 사건을 검색하고 비교하는 것도 쉽지 않았습니다.</p>\n<p>그래서 한곳에서 사건의 흐름을 이해하고, 같은 사건을 바라보는 진보·중도·보수의 다양한 시선을 함께 살펴볼 수 있는 공간이 있으면 좋겠다고 생각했습니다.</p>\n<p>저는 정치에 대해 누구보다 잘 아는 사람도 아니고, 무엇이 옳고 그른지 정답을 알려드릴 수 있는 사람도 아닙니다. 시선모아 역시 어느 한쪽의 생각이 옳다고 이야기하기 위해 만든 공간이 아닙니다.</p>\n<p>다만 저처럼 정치에 관심을 가져보고 싶지만 시작이 어려웠던 분들에게는 작은 출발점이, 이미 뉴스를 읽고 계신 분들에게는 미처 접하지 못했던 다른 시선을 발견하는 공간이 되었으면 좋겠습니다.</p>\n<p>서로 다른 생각을 모두 받아들일 필요는 없지만, 적어도 어떤 생각들이 존재하는지 알고 나서 자신의 생각을 정립할 수 있으면 좋겠습니다.</p>\n<p class=\"purposeEnd\">그런 마음으로 시선모아를 만들었습니다.</p></div>")
  if(k==='openPoll')return showPoll()
  if(k==='pollTab')return showPoll(id,'pollTab:'+id)
  if(k==='agency'||k==='agencyIn'){
