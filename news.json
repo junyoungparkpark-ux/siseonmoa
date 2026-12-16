@@ -342,7 +342,7 @@
   "20261216T051500Z"
  ],
  "source": "The GDELT Project https://www.gdeltproject.org/",
- "updatedAt": 1797398532868,
+ "updatedAt": 1797398948872,
  "articles": [
   {
    "title": "대통령 탄핵심판 두 번 참여한 국회의원이 본 조희대 탄핵의 관건",
@@ -12848,10 +12848,10 @@
  "monitor": {
   "gal": {
    "status": "ok",
-   "checkedAt": 1797398532968,
+   "checkedAt": 1797398949002,
    "feedItems": 3918,
    "matched": 95,
-   "newReports": 42,
+   "newReports": 2,
    "sources": {
     "ohmynews.com": {
      "raw": 27,
@@ -15712,22 +15712,83 @@
      "validMetadata": 1,
      "acceptedReport": 1
     }
+   },
+   "20261214T223000Z": {},
+   "20261214T221500Z": {
+    "kmib.co.kr": {
+     "raw": 7,
+     "koreanTitle": 7,
+     "validMetadata": 7,
+     "excluded_topic": 7
+    }
+   },
+   "20261214T220000Z": {
+    "donga.com": {
+     "raw": 86,
+     "koreanTitle": 86,
+     "validMetadata": 86,
+     "acceptedReport": 40,
+     "excluded_topic": 40,
+     "excluded_excluded": 1,
+     "acceptedEditorial": 2,
+     "excluded_path": 3
+    }
+   },
+   "20261214T214500Z": {
+    "hankookilbo.com": {
+     "raw": 20,
+     "koreanTitle": 20,
+     "validMetadata": 20,
+     "excluded_topic": 8,
+     "acceptedReport": 11,
+     "excluded_excluded": 1
+    },
+    "hani.co.kr": {
+     "raw": 6,
+     "koreanTitle": 6,
+     "validMetadata": 6,
+     "excluded_path": 1,
+     "acceptedReport": 5
+    },
+    "pressian.com": {
+     "raw": 3,
+     "koreanTitle": 3,
+     "validMetadata": 3,
+     "acceptedReport": 2,
+     "excluded_topic": 1
+    },
+    "kbs.co.kr": {
+     "raw": 4,
+     "koreanTitle": 4,
+     "validMetadata": 4,
+     "excluded_topic": 4
+    },
+    "munhwa.com": {
+     "raw": 2,
+     "koreanTitle": 2
+    },
+    "donga.com": {
+     "raw": 1,
+     "koreanTitle": 1,
+     "validMetadata": 1,
+     "acceptedReport": 1
+    }
    }
   },
   "gkgAudit": {
-   "intervals": 123,
+   "intervals": 127,
    "sources": {
     "khan.co.kr": {},
     "sbs.co.kr": {},
     "donga.com": {
-     "raw": 314,
-     "koreanTitle": 314,
-     "validMetadata": 314,
-     "excluded_topic": 86,
-     "acceptedReport": 202,
-     "excluded_excluded": 12,
-     "excluded_path": 8,
-     "acceptedEditorial": 6
+     "raw": 401,
+     "koreanTitle": 401,
+     "validMetadata": 401,
+     "excluded_topic": 126,
+     "acceptedReport": 243,
+     "excluded_excluded": 13,
+     "excluded_path": 11,
+     "acceptedEditorial": 8
     },
     "yna.co.kr": {},
     "ohmynews.com": {
@@ -15739,21 +15800,21 @@
      "excluded_path": 60
     },
     "hani.co.kr": {
-     "raw": 228,
-     "koreanTitle": 228,
-     "validMetadata": 228,
-     "acceptedReport": 189,
-     "excluded_path": 36,
+     "raw": 234,
+     "koreanTitle": 234,
+     "validMetadata": 234,
+     "acceptedReport": 194,
+     "excluded_path": 37,
      "acceptedEditorial": 3
     },
     "imbc.com": {},
     "jtbc.co.kr": {},
     "kbs.co.kr": {
-     "raw": 84,
+     "raw": 88,
      "nonKorean": 72,
-     "koreanTitle": 12,
-     "validMetadata": 12,
-     "excluded_topic": 12
+     "koreanTitle": 16,
+     "validMetadata": 16,
+     "excluded_topic": 16
     },
     "chosun.com": {
      "raw": 12,
@@ -15786,12 +15847,12 @@
     "hankyung.com": {},
     "sedaily.com": {},
     "hankookilbo.com": {
-     "raw": 105,
-     "koreanTitle": 105,
-     "validMetadata": 105,
-     "acceptedReport": 67,
-     "excluded_topic": 34,
-     "excluded_excluded": 4
+     "raw": 125,
+     "koreanTitle": 125,
+     "validMetadata": 125,
+     "acceptedReport": 78,
+     "excluded_topic": 42,
+     "excluded_excluded": 5
     },
     "seoul.co.kr": {
      "raw": 8,
@@ -15801,11 +15862,11 @@
      "excluded_path": 1
     },
     "pressian.com": {
-     "raw": 41,
-     "koreanTitle": 41,
-     "validMetadata": 41,
-     "acceptedReport": 33,
-     "excluded_topic": 8
+     "raw": 44,
+     "koreanTitle": 44,
+     "validMetadata": 44,
+     "acceptedReport": 35,
+     "excluded_topic": 9
     },
     "nocutnews.co.kr": {},
     "segye.com": {
@@ -15813,14 +15874,14 @@
      "koreanTitle": 93
     },
     "munhwa.com": {
-     "raw": 156,
-     "koreanTitle": 156
+     "raw": 158,
+     "koreanTitle": 158
     },
     "kmib.co.kr": {
-     "raw": 263,
-     "koreanTitle": 263,
-     "validMetadata": 263,
-     "excluded_topic": 142,
+     "raw": 270,
+     "koreanTitle": 270,
+     "validMetadata": 270,
+     "excluded_topic": 149,
      "acceptedReport": 119,
      "acceptedEditorial": 2
     },
@@ -15865,7 +15926,7 @@
     "mbn.co.kr": {}
    }
   },
-  "checkedAt": 1797398532868,
+  "checkedAt": 1797398948872,
   "doc": {
    "asiae.co.kr": {
     "attemptAt": 1797327006845,
@@ -15937,13 +15998,13 @@
     "retained": 0
    },
    "donga.com": {
-    "candidates": 46,
+    "candidates": 87,
     "rejected": {
-     "excluded": 2,
-     "path": 1,
-     "topic": 8
+     "topic": 40,
+     "excluded": 1,
+     "path": 3
     },
-    "duplicates": 1,
+    "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 294
    },
@@ -15955,19 +16016,19 @@
     "retained": 0
    },
    "ohmynews.com": {
-    "candidates": 116,
+    "candidates": 27,
     "rejected": {
-     "topic": 40,
-     "path": 27
+     "topic": 12,
+     "path": 8
     },
-    "duplicates": 17,
+    "duplicates": 2,
     "capacityExcluded": 0,
     "retained": 141
    },
    "hani.co.kr": {
-    "candidates": 43,
+    "candidates": 6,
     "rejected": {
-     "path": 6
+     "path": 1
     },
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -15988,16 +16049,16 @@
     "retained": 0
    },
    "kbs.co.kr": {
-    "candidates": 3,
+    "candidates": 4,
     "rejected": {
-     "topic": 3
+     "topic": 4
     },
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 0
    },
    "chosun.com": {
-    "candidates": 1,
+    "candidates": 0,
     "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -16018,10 +16079,8 @@
     "retained": 0
    },
    "ichannela.com": {
-    "candidates": 11,
-    "rejected": {
-     "topic": 1
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 54
@@ -16048,11 +16107,8 @@
     "retained": 0
    },
    "biz.chosun.com": {
-    "candidates": 35,
-    "rejected": {
-     "path": 20,
-     "topic": 1
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 194
@@ -16079,16 +16135,17 @@
     "retained": 0
    },
    "hankookilbo.com": {
-    "candidates": 16,
+    "candidates": 20,
     "rejected": {
-     "topic": 2
+     "topic": 8,
+     "excluded": 1
     },
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 111
    },
    "seoul.co.kr": {
-    "candidates": 14,
+    "candidates": 12,
     "rejected": {
      "path": 3
     },
@@ -16097,9 +16154,9 @@
     "retained": 23
    },
    "pressian.com": {
-    "candidates": 9,
+    "candidates": 3,
     "rejected": {
-     "topic": 2
+     "topic": 1
     },
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -16127,26 +16184,23 @@
     "retained": 0
    },
    "kmib.co.kr": {
-    "candidates": 48,
+    "candidates": 7,
     "rejected": {
-     "topic": 31
+     "topic": 7
     },
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 175
    },
    "edaily.co.kr": {
-    "candidates": 156,
-    "rejected": {
-     "topic": 68,
-     "excluded": 1
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
-    "capacityExcluded": 16,
+    "capacityExcluded": 0,
     "retained": 398
    },
    "mt.co.kr": {
-    "candidates": 2,
+    "candidates": 0,
     "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -16160,9 +16214,9 @@
     "retained": 0
    },
    "fnnews.com": {
-    "candidates": 94,
+    "candidates": 31,
     "rejected": {
-     "topic": 26
+     "topic": 8
     },
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -16176,13 +16230,13 @@
     "retained": 0
    },
    "heraldcorp.com": {
-    "candidates": 210,
+    "candidates": 8,
     "rejected": {
-     "topic": 117,
+     "topic": 3,
      "path": 2
     },
-    "duplicates": 1,
-    "capacityExcluded": 34,
+    "duplicates": 0,
+    "capacityExcluded": 0,
     "retained": 399
    },
    "mbn.co.kr": {
@@ -16217,7 +16271,7 @@
    },
    {
     "date": "2026-12-16",
-    "checkedAt": 1797398532868,
+    "checkedAt": 1797398948872,
     "retained": 2500,
     "outlets": 13,
     "counts": {
@@ -16241,8 +16295,8 @@
   "archiveErrors": [],
   "ranking": {
    "warmed": true,
-   "pressAt": 1797398532868,
-   "searchAt": 1797398532868,
+   "pressAt": 1797398948872,
+   "searchAt": 1797398948872,
    "press": [
     [
      "조희대 대법원장 탄핵심판과 각계 반응",
@@ -17002,7 +17056,14 @@
      ]
     ]
    ],
-   "trends": []
+   "trends": [
+    [
+     "ai · 에이전트",
+     100,
+     1797391800000,
+     1797398948872
+    ]
+   ]
   }
  },
  "milestones": [
@@ -17800,10 +17861,14 @@
        [
         "부적합",
         75.8
+       ],
+       [
+        "모름",
+        4.5
        ]
       ],
       "han",
-      "임명 전에 실시한 조사입니다. 보도에서 확인한 두 응답만 표시합니다."
+      "임명 전에 실시한 조사입니다. 모름 응답은 12월 16일 뉴스핌의 같은 조사 보도에서 확인했습니다."
      ],
      [
       "촉법소년 기준 연령을 만 14세 미만에서 13세 미만으로 낮추는 방안",
@@ -17988,11 +18053,13 @@
      ],
      [
       306,
-      null,
+      27.3,
       70.1
      ],
      [
-      90
+      90,
+      33.9,
+      64.5
      ],
      [
       103,
@@ -18001,20 +18068,24 @@
      ],
      [
       103,
-      null,
+      25.3,
       73.1
      ],
      [
-      147
+      147,
+      31.5,
+      67.7
      ],
      [
-      43
+      43,
+      16.1,
+      79.1
      ]
     ],
     "ages": [
      [
       134,
-      null,
+      28.4,
       71.2
      ],
      [
@@ -18025,25 +18096,184 @@
      [
       169,
       35.4,
-      null
+      63.1
      ],
      [
       195,
       33,
-      null
+      65.9
      ],
      [
       200,
       31.2,
-      null
+      66.8
      ],
      [
       171,
       33.3,
-      null
+      63.4
      ]
     ],
-    "questions": []
+    "questions": [
+     [
+      "한준호 행정안전부 장관 후보자의 인사청문회 후 장관 적합도",
+      "https://www.kukinews.com/article/view/kuk202612150181",
+      [
+       [
+        "적합",
+        19.8
+       ],
+       [
+        "부적합",
+        75.5
+       ],
+       [
+        "잘 모르겠다",
+        4.8
+       ]
+      ],
+      "han",
+      "후보자 신분일 때 실시한 조사입니다."
+     ],
+     [
+      "국회의 조희대 대법원장 탄핵소추안 가결에 대한 의견",
+      "https://www.kukinews.com/article/view/kuk202612150166",
+      [
+       [
+        "찬성",
+        34
+       ],
+       [
+        "반대",
+        63.1
+       ],
+       [
+        "잘 모르겠다",
+        2.8
+       ]
+      ],
+      "court"
+     ],
+     [
+      "헌법재판소의 조희대 대법원장 탄핵심판에서 원하는 결정",
+      "https://www.kukinews.com/article/view/kuk202612150166",
+      [
+       [
+        "파면해야 한다",
+        35.6
+       ],
+       [
+        "파면해서는 안 된다",
+        59.5
+       ],
+       [
+        "잘 모르겠다",
+        4.9
+       ]
+      ]
+     ],
+     [
+      "응답자가 생각하는 조희대 대법원장 탄핵소추의 주된 이유",
+      "https://www.kukinews.com/article/view/kuk202612150166",
+      [
+       [
+        "대법원 판결에 대한 반발 등 정치적 이유",
+        54.8
+       ],
+       [
+        "헌법·법률 위반 책임을 묻기 위해",
+        31.4
+       ],
+       [
+        "기타",
+        9
+       ],
+       [
+        "잘 모르겠다",
+        4.8
+       ]
+      ]
+     ],
+     [
+      "법정 정년을 2037년까지 60세에서 65세로 단계적으로 올리는 방안",
+      "https://img.kukinews.com/article/view/kuk202612150180",
+      [
+       [
+        "찬성",
+        59.5
+       ],
+       [
+        "반대",
+        31.6
+       ],
+       [
+        "잘 모르겠다",
+        9
+       ]
+      ]
+     ],
+     [
+      "정년 연장이 청년 일자리에 미칠 것으로 보는 영향",
+      "https://img.kukinews.com/article/view/kuk202612150180",
+      [
+       [
+        "별 영향 없을 것",
+        46.4
+       ],
+       [
+        "줄어들 것",
+        42.3
+       ],
+       [
+        "늘어날 것",
+        4.7
+       ],
+       [
+        "잘 모르겠다",
+        6.6
+       ]
+      ]
+     ],
+     [
+      "정당 지지도",
+      "https://www.news33.net/news/articleView.html?idxno=119977",
+      [
+       [
+        "더불어민주당",
+        29.3
+       ],
+       [
+        "국민의힘",
+        29.5
+       ],
+       [
+        "조국혁신당",
+        5
+       ],
+       [
+        "개혁신당",
+        2.6
+       ],
+       [
+        "진보당",
+        1.8
+       ],
+       [
+        "기타 정당",
+        4
+       ],
+       [
+        "지지 정당 없음",
+        25.1
+       ],
+       [
+        "잘 모르겠다",
+        2.8
+       ]
+      ]
+     ]
+    ],
+    "breakdownURL": "https://cdn.polinews.co.kr/news/photo/202612/750855_576490_5036.png"
    },
    {
     "id": "fair",
@@ -18446,9 +18676,182 @@
     "method": "무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD)",
     "margin": 3.1,
     "population": "전국 만 18세 이상"
+   },
+   {
+    "from": "2026-12-11",
+    "to": "2026-12-12",
+    "release": "2026-12-14",
+    "population": "전국 만 18세 이상",
+    "reviewedOn": "2026-12-16",
+    "reviewStatus": "reviewed",
+    "id": "flower-cati",
+    "agency": "여론조사꽃",
+    "client": "여론조사꽃 자체조사",
+    "sample": 1008,
+    "rate": 11.4,
+    "margin": 3.1,
+    "register": 19667,
+    "regNo": 17404,
+    "method": "무선 전화면접(CATI) 100% · 통신 3사 휴대전화 가상번호 무작위 추출",
+    "trend": [
+     [
+      "2026-12-14",
+      "12.11~12",
+      41.6,
+      57.9,
+      "https://www.ulsansaram.com/news/view.php?no=648"
+     ]
+    ],
+    "unsure": 0.5,
+    "breakdownURL": "https://www.news33.net/news/articleView.html?idxno=119944",
+    "districts": [
+     [
+      188
+     ],
+     [
+      330
+     ],
+     [
+      108
+     ],
+     [
+      95,
+      71.5,
+      null
+     ],
+     [
+      97,
+      null,
+      69.7
+     ],
+     [
+      147,
+      32.3,
+      67
+     ],
+     [
+      43
+     ]
+    ],
+    "ages": [
+     [
+      145,
+      25.5,
+      73.1
+     ],
+     [
+      155,
+      null,
+      67.4
+     ],
+     [
+      169,
+      50.8,
+      null
+     ],
+     [
+      192,
+      53.7,
+      null
+     ],
+     [
+      180
+     ],
+     [
+      167
+     ]
+    ],
+    "questions": [
+     [
+      "한준호 행정안전부 장관 후보자 임명에 대한 의견",
+      "https://www.news33.net/news/articleView.html?idxno=119944",
+      [
+       [
+        "찬성",
+        21.2
+       ],
+       [
+        "반대",
+        68.3
+       ]
+      ],
+      "han",
+      "전화면접 조사에서 보도된 찬반 응답만 표시합니다."
+     ],
+     [
+      "조희대 대법원장 탄핵에 대한 의견",
+      "https://www.news33.net/news/articleView.html?idxno=119944",
+      [
+       [
+        "찬성",
+        44.5
+       ],
+       [
+        "반대",
+        50
+       ]
+      ],
+      "court",
+      "전화면접 조사에서 보도된 찬반 응답만 표시합니다."
+     ],
+     [
+      "더불어민주당과 조국혁신당의 합당에 대한 의견",
+      "https://www.news33.net/news/articleView.html?idxno=119944",
+      [
+       [
+        "찬성",
+        31.9
+       ],
+       [
+        "반대",
+        52.4
+       ]
+      ],
+      null,
+      "전화면접 조사에서 보도된 찬반 응답만 표시합니다."
+     ],
+     [
+      "정당 지지도",
+      "https://www.ulsansaram.com/news/view.php?no=648",
+      [
+       [
+        "더불어민주당",
+        37.2
+       ],
+       [
+        "국민의힘",
+        37
+       ],
+       [
+        "조국혁신당",
+        6.4
+       ],
+       [
+        "개혁신당",
+        2.3
+       ],
+       [
+        "진보당",
+        1.2
+       ],
+       [
+        "기타 정당",
+        0.6
+       ],
+       [
+        "지지 정당 없음",
+        15
+       ],
+       [
+        "모름·무응답",
+        0.2
+       ]
+      ]
+     ]
+    ]
    }
   ],
-  "revision": 2
+  "revision": 3
  },
  "pollCandidates": [
   {
