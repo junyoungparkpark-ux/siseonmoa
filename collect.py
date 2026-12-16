@@ -376,6 +376,10 @@ newsquest.co.kr wowtv.co.kr obsnews.co.kr news.ebs.co.kr tbs.seoul.kr ikbc.co.kr
 kormedi.com medigatenews.com hkn24.com doctorsnews.co.kr seoulwire.com inews24.com
 news2day.co.kr enewstoday.co.kr newswatch.kr gukjenews.com dnews.co.kr""".split()) - set(DOMAINS)
 outside_rows = {}
+candidate_hosts=Counter()
+def outside_domain(h):
+    parts=h.split(".")
+    return next((".".join(parts[-k:]) for k in (2,3,4) if ".".join(parts[-k:]) in OUTSIDE),None)
 def outside_title(url, title, mark):
     if not title or len(title)>350 or len(outside_rows)>=8000 or not re.search("[가-힣]{2}",title):
         return
@@ -384,9 +388,12 @@ def outside_title(url, title, mark):
         h=(u.hostname or "").lower()
     except ValueError:
         return
-    parts=h.split(".")
-    domain=next((".".join(parts[-k:]) for k in (2,3,4) if ".".join(parts[-k:]) in OUTSIDE),None)
-    if not domain or source_domain(url) or u.scheme not in ("https","http") or OFF_TOPIC.search(u.path) or "/opinion/" in u.path:
+    domain=outside_domain(h) or source_domain(url)
+    if not domain:
+        if re.fullmatch(r"[a-z0-9.-]{3,65}",h) and (TOPIC.search(title) or MORE.search(title)):
+            candidate_hosts[h]+=1
+        return
+    if u.scheme not in ("https","http") or u.username or u.password or OFF_TOPIC.search(u.path) or "/opinion/" in u.path:
         return
     if NON_REPORT.search(title) or EXCLUDE.search(title) or re.search(r"사설|오피니언|칼럼|기자수첩|포토",title):
         return
@@ -419,8 +426,11 @@ def rank_input():
         trends=search_feed(download("https://trends.google.com/trending/rss?geo=KR", 2_000_000))
     except Exception as e:
         print("KR Trends unavailable:",type(e).__name__,getattr(e,"code",""))
-    print("Ranking sample:",len(outside_rows),"reports from",len({v[0] for v in outside_rows.values()}),"additional domains;",len(trends),"KR trends")
-    return {"press":list(outside_rows.values()),"trends":trends}
+    used=sorted({source_domain(a["url"]) for a in items})
+    sample=[row for row in outside_rows.values() if row[0] not in used]
+    print("Ranking sample:",len(sample),"reports from",sorted({v[0] for v in sample}),";",len(trends),"KR trends")
+    print("Additional Korean press candidates:",candidate_hosts.most_common(24))
+    return {"press":sample,"trends":trends,"used":used}
 
 def gal_records(blob, now):
     if b"<!DOCTYPE" in blob.upper() or b"<!ENTITY" in blob.upper():
@@ -441,8 +451,8 @@ def gal_records(blob, now):
         at=rss_date(item.findtext("pubDate")) or latest
         if not at or not now-dt.timedelta(hours=48)<=at<=now+dt.timedelta(minutes=10):
             continue
+        outside_title(url,title,at.strftime(STAMP))
         if not source_domain(url):
-            outside_title(url,title,at.strftime(STAMP))
             continue
         out.append((title,url,at.strftime(STAMP)))
     return out,len(channel.findall("item"))
@@ -478,7 +488,7 @@ def archive(base):
     pending = [w for w in eligible if w.strftime(STAMP) not in completed]
     audit_pending = [w for w in eligible if w.strftime(STAMP) in completed and w.strftime(STAMP) not in audit_slots][:4]
     # Warm start only when there has never been a broader coverage sample.
-    warm = [w for w in eligible[:4] if w not in pending and w not in audit_pending] if not prior_monitor.get("ranking") else []
+    warm = [w for w in eligible[:24] if w not in pending and w not in audit_pending] if not prior_monitor.get("ranking",{}).get("warmed") else []
     failures = 0
     for when in pending + audit_pending + warm:
         mark = when.strftime(STAMP)
@@ -505,13 +515,11 @@ def archive(base):
                     fields = line.split(b"\t", 26)
                     if len(fields) < 27:
                         continue
-                    if not any(d in fields[4] for d in DOMAIN_BYTES):
-                        if when >= NOW-dt.timedelta(hours=12) and b"<PAGE_TITLE>" in fields[26] and (b".kr/" in fields[4] or b".com/" in fields[4] or b".net/" in fields[4]):
-                            match=re.search(rb"<PAGE_TITLE>(.*?)</PAGE_TITLE>", fields[26],re.I)
-                            if match:
-                                outside_title(fields[4].decode("utf-8","replace"),html.unescape(match[1].decode("utf-8","replace")),mark)
-                        continue
-                    if when in warm:
+                    if when >= NOW-dt.timedelta(hours=12) and b"<PAGE_TITLE>" in fields[26]:
+                        match=re.search(rb"<PAGE_TITLE>(.*?)</PAGE_TITLE>", fields[26],re.I)
+                        if match:
+                            outside_title(fields[4].decode("utf-8","replace"),html.unescape(match[1].decode("utf-8","replace")),mark)
+                    if when in warm or not any(d in fields[4] for d in DOMAIN_BYTES):
                         continue
                     count += 1
                     title = re.search(rb"<PAGE_TITLE>(.*?)</PAGE_TITLE>", fields[26], re.I)

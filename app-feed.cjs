@@ -48,7 +48,7 @@ function signals(groups,input,previous,now,tokenize){
   return a&&a[1]>=1&&(!b||a[1]>b[1])?a[0]:null
  }
  const remember=(name,source,at)=>{
-  if(!active.has(name)||!(at>=cutoff&&at<=now+600000))return
+  if(input.used?.includes(source)||!active.has(name)||!(at>=cutoff&&at<=now+600000))return
   if(!press.has(name))press.set(name,new Map())
   const sources=press.get(name)
   sources.set(source,Math.max(sources.get(source)||0,at))
@@ -70,7 +70,7 @@ function signals(groups,input,previous,now,tokenize){
   const candidates=[...names].filter(x=>terms.some(k=>x.toLowerCase().includes(k)||active.get(x).items.slice(0,40).filter(a=>a.title.toLowerCase().includes(k)).length>=2))
   if(candidates.length===1)keep(candidates[0],volume,start,now)
  }
- const result={pressAt:input.press.length?now:previous?.pressAt||0,searchAt:input.trends.length?now:previous?.searchAt||0,
+ const result={warmed:true,pressAt:input.press.length?now:previous?.pressAt||0,searchAt:input.trends.length?now:previous?.searchAt||0,
   press:[...press].map(([name,domains])=>[name,[...domains]]),trends:[...trends].map(([name,v])=>[name,...v])}
  console.log('Matched topics (external press / multi-outlet / search):',result.press.length,result.press.filter(x=>x[1].length>=2).length,result.trends.length)
  return result
