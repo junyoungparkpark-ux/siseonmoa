@@ -81,7 +81,8 @@ const sample=fs.existsSync(rankFile)?JSON.parse(fs.readFileSync(rankFile,'utf8')
 context.makeSignals=(stories,tokenize)=>signals(stories,sample,news.monitor.ranking,news.monitor.checkedAt,tokenize)
 const top=vm.runInNewContext(page+`
  const recent=fromGdelt(payload,payload.updatedAt).filter(a=>withinDays(a,3,payload.updatedAt))
- const grouped=buildStories(groups(recent)).stories
+ addRows(recent,payload.updatedAt)
+ const grouped=buildStories(groups(data.filter(a=>withinDays(a,3,payload.updatedAt)))).stories
  payload.monitor.ranking=makeSignals(grouped,tokens)
  const ranking=rankContext(payload.monitor.ranking,payload.monitor.checkedAt)
  const latest=Math.max(...grouped.map(g=>stamp(g.lead)))

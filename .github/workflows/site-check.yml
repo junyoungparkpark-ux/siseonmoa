@@ -96,6 +96,8 @@ jobs:
               js('document.querySelector(".rankList .rankLink").click()')
               assert js('return dialog.open')
               js('dialog.close()')
+              assert js("return new Set(['한미 정상회담', '한영 정상회담', '미중 정상회담'].map(summitSubject)).size===3 && !summitSubject('정상회담 개최')")
+              assert js("return rankContext(cache.monitor?.ranking,Date.now()+86400000).press.size===0 && rankContext(cache.monitor?.ranking,Date.now()+86400000).search.size===0")
               print("Rank explanation and topic navigation passed",flush=True)
               print("Ranking snapshot",js('return [document.querySelector(".rankHelp summary").innerText,[...document.querySelectorAll("#main .topicCard strong")].slice(0,5).map(x=>x.innerText.slice(0,45)),document.querySelectorAll("#main .rankMatch").length]'),flush=True)
               js("document.querySelector('[data-act=\"order:new\"]').click()")

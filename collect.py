@@ -362,7 +362,7 @@ def rss_date(value):
 
 # Count coverage outside the reader's publisher catalogue. These titles are
 # ephemeral matching input, never articles, facts, or links on the live site.
-OUTSIDE = frozenset("""tf.co.kr kado.net kwnews.co.kr busan.com kookje.co.kr imaeil.com
+OUTSIDE = frozenset("""mtn.co.kr ddaily.co.kr voakorea.com tf.co.kr kado.net kwnews.co.kr busan.com kookje.co.kr imaeil.com
 yeongnam.com idaegu.com joongdo.co.kr cctoday.co.kr daejonilbo.com jjilbo.com
 jjan.kr kjdaily.com kwangju.co.kr namdonews.com jejudomin.co.kr jejusori.net
 kyeongin.com kgnews.co.kr kyeonggi.com incheonilbo.com dt.co.kr etnews.com
@@ -376,7 +376,6 @@ newsquest.co.kr wowtv.co.kr obsnews.co.kr news.ebs.co.kr tbs.seoul.kr ikbc.co.kr
 kormedi.com medigatenews.com hkn24.com doctorsnews.co.kr seoulwire.com inews24.com
 news2day.co.kr enewstoday.co.kr newswatch.kr gukjenews.com dnews.co.kr""".split()) - set(DOMAINS)
 outside_rows = {}
-candidate_hosts=Counter()
 def outside_domain(h):
     parts=h.split(".")
     return next((".".join(parts[-k:]) for k in (2,3,4) if ".".join(parts[-k:]) in OUTSIDE),None)
@@ -390,8 +389,6 @@ def outside_title(url, title, mark):
         return
     domain=outside_domain(h) or source_domain(url)
     if not domain:
-        if re.fullmatch(r"[a-z0-9.-]{3,65}",h) and (TOPIC.search(title) or MORE.search(title)):
-            candidate_hosts[h]+=1
         return
     if u.scheme not in ("https","http") or u.username or u.password or OFF_TOPIC.search(u.path) or "/opinion/" in u.path:
         return
@@ -429,7 +426,6 @@ def rank_input():
     used=sorted({source_domain(a["url"]) for a in items})
     sample=[row for row in outside_rows.values() if row[0] not in used]
     print("Ranking sample:",len(sample),"reports from",sorted({v[0] for v in sample}),";",len(trends),"KR trends")
-    print("Additional Korean press candidates:",candidate_hosts.most_common(24))
     return {"press":sample,"trends":trends,"used":used}
 
 def gal_records(blob, now):

@@ -3062,6 +3062,7 @@ const storyRules=[
  ['조희대 대법원장 탄핵심판과 각계 반응',/조희대|대법원장|曺\s*탄핵|사법수장/,/탄핵|조희대.{0,12}대리인|대법원장.{0,10}대리인|탄핵소추단/],
  ['인천대 교수 채용 관련 감사',/유승민|유담|인천대/,/부정청탁|교수|채용|임용|감사원|청탁금지/],
  ['부동산감독원 설치와 불법 거래 대책',/부동산\s*감독원|부동산.{0,10}(?:불법|투기).{0,15}(?:전담|환수|엄단|포상금)|불법.{0,6}부동산.{0,14}전담/],
+ ['대미 투자와 추가 납입 논의',/대미|방미|미국/,/추가.{0,10}(투자|납입)|투자.{0,15}추가 납입/],
  ['법정 정년 연장 논의',/정년.{0,8}(?:연장|65세)|65세.{0,6}정년/],
  ['G20 정상회의 유치 논의',/G20/i,/유치/],
  ['김정은의 핵시설 방문과 북한 핵 활동',/김정은/,/핵활동|核활동|핵\s*(?:기지|시설|활동|무기)|核기지/],
@@ -3084,6 +3085,20 @@ const fieldRules=[
  [/감사원|감사 결과/,'감사 결과'],[/개장|장 초반|출발/,'장 초반'],[/장중|장 중/,'장중 흐름'],[/마감|종가/,'장 마감'],[/예고|예정|전망/,'전망과 일정'],[/발의|법안 제출/,'법안 발의'],[/통과|가결|부결|표결/,'표결 관련 보도'],[/시행|시행령/,'시행 관련 보도'],[/재판|선고|판결/,'재판 관련 보도'],[/수사|압수수색|조사 착수/,'조사와 수사'],[/해명|반박|부인/,'해명과 반박'],[/논란|의혹/,'쟁점'],[/반발|규탄|비판|환영/,'각계 반응']
 ]
 const storyStop=/^(?:트럼프|시진핑|이재명|지지율|정상회의|국무회의|대법원장|청문보고서|청문회|공정위|감사원|대통령|전문가|민주당|대통령실|청와대|국민의힘|반도체|가능성|아파트|가운데|적극적|전세계|본격화|장관급|일제히|외국인|글로벌|역대급|국내외|역대최대|사상최대|제대로|끝까지|취임후|어떻게|알고보니|사라진|새로운|얼마나|무엇이|누구나|총리실|주식시장|삼성전자|코스피|한국주식|비트코인|코스닥|홍콩증시|국제유가|공급망|현대차|대기업|중소기업|온라인|디지털|국토부|미국발|상반기|하반기|코리아|부동산|전면적|선진국|전날보다|올해보다|전년보다|한국경제|서울경제|파이낸셜뉴스|이데일리|머니투데이|헤럴드경제|조선비즈|한국일보)$/
+// Distinguish bilateral meetings before applying generic multi-day rules.
+function summitSubject(t){
+ if(!/정상\s*(회담|회동|간\s*대화)|회동|약식회담|마러라고|시진핑.{0,12}대화|시진핑과.{0,9}마주/.test(t))return ''
+ const compact=t.replace(/[·ㆍ・\s-]/g,'')
+ const countries=[['한미','韓美'],['한중','韓中'],['한일','韓日'],['한영','韓英'],['한프','韓佛'],['미중','美中'],['북미','北美'],['한러','韓俄'],['한독','韓獨'],['한미일','韓美日']]
+ const explicit=countries.filter(([key,hanja])=>compact.includes(key+'정상')||compact.includes(hanja+'정상'))
+ if(explicit.length===1)return explicit[0][0]+' 정상 외교'
+ if(explicit.length>1)return ''
+ const korean=/이재명|(?:^|[^가-힣])이\s*대통령|[李李](?:대통령|[,·…\s])|한국\s*대통령/.test(t)
+ const other=[['미',/트럼프|미국 대통령/],['중',/시진핑|중국 국가주석/],['영',/버넘|영국 총리|英 총리/],['일',/일본 총리|日 총리/],['프',/마크롱|프랑스 대통령/],['러',/푸틴|러시아 대통령/]].filter(([,re])=>re.test(t))
+ if(korean&&other.length===1)return '한'+other[0][0]+' 정상 외교'
+ if(!korean&&other.length===2&&other[0][0]==='미'&&other[1][0]==='중')return '미중 정상 외교'
+ return ''
+}
 function storyResolver(rows){
  // Discover new names from repeated combinations of a person and office.
  const offices=new Map(),index=new Map()
@@ -3112,6 +3127,8 @@ function storyResolver(rows){
  }))
  return a=>{
   const t=(reviewed(a)?.title||'')+' '+a.title
+  const meeting=summitSubject(t)
+  if(meeting)return meeting
   const rule=storyRules.find(([,primary,secondary])=>primary.test(t)&&(!secondary||secondary.test(t)))
   if(rule){
    if(rule[0].startsWith('조희대')&&!activeCourt&&!t.includes('조희대'))return '대법원장 탄핵 관련 보도'
@@ -3122,7 +3139,7 @@ function storyResolver(rows){
   if(persons.length===1)return roles.get(persons[0])
   if(persons.length>1){const direct=persons.filter(name=>new RegExp(name+'[^가-힣]{0,2}(?:[가-힣]{2,8}부\\s*)?(?:장관|후보자|총리|위원장|임명|지명)').test(t));if(direct.length===1)return roles.get(direct[0]);return ''}
   // A new law, organisation, project or event can form a thread without a manual rule.
-  const candidates=a.keys.filter(k=>(index.get(a.c+'|'+k)?.size||0)>=3&&k.length>=4&&/(?:특별법|개정안|예산안|지원법|방지법|기본법|협정|대책|정상회의|정상회담|위원회|감독원|조사단|청문회|선거|회담|협상|공항|산업단지|발사체|공모전|박람회|특검|사태|사건|재판|파업|파산|보조금|연금개혁|노동조합|탄핵안|개발사업|건설사업)$/.test(k))
+  const candidates=a.keys.filter(k=>!/^(?:정상회담|정상회의|무역협정|개정안|지원법|특별법|기본법|협상|위원회|조사단|청문회|개발사업|산업단지|건설사업)$/.test(k)&&(index.get(a.c+'|'+k)?.size||0)>=3&&k.length>=4&&/(?:특별법|개정안|예산안|지원법|방지법|기본법|협정|대책|정상회의|정상회담|위원회|감독원|조사단|청문회|선거|회담|협상|공항|산업단지|발사체|공모전|박람회|특검|사태|사건|재판|파업|파산|보조금|연금개혁|노동조합|탄핵안|개발사업|건설사업)$/.test(k))
   if(candidates.length===1)return candidates[0]
   return ''
  }
@@ -3576,17 +3593,17 @@ function storyFeed(reports,editions){
  return built
 }
 function rankContext(raw,now=Date.now()){
- const press=new Map(),search=new Map(),hour=3600000
+ const press=new Map(),domains=new Map(),search=new Map(),hour=3600000
  const valid=(at,span)=>Number.isSafeInteger(at)&&at<=now+600000&&at>=now-span*hour
  if(valid(raw?.pressAt,3)&&Array.isArray(raw.press))for(const row of raw.press){
   if(!Array.isArray(row)||!Array.isArray(row[1]))continue
-  const count=new Set(row[1].filter(u=>Array.isArray(u)&&typeof u[0]==='string'&&valid(u[1],12)).map(u=>u[0])).size
-  if(count>=2)press.set(row[0],count)
+  const names=[...new Set(row[1].filter(u=>Array.isArray(u)&&typeof u[0]==='string'&&/^[a-z0-9.-]{3,70}$/.test(u[0])&&valid(u[1],12)).map(u=>u[0]))]
+  if(names.length>=2){press.set(row[0],names.length);domains.set(row[0],names)}
  }
  if(valid(raw?.searchAt,3)&&Array.isArray(raw.trends))for(const row of raw.trends){
   if(Array.isArray(row)&&valid(row[2],24)&&valid(row[3],4)&&Number.isSafeInteger(row[1])&&row[1]>0)search.set(row[0],row[1])
  }
- return {press,search,peak:Math.max(5,...press.values()),pressAt:raw?.pressAt,searchAt:raw?.searchAt}
+ return {press,domains,search,peak:Math.max(5,...press.values()),pressAt:raw?.pressAt,searchAt:raw?.searchAt}
 }
 function topicPriority(g,newest,context=rankContext(cache.monitor?.ranking)){
  const outlets=new Set(g.items.map(a=>a.src))
@@ -3598,12 +3615,22 @@ function topicPriority(g,newest,context=rankContext(cache.monitor?.ranking)){
  const divisor=45+(context.press.size?35:0)+(context.search.size?20:0)
  return (35*external/context.peak+25*breadth+20*Math.min(1,Math.log1p(trend)/Math.log1p(100000))+10*recency+10*perspectives.size/3)/divisor
 }
+function rankEvidence(g){
+ if(g.n<2)return ''
+ const ctx=rankContext(cache.monitor?.ranking)
+ const external=ctx.domains.get(g.topic)||[],trend=ctx.search.has(g.topic)
+ if(!external.length&&!trend)return ''
+ const lines=[]
+ if(external.length)lines.push('GDELT에서 같은 주제로 연결한 외부 매체 '+external.length+'곳 · '+external.map(esc).join(', '))
+ if(trend)lines.push('Google 트렌드 대한민국 급상승 검색어와 일치')
+ return '<p class="caption" style="overflow-wrap:anywhere"><b>주요 뉴스 순위에 반영한 자료</b><br>'+lines.join('<br>')+'<br>제목을 자동으로 대조한 결과로, 사실 확인이나 관점 분류에는 쓰지 않아요.</p>'
+}
 function rankingNote(ctx){
  const signals=['외부 보도 35%','보도 매체 수 25%','검색 관심 20%','최신성 10%','관점 다양성 10%']
  const present=[ctx.press.size?'외부 보도':'',ctx.search.size?'검색 관심':''].filter(Boolean)
  const label=present.length?present.join(' · ')+' 반영':'매체 수 · 최신성 · 관점 다양성 기준'
  const status=(at,count)=>at&&Date.now()-at<10800000?esc(formatTime(at).slice(5))+' 확인 · '+count+'개 주제 일치':'최근 자료 없음'
- return '<details class="rankHelp"><summary>'+label+' <span>순위 기준</span></summary><div><b>'+signals.join(' · ')+'</b><p>최근 72시간 보도를 묶고 매체 수는 10곳까지 반영해요. 같은 매체의 반복 보도는 한 번만 세고, 사설은 제외해요. 외부 자료와 일치하는 주제가 없거나 수집 후 3시간이 지나면 해당 항목을 빼고 남은 비중을 조정해요.</p><p><a href="https://blog.gdeltproject.org/announcing-the-gdelt-article-list-rss-feed/" target="_blank" rel="noopener noreferrer">GDELT 외부 보도</a> · '+status(ctx.pressAt,ctx.press.size)+'<br>현재 기사 목록에 없는 국내 매체 중 최근 12시간에 같은 사건을 다룬 매체 수를 비교해요. 외부 매체 2곳 이상부터 반영하며, 최다 매체 수와 5 중 큰 값을 기준으로 계산해요.</p><p><a href="https://trends.google.co.kr/trending?geo=KR" target="_blank" rel="noopener noreferrer">Google 트렌드 대한민국</a> · '+status(ctx.searchAt,ctx.search.size)+'<br>최근 24시간 급상승 검색어 중 4시간 이내에 확인한 주제의 대략적인 검색량을 10만 건까지 반영해요. 매체 수와 검색량은 로그를 적용해 쏠림을 줄여요. 검색 증가율이나 여론조사 결과와는 달라요. 두 외부 지표 모두 시선모아에서 2곳 이상이 보도한 주제에만 적용해요.</p></div></details>'
+ return '<details class="rankHelp"><summary>'+label+' <span>순위 기준</span></summary><div><b>'+signals.join(' · ')+'</b><p>최근 72시간 보도를 묶고 매체 수는 10곳까지 반영해요. 같은 매체의 반복 보도는 한 번만 세고, 사설은 제외해요. 외부 자료와 일치하는 주제가 없거나 수집 후 3시간이 지나면 해당 항목을 빼고 남은 비중을 조정해요.</p><p><a href="https://blog.gdeltproject.org/announcing-the-gdelt-article-list-rss-feed/" target="_blank" rel="noopener noreferrer">GDELT 외부 보도</a> · '+status(ctx.pressAt,ctx.press.size)+'<br>현재 기사 목록에 없는 국내 매체 중 최근 12시간에 같은 사건을 다룬 매체 수를 비교해요. 외부 매체 2곳 이상이 다루면 반영해요. 가장 많이 보도된 주제가 5곳 미만이면 5곳을 만점으로 계산해요.</p><p><a href="https://trends.google.co.kr/trending?geo=KR" target="_blank" rel="noopener noreferrer">Google 트렌드 대한민국</a> · '+status(ctx.searchAt,ctx.search.size)+'<br>최근 24시간 급상승 검색어 중 4시간 이내에 확인한 주제의 대략적인 검색량을 10만 건까지 반영해요. 매체 수와 검색량은 로그를 적용해 쏠림을 줄여요. 검색 증가율이나 여론조사 결과와는 달라요. 두 외부 지표 모두 시선모아에서 2곳 이상이 보도한 주제에만 적용해요.</p></div></details>'
 }
 function rankedSections(rows,ctx){
  const open=(x,label)=>btn('inspect:'+x.i,'<span>'+esc(label)+'</span><b>'+esc(x.g.topic)+'</b>'+icon('next',15),'rankLink')
@@ -3640,6 +3667,8 @@ function topicPage(filtered){
  const newest=list.reduce((n,x)=>Math.max(n,x.at),0)
  const ranked=list.filter(x=>x.at>=Date.now()-72*3600000)
  const ctx=rankContext(cache.monitor?.ranking)
+ const visible=new Set(ranked.filter(x=>x.g.n>=2).map(x=>x.g.topic))
+ for(const map of [ctx.press,ctx.search])for(const key of map.keys())if(!visible.has(key))map.delete(key)
  const overview=page==='all'&&cat<0&&!query&&!date&&!outlet&&mode==='top'
  for(const x of ranked){
   x.score=topicPriority(x.g,newest,ctx)
@@ -4089,6 +4118,7 @@ function details(g,compare=false){
  const changes=other?switcher([['openReports','보도 '+(opinion?other:g).items.length],['openOpinions','사설 '+(opinion?g:other).items.length]],opinion?'openOpinions':'openReports','보도와 사설') : ''
  let intro='<p class="caption">'+categoryText(groupCategories(g))+' · 관련 기사 '+rows.length+'건 · '+g.n+'개 매체<br>최초 확인 '+(first?day(first)+' '+clock(first):'2026.12.14')+' · 최근 확인 '+day(Math.max(...rows.map(a=>a.last||a.first||0)))+' '+clock(Math.max(...rows.map(a=>a.last||a.first||0)))+'</p>'
  if(opinion)intro=''
+ else if(mode==='top')intro+=rankEvidence(g)
  if(!compare)return modal(opinion?'관련 사설':'관련 뉴스',intro+btn('switch',icon('compare',16)+'관점 비교하기','compare')+rows.map(a=>card(a,null,gs.indexOf(g),true)).join(''))
  const byView=v=>rows.filter(a=>sources[a.src].v===v).sort((a,b)=>fact?(reviewed(a)?fact.ids.indexOf(a.key):999)-(reviewed(b)?fact.ids.indexOf(b.key):999):0)
  const count=v=>byView(v).length
