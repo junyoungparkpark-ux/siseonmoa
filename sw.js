@@ -1,8 +1,8 @@
 'use strict'
 const root=self.registration.scope
 const url=path=>new URL(path,root).href
-const prefix='siseonmoa-shell-',shell=prefix+'20261216-1',preferences='siseonmoa-alerts-1'
-const assets=['manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png','icons/badge.png','icons/favicon.png'].map(url)
+const prefix='siseonmoa-shell-',shell=prefix+'20261216-2',preferences='siseonmoa-alerts-1'
+const assets=['manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-icon.png','icons/badge.png','icons/favicon.png','icons/install.png'].map(url)
 const page=url('./')
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const c=await caches.open(shell)

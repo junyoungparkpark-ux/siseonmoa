@@ -301,6 +301,7 @@ footer.wrap{margin-top:48px;padding:23px 0 28px;font-size:.81rem}footer p{font-s
  #hero p strong{display:block;margin:0 0 4px}
  #hero .introLinks{margin-top:22px}
 }
+.toPhone{display:flex;align-items:center;gap:14px;padding:12px 15px 12px 10px;margin-bottom:20px;background:var(--soft);border-radius:17px}.toPhone img{display:block;flex:none;border-radius:10px}.toPhone b{font-size:.97rem}.toPhone p{margin:7px 0 0;word-break:keep-all;line-height:1.6;font-size:.9rem}@media(max-width:600px){.toPhone{display:none}}
 </style><style>
 .topicGrid{margin-top:16px;grid-template-columns:minmax(0,1fr)}
 article.topicCard,article#facts.topicCard{display:block;min-width:0;padding:0;margin:0;border:none;background:none}
@@ -3924,7 +3925,8 @@ function installPanel(){
  const intro='<div class="installBrand"><img src="./icons/icon-192.png" width="62" height="62" alt=""><div><strong>시선모아</strong><p>'+(actualApp()?'홈 화면에서 실행 중':appInstalled?'설치 완료 · 아이콘으로 열어 보세요':'같은 사건, 여러 시선을 한곳에')+'</p></div></div>'
  const how=key=>'<ol><li>'+steps[key][1]+'</li><li>'+steps[key][2]+'</li></ol>'
  const extra=Object.keys(steps).filter(k=>k!==channel).map(k=>'<details><summary>'+steps[k][0]+'</summary>'+how(k)+'</details>').join('')
- let guide=appInstalled?'':'<section class="installSteps">'+(appPrompt?btn('installNow',icon('download',19)+'시선모아 설치','installNow'):'')+'<h3>'+steps[channel][0]+'</h3>'+how(channel)+btn('copyApp',icon('share',16)+'설치 주소 복사','copyApp')+'<details><summary>다른 기기에 설치하기</summary>'+extra+'</details></section>'
+ const phoneQR=channel==='pc'?'<div class="toPhone"><img alt="시선모아 설치 주소 QR 코드" src="./icons/install.png" width="123" height="123"><div><b>휴대폰에 설치하기</b><p>휴대폰 카메라로 QR 코드를 스캔하면 설치 안내가 열려요.</p></div></div>':''
+ let guide=appInstalled?'':phoneQR+'<section class="installSteps">'+(appPrompt?btn('installNow',icon('download',19)+(channel==='pc'?'이 컴퓨터에 설치':'시선모아 설치'),'installNow'):'')+'<h3>'+steps[channel][0]+'</h3>'+how(channel)+btn('copyApp',icon('share',16)+'설치 주소 복사','copyApp')+'<details><summary>다른 기기에 설치하기</summary>'+extra+'</details></section>'
  const possible=appReady&&'Notification' in window&&typeof appReg?.showNotification==='function'
  const blocked=possible&&Notification.permission==='denied'
  let status=appFailed?'이 브라우저에서는 앱 준비를 마치지 못했어요. 인터넷 연결을 확인하고 Chrome 또는 Safari로 다시 열어 주세요.':!appReady?'설치에 필요한 파일을 준비하고 있어요.':blocked?'알림이 차단돼 있어요. 기기 또는 브라우저 설정에서 허용해 주세요.':!possible?'이 환경에서는 기기 알림을 지원하지 않아요.':alertOptions.periodic?'브라우저가 허용할 때 백그라운드에서도 확인합니다. 확인 시각은 기기마다 달라요.':'앱을 열거나 사용 중일 때 새 소식을 확인합니다. 앱을 닫으면 알림이 늦어질 수 있어요.'

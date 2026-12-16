@@ -79,6 +79,13 @@ jobs:
                               assert js('return dialog.querySelector(".pollMethods a").href.startsWith("https://")')
                   js('dialog.close()')
                   print('Published poll card, regions, age, trend and issues passed at',js('return innerWidth'),flush=True)
+              js('location.hash="install"')
+              for _ in range(40):
+                  time.sleep(.25)
+                  if js('return dialog.open && dialog.querySelector(".toPhone img")?.naturalWidth===410'): break
+              assert js('return dialog.open && dialog.querySelector(".toPhone img")?.offsetWidth===123 && dialog.querySelector(".toPhone img").naturalWidth===410 && dialog.clientWidth+1>=dialog.scrollWidth')
+              js('dialog.close()')
+              print('Install deep link and phone QR passed',flush=True)
               print("Poll feed revision:",js("return typeof pollRevision=='number'?[pollRevision,pollLastOK,activePoll().release,activePoll().agency]:'legacy'"),flush=True)
               check_polls()
               js('document.querySelector("nav [data-act=all]").click()')
