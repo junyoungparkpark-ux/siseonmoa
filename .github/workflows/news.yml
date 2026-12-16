@@ -6,7 +6,7 @@ on:
     - cron: '7,22,37,52 * * * *'
   push:
     branches: [main]
-    paths: ['collect.py', '.github/workflows/news.yml', 'index.html', 'polls.json', 'refresh.json']
+    paths: ['collect.py', '.github/workflows/news.yml', 'index.html', 'polls.json', 'refresh.json', 'app-feed.cjs']
 permissions:
   contents: write
 concurrency:
@@ -29,6 +29,13 @@ jobs:
           python3 collect.py --self-test
       - name: Collect GDELT metadata
         run: python3 collect.py
+      - name: Update the public app notification index
+        run: |
+          if node app-feed.cjs; then
+            git add -- updates.json
+          else
+            echo "::warning::Keeping previous public app notification index"
+          fi
       - name: Publish news and archive metadata
         env:
           GH_TOKEN: ${{ github.token }}
@@ -38,7 +45,7 @@ jobs:
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Update GDELT news index and archive" -- news.json archive.json
+          git commit -m "Update GDELT news index, archive and app notifications"
           gh auth setup-git
           git pull --rebase origin main
           git push origin HEAD:main

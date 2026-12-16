@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['index.html', '.github/workflows/site-check.yml']
+    paths: ['index.html', 'manifest.webmanifest', 'sw.js', 'icons/**', '.github/workflows/site-check.yml']
 permissions:
   contents: read
 jobs:
@@ -121,6 +121,43 @@ jobs:
               check=js('return [document.querySelectorAll("dialog .occurred li").length, document.querySelectorAll("dialog .scheduled li,dialog .previous li").length,document.querySelector("dialog").scrollWidth<=document.querySelector("dialog").clientWidth+1]')
               print('Mobile timeline, schedule and width:',check,flush=True)
               assert check[0]>=1 and check[2]
+              # Validate the live installation path and cached page, without installing on a user's device.
+              js('dialog.close()')
+              def cdp(cmd,params=None):
+                  return post(session+'/goog/cdp/execute',{'cmd':cmd,'params':params or {}})
+              for _ in range(40):
+                  if js('return appReady && navigator.serviceWorker.controller!==null'): break
+                  time.sleep(.5)
+              assert js('return appReady && navigator.serviceWorker.controller.scriptURL.endsWith("/siseonmoa/sw.js")')
+              manifest=cdp('Page.getAppManifest')
+              assert not [e for e in manifest.get('errors',[]) if e.get('critical')],manifest.get('errors')
+              data=json.loads(manifest['data'])
+              assert data['display']=='standalone' and data['scope']=='./'
+              assert {'192x192','512x512'} <= {i['sizes'] for i in data['icons']}
+              print('Install manifest, scope and service worker passed',flush=True)
+              js('document.querySelector("#actions .appGet").click()')
+              assert js('return dialog.open && dialog.querySelectorAll(".alertOpt").length===2 && dialog.clientWidth+1>=dialog.scrollWidth')
+              js('dialog.close();document.querySelector("#moaDock [data-act=dockNews]").click()')
+              assert js('return page==="all" && document.querySelector("#moaDock").offsetWidth>300')
+              js('document.querySelector("#moaDock [data-act=saved]").click()')
+              assert js('return page==="saved"')
+              js('document.querySelector("#moaDock [data-act=openPoll]").click()')
+              assert js('return dialog.open && !!dialog.querySelector(".surveyTabs")')
+              js('dialog.close()')
+              cdp('Emulation.setEmulatedMedia',{'features':[{'name':'display-mode','value':'standalone'}]})
+              post(session+'/url',{'url':url+'&app=1'})
+              time.sleep(.6)
+              assert js('return !document.querySelector("#moaDock").hidden && document.documentElement.scrollWidth<=innerWidth+1')
+              print('Installation help, bottom navigation and small layout passed',flush=True)
+              cdp('Network.enable')
+              cdp('Network.emulateNetworkConditions',{'offline':True,'latency':0,'downloadThroughput':0,'uploadThroughput':0})
+              try:
+                  post(session+'/url',{'url':url+'&offline=1#saved'})
+                  time.sleep(.5)
+                  assert js('return page==="saved" && !document.querySelector("#offlineNotice").hidden')
+                  print('Offline launch and saved news passed',flush=True)
+              finally:
+                  cdp('Network.emulateNetworkConditions',{'offline':False,'latency':0,'downloadThroughput':-1,'uploadThroughput':-1})
           finally:
               driver.terminate()
           PY
