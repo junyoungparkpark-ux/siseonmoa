@@ -84,9 +84,11 @@ const top=vm.runInNewContext(page+`
  addRows(recent,payload.updatedAt)
  const grouped=buildStories(groups(data.filter(a=>withinDays(a,3,payload.updatedAt)))).stories
  payload.monitor.ranking=makeSignals(grouped,tokens)
- const ranking=rankContext(payload.monitor.ranking,payload.monitor.checkedAt)
- const latest=Math.max(...grouped.map(g=>stamp(g.lead)))
- grouped.map(g=>({name:g.topic,score:topicPriority(g,latest,ranking),time:stamp(g.lead),outlets:new Set(g.items.map(a=>a.src)).size,urls:g.items.slice(0,80).map(a=>a.url)}))
+ const now=payload.monitor.checkedAt
+ const featured=grouped.filter(g=>marketEvent(g,now)!=='')
+ const ranking=scopeRanking(rankContext(payload.monitor.ranking,now),featured)
+ const latest=Math.max(0,...featured.map(g=>stamp(g.lead)))
+ featured.map(g=>({name:g.topic,score:topicPriority(g,latest,ranking),time:stamp(g.lead),outlets:new Set(g.items.map(a=>a.src)).size,urls:g.items.slice(0,80).map(a=>a.url)}))
  .sort((a,b)=>b.score-a.score||b.time-a.time||a.name.localeCompare(b.name,'ko')).slice(0,5).filter(x=>x.outlets>=3)
 `,context,{timeout:18000})
 if(fs.existsSync(rankFile)){

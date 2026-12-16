@@ -3068,7 +3068,7 @@ const storyRules=[
  ['김정은의 핵시설 방문과 북한 핵 활동',/김정은/,/핵활동|核활동|핵\s*(?:기지|시설|활동|무기)|核기지/],
  ['G20 정상회의와 정상 외교',/G\s*20\b|G\s*20[가-힣]|주요\s*20개국|마이애미.{0,18}(?:정상|대통령|만찬)|트럼프.{0,15}이재명.{0,10}만날/i],
  ['한미 국방장관 회담과 전작권 논의',/한[·ㆍ・\s]?미|전작권/,/국방장관|국방.{0,5}회담/],
- ['코스피와 코스닥 동향',/코스피|코스닥|KOSPI|KOSDAQ/i,/장중|개장|시황|마감|매수|매도|지수|상승|하락|반등|급등|급락|회복|붕괴|출발|돌파|외국인|증시|\d{3,}\s*선/],
+ ['코스피와 코스닥 동향',/코스피|코스닥|KOSPI|KOSDAQ/i,/장중|개장|시황|마감|매수|매도|지수|상승|하락|반등|급등|급락|폭락|폭등|사이드카|서킷\s*브레이커|거래\s*(?:일시\s*)?중단|최고치|최저치|[↑↓]|회복|붕괴|출발|돌파|외국인|증시|\d{3,}\s*선/],
  ['원·달러 환율 동향',/원[·ㆍ\/\s-]?달러|원화|달러[·\/\s-]?원/,/환율|원화값|원화\s*가치/],
  ['한국은행 기준금리 논의',/한국은행|한은|금통위/,/기준금리|금리.{0,4}(?:인하|인상|동결)/],
  ['서울 아파트 거래와 토지거래허가',/서울/,/토허|토지거래허가|아파트.{0,13}허가/],
@@ -3592,6 +3592,52 @@ function storyFeed(reports,editions){
  previousFeed={reports,editions,built}
  return built
 }
+// null: not a market roundup, '': routine, otherwise a corroborated headline signal.
+// Keep this independent of press volume and search traffic. The app index shares it.
+function marketEvent(g,now){
+ const domestic='코스피와 코스닥 동향',fx='원·달러 환율 동향'
+ const market=/코스피(?!사)|코스닥(?!사)|KOSPI|KOSDAQ|뉴욕증시|나스닥|다우지수|S&P500|원달러|달러원|원화값/i
+ const mentions=t=>market.test(t)&&/시황|개장|장중|마감|출발|종가|반등|급등|급락|상승|하락|폭락|폭등|혼조|최고치|최저치|사이드카|서킷브레이커|거래중단|[↑↓]/.test(t)
+ const clean=t=>t.replace(/[\s·ㆍ\/]/g,'').replace(/원-달러/g,'원달러').replace(/KOSPI/gi,'코스피').replace(/KOSDAQ/gi,'코스닥')
+ if(g.topic!==domestic&&g.topic!==fx){
+  if(!market.test(clean(g.topic))||g.items.filter(a=>mentions(clean(a.title))).length*2<=g.items.length)return null
+ }
+ const today=day(now),votes=new Map()
+ for(const a of g.items){
+  if(a.date!==today||stamp(a)>now+600000)continue
+  const title=clean(a.title)
+  if(/어제|전날|지난|전주|이달들어|올해들어|누적|연초대비|한달|주간|월간|[0-9]+(?:거래)?일간|전망|가정|시나리오|가능성|예상|경고|과거|작년|월대비|[?？]/.test(title))continue
+  // Only attach the move to its own index. Do not use a stock's movement or price level.
+  for(const part of title.split(/(?=코스피|코스닥|나스닥|다우지수|S&P500|원달러|달러원|원화값)/i)){
+   const m=part.match(/^(코스피|코스닥|나스닥|다우지수|S&P500|원달러|달러원|원화값)(?:지수|환율)?(?:는|은|가|이)?(.*)$/i)
+   if(!m)continue
+   const currency=/원달러|달러원|원화값/.test(m[1])
+   if((g.topic===fx&&!currency)||(g.topic===domestic&&!/^코스[피닥]$/.test(m[1])))continue
+   const name=currency&&m[1]!=='원화값'?'원·달러 환율':m[1],s=m[2].replace(/^(?:오늘|장중|장초반|장후반|한때|하루새|개장직후|개장과동시에|전일대비|전거래일대비|전장대비|사상첫|올해첫|매수|매도|[,，:…])+/,'')
+   let event=''
+   const halt=s.match(/^(사이드카|서킷브레이커)(?:가|를)?발동(?!예고|우려|시|가능|기준)|^(거래일시중단|일시거래중단|거래중단)(?!예고|우려|시|가능|기준)/)
+   const record=s.match(/^(?:종가기준)?(?:사상|역대)(최고치|최저치)(?:경신|기록|돌파|마감|달성|$)/)
+   const move=s.match(/^[+-]?(\d{1,3}(?:\.\d+)?)((?:%|％)대?|원)(?:넘게|이상|넘어|넘는폭으로)?(폭락|급락|하락|내려|내린|떨어|추락|↓|폭등|급등|상승|올라|오른|뛰|뛴|반등|↑)/)
+   if(halt&&!currency)event=halt[1]?halt[1]+' 발동':'거래 중단'
+   else if(record)event='사상 '+record[1]
+   else if(move&&((currency&&move[2]==='원'&&+move[1]>=20)||(!currency&&move[2]!=='원'&&+move[1]>=3))){
+    event=/폭락|급락|하락|내려|내린|떨어|추락|↓/.test(move[3])?'급락':'급등'
+   }
+   if(!event)continue
+   const key=name+' '+event
+   if(!votes.has(key))votes.set(key,new Set())
+   votes.get(key).add(a.src)
+   if(votes.get(key).size>=2)return key
+  }
+ }
+ return ''
+}
+function scopeRanking(ctx,groups){
+ const visible=new Set(groups.filter(g=>g.n>=2).map(g=>g.topic))
+ for(const map of [ctx.press,ctx.search])for(const key of map.keys())if(!visible.has(key))map.delete(key)
+ ctx.peak=Math.max(5,...ctx.press.values())
+ return ctx
+}
 function rankContext(raw,now=Date.now()){
  const press=new Map(),domains=new Map(),search=new Map(),hour=3600000
  const valid=(at,span)=>Number.isSafeInteger(at)&&at<=now+600000&&at>=now-span*hour
@@ -3630,7 +3676,7 @@ function rankingNote(ctx){
  const present=[ctx.press.size?'외부 보도':'',ctx.search.size?'검색 관심':''].filter(Boolean)
  const label=present.length?present.join(' · ')+' 반영':'매체 수 · 최신성 · 관점 다양성 기준'
  const status=(at,count)=>at&&Date.now()-at<10800000?esc(formatTime(at).slice(5))+' 확인 · '+count+'개 주제 일치':'최근 자료 없음'
- return '<details class="rankHelp"><summary>'+label+' <span>순위 기준</span></summary><div><b>'+signals.join(' · ')+'</b><p>최근 72시간 보도를 묶고 매체 수는 10곳까지 반영해요. 같은 매체의 반복 보도는 한 번만 세고, 사설은 제외해요. 외부 자료와 일치하는 주제가 없거나 수집 후 3시간이 지나면 해당 항목을 빼고 남은 비중을 조정해요.</p><p><a href="https://blog.gdeltproject.org/announcing-the-gdelt-article-list-rss-feed/" target="_blank" rel="noopener noreferrer">GDELT 외부 보도</a> · '+status(ctx.pressAt,ctx.press.size)+'<br>현재 기사 목록에 없는 국내 매체 중 최근 12시간에 같은 사건을 다룬 매체 수를 비교해요. 외부 매체 2곳 이상이 다루면 반영해요. 가장 많이 보도된 주제가 5곳 미만이면 5곳을 만점으로 계산해요.</p><p><a href="https://trends.google.co.kr/trending?geo=KR" target="_blank" rel="noopener noreferrer">Google 트렌드 대한민국</a> · '+status(ctx.searchAt,ctx.search.size)+'<br>최근 24시간 급상승 검색어 중 4시간 이내에 확인한 주제의 대략적인 검색량을 10만 건까지 반영해요. 매체 수와 검색량은 로그를 적용해 쏠림을 줄여요. 검색 증가율이나 여론조사 결과와는 달라요. 두 외부 지표 모두 시선모아에서 2곳 이상이 보도한 주제에만 적용해요.</p></div></details>'
+ return '<details class="rankHelp"><summary>'+label+' <span>순위 기준</span></summary><div><b>'+signals.join(' · ')+'</b><p>최근 72시간 보도를 묶고 매체 수는 10곳까지 반영해요. 같은 매체의 반복 보도는 한 번만 세고, 사설은 제외해요.</p><p>전체 주요 이슈에서는 일상적인 증시·환율 시황을 빼요. 당일 두 매체 이상이 같은 지수의 3% 이상 등락, 원·달러 환율의 20원 이상 등락, 거래 중단·사이드카 발동, 사상 최고·최저치 등을 제목에 보도하면 순위 후보에 넣어요. 일반 시황은 경제나 최신순에서 볼 수 있어요.</p><p>외부 자료와 일치하는 주제가 없거나 수집 후 3시간이 지나면 해당 항목을 빼고 남은 비중을 조정해요.</p><p><a href="https://blog.gdeltproject.org/announcing-the-gdelt-article-list-rss-feed/" target="_blank" rel="noopener noreferrer">GDELT 외부 보도</a> · '+status(ctx.pressAt,ctx.press.size)+'<br>현재 기사 목록에 없는 국내 매체 중 최근 12시간에 같은 사건을 다룬 매체 수를 비교해요. 외부 매체 2곳 이상이 다루면 반영해요. 가장 많이 보도된 주제가 5곳 미만이면 5곳을 만점으로 계산해요.</p><p><a href="https://trends.google.co.kr/trending?geo=KR" target="_blank" rel="noopener noreferrer">Google 트렌드 대한민국</a> · '+status(ctx.searchAt,ctx.search.size)+'<br>최근 24시간 급상승 검색어 중 4시간 이내에 확인한 주제의 대략적인 검색량을 10만 건까지 반영해요. 매체 수와 검색량은 로그를 적용해 쏠림을 줄여요. 검색 증가율이나 여론조사 결과와는 달라요. 두 외부 지표 모두 시선모아에서 2곳 이상이 보도한 주제에만 적용해요.</p></div></details>'
 }
 function rankedSections(rows,ctx){
  const open=(x,label)=>btn('inspect:'+x.i,'<span>'+esc(label)+'</span><b>'+esc(x.g.topic)+'</b>'+icon('next',15),'rankLink')
@@ -3664,17 +3710,21 @@ function topicPage(filtered){
   list.push({g,i,at:stamp(g.lead)})
  }
  pickHTML=makePicker(bySource,false)
- const newest=list.reduce((n,x)=>Math.max(n,x.at),0)
- const ranked=list.filter(x=>x.at>=Date.now()-72*3600000)
- const ctx=rankContext(cache.monitor?.ranking)
- const visible=new Set(ranked.filter(x=>x.g.n>=2).map(x=>x.g.topic))
- for(const map of [ctx.press,ctx.search])for(const key of map.keys())if(!visible.has(key))map.delete(key)
  const overview=page==='all'&&cat<0&&!query&&!date&&!outlet&&mode==='top'
+ const now=Date.now()
+ const ranked=list.filter(x=>{
+  if(x.at<now-72*3600000)return false
+  if(!overview)return true
+  x.market=marketEvent(x.g,now)
+  return x.market!==''
+ })
+ const newest=ranked.reduce((n,x)=>Math.max(n,x.at),0)
+ const ctx=scopeRanking(rankContext(cache.monitor?.ranking,now),ranked.map(x=>x.g))
  for(const x of ranked){
   x.score=topicPriority(x.g,newest,ctx)
   if(x.g.n>=2&&mode==='top'&&page!=='editorials'){
    const n=ctx.press.get(x.g.topic)
-   x.signal=[n?'외부 '+n+'곳 보도':'',ctx.search.has(x.g.topic)?'검색 급상승':''].filter(Boolean).join(' · ')
+   x.signal=[x.market,n?'외부 '+n+'곳 보도':'',ctx.search.has(x.g.topic)?'검색 급상승':''].filter(Boolean).join(' · ')
   }
  }
  ranked.sort((a,b)=>(mode==='top'?(page==='editorials'?b.g.items.length-a.g.items.length:b.score-a.score):0)||b.at-a.at||a.g.topic.localeCompare(b.g.topic,'ko'))
