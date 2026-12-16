@@ -138,7 +138,6 @@
   }
  ],
  "intervals": [
-  "20261214T010000Z",
   "20261214T011500Z",
   "20261214T013000Z",
   "20261214T014500Z",
@@ -332,7 +331,7 @@
   "20261216T004500Z"
  ],
  "source": "The GDELT Project https://www.gdeltproject.org/",
- "updatedAt": 1797382711609,
+ "updatedAt": 1797382853913,
  "articles": [
   {
    "title": "아티스트컴퍼니, 판루위안 전 알리바바 미디어 부문 회장과 합작법인 설립 MOU 체결",
@@ -12798,50 +12797,15 @@
    "title": "\"내 결혼식 날 매장 문 닫아주세요\"...정지선 셰프 뒷목 잡게 한 직원의 '복지' 개념",
    "url": "https://www.fnnews.com/news/202612131128280355",
    "seendate": "20261214T013000Z"
-  },
-  {
-   "title": "거리로 나선 서산·태안 국힘, \"이재명 정부 심판해야\"",
-   "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003293895&CMPT_CD=PT004",
-   "seendate": "20261214T010000Z"
-  },
-  {
-   "title": "유엔 물총회에서 잘 보이지 않는 빗물, 대한민국의 기회다",
-   "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003293839&CMPT_CD=PT004",
-   "seendate": "20261214T010000Z"
-  },
-  {
-   "title": "한준호 두고 행안위 격돌… \"보고서 채택이 곧 임명 동의 뜻하지 않아\"",
-   "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003294076&PAGE_CD=N0002&CMPT_CD=M0112",
-   "seendate": "20261214T010000Z"
-  },
-  {
-   "title": "조희대 탄핵 소추, 서산서 엇갈린 '삼권분립' 해석",
-   "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003294019&PAGE_CD=N0002&CMPT_CD=M0117",
-   "seendate": "20261214T010000Z"
-  },
-  {
-   "title": "이재관 의원, 2026년 하반기 행안부 특별교부세 22억 원 확보",
-   "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003293933&CMPT_CD=PT004",
-   "seendate": "20261214T010000Z"
-  },
-  {
-   "title": "안산시민이 꼽은 우선 정책은 산업·경제 활성화",
-   "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003293582&PAGE_CD=N0002&CMPT_CD=M0122",
-   "seendate": "20261214T010000Z"
-  },
-  {
-   "title": "경북도, 원자력마이스터고 학생 대상 원자력 안전·방재 특강",
-   "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003293785&CMPT_CD=M0153",
-   "seendate": "20261214T010000Z"
   }
  ],
  "monitor": {
   "gal": {
    "status": "ok",
-   "checkedAt": 1797382711698,
+   "checkedAt": 1797382854042,
    "feedItems": 3684,
    "matched": 37,
-   "newReports": 12,
+   "newReports": 0,
    "sources": {
     "seoul.co.kr": {
      "raw": 23,
@@ -14969,19 +14933,105 @@
      "nonKorean": 2
     }
    },
-   "20261215T004500Z": {}
+   "20261215T004500Z": {},
+   "20261215T003000Z": {
+    "donga.com": {
+     "raw": 5,
+     "koreanTitle": 5,
+     "validMetadata": 5,
+     "acceptedReport": 2,
+     "excluded_topic": 3
+    },
+    "heraldcorp.com": {
+     "raw": 7,
+     "koreanTitle": 7,
+     "validMetadata": 7,
+     "excluded_topic": 3,
+     "acceptedReport": 4
+    },
+    "edaily.co.kr": {
+     "raw": 29,
+     "koreanTitle": 29,
+     "validMetadata": 29,
+     "acceptedReport": 16,
+     "excluded_topic": 13
+    },
+    "kmib.co.kr": {
+     "raw": 3,
+     "koreanTitle": 3,
+     "validMetadata": 3,
+     "excluded_topic": 2,
+     "acceptedReport": 1
+    }
+   },
+   "20261215T001500Z": {
+    "heraldcorp.com": {
+     "raw": 10,
+     "koreanTitle": 10,
+     "validMetadata": 10,
+     "acceptedReport": 8,
+     "excluded_topic": 2
+    }
+   },
+   "20261215T000000Z": {
+    "kmib.co.kr": {
+     "raw": 9,
+     "koreanTitle": 9,
+     "validMetadata": 9,
+     "acceptedReport": 5,
+     "excluded_topic": 4
+    },
+    "heraldcorp.com": {
+     "raw": 8,
+     "koreanTitle": 8,
+     "validMetadata": 8,
+     "acceptedReport": 1,
+     "excluded_topic": 7
+    },
+    "hani.co.kr": {
+     "raw": 4,
+     "koreanTitle": 4,
+     "validMetadata": 4,
+     "acceptedReport": 4
+    }
+   },
+   "20261214T234500Z": {
+    "biz.chosun.com": {
+     "raw": 22,
+     "koreanTitle": 22,
+     "validMetadata": 22,
+     "acceptedReport": 15,
+     "excluded_path": 4,
+     "excluded_topic": 3
+    },
+    "heraldcorp.com": {
+     "raw": 6,
+     "koreanTitle": 6,
+     "validMetadata": 6,
+     "excluded_topic": 4,
+     "excluded_excluded": 1,
+     "acceptedReport": 1
+    },
+    "hankookilbo.com": {
+     "raw": 4,
+     "koreanTitle": 4,
+     "validMetadata": 4,
+     "acceptedReport": 2,
+     "excluded_topic": 2
+    }
+   }
   },
   "gkgAudit": {
-   "intervals": 97,
+   "intervals": 101,
    "sources": {
     "khan.co.kr": {},
     "sbs.co.kr": {},
     "donga.com": {
-     "raw": 263,
-     "koreanTitle": 263,
-     "validMetadata": 263,
-     "excluded_topic": 75,
-     "acceptedReport": 165,
+     "raw": 268,
+     "koreanTitle": 268,
+     "validMetadata": 268,
+     "excluded_topic": 78,
+     "acceptedReport": 167,
      "excluded_excluded": 10,
      "excluded_path": 7,
      "acceptedEditorial": 6
@@ -14996,10 +15046,10 @@
      "excluded_path": 41
     },
     "hani.co.kr": {
-     "raw": 181,
-     "koreanTitle": 181,
-     "validMetadata": 181,
-     "acceptedReport": 148,
+     "raw": 185,
+     "koreanTitle": 185,
+     "validMetadata": 185,
+     "acceptedReport": 152,
      "excluded_path": 30,
      "acceptedEditorial": 3
     },
@@ -15032,22 +15082,22 @@
     "newsis.com": {},
     "news1.kr": {},
     "biz.chosun.com": {
-     "raw": 188,
-     "koreanTitle": 188,
-     "validMetadata": 188,
-     "excluded_topic": 20,
-     "acceptedReport": 114,
-     "excluded_path": 54
+     "raw": 210,
+     "koreanTitle": 210,
+     "validMetadata": 210,
+     "excluded_topic": 23,
+     "acceptedReport": 129,
+     "excluded_path": 58
     },
     "mk.co.kr": {},
     "hankyung.com": {},
     "sedaily.com": {},
     "hankookilbo.com": {
-     "raw": 85,
-     "koreanTitle": 85,
-     "validMetadata": 85,
-     "acceptedReport": 51,
-     "excluded_topic": 30,
+     "raw": 89,
+     "koreanTitle": 89,
+     "validMetadata": 89,
+     "acceptedReport": 53,
+     "excluded_topic": 32,
      "excluded_excluded": 4
     },
     "seoul.co.kr": {
@@ -15074,19 +15124,19 @@
      "koreanTitle": 112
     },
     "kmib.co.kr": {
-     "raw": 203,
-     "koreanTitle": 203,
-     "validMetadata": 203,
-     "excluded_topic": 105,
-     "acceptedReport": 96,
+     "raw": 215,
+     "koreanTitle": 215,
+     "validMetadata": 215,
+     "excluded_topic": 111,
+     "acceptedReport": 102,
      "acceptedEditorial": 2
     },
     "edaily.co.kr": {
-     "raw": 422,
-     "koreanTitle": 422,
-     "validMetadata": 418,
-     "acceptedReport": 222,
-     "excluded_topic": 192,
+     "raw": 451,
+     "koreanTitle": 451,
+     "validMetadata": 447,
+     "acceptedReport": 238,
+     "excluded_topic": 205,
      "invalid": 4,
      "acceptedEditorial": 2,
      "excluded_excluded": 2
@@ -15111,17 +15161,18 @@
     },
     "asiae.co.kr": {},
     "heraldcorp.com": {
-     "raw": 432,
-     "koreanTitle": 432,
-     "validMetadata": 432,
-     "acceptedReport": 249,
-     "excluded_topic": 181,
-     "acceptedEditorial": 2
+     "raw": 463,
+     "koreanTitle": 463,
+     "validMetadata": 463,
+     "acceptedReport": 263,
+     "excluded_topic": 197,
+     "acceptedEditorial": 2,
+     "excluded_excluded": 1
     },
     "mbn.co.kr": {}
    }
   },
-  "checkedAt": 1797382711609,
+  "checkedAt": 1797382853913,
   "doc": {
    "asiae.co.kr": {
     "attemptAt": 1797327006845,
@@ -15187,7 +15238,9 @@
    },
    "donga.com": {
     "candidates": 5,
-    "rejected": {},
+    "rejected": {
+     "topic": 3
+    },
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 287
@@ -15204,13 +15257,11 @@
     "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
-    "retained": 132
+    "retained": 125
    },
    "hani.co.kr": {
-    "candidates": 16,
-    "rejected": {
-     "path": 2
-    },
+    "candidates": 4,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 280
@@ -15237,7 +15288,7 @@
     "retained": 0
    },
    "chosun.com": {
-    "candidates": 1,
+    "candidates": 0,
     "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -15286,10 +15337,10 @@
     "retained": 0
    },
    "biz.chosun.com": {
-    "candidates": 19,
+    "candidates": 22,
     "rejected": {
-     "topic": 5,
-     "path": 2
+     "path": 4,
+     "topic": 3
     },
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -15317,8 +15368,10 @@
     "retained": 0
    },
    "hankookilbo.com": {
-    "candidates": 0,
-    "rejected": {},
+    "candidates": 4,
+    "rejected": {
+     "topic": 2
+    },
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 104
@@ -15361,18 +15414,18 @@
     "retained": 0
    },
    "kmib.co.kr": {
-    "candidates": 5,
+    "candidates": 12,
     "rejected": {
-     "topic": 2
+     "topic": 6
     },
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 173
    },
    "edaily.co.kr": {
-    "candidates": 73,
+    "candidates": 29,
     "rejected": {
-     "topic": 35
+     "topic": 13
     },
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -15393,11 +15446,8 @@
     "retained": 0
    },
    "fnnews.com": {
-    "candidates": 54,
-    "rejected": {
-     "topic": 28,
-     "excluded": 1
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 369
@@ -15410,13 +15460,14 @@
     "retained": 0
    },
    "heraldcorp.com": {
-    "candidates": 72,
+    "candidates": 45,
     "rejected": {
-     "topic": 39,
-     "path": 1
+     "topic": 26,
+     "path": 1,
+     "excluded": 1
     },
     "duplicates": 0,
-    "capacityExcluded": 26,
+    "capacityExcluded": 0,
     "retained": 416
    },
    "mbn.co.kr": {
@@ -15451,8 +15502,8 @@
    },
    {
     "date": "2026-12-16",
-    "checkedAt": 1797382711609,
-    "retained": 2500,
+    "checkedAt": 1797382853913,
+    "retained": 2493,
     "outlets": 13,
     "counts": {
      "seoul.co.kr": 12,
@@ -15463,7 +15514,7 @@
      "hani.co.kr": 280,
      "kmib.co.kr": 173,
      "fnnews.com": 369,
-     "ohmynews.com": 132,
+     "ohmynews.com": 125,
      "hankookilbo.com": 104,
      "chosun.com": 19,
      "pressian.com": 52,
@@ -15471,11 +15522,12 @@
     }
    }
   ],
-  "archiveIntervals": 192,
+  "archiveIntervals": 191,
   "archiveErrors": [],
   "ranking": {
-   "pressAt": 1797382711609,
-   "searchAt": 1797382711609,
+   "warmed": true,
+   "pressAt": 1797382853913,
+   "searchAt": 1797382853913,
    "press": [
     [
      "조희대 대법원장 탄핵심판과 각계 반응",
@@ -15492,6 +15544,10 @@
       [
        "newspim.com",
        1797381960000
+      ],
+      [
+       "etoday.co.kr",
+       1797378300000
       ]
      ]
     ],
@@ -15528,6 +15584,22 @@
       [
        "newspim.com",
        1797379200000
+      ],
+      [
+       "munhwa.com",
+       1797381900000
+      ],
+      [
+       "busan.com",
+       1797378300000
+      ],
+      [
+       "etoday.co.kr",
+       1797378300000
+      ],
+      [
+       "segye.com",
+       1797377400000
       ]
      ]
     ],
@@ -15555,6 +15627,219 @@
       [
        "newspim.com",
        1797379200000
+      ],
+      [
+       "etoday.co.kr",
+       1797378300000
+      ]
+     ]
+    ],
+    [
+     "아파트 · 중저가 · 서울",
+     [
+      [
+       "munhwa.com",
+       1797381900000
+      ]
+     ]
+    ],
+    [
+     "남대문시장 · 팔찌",
+     [
+      [
+       "munhwa.com",
+       1797381900000
+      ]
+     ]
+    ],
+    [
+     "한준호 행정안전부 장관 인사와 검증",
+     [
+      [
+       "munhwa.com",
+       1797381900000
+      ],
+      [
+       "newspim.com",
+       1797375600000
+      ]
+     ]
+    ],
+    [
+     "서울 · 빌라 · 화재",
+     [
+      [
+       "munhwa.com",
+       1797381900000
+      ]
+     ]
+    ],
+    [
+     "시진핑과 · 한반도",
+     [
+      [
+       "munhwa.com",
+       1797381900000
+      ],
+      [
+       "etoday.co.kr",
+       1797378300000
+      ],
+      [
+       "segye.com",
+       1797377400000
+      ],
+      [
+       "newspim.com",
+       1797375600000
+      ]
+     ]
+    ],
+    [
+     "재산 · 안철수 · 안랩",
+     [
+      [
+       "munhwa.com",
+       1797381900000
+      ]
+     ]
+    ],
+    [
+     "무역협정",
+     [
+      [
+       "etoday.co.kr",
+       1797378300000
+      ]
+     ]
+    ],
+    [
+     "취업자 9만4000명",
+     [
+      [
+       "busan.com",
+       1797378300000
+      ]
+     ]
+    ],
+    [
+     "알래스카 · lng",
+     [
+      [
+       "busan.com",
+       1797378300000
+      ]
+     ]
+    ],
+    [
+     "강유정 문체부 장관 오늘 취임",
+     [
+      [
+       "etoday.co.kr",
+       1797378300000
+      ]
+     ]
+    ],
+    [
+     "전화 · AI · 서비스",
+     [
+      [
+       "etoday.co.kr",
+       1797378300000
+      ]
+     ]
+    ],
+    [
+     "멕시코 · 관세 · 면제",
+     [
+      [
+       "etoday.co.kr",
+       1797378300000
+      ]
+     ]
+    ],
+    [
+     "김정관 · 투자 · 추가",
+     [
+      [
+       "segye.com",
+       1797377400000
+      ],
+      [
+       "newspim.com",
+       1797363000000
+      ]
+     ]
+    ],
+    [
+     "캐나다 · 면제 · 확대",
+     [
+      [
+       "newspim.com",
+       1797375600000
+      ]
+     ]
+    ],
+    [
+     "믹타 정상들과 회동",
+     [
+      [
+       "newspim.com",
+       1797375600000
+      ]
+     ]
+    ],
+    [
+     "한미 국방장관 회담과 전작권 논의",
+     [
+      [
+       "newspim.com",
+       1797370200000
+      ]
+     ]
+    ],
+    [
+     "HD현대일렉트릭, 울산·미국",
+     [
+      [
+       "newspim.com",
+       1797370200000
+      ]
+     ]
+    ],
+    [
+     "교육청 · 교부금 · 100억",
+     [
+      [
+       "newstomato.com",
+       1797370200000
+      ]
+     ]
+    ],
+    [
+     "반도체 호황",
+     [
+      [
+       "newspim.com",
+       1797370200000
+      ]
+     ]
+    ],
+    [
+     "ai · 부정행위",
+     [
+      [
+       "munhwa.com",
+       1797364800000
+      ]
+     ]
+    ],
+    [
+     "김성주 · 소모적 · 논쟁",
+     [
+      [
+       "etnews.com",
+       1797362100000
       ]
      ]
     ]
@@ -15564,7 +15849,7 @@
      "G20 정상회의와 정상 외교",
      500,
      1797377400000,
-     1797382711609
+     1797382853913
     ]
    ]
   }
@@ -15678,6 +15963,11 @@
   {
    "title": "조희대 탄핵·한준호 논란 직격탄…李대통령 지지율 취임 후 최저 33.2% [리얼미터]",
    "url": "https://biz.heraldcorp.com/article/10968271",
+   "seendate": "20261214T010000Z"
+  },
+  {
+   "title": "한준호 두고 행안위 격돌… \"보고서 채택이 곧 임명 동의 뜻하지 않아\"",
+   "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003294076&PAGE_CD=N0002&CMPT_CD=M0112",
    "seendate": "20261214T010000Z"
   },
   {
