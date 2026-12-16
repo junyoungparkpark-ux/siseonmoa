@@ -302,6 +302,23 @@ footer.wrap{margin-top:48px;padding:23px 0 28px;font-size:.81rem}footer p{font-s
  #hero .introLinks{margin-top:22px}
 }
 .toPhone{display:flex;align-items:center;gap:14px;padding:12px 15px 12px 10px;margin-bottom:20px;background:var(--soft);border-radius:17px}.toPhone img{display:block;flex:none;border-radius:10px}.toPhone b{font-size:.97rem}.toPhone p{margin:7px 0 0;word-break:keep-all;line-height:1.6;font-size:.9rem}@media(max-width:600px){.toPhone{display:none}}
+
+.topics .rankHelp{border:0;padding:0;margin:6px 0 12px;background:transparent;font-size:.84rem;line-height:1.7;color:var(--muted)}
+.rankHelp summary{cursor:pointer;list-style:none;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.rankHelp summary span,.rankHelp a,.rankLink span,.topicCard .eventMeta .rankMatch{color:var(--p);font-weight:620}
+.rankHelp summary span:after{content:' ＋'}
+.rankHelp[open] summary span:after{content:' －'}
+.rankHelp>div{margin-top:10px;background:var(--soft);padding:16px 18px;border-radius:15px;word-break:keep-all;overflow-wrap:anywhere}
+.rankHelp p{margin:8px 0 0}
+.rankList{margin:30px 0 16px}
+.rankList h3{font-size:1.09rem;margin:0 0 10px;letter-spacing:-.035em}
+.rankList small{display:inline-block;color:var(--muted);font-size:.78rem;font-weight:490;margin-left:5px}
+.rankList .rankLink{display:grid;grid-template-columns:80px minmax(0,1fr) 16px;align-items:center;text-align:left;gap:10px;width:100%;padding:15px 4px;border-bottom:1px solid var(--bd);border-radius:0;font-size:.94rem;color:var(--ink);background:transparent}
+.rankLink b{font-weight:590;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.rankLink span{font-size:.81rem}
+.rankLink svg{color:var(--muted)}
+.rankLink:hover b{color:var(--p)}
+@media(max-width:650px){.rankList .rankLink{grid-template-columns:67px minmax(0,1fr) 15px;gap:6px;font-size:.88rem}.rankLink span,.topics .rankHelp{font-size:.77rem}.rankList h3{font-size:1rem}.rankLink b{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}}
 </style><style>
 .topicGrid{margin-top:16px;grid-template-columns:minmax(0,1fr)}
 article.topicCard,article#facts.topicCard{display:block;min-width:0;padding:0;margin:0;border:none;background:none}
@@ -3247,10 +3264,10 @@ function flowText(g){
  }
  return g.points?.find(p=>p.fact)?.fact.text||''
 }
-function eventLine({g,i,rank},first){
+function eventLine({g,i,rank,signal},first){
  const opinion=g.kind==='opinion',single=g.n===1
  const dateLabel=g.lead.date.slice(5).replace('-','.')+(g.lead.time?' '+g.lead.time:'')+(g.lead.gdelt?' 포착':'')
- const meta='<span class="eventMeta"><span>'+categoryText(groupCategories(g))+'</span> · '+esc(dateLabel)+'</span>'
+ const meta='<span class="eventMeta"><span>'+categoryText(groupCategories(g))+'</span> · '+esc(dateLabel)+(signal?' · <span class="rankMatch">'+esc(signal)+'</span>':'')+'</span>'
  const summary=flowText(g)
  const body='<strong>'+(Number.isInteger(rank)?'<span class="newsRank" aria-label="'+rank+'위">'+rank+'</span>':'')+esc(g.topic)+'</strong>'+(summary?'<span class="topicFact">'+esc(summary)+'</span>':'')
  const label=opinion?'사설 보기':datedTopics.some(t=>t.pattern.test(g.topic))?'연표와 관점 보기':single?'보도 보기':g.points?.length>1?'흐름과 관점 보기':'보도 비교'
@@ -3558,12 +3575,45 @@ function storyFeed(reports,editions){
  previousFeed={reports,editions,built}
  return built
 }
-function topicPriority(g,newest){
+function rankContext(raw,now=Date.now()){
+ const press=new Map(),search=new Map(),hour=3600000
+ const valid=(at,span)=>Number.isSafeInteger(at)&&at<=now+600000&&at>=now-span*hour
+ if(valid(raw?.pressAt,3)&&Array.isArray(raw.press))for(const row of raw.press){
+  if(!Array.isArray(row)||!Array.isArray(row[1]))continue
+  const count=new Set(row[1].filter(u=>Array.isArray(u)&&typeof u[0]==='string'&&valid(u[1],12)).map(u=>u[0])).size
+  if(count>=2)press.set(row[0],count)
+ }
+ if(valid(raw?.searchAt,3)&&Array.isArray(raw.trends))for(const row of raw.trends){
+  if(Array.isArray(row)&&valid(row[2],24)&&valid(row[3],4)&&Number.isSafeInteger(row[1])&&row[1]>0)search.set(row[0],row[1])
+ }
+ return {press,search,peak:Math.max(1,...press.values()),pressAt:raw?.pressAt,searchAt:raw?.searchAt}
+}
+function topicPriority(g,newest,context=rankContext(cache.monitor?.ranking)){
  const outlets=new Set(g.items.map(a=>a.src))
  const perspectives=new Set([...outlets].map(id=>sources[id].v).filter(v=>v>=1&&v<=3))
  const recency=Math.max(0,1-Math.max(0,newest-stamp(g.lead))/(72*3600000))
- const volume=Math.min(1,Math.log1p(g.items.length)/Math.log1p(100))
- return .45*outlets.size/Object.keys(sources).length+.25*recency+.20*perspectives.size/3+.10*volume
+ const breadth=Math.min(1,Math.log1p(outlets.size)/Math.log1p(10))
+ const external=outlets.size>=2?context.press.get(g.topic)||0:0
+ const trend=outlets.size>=2?context.search.get(g.topic)||0:0
+ const divisor=45+(context.press.size?35:0)+(context.search.size?20:0)
+ return (35*external/context.peak+25*breadth+20*Math.min(1,Math.log1p(trend)/Math.log1p(100000))+10*recency+10*perspectives.size/3)/divisor
+}
+function rankingNote(ctx){
+ const signals=['외부 보도 35%','보도 매체 수 25%','검색 관심 20%','최신성 10%','관점 다양성 10%']
+ const present=[ctx.press.size?'외부 보도':'',ctx.search.size?'검색 관심':''].filter(Boolean)
+ const label=present.length?present.join(' · ')+' 반영':'매체 수 · 최신성 · 관점 다양성 기준'
+ const status=(at,count)=>at&&Date.now()-at<10800000?esc(formatTime(at).slice(5))+' 확인 · '+count+'개 주제 일치':'최근 자료 없음'
+ return '<details class="rankHelp"><summary>'+label+' <span>순위 기준</span></summary><div><b>'+signals.join(' · ')+'</b><p>최근 72시간 보도를 묶고 매체 수는 10곳까지 반영해요. 같은 매체의 반복 보도는 한 번만 세고, 사설은 제외해요. 외부 자료와 일치하는 주제가 없거나 수집 후 3시간이 지나면 해당 항목을 빼고 남은 비중을 조정해요.</p><p><a href="https://blog.gdeltproject.org/announcing-the-gdelt-article-list-rss-feed/" target="_blank" rel="noopener noreferrer">GDELT 외부 보도</a> · '+status(ctx.pressAt,ctx.press.size)+'<br>시선모아 수집 목록 밖의 국내 매체 중 최근 12시간에 같은 사건을 다룬 매체 수를 비교해요. 자체 집계이며 외부 매체 2곳 이상부터 반영해요.</p><p><a href="https://trends.google.co.kr/trending?geo=KR" target="_blank" rel="noopener noreferrer">Google 트렌드 대한민국</a> · '+status(ctx.searchAt,ctx.search.size)+'<br>최근 24시간 급상승 검색어 중 4시간 이내에 확인한 주제의 대략적인 검색량을 반영해요. 검색 증가율이나 여론조사 결과와는 달라요. 두 외부 지표 모두 시선모아에서 2곳 이상이 보도한 주제에만 적용해요.</p></div></details>'
+}
+function rankedSections(rows,ctx){
+ const open=(x,label)=>btn('inspect:'+x.i,'<span>'+esc(label)+'</span><b>'+esc(x.g.topic)+'</b>'+icon('next',15),'rankLink')
+ const rising=rows.filter(x=>x.g.n>=2&&ctx.search.has(x.g.topic)).sort((a,b)=>ctx.search.get(b.g.topic)-ctx.search.get(a.g.topic)).slice(0,3)
+ const recent=rising.length?'<section class="rankList"><h3>지금 관심이 급증하는 이슈 <small>Google 트렌드 · 한국</small></h3>'+rising.map(x=>open(x,'검색 급상승')).join('')+'</section>':''
+ const choices=categoryOrder.map(c=>{
+  const x=rows.find(x=>x.g.n>=2&&groupCategories(x.g)[0]===c)
+  return x?open(x,categories[c]):''
+ }).join('')
+ return recent+(choices?'<section class="rankList"><h3>분야별 주요 이슈</h3>'+choices+'</section>':'')
 }
 function topicPage(filtered){
  const comparison=page==='compare'
@@ -3589,7 +3639,15 @@ function topicPage(filtered){
  pickHTML=makePicker(bySource,false)
  const newest=list.reduce((n,x)=>Math.max(n,x.at),0)
  const ranked=list.filter(x=>x.at>=Date.now()-72*3600000)
- for(const x of ranked)x.score=topicPriority(x.g,newest)
+ const ctx=rankContext(cache.monitor?.ranking)
+ const overview=page==='all'&&cat<0&&!query&&!date&&!outlet&&mode==='top'
+ for(const x of ranked){
+  x.score=topicPriority(x.g,newest,ctx)
+  if(x.g.n>=2&&mode==='top'&&page!=='editorials'){
+   const n=ctx.press.get(x.g.topic)
+   x.signal=[n?'외부 '+n+'곳 보도':'',ctx.search.has(x.g.topic)?'검색 급상승':''].filter(Boolean).join(' · ')
+  }
+ }
  ranked.sort((a,b)=>(mode==='top'?(page==='editorials'?b.g.items.length-a.g.items.length:b.score-a.score):0)||b.at-a.at||a.g.topic.localeCompare(b.g.topic,'ko'))
  if(mode==='top'&&page!=='editorials')ranked.forEach((x,i)=>x.rank=i+1)
  let head=comparison?'':'<div class="between feedTools">'+switcher([['reportsMode','보도'],['opinionMode','사설']],page==='editorials'?'opinionMode':'reportsMode','글 종류')+filterButton()+'</div>'
@@ -3599,11 +3657,11 @@ function topicPage(filtered){
   head='<div class="topicsTop"><h1>같은 사건, 다른 시선</h1><p>두 곳 이상에서 다룬 주제만 모았어요. 주제를 누르면 매체별 제목을 비교할 수 있어요.</p></div>'
   head+='<div class="topicTools"><div class="topicCats" role="group" aria-label="사건 분야">'+cats+'</div>'+filterButton()+'</div>'
  }
- const heading=query?'검색 결과':(cat<0?'':categories[cat]+' ')+(page==='editorials'?'사설':mode==='new'?'최신 주제':'주요 주제')
+ const heading=overview?'오늘의 주요 이슈'+(ranked.length>=5?' TOP 5':''):query?'검색 결과':(cat<0?'':categories[cat]+' ')+(page==='editorials'?'사설':mode==='new'?'최신 주제':'주요 주제')
  const order=switcher([['order:top',page==='editorials'?'사설 많은 순':'주요 뉴스순'],['order:new','최신순']],'order:'+mode,'주제 정렬').replace('editionSwitch','articlesOrder')
  head+='<div class="between sectionHead"><h2>'+heading+'</h2><div class="line">'+order+btn('settings',esc(currentLabel),'stamp','뉴스 수집 상태')+ib('refresh','refresh','새로고침',15,busy?'spin':'')+'</div></div>'
- const how=mode==='new'?'마지막으로 발행되거나 포착된 순서예요.':page==='editorials'?'관련 사설 수가 많은 순서예요.':'현재 목록 내 주요 뉴스 순위 · 매체 수 45% · 최신성 25% · 관점 다양성 20% · 기사 수 10%를 반영해요.'
- head+='<p class="rankInfo">'+how+'</p>'
+ const how=mode==='new'?'마지막으로 발행되거나 포착된 순서예요.':page==='editorials'?'관련 사설 수가 많은 순서예요.':''
+ head+=how?'<p class="rankInfo">'+how+'</p>':rankingNote(ctx)
  head+=filterChips()+'<p class="rankInfo">'+btn('archive','지난 30일 뉴스 보기','accent')+'</p>'
  if(outlet&&page!=='editorials')head+='<p class="outletHint">'+(cache.counts&&!cache.counts[outlet]?'최근 자동 수집 목록에 이 매체의 기사가 없어요.':'일부 보도는 목록에서 빠질 수 있어요.')+' '+link(outletURL(outlet),sources[outlet].name+'에서 더 보기 ↗')+'</p>'
  if(outlet)head+='<p class="outletHint">선택한 매체가 다룬 주제예요. 열면 다른 관점의 글도 함께 볼 수 있어요.</p>'
@@ -3611,7 +3669,7 @@ function topicPage(filtered){
  const empty='<div class="empty">이 조건에 맞는 주제가 없어요.<br>'+btn('all','전체 주제 보기','compare')+'</div>'
  const end=10+Math.floor((limit-15)/15)*5
  const tail=ranked.length>5?'<details class="otherStories" '+(limit>15?'open':'')+'><summary>다른 주제 살펴보기</summary><div class="topicGrid">'+ranked.slice(5,end).map(x=>eventLine(x,false)).join('')+'</div>'+(ranked.length>end?btn('more','주제 더 보기','more'):'')+'</details>':''
- $('#main').innerHTML='<section class="topics">'+head+'<div class="topicGrid">'+(cards||empty)+'</div>'+tail+'</section>'
+ $('#main').innerHTML='<section class="topics">'+head+'<div class="topicGrid">'+(cards||empty)+'</div>'+(overview?rankedSections(ranked,ctx):'')+tail+'</section>'
 }
 function makePicker(counts,library){
  const opts=catalogue().filter(([id])=>library||!off.includes(id)).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ko'))

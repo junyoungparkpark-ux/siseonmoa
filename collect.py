@@ -359,6 +359,69 @@ def rss_date(value):
         except (TypeError, ValueError, OverflowError):
             return None
 
+
+# Count coverage outside the reader's publisher catalogue. These titles are
+# ephemeral matching input, never articles, facts, or links on the live site.
+OUTSIDE = frozenset("""tf.co.kr kado.net kwnews.co.kr busan.com kookje.co.kr imaeil.com
+yeongnam.com idaegu.com joongdo.co.kr cctoday.co.kr daejonilbo.com jjilbo.com
+jjan.kr kjdaily.com kwangju.co.kr namdonews.com jejudomin.co.kr jejusori.net
+kyeongin.com kgnews.co.kr kyeonggi.com incheonilbo.com dt.co.kr etnews.com
+zdnet.co.kr bloter.net digitaltoday.co.kr ajunews.com ekn.kr etoday.co.kr
+thebell.co.kr bizwatch.co.kr bizhankook.com seoulfn.com newsway.co.kr dealsite.co.kr
+getnews.co.kr newspim.com newdaily.co.kr newsworks.co.kr newsprime.co.kr dailian.co.kr
+sisain.co.kr sisajournal.com mediatoday.co.kr mediaus.co.kr vop.co.kr mindlenews.com
+kukinews.com straightnews.co.kr pennmike.com everynews.co.kr viewsnnews.com polinews.co.kr
+asiatoday.co.kr newsfreezone.co.kr hankooki.com womennews.co.kr the-pr.co.kr newstomato.com
+newsquest.co.kr wowtv.co.kr obsnews.co.kr news.ebs.co.kr tbs.seoul.kr ikbc.co.kr
+kormedi.com medigatenews.com hkn24.com doctorsnews.co.kr seoulwire.com inews24.com
+news2day.co.kr enewstoday.co.kr newswatch.kr gukjenews.com dnews.co.kr""".split()) - set(DOMAINS)
+outside_rows = {}
+def outside_title(url, title, mark):
+    if not title or len(title)>350 or len(outside_rows)>=8000 or not re.search("[가-힣]{2}",title):
+        return
+    try:
+        u=urllib.parse.urlsplit(url)
+        h=(u.hostname or "").lower()
+    except ValueError:
+        return
+    parts=h.split(".")
+    domain=next((".".join(parts[-k:]) for k in (2,3,4) if ".".join(parts[-k:]) in OUTSIDE),None)
+    if not domain or source_domain(url) or u.scheme not in ("https","http") or OFF_TOPIC.search(u.path) or "/opinion/" in u.path:
+        return
+    if NON_REPORT.search(title) or EXCLUDE.search(title) or re.search(r"사설|오피니언|칼럼|기자수첩|포토",title):
+        return
+    key=(domain,title_key(title))
+    if key not in outside_rows or outside_rows[key][2]>mark:
+        outside_rows[key]=[domain,title.strip(),mark]
+
+def search_feed(blob):
+    if b"<!DOCTYPE" in blob.upper() or b"<!ENTITY" in blob.upper():
+        raise ValueError("Unexpected XML declaration")
+    items=ET.fromstring(blob).findall("./channel/item")
+    result=[]
+    for item in items[:60]:
+        name=(item.findtext("title") or "").strip()
+        traffic=(item.findtext("{*}approx_traffic") or "").strip()
+        at=rss_date(item.findtext("pubDate"))
+        if not at or not (NOW-dt.timedelta(hours=24)<=at<=NOW+dt.timedelta(minutes=10)):
+            continue
+        if not 2<=len(name)<=65 or not re.fullmatch(r"[\d,]+\+?",traffic):
+            continue
+        titles=[html.unescape(t.text or "")[:300] for t in item.findall("{*}news_item/{*}news_item_title")[:5]]
+        result.append([name,int(traffic.rstrip("+").replace(",","")),int(at.timestamp()*1000),titles])
+    if not result:
+        raise ValueError("Empty or stale trends")
+    return result
+
+def rank_input():
+    trends=[]
+    try:
+        trends=search_feed(download("https://trends.google.com/trending/rss?geo=KR", 2_000_000))
+    except Exception as e:
+        print("KR Trends unavailable:",type(e).__name__,getattr(e,"code",""))
+    print("Ranking sample:",len(outside_rows),"reports from",len({v[0] for v in outside_rows.values()}),"additional domains;",len(trends),"KR trends")
+    return {"press":list(outside_rows.values()),"trends":trends}
+
 def gal_records(blob, now):
     if b"<!DOCTYPE" in blob.upper() or b"<!ENTITY" in blob.upper():
         raise ValueError("Unexpected XML declaration")
@@ -372,11 +435,14 @@ def gal_records(blob, now):
     out=[]
     for item in channel.findall("item"):
         url=(item.findtext("link") or "").strip()
-        if not url or not source_domain(url):
+        if not url:
             continue
         title=(item.findtext("title") or "").strip()
         at=rss_date(item.findtext("pubDate")) or latest
         if not at or not now-dt.timedelta(hours=48)<=at<=now+dt.timedelta(minutes=10):
+            continue
+        if not source_domain(url):
+            outside_title(url,title,at.strftime(STAMP))
             continue
         out.append((title,url,at.strftime(STAMP)))
     return out,len(channel.findall("item"))
@@ -411,8 +477,10 @@ def archive(base):
     eligible = [w for w in eligible if w.strftime(STAMP)>=cutoff]
     pending = [w for w in eligible if w.strftime(STAMP) not in completed]
     audit_pending = [w for w in eligible if w.strftime(STAMP) in completed and w.strftime(STAMP) not in audit_slots][:4]
+    # Warm start only when there has never been a broader coverage sample.
+    warm = [w for w in eligible[:4] if w not in pending and w not in audit_pending] if not prior_monitor.get("ranking") else []
     failures = 0
-    for when in pending + audit_pending:
+    for when in pending + audit_pending + warm:
         mark = when.strftime(STAMP)
         if time.monotonic()-started > 245:
             break
@@ -435,12 +503,21 @@ def archive(base):
             with z.open(info) as f:
                 for line in f:
                     fields = line.split(b"\t", 26)
-                    if len(fields) < 27 or not any(d in fields[4] for d in DOMAIN_BYTES):
+                    if len(fields) < 27:
+                        continue
+                    if not any(d in fields[4] for d in DOMAIN_BYTES):
+                        if when >= NOW-dt.timedelta(hours=12) and b"<PAGE_TITLE>" in fields[26] and (b".kr/" in fields[4] or b".com/" in fields[4] or b".net/" in fields[4]):
+                            match=re.search(rb"<PAGE_TITLE>(.*?)</PAGE_TITLE>", fields[26],re.I)
+                            if match:
+                                outside_title(fields[4].decode("utf-8","replace"),html.unescape(match[1].decode("utf-8","replace")),mark)
+                        continue
+                    if when in warm:
                         continue
                     count += 1
                     title = re.search(rb"<PAGE_TITLE>(.*?)</PAGE_TITLE>", fields[26], re.I)
                     add(html.unescape(title[1].decode("utf-8", "replace")) if title else "", fields[4].decode("utf-8", "replace"), mark)
-        audit_slots[mark] = active_audit
+        if when not in warm:
+            audit_slots[mark] = active_audit
         active_audit = None
         print(name, count, "matches;", len(current), "valid", flush=True)
         completed.add(mark)
@@ -535,6 +612,9 @@ def self_test():
     rss=b'<rss><channel><lastBuildDate>Tue, 15 Dec 2026 10:00:00 GMT</lastBuildDate><item><title>test</title><link>https://news.kbs.co.kr/news/view/view.do?ncd=123</link></item><item><title>unrelated</title><link>https://example.com/test</link></item></channel></rss>'
     assert gal_records(rss,now_test)[0]==[("test","https://news.kbs.co.kr/news/view/view.do?ncd=123","20261215T100000Z")]
     assert gal_records(rss,now_test)[1]==2
+    feed = '<rss xmlns:ht="https://trends.google.com/trending/rss"><channel><item><title>금리</title><pubDate>'+email.utils.format_datetime(NOW)+'</pubDate><ht:approx_traffic>1,000+</ht:approx_traffic><ht:news_item><ht:news_item_title>금리 동결</ht:news_item_title></ht:news_item></item></channel></rss>'
+    sample_trends = search_feed(feed.encode())
+    assert sample_trends[0][1]==1000 and sample_trends[0][3]==["금리 동결"]
     print("Collector self-tests passed.")
 
 if "--self-test" in sys.argv:
@@ -580,6 +660,12 @@ monitor = {"gal": gal_state, "gkgAuditSlots": audit_slots, "gkgAudit": {"interva
 updated = int(NOW.timestamp()*1000) if current or len(completed) > old_count else previous.get("updatedAt", int(NOW.timestamp()*1000))
 print(len(current), "received;", len(items), "retained;", len(kept_counts), "outlets", flush=True)
 payload = {"schema":5, "editorials":opinions, "intervals":sorted(completed), "source": "The GDELT Project https://www.gdeltproject.org/", "updatedAt": updated, "articles":items, "monitor":monitor}
+if prior_monitor.get("ranking"):
+    monitor["ranking"]=prior_monitor["ranking"]
+try:
+    Path("rank-input.tmp").write_text(json.dumps(rank_input(),ensure_ascii=False),encoding="utf-8")
+except Exception as err:
+    print("Optional external signals unavailable:",type(err).__name__)
 payload["milestones"] = previous_milestones(previous, items, NOW)
 try:
     payload["pollData"] = poll_data()
