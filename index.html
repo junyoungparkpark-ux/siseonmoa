@@ -319,6 +319,25 @@ footer.wrap{margin-top:48px;padding:23px 0 28px;font-size:.81rem}footer p{font-s
 .rankLink svg{color:var(--muted)}
 .rankLink:hover b{color:var(--p)}
 @media(max-width:650px){.rankList .rankLink{grid-template-columns:67px minmax(0,1fr) 15px;gap:6px;font-size:.88rem}.rankLink span,.topics .rankHelp{font-size:.77rem}.rankList h3{font-size:1rem}.rankLink b{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}}
+
+.talks{margin:16px 0 30px;color:var(--fg);text-align:left}
+.talks h2,.talks h3{margin:0 0 12px;font-size:1.12rem}
+.talks details{border:1px solid var(--bd);background:var(--surface);border-radius:16px;margin:9px 0;overflow:hidden}
+.talks summary{display:flex;align-items:center;gap:12px;padding:17px 20px;cursor:pointer;font-weight:700;list-style:none;line-height:1.45}
+.talks summary::-webkit-details-marker{display:none}
+.talks summary::after{content:'+';margin-left:auto;color:var(--p);font-size:1.2rem;font-weight:500}
+.talks details[open] summary::after{content:'−'}
+.talks small{display:block;color:var(--muted);font-size:.81rem;font-weight:500;line-height:1.55;margin-top:4px}
+.talks .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 18px}
+.talks .voice{background:var(--bg);border-radius:12px;padding:17px}
+.talks .voice b{font-size:1.02rem}
+.talks .voice p{margin:12px 0 4px;line-height:1.55;font-size:.97rem;font-weight:650;color:var(--fg)}
+.talks .voice span{font-size:.91rem;line-height:1.6;color:var(--muted)}
+.talks a{color:var(--p);font-size:.84rem;font-weight:650}
+.talks a:hover{text-decoration:underline}
+.talks .voice a{display:block;margin-top:12px}
+.talks .credit{margin:14px 20px 17px;display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap}
+@media(max-width:680px){.talks .pair{grid-template-columns:1fr;padding:0 12px}.talks summary{padding:15px}.talks .credit{margin:12px 14px 16px}.talks .voice{padding:14px}}
 </style><style>
 .topicGrid{margin-top:16px;grid-template-columns:minmax(0,1fr)}
 article.topicCard,article#facts.topicCard{display:block;min-width:0;padding:0;margin:0;border:none;background:none}
@@ -1003,6 +1022,7 @@ dialog>.between:first-child .ib{background:var(--soft);height:33px;width:33px;bo
 </g>
 </svg></div></section>
 <section id="homeCategories" hidden aria-label="관심 분야 바로보기"></section>
+<section id="homePanels" hidden aria-label="패널 의견 비교"></section>
 <div id="searchbar" hidden><input id="q" type="search" placeholder="사건, 기사 제목 또는 언론사 검색" aria-label="뉴스 검색"><button data-act="closeSearch">닫기</button></div>
 
 <div id="main"></div><div id="syncInfo" role="status" hidden></div></main>
@@ -4374,7 +4394,45 @@ function reportTitle(a){
  if(pos<0)return esc(a.title)
  return esc(a.title.slice(0,pos))+'<mark>'+esc(phrase)+'</mark>'+esc(a.title.slice(pos+phrase.length))
 }
+let panelRecords=[]
+function panelMarkup(rows,home=false){
+ if(!rows.length)return ''
+ const label=home?'h2':'h3'
+ const link=(href,text)=>'<a href="'+esc(href)+'" rel="noopener noreferrer" target="_blank">'+esc(text)+' ↗</a>'
+ function cardFor(p){
+  const url='https://www.youtube.com/watch?v='+p.video
+  const people=p.speakers.map(s=>{
+   const time=Math.floor(s.start/60)+':'+String(s.start%60).padStart(2,'0')
+   return '<div class="voice"><b>'+esc(s.name)+'</b><small>'+esc(s.role)+'</small><p>'+esc(s.view)+'</p><span>'+esc(s.reason)+'</span>'+link(url+'&t='+s.start+'s',time+' 부근 듣기')+'</div>'
+  }).join('')
+  const source=/^https:\/\/imnews\.imbc\.com\/replay\/[\w./-]+$/.test(p.transcript)?link(p.transcript,'방송사 대담록'):''
+  return '<details><summary><div>'+esc(p.topic)+'<small>'+esc(p.show)+' · '+esc(p.date.replaceAll('-','.'))+'　'+p.speakers.map(s=>esc(s.name)).join(' · ')+'</small></div></summary><div class="pair">'+people+'</div><div class="credit">'+link(url,'원본 영상')+source+'<small>AI 요약을 원문과 대조했습니다. 재생 시점은 대략적인 위치입니다.</small></div></details>'
+ }
+ return '<div class="talks"><'+label+'>같은 쟁점, 패널별 의견</'+label+'>'+rows.map(cardFor).join('')+'</div>'
+}
+function matchedPanels(rows){
+ const urls=new Set(rows.map(a=>a.url))
+ return panelMarkup(panelRecords.filter(p=>p.articles.some(u=>urls.has(u))))
+}
+function homePanels(){
+ const box=$('#homePanels')
+ box.hidden=page!=='home'||!panelRecords.length
+ if(!box.hidden&&!box.childElementCount)box.innerHTML=panelMarkup(panelRecords.slice(0,6),true)
+}
+async function fetchPanels(){
+ try{
+  const r=await fetch('./panels.json',{cache:'no-cache',credentials:'omit'})
+  if(!r.ok)return
+  const items=await r.json()
+  if(!Array.isArray(items))return
+  panelRecords=items.filter(p=>p?.reviewed===true&&/^[\w-]{11}$/.test(p.video)&&typeof p.topic==='string'&&typeof p.show==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(p.date)&&Array.isArray(p.articles)&&Array.isArray(p.speakers)&&p.speakers.length>=2&&p.speakers.length<=4&&p.speakers.every(s=>s&&typeof s.name==='string'&&typeof s.view==='string'&&typeof s.reason==='string'&&Number.isInteger(s.start)&&s.start>=0&&s.start<900))
+  homePanels()
+  const slot=dialog.querySelector('[data-panel-slot]')
+  if(slot&&dialog.open&&selected?.items)slot.innerHTML=matchedPanels(selected.items)
+ }catch{/* News and saved items remain available offline. */}
+}
 function details(g,compare=false){
+ const voices='<div data-panel-slot>'+matchedPanels(g.items)+'</div>'
  selected=g
  const rows=g.items,first=rows.map(a=>a.first).filter(Boolean).sort()[0]
  const fact=g.fact&&g.n>=2?g.fact:null
@@ -4385,7 +4443,7 @@ function details(g,compare=false){
  let intro='<p class="caption">'+categoryText(groupCategories(g))+' · 관련 기사 '+rows.length+'건 · '+g.n+'개 매체<br>최초 확인 '+(first?day(first)+' '+clock(first):'2026.12.14')+' · 최근 확인 '+day(Math.max(...rows.map(a=>a.last||a.first||0)))+' '+clock(Math.max(...rows.map(a=>a.last||a.first||0)))+'</p>'
  if(opinion)intro=''
  else if(mode==='top')intro+=rankEvidence(g)
- if(!compare)return modal(opinion?'관련 사설':'관련 뉴스',intro+btn('switch',icon('compare',16)+'관점 비교하기','compare')+rows.map(a=>card(a,null,gs.indexOf(g),true)).join(''))
+ if(!compare)return modal(opinion?'관련 사설':'관련 뉴스',intro+btn('switch',icon('compare',16)+'관점 비교하기','compare')+voices+rows.map(a=>card(a,null,gs.indexOf(g),true)).join(''))
  const byView=v=>rows.filter(a=>sources[a.src].v===v).sort((a,b)=>fact?(reviewed(a)?fact.ids.indexOf(a.key):999)-(reviewed(b)?fact.ids.indexOf(b.key):999):0)
  const count=v=>byView(v).length
  const ids=[1,2,3]
@@ -4427,7 +4485,7 @@ function details(g,compare=false){
  const grid=tabs+'<div class="columns">'+ids.map(column).join('')+'</div>'
  const parent=storyParents.get(g)
  const back=parent&&parent.items.length>g.items.length?btn('backStory','‹ '+esc(parent.topic)+' 전체 흐름','backStory'):''
- modal(g.topic,back+summary+changes+labels+(unclassifiedOnly?more+grid:grid+more)+intro+'<p class="caption">'+note+'</p>'+(fact?btn('topicLink',icon('share',15)+'이 사건 링크 복사','compare'):''),'wide eventCompare')
+ modal(g.topic,back+summary+changes+voices+labels+(unclassifiedOnly?more+grid:grid+more)+intro+'<p class="caption">'+note+'</p>'+(fact?btn('topicLink',icon('share',15)+'이 사건 링크 복사','compare'):''),'wide eventCompare')
 }
 const sectionPage=content=>'<div class="doc"><h2>'+navs[page]+'</h2>'+content+'</div>'
 const definitions=items=>items.map(w=>'<details><summary>'+w[0]+'</summary><p>'+w[1]+'</p>'+(w[2]?'<p>'+w[2]+'</p>':'')+'</details>').join('')
@@ -4513,7 +4571,7 @@ function render(){
  $('nav').innerHTML=Object.entries(navs).slice(0,categories.length+3).map(([k,n])=>btn(k,n,(news?(cat===-1?'all':'cat'+cat):page)===k?'active':'')).join('')
  appChrome()
  $('#actions').innerHTML=appButton()+ib('search','search','뉴스 검색',23)+ib('saved','bookmark','저장한 뉴스',23,page==='saved'?'on':'')+ib('menu','menu','전체 메뉴',24)
- $('#hero').hidden=page!=='home';renderHomeCategories()
+ $('#hero').hidden=page!=='home';renderHomeCategories();homePanels()
  pollBanner()
  if(page==='home'){
   $('#main').replaceChildren()
@@ -4804,5 +4862,5 @@ for(const a of [...initial,...data,...saved,...read]){
 }
 if(!openTopicLink()){restoreScreen();render()}
 window.addEventListener?.('hashchange',openTopicLink)
-bootApp();refreshPolls();loadNews(false,isReload);setInterval(()=>{if(!document.hidden){if(day(Date.now())!==pollDay)pollBanner();refreshPolls();loadNews()}},refreshPeriod)
+bootApp();fetchPanels();refreshPolls();loadNews(false,isReload);setInterval(()=>{if(!document.hidden){if(day(Date.now())!==pollDay)pollBanner();refreshPolls();loadNews()}},refreshPeriod)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshPolls();if(day(Date.now())!==pollDay)pollBanner();if(Date.now()-(cache.at||0)>=refreshPeriod)loadNews()}})</script></body></html>
