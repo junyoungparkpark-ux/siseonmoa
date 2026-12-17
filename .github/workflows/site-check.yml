@@ -96,13 +96,13 @@ jobs:
               js('document.querySelector("#primarySections [data-act=polls]").click()')
               assert js('return page==="polls" && !document.querySelector("#pollBanner").hidden && document.querySelector("#newsSections").hidden')
               check_polls()
-              js('document.querySelector("#pollBanner [data-act=\"pollView:trends\"]").click()')
+              js('[...document.querySelectorAll("#pollBanner button")].find(b=>b.dataset.act==="pollView:trends").click()')
               for _ in range(25):
                   if js('return [...document.querySelectorAll(".trendCard")].some(c=>c.innerText.includes("12회"))'): break
                   time.sleep(.25)
               assert js('return document.querySelectorAll(".trendCard").length>=8 && document.querySelectorAll(".pollTimeline polyline").length>0')
               assert js('return [...document.querySelectorAll(".trendCard")].some(c=>c.querySelectorAll("tbody tr").length>=12)')
-              js('document.querySelector("#pollBanner [data-act=\"pollView:latest\"]").click()')
+              js('[...document.querySelectorAll("#pollBanner button")].find(b=>b.dataset.act==="pollView:latest").click()')
               js('document.querySelector("#primarySections [data-act=panels]").click()')
               for _ in range(30):
                   if js('return !!document.querySelector("#panelIndex .talks details")'): break
