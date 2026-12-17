@@ -55,8 +55,8 @@ jobs:
                   colors=js("const bg=()=>getComputedStyle(document.body).backgroundColor; const light=bg();changeSkin('dark');const dark=bg();changeSkin('light');return [light,dark,bg()]")
                   print('Initial, dark and restored page colors:',colors,flush=True)
                   assert colors==['rgb(223, 220, 205)','rgb(29, 26, 23)','rgb(223, 220, 205)']
-              assert js('return !document.querySelector("#hero").hidden && document.querySelector("#hero").innerText.includes("시선모아")')
-              assert js('return !!document.querySelector("#editionDate").dateTime && !!document.querySelector(".front-lead-heading") && !!document.querySelector("#frontBrief .edition-rank")')
+              assert js('return !document.querySelector("#hero").hidden && document.querySelector("#hero").innerText.includes("오늘의 주요 뉴스")')
+              assert js('return !!document.querySelector("#editionDate").dateTime && !!document.querySelector(".front-lead-heading") && document.querySelector(".front-cta")?.children.length===2')
               def check_polls():
                   if 'id="pollBanner"' not in html:
                       return
@@ -90,6 +90,9 @@ jobs:
               print("Poll feed revision:",js("return typeof pollRevision=='number'?[pollRevision,pollLastOK,activePoll().release,activePoll().agency]:'legacy'"),flush=True)
               assert js('return [...document.querySelectorAll("#primarySections button")].map(b=>b.innerText).join("|")==="뉴스|여론조사|패널별 의견"')
               check_polls()
+              js('document.querySelector("#frontLead .front-cta button:last-child").click()')
+              assert js('return dialog.open && dialog.querySelector(".issuePane:not([hidden])").dataset.issuePane==="coverage"')
+              js('dialog.close()')
               js('document.querySelector("#primarySections [data-act=polls]").click()')
               assert js('return page==="polls" && !document.querySelector("#pollBanner").hidden && document.querySelector("#newsSections").hidden')
               check_polls()
@@ -97,19 +100,19 @@ jobs:
               for _ in range(30):
                   if js('return !!document.querySelector("#panelIndex .talks details")'): break
                   time.sleep(.3)
-              assert js('return page==="panels" && document.querySelector("#pollBanner").hidden && !!document.querySelector("#panelIndex .talks details")')
+              assert js('return page==="panels" && document.querySelector("#pollBanner").hidden && !!document.querySelector("#panelIndex .talks details") && !!document.querySelector("#panelIndex .panelScope")')
               js('document.querySelector("#primarySections [data-act=dockNews]").click()')
               assert js('return document.querySelector("#hero").hidden && [...document.querySelectorAll("#main article")].filter(a=>a.offsetHeight>0).length===5')
-              assert js('return !!document.querySelector(".rankHelp") && document.querySelectorAll(".rankList .rankLink").length>0')
+              assert js('return !!document.querySelector(".rankHelp")')
               js('document.querySelector(".rankHelp summary").click()')
               assert js('return document.querySelector(".rankHelp").innerText.includes("GDELT")')
-              js('document.querySelector(".rankList .rankLink").click()')
+              js('document.querySelector("#main .topicGrid .eventRow").click()')
               assert js('return dialog.open')
               js('dialog.close()')
               assert js("return new Set(['한미 정상회담', '한영 정상회담', '미중 정상회담'].map(summitSubject)).size===3 && !summitSubject('정상회담 개최')")
               assert js("return rankContext(cache.monitor?.ranking,Date.now()+86400000).press.size===0 && rankContext(cache.monitor?.ranking,Date.now()+86400000).search.size===0")
               print("Rank explanation and topic navigation passed",flush=True)
-              print("Ranking snapshot",js('return [document.querySelector(".rankHelp summary").innerText,[...document.querySelectorAll("#main .topicCard strong")].slice(0,5).map(x=>x.innerText.slice(0,45)),document.querySelectorAll("#main .rankMatch").length]'),flush=True)
+              assert js('return document.querySelectorAll("#main .rankMatch").length===0')
               js("document.querySelector('[data-act=\"order:new\"]').click()")
               assert js('return !document.querySelector(".rankHelp, .rankList, .newsRank")')
               js("document.querySelector('[data-act=\"order:top\"]').click()")
@@ -118,7 +121,7 @@ jobs:
               js('document.querySelector("#main [data-act=refresh]").click()')
               wait()
               js('document.querySelector("#facts .featuredFact").click()')
-              assert js('return document.querySelector("dialog[open] .brief,dialog[open] .chronology") !== null')
+              assert js('return document.querySelector("dialog[open] .issuePane:not([hidden]) .issueSummary") !== null')
               js('document.querySelector("dialog").close()')
               time.sleep(.25)
               js('document.querySelector("#newsSections [data-act=compare]").click()')
@@ -126,7 +129,8 @@ jobs:
               js('document.querySelector("#main .eventRow").click()')
               coords=js('return [...document.querySelectorAll("dialog .col")].map(e=>Math.round(e.getBoundingClientRect().left))')
               print('Comparison column positions:', coords,flush=True)
-              assert len(coords)==3 and coords[0]<coords[1]<coords[2]
+              assert 2<=len(coords)<=3 and coords==sorted(set(coords))
+              assert js('return document.querySelector("dialog .issuePane:not([hidden])").dataset.issuePane==="coverage"')
               js('document.querySelector("dialog").close()')
               time.sleep(.25)
               post(session+'/goog/cdp/execute', {'cmd':'Emulation.setDeviceMetricsOverride','params':{'width':375,'height':812,'mobile':True,'deviceScaleFactor':2}})
@@ -140,10 +144,10 @@ jobs:
               post(session+'/url',{'url':url+'#compare'})
               assert js('return page==="compare" && !!document.querySelector("#main .eventRow")')
               js('document.querySelector("#main .eventRow").click()')
-              assert js('return dialog.open && dialog.querySelectorAll(".mobiletabs button").length===3')
+              assert js('return dialog.open && dialog.querySelectorAll(".mobiletabs button").length>=2')
               print('Topic, source counts:',js('return [selected.topic, ...[1,2,3,4].map(v=>selected.items.filter(a=>sources[a.src].v===v).length)]'),flush=True)
-              for v in [1,2,3]:
-                  js('document.querySelectorAll(".mobiletabs button")['+str(v-1)+'].click()')
+              for v in js('return [...dialog.querySelectorAll(".columns .col")].map(c=>Number(c.dataset.perspective))'):
+                  js('const tab=[...dialog.querySelectorAll(".mobiletabs button")].find(b=>b.dataset.act==="tab:'+str(v)+'");tab.click()')
                   state=js('return [...document.querySelectorAll("dialog .col")].filter(e=>e.offsetWidth>0).map(e=>Number(e.dataset.perspective))')
                   assert state==[v], state
                   assert js('return document.querySelector("dialog").scrollWidth <= document.querySelector("dialog").clientWidth+1')
