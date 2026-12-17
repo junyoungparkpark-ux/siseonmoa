@@ -1363,6 +1363,35 @@ dialog.readerIssue>.between #dialog-title{font-size:clamp(1.25rem,2.6vw,1.92rem)
 .issueCoverageHint{margin:0 0 9px;color:var(--muted);font-size:.78rem}
 .front-story-meta,.front-lead-copy small{font-size:.80rem;color:var(--muted)}
 .front-panel-title{display:block;text-align:left;white-space:normal;line-height:1.5}
+#editionFeed>#pollBanner.trends{max-width:1050px;width:100%;margin-inline:auto}
+.trendCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+article.trendCard{display:block;min-width:0;padding:12px;border:1px solid var(--bd);background:var(--paper)}
+.trendCard h3{margin:0;font-size:1.06rem}
+.trendCard p{margin:2px 0;font-size:.79rem;color:var(--muted)}
+.trendCard summary,.trendRegistry summary{cursor:pointer;font-size:.83rem;color:var(--p)}
+.trendNote{font-size:.82rem;color:var(--muted);margin:5px 0 10px}
+.trendRange{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 13px}
+.trendRange button{padding:6px 9px;border:1px solid var(--bd);font-size:.81rem}
+.trendRange button[aria-pressed=true]{color:var(--p);border-color:var(--p);background:var(--soft)}
+.trendFigure{margin:7px 0 10px}
+.pollTimeline{display:block;width:100%;height:auto;overflow:visible}
+.pollTimeline line{stroke:var(--bd);stroke-dasharray:3 4}
+.pollTimeline text{fill:var(--muted);font-size:10px}
+.pollTimeline polyline{stroke:currentColor;stroke-width:2;fill:none;stroke-linejoin:round}
+.pollTimeline circle{fill:currentColor}
+.pollTimeline .yes,.trendYes{color:#21636b}
+.pollTimeline .no,.trendNo{color:var(--p)}
+html[data-skin=dark] :is(.pollTimeline .yes,.trendYes){color:#8acbd0}
+.trendFigure figcaption{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;font-size:.76rem}
+.trendYes::before,.trendNo::before{content:'';display:inline-block;width:12px;border-bottom:2px solid currentColor;margin:0 4px 3px 0}
+.trendTable{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:.79rem;line-height:1.5;table-layout:fixed}
+.trendTable td,.trendTable th{padding:5px 3px;border-bottom:1px solid var(--bd);text-align:left}
+.trendTable :is(td,th):first-child{width:25%}
+.trendTable a,.trendOpen{font-size:.76rem;color:var(--p)}
+.trendOpen{margin-top:6px}
+.trendRegistry{padding-top:9px;border-top:1px solid var(--bd)}
+.trendRegistry :is(p,li){font-size:.79rem;color:var(--muted)}
+@media(max-width:700px){.trendCards{grid-template-columns:minmax(0,1fr)}article.trendCard{padding:9px}.trendTable{font-size:.72rem}.trendTable a{font-size:.70rem}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;800&amp;display=swap">
 </head><body>
@@ -4353,6 +4382,7 @@ function receivePollUpdate(raw){
  return true
 }
 async function refreshPolls(manual=false){
+ refreshTrendArchive()
  if(pollChecking||Date.now()-pollLastAttempt<(manual?5000:55000))return
  pollChecking=true;pollLastAttempt=Date.now()
  try{
@@ -4393,18 +4423,116 @@ document.addEventListener('change',e=>{
 const pollRegistration=p=>'https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?nttId='+p.register+'&menuNo=200467'
 const byPoll=p=>p.agency+' · '+p.client+' 의뢰 · '+periodText(p)+' 조사 · '+(p.method.includes('ARS')&&p.method.includes('100%')&&!p.method.includes('유선')?'무선 ARS':p.method)
 const pollRef=p=>'<span class="pRef">자세한 내용은 '+link(pollRegistration(p),'중앙선거여론조사심의위원회 참조 ↗')+'</span>'
-function pollTrend(p,wide=false){
- const series=p.trend.slice(-5)
- if(series.length<2)return '<span class="singlePoll">첫 수록 조사입니다. 다음 조사부터 추이를 표시합니다.</span>'
- const w=408,h=125,values=series.map(x=>x[2]),span=Math.max(10,Math.ceil((Math.max(...values)-Math.min(...values))/5)*5+5)
- const low=Math.max(0,Math.min(100-span,Math.floor((Math.min(...values)+Math.max(...values)-span)/2)))
- const start=Date.parse(series[0][0]),total=Date.parse(series.at(-1)[0])-start
- const points=series.map(([d,,value])=>[25+358*(Date.parse(d)-start)/(total||1),95-(value-low)*76/span])
- const path=points.map(([x,y],i)=>(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)).join(' ')
- const id=wide?'pFillBig':'pFill'
- const labels=points.map(([x,y],i)=>'<g class="'+(i===series.length-1?'nowDot':'')+'"><circle cx="'+x+'" cy="'+y+'" r="'+(i===series.length-1?5:3.6)+'"/><text x="'+x+'" y="'+(y-12)+'">'+values[i].toFixed(1)+'</text><text class="plotDate" x="'+x+'" y="120">'+(wide?md(series[i][0]):series[i][1])+'</text></g>').join('')
- return '<svg class="pollPlot" role="img" aria-label="'+esc('발표일별 긍정평가 '+series.map(r=>md(r[0])+' '+pct(r[2])).join(', '))+'" viewBox="0 0 408 125"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".18"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path d="M25 22H383 M25 59H383 M25 96H383" stroke="var(--bd)" stroke-dasharray="3 4" fill="none"/><path d="'+path+' L383 100 H25 Z" fill="url(#'+id+')"/><path d="'+path+'" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2.4"/>'+labels+'</svg>'
+let trendArchive={series:[],registrations:{}}, trendRange='all', trendFetchAt=0
+const pollSeriesKey=p=>JSON.stringify([p.agency,p.client,p.method,p.population])
+function reviewedSeries(p){
+ const key=pollSeriesKey(p)
+ const archived=trendArchive.series.find(s=>pollSeriesKey(s)===key)
+ const rows=new Map()
+ for(const row of [...(archived?.trend||[]),...p.trend]){
+  if(row[0]<=p.release)rows.set(row[0],row)
+ }
+ return [...rows.values()].sort((a,b)=>a[0].localeCompare(b[0]))
 }
+function trendRows(p,range='all'){
+ const series=reviewedSeries(p)
+ if(range==='all')return series
+ const cutoff=new Date(Date.parse(series.at(-1)[0]))
+ const targetMonth=cutoff.getUTCMonth()-Number(range)
+ const offset=cutoff.getUTCDate()
+ cutoff.setUTCDate(1)
+ cutoff.setUTCMonth(targetMonth)
+ const days=new Date(Date.UTC(cutoff.getUTCFullYear(),cutoff.getUTCMonth()+1,0)).getUTCDate()
+ cutoff.setUTCDate(Math.min(offset,days))
+ return series.filter(r=>Date.parse(r[0])>=+cutoff)
+}
+async function refreshTrendArchive(){
+ if(Date.now()-trendFetchAt<55000)return
+ trendFetchAt=Date.now()
+ try{
+  const response=await fetch('./poll-history.json',{cache:'no-cache',credentials:'omit',signal:AbortSignal.timeout(6500)})
+  if(!response.ok)return
+  const payload=await response.json()
+  if(payload.schema!==1||!Array.isArray(payload.series)||!payload.registrations)return
+  const validURL=value=>{try{return new URL(value).protocol==='https:'}catch{return false}}
+  const text=value=>typeof value==='string'&&value.length>0
+  const validRow=row=>Array.isArray(row)&&row.length===5&&/^\d{4}-\d\d-\d\d$/.test(row[0])&&Number.isFinite(Date.parse(row[0]))&&
+   text(row[1])&&row.slice(2,4).every(n=>Number.isFinite(n)&&n>=0&&n<=100)&&row[2]+row[3]<=100.2&&validURL(row[4])
+  const series=payload.series.filter(s=>s&&[s.agency,s.client,s.method,s.population].every(text)&&Array.isArray(s.trend)&&s.trend.length&&s.trend.every(validRow))
+  const next={series,registrations:payload.registrations}
+  if(JSON.stringify(next)===JSON.stringify(trendArchive))return
+  trendArchive=next
+  pollBanner(true)
+  if(dialog.open&&dialog.classList.contains('surveyModal')&&pollTab==='history'){
+   const scroll=dialog.scrollTop
+   showPoll('history')
+   dialog.scrollTop=scroll
+  }
+ }catch{/* Keep the last verified history and the latest embedded data. */}
+}
+function pollTrend(p,range='all'){
+ const rows=trendRows(p,range)
+ const width=540,height=184,left=38,right=518,top=14,bottom=150
+ const start=Date.parse(rows[0][0]),end=Date.parse(rows.at(-1)[0])
+ const x=date=>start===end?(left+right)/2:left+(Date.parse(date)-start)/(end-start)*(right-left)
+ const y=value=>bottom-value/100*(bottom-top)
+ const guides=[0,25,50,75,100].map(value=>'<line x1="'+left+'" x2="'+right+'" y1="'+y(value)+'" y2="'+y(value)+'"/>'+
+  '<text x="'+(left-7)+'" y="'+(y(value)+4)+'" text-anchor="end">'+value+'%</text>').join('')
+ const ticks=[...new Set(Array.from({length:Math.min(5,rows.length)},(_,i)=>Math.round(i*(rows.length-1)/Math.max(1,Math.min(5,rows.length)-1))))]
+ const dates=ticks.map(i=>'<text x="'+x(rows[i][0])+'" y="171" text-anchor="middle">'+esc(rows[i][0].slice(start===end||rows[0][0].slice(0,4)===rows.at(-1)[0].slice(0,4)?5:2).replaceAll('-','.'))+'</text>').join('')
+ const paths=[['yes',2,'긍정'],['no',3,'부정']].map(([cls,index,label])=>{
+  const points=rows.map(row=>x(row[0]).toFixed(1)+','+y(row[index]).toFixed(1)).join(' ')
+  return '<g class="'+cls+'">'+(rows.length>1?'<polyline points="'+points+'"/>':'')+
+   rows.map(row=>'<circle cx="'+x(row[0]).toFixed(1)+'" cy="'+y(row[index]).toFixed(1)+'" r="'+(rows.length>35?1.9:3.3)+'"><title>'+
+   esc(row[0]+' '+label+' '+pct(row[index]))+'</title></circle>').join('')+'</g>'
+ }).join('')
+ return '<figure class="trendFigure"><svg class="pollTimeline" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="'+esc(p.agency+' 국정 수행 긍정과 부정 추이, '+rows.length+'개 회차. 아래 표에서 정확한 수치를 확인할 수 있어요.')+
+  '">'+guides+dates+paths+'</svg><figcaption><span class="trendYes">긍정</span><span class="trendNo">부정</span>'+
+  (rows.length===1?'<span>확인된 조사 1건</span>':'')+'</figcaption></figure>'
+}
+function historyRowsTable(p,range='all'){
+ const rows=trendRows(p,range)
+ const header='<thead><tr><th scope="col">발표일</th><th scope="col">조사 기간</th><th scope="col">긍정</th><th scope="col">부정</th><th scope="col">출처</th></tr></thead>'
+ return '<table class="trendTable">'+header+'<tbody>'+[...rows].reverse().map(([date,period,yes,no,url])=>
+  '<tr><th scope="row">'+esc(date.replaceAll('-','.'))+'</th><td>'+esc(period)+'</td><td>'+pct(yes)+'</td><td>'+pct(no)+'</td><td>'+link(url,'원문 ↗')+'</td></tr>'
+ ).join('')+'</tbody></table>'
+}
+function historicalDeck(list){
+ const current=new Map()
+ for(const poll of list)if(!current.has(pollSeriesKey(poll)))current.set(pollSeriesKey(poll),poll)
+ for(const series of trendArchive.series){
+  const key=pollSeriesKey(series)
+  const trend=series.trend.filter(row=>row[0]<=day(Date.now())).sort((a,b)=>a[0].localeCompare(b[0]))
+  if(!current.has(key)&&trend.length)current.set(key,{...series,trend,release:trend.at(-1)[0]})
+ }
+ const rows=[...current.values()].sort(agencyOrder)
+ const ranges='<div class="trendRange" role="group" aria-label="그래프 기간">'+[['all','전체 기간'],['6','최근 6개월'],['3','최근 3개월']].map(([key,label])=>
+  btn('trendRange:'+key,label).replace('<button ','<button aria-pressed="'+(trendRange===key)+'" ')).join('')+'</div>'
+ const cards=rows.map(p=>{
+  const series=trendRows(p,trendRange)
+  const range=series.length>1?series[0][0].replaceAll('-','.')+' ~ '+series.at(-1)[0].replaceAll('-','.'):series[0][0].replaceAll('-','.')
+  const meta=esc(pollClient(p)+' · '+pollModeName(p))
+  return '<article class="trendCard"><h3>'+esc(p.agency)+'</h3><p>'+meta+'</p><p>'+esc(range)+' · '+series.length+'회</p>'+
+   pollTrend(p,trendRange)+'<details><summary>회차별 수치와 출처</summary>'+historyRowsTable(p,trendRange)+'</details>'+
+   (p.id?btn('pollDetail:'+p.id,'최신 조사 상세 '+icon('next',13),'trendOpen'):'')+
+   '</article>'
+ }).join('')
+ return '<p class="trendNote">같은 기관·의뢰처·조사 방식·대상의 회차를 연결했어요. 최근 기간은 각각의 최신 발표일을 기준으로 계산합니다.</p>'+
+  ranges+'<div class="trendCards">'+cards+'</div>'
+}
+function registryHistory(p){
+ const tracked=trendArchive.registrations[p.id]
+ const entries=tracked?.release===String(p.regNo)&&Array.isArray(tracked.matches)?tracked.matches:[]
+ const official=officialPollURL+'&searchCnd=1&searchWrd='+encodeURIComponent(p.agency)
+ const records=entries.map(entry=>{
+  if(!Number.isSafeInteger(entry.register)||entry.register<=0)return ''
+  return '<li>'+link(pollRegistration({register:entry.register}),String(entry.date)+' · 등록 '+entry.number+' ↗')+
+   '<span> '+esc(entry.title)+' · '+esc(entry.method)+'</span></li>'
+ }).join('')
+ return '<details class="trendRegistry"><summary>이 기관의 이전 공식 등록 자료</summary><p>같은 기관과 의뢰처의 전국 조사 등록 목록이에요. 문항이 다르거나 수치를 확인하지 못한 자료도 포함돼요. '+
+  link(official,'공식 등록 목록 전체 보기 ↗')+'</p>'+(records?'<ul>'+records+'</ul>':'')+'</details>'
+}
+
 function pollSelect(p,inside=false){
  const series=pollList().sort(agencyOrder)
  if(series.length<2)return ''
@@ -4416,7 +4544,7 @@ function pollSelect(p,inside=false){
  return '<div class="agencyPick" role="group" aria-label="조사기관 선택">'+series.map(q=>btn((inside?'agencyIn:':'agency:')+q.id,q.agency+(q.release!==series[0].release?' '+md(q.release):''),q===p?'picked':'').replace('<button ','<button aria-pressed="'+(q===p)+'" ')).join('')+'</div>'
 }
 function pollNumber(p){
- const [, ,pos,neg]=p.trend.at(-1),prev=p.trend.at(-2)
+ const series=reviewedSeries(p),[, ,pos,neg]=series.at(-1),prev=series.at(-2)
  const diff=prev?Math.round((pos-prev[2])*10)/10:0
  const delta=prev?'<span class="pollChange">'+esc(md(prev[0]))+' 발표 대비 '+(diff===0?'변동 없음':(diff>0?'+':'−')+Math.abs(diff).toFixed(1)+'%p')+'</span>':''
  return '<span class="pctHero"><b>'+pos.toFixed(1)+'<small>%</small></b>'+delta+'</span><span class="pollSub"><span>긍정 <b>'+pct(pos)+'</b></span><span>부정 <b>'+pct(neg)+'</b></span><span>잘 모름 <b>'+pct(p.unsure)+'</b></span></span>'
@@ -4438,13 +4566,13 @@ function pollClient(p){
  return p.client===p.agency||p.client===p.agency+' 자체조사'?'자체조사':p.client
 }
 function pollDelta(p){
- const prior=p.trend.at(-2)
+ const prior=reviewedSeries(p).at(-2)
  if(!prior)return '첫 수록'
  const d=Math.round((p.trend.at(-1)[2]-prior[2])*10)/10
  return d===0?'동일':(d>0?'+':'−')+Math.abs(d).toFixed(1)+'%p'
 }
 function pollSpark(p){
- const s=p.trend.slice(-5)
+ const s=reviewedSeries(p).slice(-5)
  if(s.length<2)return '<span class="smFirst">첫 수록</span>'
  const start=Date.parse(s[0][0]),span=Date.parse(s.at(-1)[0])-start
  const v=s.map(r=>r[2]),lo=Math.min(...v),hi=Math.max(...v)
@@ -4460,7 +4588,7 @@ function pollFeature(p){
  const info='<span class="smMeta">'+meta+' · '+periodText(p)+' 조사 · '+p.sample.toLocaleString('ko-KR')+'명</span>'
  const value='<span class="smRate"><b>'+yes.toFixed(1)+'<small>%</small></b><span>긍정</span></span>'
  const more='<span class="smOther">부정 '+pct(no)+'<i></i>잘 모름 '+pct(p.unsure)+'</span>'
- const prior=p.trend.at(-2)
+ const prior=reviewedSeries(p).at(-2)
  const trend=prior?'<span class="pollCompareDate">'+esc(md(prior[0])+' 발표 대비 '+pollDelta(p))+'</span>':''
  const title='<span class="smFeatureTitle">'+name+icon('next',17)+'</span>'
  return '<div class="smFeature">'+btn('pollDetail:'+p.id,title+info+'<span class="smNumbers">'+value+more+trend+'</span>','pollBody smMain')+'<div class="smLinks">'+btn('pollDetail:'+p.id,'지역·연령·현안','',p.agency+' 지역·연령·현안 보기')+btn('pollChart:'+p.id,'지지율 추이 '+icon('next',13),'',p.agency+' 지지율 추이 보기')+'</div></div>'
@@ -4469,9 +4597,9 @@ function pollRows(list){
  const headings='<div class="smGrid smHead" aria-hidden="true"><span>조사기관 · 의뢰처</span><span class="smDate">발표일</span><span>긍정</span><span>부정</span><span class="smDiff">긍정 증감</span><span class="smCurve">긍정 추이</span><span></span></div>'
  return headings+list.map(p=>{
   const [, ,yes,no]=p.trend.at(-1)
-  const date=md(p.release),method=pollModeName(p),client=pollClient(p)
+  const date=md(p.release),method=pollModeName(p),client=pollClient(p),prior=reviewedSeries(p).at(-2)
   const agency='<span class="smAgency"><b>'+esc(p.agency)+'</b><small><span class="smInlineDate">'+date+' · </span>'+esc(client)+' · '+esc(method)+' · '+esc(periodText(p))+' 조사 · '+p.sample.toLocaleString('ko-KR')+'명</small></span>'
-  const numbers='<span class="smDate">'+date+'</span><b>'+pct(yes)+'</b><span>'+pct(no)+'</span><span class="smDiff">'+esc(p.trend.length>1?md(p.trend.at(-2)[0])+' 대비 '+pollDelta(p):'첫 수록')+'</span><span class="smCurve">'+pollSpark(p)+'</span>'
+  const numbers='<span class="smDate">'+date+'</span><b>'+pct(yes)+'</b><span>'+pct(no)+'</span><span class="smDiff">'+esc(prior?md(prior[0])+' 대비 '+pollDelta(p):'첫 수록')+'</span><span class="smCurve">'+pollSpark(p)+'</span>'
   const title=[p.agency,client,p.method,p.release+' 발표','긍정 '+pct(yes),'부정 '+pct(no),'긍정 증감 '+pollDelta(p),'지지율 추이 보기'].join(', ')
   return btn('pollChart:'+p.id,agency+numbers+icon('next',15),'smGrid smRow',title)
  }).join('')
@@ -4502,15 +4630,15 @@ function pollBanner(force=false){
   return
  }
  const agencies=pollView==='agencies'
- const tabs=[['latest','최신 발표'],['agencies','기관별']].map(([key,label])=>btn('pollView:'+key,label).replace('<button ','<button aria-pressed="'+(pollView===key)+'" ')).join('')
+ const tabs=[['latest','최신 발표'],['trends','추이 그래프'],['agencies','기관별 목록']].map(([key,label])=>btn('pollView:'+key,label).replace('<button ','<button aria-pressed="'+(pollView===key)+'" ')).join('')
  const heading='<div class="smTitle"><h2>대통령 국정 지지율</h2><div class="smSwitch" role="group" aria-label="여론조사 보기 방식">'+tabs+'</div></div>'
  const sub=agencies?new Set(list.map(p=>p.agency)).size+'개 기관 · 가나다순':(latest===today?'오늘 발표':'최근 발표')+' · '+latest.replaceAll('-','.')+' · '+now.length+'건'
- const stamp='<div class="smStamp">'+(latest===today&&!agencies?'<i></i>':'')+sub+'</div>'
+ const stamp=pollView==='trends'?'':'<div class="smStamp">'+(latest===today&&!agencies?'<i></i>':'')+sub+'</div>'
  const past=older.length?'<details class="smPast"'+(expanded?' open':'')+'><summary>이전 발표 '+older.length+'건 '+icon('next',14)+'</summary>'+pollRows(older)+'</details>':''
- const body=agencies?pollRows(list.slice().sort(agencyOrder)):'<div class="smFeatures">'+now.map(pollFeature).join('')+'</div>'+past
+ const body=pollView==='trends'?historicalDeck(list):agencies?pollRows(list.slice().sort(agencyOrder)):'<div class="smFeatures">'+now.map(pollFeature).join('')+'</div>'+past
  const related=posts?btn('todayPoll','관련 보도 '+posts+'건 '+icon('next',13),'smRelated'):''
  const note='<div class="smNote"><span>증감은 같은 조사기관·의뢰처·방식의 직전 발표와 비교했어요. 다른 기관의 수치는 별도로 읽어주세요. '+link(officialPollURL,'중앙여심위 ↗')+'</span>'+related+'</div>'
- root.className='pollWrap smPoll tight'
+ root.className='pollWrap smPoll tight'+(pollView==='trends'?' trends':'')
  root.innerHTML=heading+stamp+'<div class="smPanel">'+body+'</div>'+note
 }
 function pollTable(p,age=false){
@@ -4533,7 +4661,10 @@ function pollTopics(p){
  }).join('')+'</div><p class="pNote">같은 조사에서 확인한 문항을 담았습니다. 질문은 짧게 정리했으며 반올림에 따라 응답 합계가 100%와 다를 수 있어요.</p>'
 }
 function pollHistory(p){
- return '<div class="historyPlot">'+pollTrend(p,true)+'</div><div class="pollCols label"><span>발표일</span><span>조사 기간</span><span>긍정</span><span>부정</span><span>출처</span></div>'+[...p.trend].reverse().map(([d,dates,pos,neg,url])=>'<div class="pollCols historyRow"><strong>'+md(d)+'</strong><span>'+dates+'</span><b>'+pct(pos)+'</b><b>'+pct(neg)+'</b>'+link(url,'원문 ↗')+'</div>').join('')+'<p class="pNote">'+esc(p.client)+' 의뢰 · '+esc(p.agency)+' 조사입니다. 기관 간 수치는 합산하지 않습니다. 증감은 표에 실린 이전 조사와 비교한 값입니다.</p>'
+ const series=reviewedSeries(p)
+ const description='<p class="trendNote">'+series.length+'개 회차 · 첫 수록 '+esc(series[0][0].replaceAll('-','.'))+
+  '</p>'
+ return description+pollTrend(p)+historyRowsTable(p)+registryHistory(p)
 }
 function pollSources(p){
  return '<details class="pollMethods"><summary>조사 개요와 출처 '+icon('next',15)+'</summary><p>'+esc(p.client)+' 의뢰 · '+esc(p.agency)+' 조사<br>'+p.release.replaceAll('-','.')+' 발표 · '+periodText(p)+' 조사<br>'+esc(p.population)+' '+p.sample.toLocaleString('ko-KR')+'명 · '+esc(p.method)+'<br>응답률 '+pct(p.rate)+' · 전국 표본오차 95% 신뢰수준 ±'+Number(p.margin).toFixed(1)+'%p</p><div class="pollLinks">'+link(p.trend.at(-1)[4],'결과 보도 ↗')+link(pollRegistration(p),'중앙선거여론조사심의위원회 제'+p.regNo+'호 ↗')+'</div><p>자세한 사항은 중앙선거여론조사심의위원회 홈페이지를 참조하세요. 등록 자료는 중앙여심위의 사전 검증을 뜻하지 않습니다. 조사기관과 의뢰처, 조사 기간, 표본 수를 발표 자료와 대조한 결과입니다.</p></details>'
@@ -4688,7 +4819,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)appRefresh
 
 function openTopicLink(){
  const hash=globalThis.location?.hash||''
- if(hash==='#polls/agencies'||hash==='#polls/latest'){
+ if(['#polls/agencies','#polls/latest','#polls/trends'].includes(hash)){
   pollView=hash.split('/')[1];history.replaceState(null,'',location.pathname+location.search);go('polls');return true
  }
  if(hash==='#economy/stocks'||hash==='#economy/housing'){
@@ -5000,7 +5131,7 @@ function restoreScreen(){
   if(/^\d{4}-\d\d-\d\d$/.test(state.date))date=state.date
   if(state.mode==='new')mode='new'
   if(cat===1&&Object.hasOwn(econLabels,state.econView))econView=state.econView
-  if(state.pollView==='agencies')pollView='agencies'
+  if(['agencies','trends'].includes(state.pollView))pollView=state.pollView
   if(page==='home'&&(mode==='new'||cat!==-1||outlet||date||state.search))page='all'
   if(Number.isInteger(state.limit))limit=Math.min(3000,Math.max(15,state.limit))
   if(state.search&&typeof state.query==='string'){$('#searchbar').hidden=false;$('#q').value=query=state.query}
@@ -5098,7 +5229,7 @@ function render(){
   return
  }
  if(page==='polls'){
-  $('#main').innerHTML=sectionIntro('여론조사','최신 발표와 기관별 결과를 보고, 조사마다 지역·연령별 수치와 현안 문항을 살펴볼 수 있어요.')+
+  $('#main').innerHTML=sectionIntro('여론조사','최신 조사와 기관별 추이 그래프를 확인해 보세요.')+
    (poll.hidden?'<p>표시할 여론조사가 아직 없어요.</p>':'')
   return
  }
@@ -5160,7 +5291,13 @@ document.addEventListener('click',async e=>{
  if(k==='fetchPanels')return fetchPanels()
  if(navs[k]&&!(k==='archive'&&cat===1))return go(k)
  if(k==='why')return modal('시선모아를 만든 이야기',"<div class=\"storyNote\"><p>주변 어른들로부터 뉴스를 읽고 세상이 어떻게 돌아가는지 알아야 한다는 이야기를 많이 들었습니다. 저도 관심을 가져보고 싶었지만, 수많은 언론사와 쏟아지는 기사 속에서 <strong>무엇부터 읽어야 할지 막막했습니다.</strong> 기사를 읽어도 사건의 배경을 몰라 이해하기 어려울 때가 많았습니다.</p>\n<p>조금씩 뉴스를 읽다 보니 같은 사건도 언론사마다 바라보는 시선이 다르다는 것을 느꼈습니다. 그러다 어느새 저 역시 <strong>제 생각과 비슷한 기사만 찾아 읽고 있었습니다.</strong> 다른 관점이 궁금해도 매번 여러 언론사의 기사를 찾아 비교하는 것은 쉽지 않았습니다.</p>\n<p>그래서 <strong>주요 사건을 중심으로 뉴스를 모으고</strong>, 사건이 어떻게 시작되어 지금까지 이어졌는지 살펴보며, <strong>진보·중도·보수의 다양한 시선을 한곳에서 비교할 수 있는 공간</strong>을 만들고 싶었습니다.</p>\n<p>저처럼 정치와 사회에 관심을 갖고 싶지만 어디서부터 시작해야 할지 모르는 분들에게는 <strong>작은 출발점</strong>이, 이미 뉴스를 읽고 계신 분들에게는 <strong>익숙한 시선 밖의 이야기</strong>도 접할 수 있는 공간이 되었으면 좋겠습니다.</p>\n<p>정치에 대한 정답을 알려드리기보다는, 누구나 조금 더 쉽게 뉴스를 이해하고 다양한 관점을 접한 뒤 <strong>자신만의 생각을 만들어 갈 수 있기를 바랍니다.</strong></p>\n<p class=\"purposeEnd\">그런 마음으로 시선모아를 만들었습니다.</p></div>")
- if(k==='pollView'&&['latest','agencies'].includes(id)){
+ if(k==='trendRange'&&['all','6','3'].includes(id)){
+  trendRange=id
+  pollBanner(true)
+  $('#pollBanner').querySelector('[data-act="trendRange:'+id+'"]')?.focus({preventScroll:true})
+  return
+ }
+ if(k==='pollView'&&['latest','agencies','trends'].includes(id)){
   pollView=id;pollBanner(true)
   $('#pollBanner').querySelector('[data-act="pollView:'+id+'"]')?.focus({preventScroll:true})
   return

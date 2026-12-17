@@ -1,0 +1,41 @@
+name: Maintain poll trends
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['polls.json', 'poll_history.py', '.github/workflows/poll-history.yml']
+  schedule:
+    - cron: '42 23 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: poll-history
+  cancel-in-progress: false
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Rebuild and validate reviewed history
+        run: |
+          python3 poll_history.py --self-test
+          python3 poll_history.py
+      - name: Publish history and official registration links
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git add -- poll-history.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh poll history and registration lookup"
+          gh auth setup-git
+          git pull --rebase origin main
+          git push origin HEAD:main
