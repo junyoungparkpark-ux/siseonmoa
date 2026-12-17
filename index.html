@@ -1318,6 +1318,15 @@ dialog.readerIssue>.between #dialog-title{font-size:clamp(1.25rem,2.6vw,1.92rem)
 .issueSummary small{display:block;margin-bottom:4px;color:var(--muted);font-size:.78rem}
 .issueSummary p{margin:0}
 .issueSummary + .issueSummary{border-left-color:var(--bd)}
+.issuePane .issueNarrative{border:0;padding:0;margin:0 0 12px}
+.issueNarrative ol{display:grid;gap:0;list-style:none;margin:0;padding:0}
+.issueNarrative li{padding:11px 0;border-top:1px solid var(--bd)}
+.issueNarrative li:first-child{border-top:0;padding-top:3px}
+.issueNarrative h3{margin:0 0 5px;font-size:.93rem;color:var(--p);line-height:1.4}
+.issueNarrative li p{font-size:.94rem;line-height:1.65;overflow-wrap:anywhere}
+.issueNarrative .issueSourceLink{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 11px;margin-top:4px;font-size:.76rem;color:var(--muted)}
+.issueNarrative .issueSourceLink a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.issueNarrative .issueSummaryNote{font-size:.78rem;color:var(--muted);margin-top:4px}
 .readerIssue .issueSources{font-size:.81rem;color:var(--muted)}
 .readerIssue .issueSources summary,.readerIssue .issueHistory summary{cursor:pointer}
 .readerIssue .issueHistory{border-top:1px solid var(--bd);margin-top:13px;padding-top:10px}
@@ -3838,13 +3847,18 @@ const ynaRecord=id=>['yn','https://www.yna.co.kr/view/AKR'+id]
 const nomination=ynaRecord('20261123121200001'),appointment=ynaRecord('20261214107351001')
 const hearingOrder=['mb','https://imnews.imbc.com/replay/2026/nw930/article/10000601_36996.html']
 const courtReview=ynaRecord('20261213030800004')
+const courtMeeting=ynaRecord('20261217179551004')
+const hanConflict=ynaRecord('20261217152851001')
+const g20Brief=['청와대','https://www.president.go.kr/briefings/t0daidHE']
+const summitBrief=['정책브리핑','https://www.korea.kr/news/policyNewsView.do?newsId=148978125']
 const datedTopics=[
  {pattern:/^한준호.*(?:인사와 검증|장관 임명|청문보고서)/,slug:'han',events:[
  ['2026-11-23','지명','한준호 의원이 행정안전부 장관 후보자로 지명됐어요.',nomination],
  ['2026-12-10','청문회','국회 행정안전위원회가 한준호 후보자의 인사청문회를 열었어요.',ynaRecord('20261210083851001')],
  ['2026-12-14','보고서','국회 행정안전위원회가 인사청문경과보고서를 채택했어요.',appointment],
  ['2026-12-14','임명','이재명 대통령이 한준호 장관 임명안을 재가했어요.',appointment],
- ['2026-12-15','국무회의','한준호 장관이 취임 후 처음으로 국무회의에 참석했어요.',ynaRecord('20261215094600001')]]},
+ ['2026-12-15','국무회의','한준호 장관이 취임 후 처음으로 국무회의에 참석했어요.',ynaRecord('20261215094600001')],
+ ['2026-12-17','취임식','한준호 장관이 정부세종청사에서 취임식을 열었어요.',hanConflict]]},
  {pattern:/^강유정.*(?:인사와 검증|장관 임명|청문보고서)/,events:[
  ['2026-11-23','지명','강유정 청와대 수석대변인이 문화체육관광부 장관 후보자로 지명됐어요.',nomination],
  ['2026-12-11','청문회','국회가 강유정 후보자의 인사청문회를 열었어요.',ynaRecord('20261215010700005')],
@@ -3859,11 +3873,16 @@ const datedTopics=[
  ['2026-12-11','검토','헌법재판소가 재판관 간담회를 열고 사건 검토를 시작했어요.',courtReview],
  ['2026-12-14','선임','조희대 대법원장 측 대리인단이 헌법재판소에 선임계를 냈어요.',ynaRecord('20261214074351004')],
  ['2026-12-14','기일지정','헌법재판소가 첫 변론준비기일을 지정했어요.',hearingOrder],
+ ['2026-12-17','평의','재판관 전체 회의가 열렸어요. 연합뉴스는 이날 조희대 탄핵심판은 다뤄지지 않았다고 보도했어요.',courtMeeting],
  ['2026-12-29','준비기일','첫 변론준비기일 · 오후 3시',['뉴스핌','https://www.newspim.com/news/view/20261214001296'],'2026-12-14']]},
  {pattern:/^G20 정상회의와 정상 외교$/,events:[
  ['2026-12-13','출국','이재명 대통령이 G20 정상회의 참석을 위해 미국으로 출국했어요.',ynaRecord('20261213027800001')],
  ['2026-12-13','도착','이재명 대통령이 미국 마이애미에 도착했어요. (현지 날짜)',ynaRecord('20261213028000001')],
- ['2026-12-14','개막','G20 정상회의가 미국 마이애미에서 막을 열었어요. (현지 날짜)',ynaRecord('20261214178200071')]]}
+ ['2026-12-14','개막','G20 정상회의가 미국 마이애미에서 막을 열었어요. (현지 날짜)',ynaRecord('20261214178200071')],
+ ['2026-12-15','폐막','마이애미 G20 정상회의가 막을 내렸어요. (현지 날짜)',g20Brief]]},
+ {pattern:/^한미 정상 외교$/,since:'2026-12-13',until:'2026-12-22',events:[
+ ['2026-12-16','발표','청와대가 한미 정상회담 일정을 발표했어요. (한국 날짜)',summitBrief],
+ ['2026-12-19','정상회담','플로리다 마러라고 한미 정상회담 · 한국 날짜 19일, 미국 현지 18일',summitBrief,'2026-12-16']]}
 ]
 const datedActions=[
  ['현장조사',/공정위.{0,24}현장조사|현장조사.{0,12}공정위/,'공정거래위원회 현장 조사'],
@@ -3970,7 +3989,7 @@ function recentEvidence(g){
 }
 function eventEvidence(g,now=Date.now()){
  const today=day(now),events=[],alerts=[],held=new Set
- const catalog=datedTopics.find(x=>x.pattern.test(g.topic)&&g.lead.date>='2026-11-23'&&g.lead.date<='2027-01-13')
+ const catalog=datedTopics.find(x=>x.pattern.test(g.topic)&&g.lead.date>=(x.since||'2026-11-23')&&g.lead.date<=(x.until||'2027-01-13'))
  const rows=recentEvidence(g)
  const add=(date,code,summary,refs,kind,seen=date)=>{
   if(!refs.length)return
@@ -4081,9 +4100,9 @@ function eventEvidence(g,now=Date.now()){
  return {events:retained,alerts:[...new Set(alerts)],today}
 }
 
-function eventCalendar(g){
+function eventCalendar(g,evidence){
  if(g.lead.editorial||storyParents.has(g)&&storyParents.get(g).points?.includes(g))return ''
- const {events,today,alerts}=eventEvidence(g)
+ const {events,today,alerts}=evidence||eventEvidence(g)
  const section=(heading,items,style)=>{
   if(!items.length)return ''
   const cards=items.map(e=>{
@@ -4961,28 +4980,98 @@ function issueTitle(g){
 function reportTotal(g){
  return (g.lead.editorial?'읽을 수 있는 사설 ':'읽을 수 있는 기사 ')+g.items.length+'건 · '+g.n+'개 매체'
 }
-function issueSummary(g){
+// Each paragraph has its own references and an explicit date for the last review.
+const issueNarratives=[
+ {topic:'조희대 대법원장 탄핵심판과 각계 반응',since:'2026-12-09',until:'2027-01-13',checked:'2026-12-17',steps:[
+  ['어떻게 시작됐나','12.09','민주당 등은 12·3 비상계엄 당시 대법원의 대응과 이재명 대통령 공직선거법 사건의 재판 운영 등을 문제 삼아 조희대 대법원장 탄핵소추안을 냈어요.',ynaRecord('20261210137200001')],
+  ['어떤 일이 이어졌나','12.10~14','국회에서 찬성 169표로 소추안이 통과됐고, 조 대법원장의 직무가 정지됐어요. 사건을 넘겨받은 헌법재판소는 14일 첫 변론준비기일을 잡았어요.',ynaRecord('20261210137200001'),hearingOrder],
+  ['지금 어디까지 왔나','12.17','17일 재판관 전체 회의에서는 이 탄핵 사건을 다루지 않았다고 연합뉴스와 뉴스1이 보도했어요. 파면 여부는 헌법재판소가 심리한 뒤 결정해요.',courtMeeting,['n1','https://www.news1.kr/society/court-prosecution/6390846']]
+ ]},
+ {topic:'한준호 행정안전부 장관 인사와 검증',since:'2026-11-23',until:'2027-01-13',checked:'2026-12-17',steps:[
+  ['어떻게 시작됐나','11.23~12.10','이재명 대통령이 한준호 의원을 행정안전부 장관 후보자로 지명했어요. 국회 청문회에서 학력·경력 문제가 제기됐고, 한 후보자는 이력의 일부가 사실과 달랐던 점을 사과했어요.',nomination,ynaRecord('20261210107652530')],
+  ['어떤 일이 이어졌나','12.14~17','국회가 청문보고서를 채택했고 이 대통령은 14일 임명을 재가했어요. 한 장관은 15일 첫 국무회의에 참석하고 17일 취임식을 열었어요.',appointment,ynaRecord('20261215094600001'),hanConflict],
+  ['지금 어디까지 왔나','12.17','한 장관이 자신이 고발된 사건을 맡을 수사기관을 지휘·감독하게 되면서 이해충돌 문제가 제기됐어요. 국민권익위는 임명 전 본인 수사 사실을 알았다면 관련 직무를 맡지 않도록 14일 안에 신고하고 회피를 신청해야 한다고 밝혔어요.',hanConflict]
+ ]},
+ {topic:'미국의 대중 반도체 수출 규제',since:'2026-12-14',until:'2026-12-24',checked:'2026-12-17',steps:[
+  ['어떻게 시작됐나','2025년 4~7월','미국이 엔비디아의 AI 반도체 H20을 중국에 수출하지 못하게 했다가 같은 해 7월 수출 재개를 허용했어요. 이후 H200 수출 허가 과정도 쟁점이 됐어요.',ynaRecord('20261217094900009')],
+  ['어떤 일이 이어졌나','12.14 현지','미 상원의 엘리자베스 워런 의원은 한국 등 10개 국가·지역으로의 AI 반도체 수출에 허가 예외를 적용한 내역을 상무부에 요구했어요. 제3국을 거쳐 중국으로 흘러들었다는 의혹을 확인하기 위한 요청이에요.',ynaRecord('20261216003900071')],
+  ['지금 어디까지 왔나','12.17 보도','워싱턴포스트는 상무부의 엔비디아 수출 심사가 다른 기업보다 빨랐다고 보도했어요. 상무부는 특혜 의혹을 부인했고, H200 심사 기간은 통상적인 수준이었다고 설명했어요.',ynaRecord('20261217094900009')]
+ ]},
+ {topic:'한미 정상 외교',since:'2026-12-13',until:'2026-12-22',checked:'2026-12-16',steps:[
+  ['어떻게 시작됐나','12.16 발표','이재명 대통령은 마이애미 주요 20개국 정상회의를 마친 뒤 페루를 방문하고, 트럼프 대통령의 공식 초청으로 다시 미국을 찾는 일정을 잡았어요.',summitBrief],
+  ['이번 회담에서 다룰 내용','12.16 발표','정부가 발표한 의제는 조선 분야 협력을 비롯한 경제·안보 문제와 한반도 평화 방안이에요. 양국이 앞서 논의해 온 현안의 후속 협의 자리예요.',summitBrief]
+ ]},
+ {topic:'G20 정상회의와 정상 외교',since:'2026-12-13',until:'2026-12-22',checked:'2026-12-16',steps:[
+  ['어떻게 시작됐나','12.14 현지','주요 20개국(G20) 정상회의가 미국 마이애미에서 이틀 일정으로 열렸어요. 각국은 성장과 규제 완화, 에너지, 혁신을 주요 의제로 삼았어요.',g20Brief],
+  ['어떤 일이 이어졌나','12.14~15 현지','이재명 대통령은 혁신을 통해 저성장을 극복하는 한국의 정책을 소개했어요. 청와대는 브라질을 제외한 참석 정상들이 성장·에너지 안보·혁신 등에 관한 도랄 선언문을 채택했다고 밝혔어요.',g20Brief],
+  ['지금 어디까지 왔나','12.16 발표','정상회의를 마친 한국 정부는 2028년 G20 의장국을 맡기 위한 준비에 들어갔다고 밝혔어요.',summitBrief]
+ ]}
+]
+
+function issueStoryRows(g,{events,today}){
+ const reviewedStory=issueNarratives.find(story=>story.topic===g.topic&&
+  g.lead.date>=story.since&&g.lead.date<=story.until&&story.checked<=today&&
+  story.steps.every(([_heading,_date,_text,...refs])=>refs.every(([id])=>!off.includes(id))))
  const lead=g.lead
- const fact=g.fact&&g.n>=2?g.fact:null
- const details=[]
- if(fact){
-  details.push('<section class="issueSummary brief"><small>확인된 내용</small><p>'+esc(fact.text)+'</p>'+
-   (fact.context?'<p>'+esc(fact.context)+'</p>':'')+'</section>')
- }else if(!lead.editorial){
-  const today=day(Date.now())
-  const known=datedTopics.find(x=>x.pattern.test(g.topic)&&lead.date>='2026-11-23'&&lead.date<='2027-01-13')
-  const last=known?.events.filter(([date,,,ref,announced])=>date<=today&&!announced&&!off.includes(ref[0])).at(-1)
-  if(last){
-   const [date,,summary,[id,url]]=last
-   details.push('<section class="issueSummary brief"><small>'+esc(md(date))+' 자료 확인</small><p>'+esc(summary)+'</p>'+
-    '<p class="issueSourceLink">'+link(url,(sources[id]?.name||id)+' 출처 ↗')+'</p></section>')
+ const article=(heading,a)=>({heading,date:md(a.date)+(a.time?' '+a.time:'')+(a.gdelt?' 수집':' 보도'),
+  html:issueArticleLink(a,cleanHeadline(a.title)),outlet:sources[a.src].name})
+ const milestone=(heading,e)=>({heading,date:md(e.date),text:e.summary,refs:e.refs})
+ const future=events.find(e=>e.kind==='plan'&&e.date>=today)
+ const next=future&&{...milestone('다음 일정',future),date:md(future.date)+' 예정'}
+ if(reviewedStory){
+  const rows=reviewedStory.steps.map(([heading,date,text,...refs])=>({heading,date,text,refs}))
+  if(lead.date>reviewedStory.checked)rows.push(article('이후 보도',lead))
+  if(next)rows.push(next)
+  return {rows,note:md(reviewedStory.checked)+' 원문 검토 기준'}
+ }
+ const complete=events.filter(e=>e.kind==='checked'&&e.date<=today)
+ const rows=[]
+ if(complete.length>=2){
+  rows.push(milestone('어떻게 시작됐나',complete[0]))
+  if(complete.length>=3){
+   rows.push(milestone('어떤 일이 이어졌나',complete[1]))
+  }
+  rows.push(milestone('최근 확인된 일',complete.at(-1)))
+ }else if(complete.length===1){
+  rows.push(milestone('확인된 내용',complete[0]))
+ }else if(g.fact&&g.n>=2){
+  const refs=[...new Map(g.items.filter(a=>reviewed(a)===g.fact).map(a=>[a.src,a.url]))]
+  rows.push({heading:'확인된 내용',text:[g.fact.text,g.fact.context].filter(Boolean).join(' '),refs})
+ }else{
+  // Story points already represent distinct reports within the same story.
+  const points=(g.points||[]).filter(p=>p.n>=2&&p.at<stamp(lead)&&
+   !p.items.includes(lead)&&(p.topic!=='관련 보도'||p.anchor.date<lead.date))
+  const first=points[0],last=points.at(-1)
+  if(first)rows.push(article('앞선 보도',first.anchor))
+  if(last&&last!==first&&(last.topic!==first.topic||last.anchor.date!==first.anchor.date)){
+   rows.push(article('이후 보도',last.anchor))
   }
  }
- details.push('<section class="issueSummary"><small>'+esc((lead.editorial?'최근 사설':'관련 보도')+' · '+sources[lead.src].name+' · '+md(lead.date))+
-  '</small><p>'+issueArticleLink(lead,cleanHeadline(lead.title))+'</p></section>')
- const calendar=eventCalendar(g),flow=timeline(g)
- if(calendar||flow)details.push('<details class="issueHistory"><summary>연표와 이전 보도 보기</summary>'+calendar+flow+'</details>')
- return details.join('')
+ if((!complete.length||lead.date>complete.at(-1).date)&&
+  !rows.some(row=>row.refs?.some(([,url])=>url===lead.url))){
+  rows.push(article('최근 보도',lead))
+ }
+ if(next)rows.push(next)
+ return {rows,note:rows.length===1&&!complete.length&&!g.fact?'이 이슈의 배경을 확인할 추가 자료가 아직 없어요.':''}
+}
+function issueSummary(g){
+ const lead=g.lead
+ if(lead.editorial){
+  return '<section class="issueSummary"><small>'+esc('최근 사설 · '+sources[lead.src].name+' · '+md(lead.date))+
+   '</small><p>'+issueArticleLink(lead,cleanHeadline(lead.title))+'</p></section>'
+ }
+ const evidence=eventEvidence(g)
+ const {rows,note}=issueStoryRows(g,evidence)
+ const body=rows.map(row=>{
+  const sourcesHTML=(row.refs||[]).map(([id,url])=>link(url,(sources[id]?.name||id)+' ↗')).join('')
+  const meta=row.date||row.outlet||sourcesHTML?
+   '<div class="issueSourceLink">'+(row.date||row.outlet?'<span>'+esc([row.date,row.outlet].filter(Boolean).join(' · '))+'</span>':'')+sourcesHTML+'</div>':''
+  return '<li><h3>'+esc(row.heading)+'</h3><p>'+(row.html||esc(row.text))+'</p>'+meta+'</li>'
+ }).join('')
+ const calendar=eventCalendar(g,evidence),flow=timeline(g)
+ return '<section class="issueSummary issueNarrative" aria-label="이슈 핵심 정리"><ol>'+body+'</ol>'+
+  (note?'<p class="issueSummaryNote">'+esc(note)+'</p>':'')+'</section>'+
+  (calendar||flow?'<details class="issueHistory"><summary>연표와 이전 보도 보기</summary>'+calendar+flow+'</details>':'')
 }
 function issueArticleLink(a,title){
  const idx=all.indexOf(a)
