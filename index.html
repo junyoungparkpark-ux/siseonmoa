@@ -1037,16 +1037,19 @@ html[data-front=yes] main.wrap{width:min(1280px,calc(100% - 64px))}
 .front-brief p{margin:0;color:var(--muted);font-size:.76rem}
 .front-side #pollBanner{margin:0;padding:17px 20px 0;border-radius:16px;box-shadow:none}
 .front-side .smTitle{flex-wrap:wrap;gap:6px 10px}
-.front-side .smSwitch button{font-size:.73rem;padding-inline:7px}
-.front-side .smFeatures{display:grid;grid-template-columns:1fr;gap:0;margin:0 0 9px}
-.front-side .smFeature{padding:0;border:0}
-.front-side .smFeature+.smFeature{border-top:1px solid var(--bd);margin-top:10px;padding-top:10px}
-.front-side .smFeature .smRate b{font-size:2rem}
-.front-side .smFeature .smMini{width:33%;max-width:115px}
+.front-poll-meta{margin:5px 0 12px;color:var(--muted);font-size:.78rem}
+.front-poll-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(122px,100%),1fr));gap:8px;margin-bottom:12px}
+.front-poll-grid .front-poll-card{
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
+ min-width:0;padding:10px;border:1px solid var(--bd);border-radius:9px;
+ gap:2px;background:var(--bg);color:var(--fg);white-space:normal;text-align:left
+}
+.front-poll-grid .front-poll-card:hover{background:var(--l);color:var(--p)}
+.front-poll-agency,.front-poll-label{font-size:.74rem;line-height:1.35}
+.front-poll-agency{font-weight:710}
+.front-poll-rate{font:700 1.43rem/1.5 var(--news-serif);color:var(--p)}
+.front-poll-label{color:var(--muted);font-weight:540}
 .front-side .smNote{flex-wrap:wrap;gap:5px}
-.front-side .smGrid{display:grid;grid-template-columns:minmax(85px,1fr) 42px 42px 12px;column-gap:5px;padding-inline:0}
-.front-side .smGrid :is(.smDate,.smDiff,.smCurve){display:none}
-.front-side .smInlineDate{display:inline}
 .front-discover{margin:19px 0 5px;display:flex;gap:14px 20px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
 .front-discover-links{display:flex;flex-wrap:wrap;gap:7px 12px}
 #homeCategories{padding:19px 0 3px}
@@ -4246,6 +4249,20 @@ function pollBanner(force=false){
  const expanded=root.querySelector?.('.smPast')?.open
  pollSignal=flag
  const latest=list[0].release,now=list.filter(p=>p.release===latest).sort(agencyOrder),older=list.filter(p=>p.release!==latest)
+ if(page==='home'){
+  const metrics=now.map(p=>{
+   const [, ,yes,no]=p.trend.at(-1)
+   return btn('pollDetail:'+p.id,'<span class="front-poll-agency">'+esc(p.agency)+'</span>'+
+    '<b class="front-poll-rate">'+pct(yes)+' <small class="front-poll-label">긍정</small></b><span class="front-poll-label">부정 '+pct(no)+'</span>',
+    'pollBody front-poll-card',p.agency+' 긍정 '+pct(yes)+' 부정 '+pct(no)+' 상세 보기')
+  }).join('')
+  root.className='pollWrap smPoll'
+  root.innerHTML='<div class="smTitle"><h2>대통령 국정 지지율</h2>'+btn('openPoll','전체 조사 '+icon('next',13),'front-text-action')+
+   '</div><p class="front-poll-meta">'+esc(latest.replaceAll('-','.'))+' 발표 · '+now.length+'건</p>'+
+   '<div class="front-poll-grid">'+metrics+'</div><div class="smNote">'+
+   link(officialPollURL,'중앙여심위 ↗')+(posts?btn('todayPoll','관련 보도 '+posts+'건 '+icon('next',13),'smRelated'):'')+'</div>'
+  return
+ }
  const agencies=pollView==='agencies'
  const tabs=[['latest','최신 발표'],['agencies','기관별']].map(([key,label])=>btn('pollView:'+key,label).replace('<button ','<button aria-pressed="'+(pollView===key)+'" ')).join('')
  const heading='<div class="smTitle"><h2>대통령 국정 지지율</h2><div class="smSwitch" role="group" aria-label="여론조사 보기 방식">'+tabs+'</div></div>'
