@@ -128,10 +128,11 @@ jobs:
               assert dims[1]<=dims[0] and dims[3]<=dims[0]
               assert js('const nav=document.querySelector("header nav"); return nav.scrollWidth<=nav.clientWidth+1 || getComputedStyle(nav).overflowX==="auto"')
               check_polls()
-              post(session+'/url',{'url':url+'#topic/han-junho-appointment'})
-              time.sleep(.8)
-              assert js('return document.querySelector("dialog").open && document.querySelector("#dialog-title").innerText.includes("한준호")')
-              print('Topic, source counts:',js('return [selected.fact.title, ...[1,2,3,4].map(v=>selected.items.filter(a=>sources[a.src].v===v).length)]'),flush=True)
+              post(session+'/url',{'url':url+'#compare'})
+              assert js('return page==="compare" && !!document.querySelector("#main .eventRow")')
+              js('document.querySelector("#main .eventRow").click()')
+              assert js('return dialog.open && dialog.querySelectorAll(".mobiletabs button").length===3')
+              print('Topic, source counts:',js('return [selected.topic, ...[1,2,3,4].map(v=>selected.items.filter(a=>sources[a.src].v===v).length)]'),flush=True)
               for v in [1,2,3]:
                   js('document.querySelectorAll(".mobiletabs button")['+str(v-1)+'].click()')
                   state=js('return [...document.querySelectorAll("dialog .col")].filter(e=>e.offsetWidth>0).map(e=>Number(e.dataset.perspective))')
