@@ -1,0 +1,58 @@
+name: Siseonmoa panel review
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: 'Optional public discussion video ID (11 characters)'
+        type: string
+        required: false
+  push:
+    branches: [main]
+    paths: ['.github/workflows/panels.yml', 'panels.py']
+  schedule:
+    - cron: '27 9 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: panel-review
+  cancel-in-progress: false
+jobs:
+  review:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check Gemini model access
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.error
+          key = os.environ.get('GEMINI_API_KEY', '').strip()
+          if not key:
+              raise SystemExit('GEMINI_API_KEY is missing')
+          req = urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite', headers={'x-goog-api-key': key})
+          try:
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  assert 'generateContent' in json.load(resp)['supportedGenerationMethods']
+          except urllib.error.HTTPError as e:
+              raise SystemExit(f'Model access denied (HTTP {e.code})')
+          except Exception:
+              raise SystemExit('Cannot verify model availability')
+          print('Gemini model access OK')
+          PY
+      - name: Collect one discussion for editorial review
+        if: hashFiles('panels.py') != ''
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          VIDEO_ID: ${{ inputs.video }}
+        run: python3 panels.py
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('review.json') != ''
+        with:
+          name: panel-review
+          path: review.json
+          retention-days: 3
