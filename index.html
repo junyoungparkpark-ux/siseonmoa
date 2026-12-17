@@ -874,7 +874,7 @@ dialog>.between:first-child .ib{background:var(--soft);height:33px;width:33px;bo
 .smFeature:only-child{grid-column:1/-1}
 .smFeature:only-child .smMini{width:38%;max-width:240px}
 .smFeature:only-child .smSpark{max-height:66px}
-.smMain{display:block;border-radius:10px;text-align:left;width:100%;white-space:normal;line-height:1.45}
+.smFeature .smMain{display:block;margin:0;animation:none;border-radius:10px;text-align:left;width:100%;white-space:normal;line-height:1.45}
 .smName{font-size:1.04rem;letter-spacing:-.035em;font-weight:695;color:var(--fg)}
 .smFeatureTitle svg,.smRow>svg{color:var(--faint)}
 .smMeta{display:block;margin:3px 0 12px;font-size:.815rem;font-weight:440;color:var(--muted);word-break:keep-all;overflow-wrap:anywhere}
@@ -4110,7 +4110,7 @@ function pollFeature(p){
  const more='<span class="smOther">부정 '+pct(no)+'<i></i>잘 모름 '+pct(p.unsure)+'</span>'
  const trend='<span class="smMini">'+pollSpark(p)+'<span>'+(p.trend.length>1?'직전 대비 '+pollDelta(p):'추이 보기')+'</span></span>'
  const title='<span class="smFeatureTitle">'+name+icon('next',17)+'</span>'
- return '<div class="smFeature">'+btn('pollDetail:'+p.id,title+info+'<span class="smNumbers"><span>'+value+more+'</span>'+trend+'</span>','smMain')+'<div class="smLinks">'+btn('pollDetail:'+p.id,'지역·연령·현안','',p.agency+' 지역·연령·현안 보기')+btn('pollChart:'+p.id,'지지율 추이 '+icon('next',13),'',p.agency+' 지지율 추이 보기')+'</div></div>'
+ return '<div class="smFeature">'+btn('pollDetail:'+p.id,title+info+'<span class="smNumbers"><span>'+value+more+'</span>'+trend+'</span>','pollBody smMain')+'<div class="smLinks">'+btn('pollDetail:'+p.id,'지역·연령·현안','',p.agency+' 지역·연령·현안 보기')+btn('pollChart:'+p.id,'지지율 추이 '+icon('next',13),'',p.agency+' 지지율 추이 보기')+'</div></div>'
 }
 function pollRows(list){
  const headings='<div class="smGrid smHead" aria-hidden="true"><span>조사기관 · 의뢰처</span><span class="smDate">발표일</span><span>긍정</span><span>부정</span><span class="smDiff">긍정 증감</span><span class="smCurve">긍정 추이</span><span></span></div>'
