@@ -337,7 +337,7 @@
   "20261217T104500Z"
  ],
  "source": "The GDELT Project https://www.gdeltproject.org/",
- "updatedAt": 1797504951477,
+ "updatedAt": 1797505092973,
  "articles": [
   {
    "title": "中, 미·중 '무역전쟁 휴전' 추가 연장 합의",
@@ -12823,10 +12823,10 @@
  "monitor": {
   "gal": {
    "status": "ok",
-   "checkedAt": 1797504951538,
+   "checkedAt": 1797505093037,
    "feedItems": 5977,
    "matched": 49,
-   "newReports": 22,
+   "newReports": 0,
    "sources": {
     "edaily.co.kr": {
      "raw": 20,
@@ -17245,7 +17245,7 @@
     "mbn.co.kr": {}
    }
   },
-  "checkedAt": 1797504951477,
+  "checkedAt": 1797505092973,
   "doc": {
    "asiae.co.kr": {
     "attemptAt": 1797327006845,
@@ -17345,10 +17345,9 @@
     "retained": 0
    },
    "donga.com": {
-    "candidates": 5,
+    "candidates": 2,
     "rejected": {
-     "path": 1,
-     "topic": 2
+     "path": 1
     },
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -17362,18 +17361,16 @@
     "retained": 0
    },
    "ohmynews.com": {
-    "candidates": 1,
-    "rejected": {
-     "topic": 1
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 117
    },
    "hani.co.kr": {
-    "candidates": 10,
+    "candidates": 9,
     "rejected": {
-     "path": 10
+     "path": 9
     },
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -17566,9 +17563,9 @@
     "retained": 0
    },
    "heraldcorp.com": {
-    "candidates": 14,
+    "candidates": 4,
     "rejected": {
-     "topic": 8
+     "topic": 2
     },
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -17627,7 +17624,7 @@
    },
    {
     "date": "2026-12-17",
-    "checkedAt": 1797504951477,
+    "checkedAt": 1797505092973,
     "retained": 2496,
     "outlets": 13,
     "counts": {
@@ -17652,7 +17649,7 @@
   "ranking": {
    "warmed": true,
    "pressAt": 1797504951477,
-   "searchAt": 1797504951477,
+   "searchAt": 1797505092973,
    "press": [
     [
      "조희대 대법원장 탄핵심판과 각계 반응",
@@ -18709,7 +18706,7 @@
      "투자 사기",
      2000,
      1797501000000,
-     1797504951477
+     1797505092973
     ]
    ]
   }
