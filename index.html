@@ -971,56 +971,147 @@ dialog>.between:first-child .ib{background:var(--soft);height:33px;width:33px;bo
 .econBands [aria-pressed=true] small{color:inherit;font-weight:640}
 @media(max-width:520px){.econBands{gap:clamp(6px,3vw,15px);margin:6px 0 12px}.econBands button{font-size:.87rem;gap:4px}.econBands small{font-size:.73rem}}
 @media(max-width:370px){.econBands{justify-content:space-between;gap:4px}.econBands button{font-size:.78rem}}
-</style></head><body>
+/* Newspaper-style front page */
+:root{--news-serif:"Noto Serif KR","Nanum Myeongjo",Batang,serif}
+html[data-front=yes] header{background:var(--surface)}
+html[data-front=yes] .head.wrap{width:min(1280px,calc(100% - 64px))}
+html[data-front=yes] .head{
+ display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+ align-items:center;padding:15px 0;gap:14px;min-height:68px
+}
+html[data-front=yes] .head .logo{
+ grid-area:1/2;font:750 2.15rem/1 var(--news-serif);letter-spacing:-.08em;color:var(--fg);
+ padding:.15em .08em .2em 0;justify-self:center
+}
+html[data-front=yes] .head .logo svg{display:none}
+html[data-front=yes] .head nav{
+ grid-area:1/1;display:flex;justify-content:flex-start;margin:0;gap:3px 15px
+}
+html[data-front=yes] .head nav button{height:28px;font-size:.79rem}
+html[data-front=yes] .head #actions{grid-area:1/3;justify-self:end}
+html[data-front=yes] main.wrap{width:min(1280px,calc(100% - 64px))}
+.front-layout{display:grid;grid-template-columns:minmax(0,1.51fr) minmax(330px,1fr);align-items:start;gap:16px}
+.front-layout[hidden],.front-discover[hidden]{display:none}
+.front-layout>*{min-width:0}
+.front-side{display:grid;gap:16px}
+#hero.front-edition:not([hidden]){
+ display:flex;justify-content:space-between;min-height:0;align-items:center;
+ margin:18px 0 12px;padding:0 0 0 2px;text-align:left;column-gap:10px;animation:none
+}
+#hero.front-edition h1{margin:0;color:var(--fg);font-size:1rem;font-weight:710;letter-spacing:-.035em}
+#hero.front-edition p{margin:0;color:var(--muted);font-size:.81rem;white-space:nowrap}
+.front-box,.front-lead{
+ background:var(--surface);border:1px solid var(--bd);border-radius:16px;overflow:hidden
+}
+.front-lead{
+ min-height:615px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;
+ isolation:isolate;background:#ebece8;color:#171d19
+}
+.front-photo{position:absolute;inset:0 0 auto;width:100%;margin:0;height:82%;z-index:-2}
+.front-photo img{width:100%;height:100%;object-fit:cover;object-position:58% center;display:block}
+.front-photo figcaption{position:absolute;top:17px;right:17px;color:#2b322d;font-size:.69rem;background:#f2f3efdc;border-radius:5px;padding:3px 7px}
+.front-lead::before{
+ content:"";position:absolute;inset:0;z-index:-1;
+ background:linear-gradient(180deg,transparent 23%,#eceee9a3 47%,#eceee9 77%)
+}
+.front-lead-body{padding:clamp(24px,3.3vw,47px)}
+.front-kicker{margin:0 0 12px;font-size:.79rem;font-weight:750;letter-spacing:.01em;color:#245345}
+.front-lead h2,.front-brief-title,.front-box h2,.front-side .smTitle h2,.front-discover h2,#homePanels h2{
+ font-family:var(--news-serif);font-weight:700;letter-spacing:-.065em
+}
+.front-lead h2{font-size:clamp(2.1rem,4.1vw,3.9rem);line-height:1.19;margin:0 0 17px;text-wrap:balance}
+.front-lead h2 button,.front-brief-title{display:block;text-align:left;font:inherit;line-height:inherit;color:inherit;white-space:normal}
+.front-lead h2 button:hover,.front-brief-title:hover{color:#225648}
+.front-accent{background:#245747;color:#fff;padding:0 .14em .09em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.front-lead-copy{font-size:clamp(.91rem,1.45vw,1.05rem);max-width:57ch;margin:0 0 23px;line-height:1.65;color:#39433c}
+.front-lead-foot{display:flex;align-items:center;flex-wrap:wrap;column-gap:17px;row-gap:10px}
+.front-action{background:#214f40;color:white;border-radius:999px;padding:9px 15px;font-weight:660;font-size:.86rem}
+.front-action:hover{background:#173d30;color:#fff}
+.front-lead-foot small,.front-story-meta{color:#455248;font-size:.77rem}
+.front-box{padding:20px 23px}
+.front-box h2,.front-side .smTitle h2,.front-discover h2,#homePanels h2{font-size:1.28rem;margin:0;line-height:1.37}
+.front-box .between{gap:10px;margin-bottom:6px}
+.front-text-action{color:var(--p);font-size:.81rem;font-weight:680}
+.front-brief{padding:13px 0 0;margin:11px 0 0;border-top:1px solid var(--bd)}
+.front-brief-title{font-size:clamp(1.1rem,1.9vw,1.56rem);line-height:1.38;margin:3px 0 0;color:var(--fg)}
+.front-brief p{margin:0;color:var(--muted);font-size:.76rem}
+.front-side #pollBanner{margin:0;padding:17px 20px 0;border-radius:16px;box-shadow:none}
+.front-side .smTitle{flex-wrap:wrap;gap:6px 10px}
+.front-side .smSwitch button{font-size:.73rem;padding-inline:7px}
+.front-side .smFeatures{display:grid;grid-template-columns:1fr;gap:0;margin:0 0 9px}
+.front-side .smFeature{padding:0;border:0}
+.front-side .smFeature+.smFeature{border-top:1px solid var(--bd);margin-top:10px;padding-top:10px}
+.front-side .smFeature .smRate b{font-size:2rem}
+.front-side .smFeature .smMini{width:33%;max-width:115px}
+.front-side .smNote{flex-wrap:wrap;gap:5px}
+.front-side .smGrid{display:grid;grid-template-columns:minmax(85px,1fr) 42px 42px 12px;column-gap:5px;padding-inline:0}
+.front-side .smGrid :is(.smDate,.smDiff,.smCurve){display:none}
+.front-side .smInlineDate{display:inline}
+.front-discover{margin:19px 0 5px;display:flex;gap:14px 20px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+.front-discover-links{display:flex;flex-wrap:wrap;gap:7px 12px}
+#homeCategories{padding:19px 0 3px}
+#homeCategories .categoryCards button{border-radius:11px;box-shadow:none}
+#homePanels .talks{margin-top:24px}
+#homePanels .talks details{border-radius:12px}
+html[data-skin=dark] .front-lead{background:#222824;color:#f8f7f3}
+html[data-skin=dark] .front-photo img{filter:brightness(.65)}
+html[data-skin=dark] .front-lead::before{background:linear-gradient(180deg,transparent 15%,#222824c4 47%,#222824 77%)}
+html[data-skin=dark] :is(.front-lead-copy,.front-lead-foot small){color:#d3ded6}
+html[data-skin=dark] .front-kicker{color:#a4d4c3}
+html[data-skin=dark] .front-lead h2 button:hover{color:#c9eee1}
+@media(max-width:1080px){
+ html[data-front=yes] .head{gap:4px 12px;padding-bottom:6px}
+ html[data-front=yes] .head nav{grid-area:2/1/3/4;justify-content:center;gap:5px 16px}
+ .front-lead{min-height:540px}
+}
+@media(max-width:760px){
+ html[data-front=yes] :is(.head,main).wrap{width:min(94%,600px)}
+ html[data-front=yes] .head .logo{font-size:1.75rem}
+ html[data-front=yes] .head nav{gap:4px 13px}
+ .front-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+ .front-side{gap:12px}
+ #hero.front-edition:not([hidden]){margin:14px 0 9px}
+ #hero.front-edition h1{max-width:none;font-size:.89rem}
+ #hero.front-edition p{font-size:.72rem}
+ .front-lead{min-height:440px}
+ .front-photo{height:76%}
+ .front-lead-body{padding:23px 19px}
+ .front-lead h2{font-size:clamp(1.77rem,7vw,2.8rem);margin-bottom:12px}
+ .front-lead-copy{font-size:.88rem;margin-bottom:16px}
+ .front-box{padding:16px 18px}
+}
+@media(max-width:430px){
+ html[data-front=yes] .head{grid-template-columns:minmax(0,1fr) auto}
+ html[data-front=yes] .head .logo{grid-area:1/1;justify-self:start}
+ html[data-front=yes] .head #actions{grid-area:1/2}
+ html[data-front=yes] .head nav{grid-area:2/1/3/3;justify-content:flex-start;gap:4px 12px}
+ .front-lead{min-height:400px}
+}
+.front-brief h3{margin:0;font-family:var(--news-serif);font-weight:700;letter-spacing:-.052em}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;800&amp;display=swap">
+</head><body>
 <div id="appIntro" aria-hidden="true"><img src="./icons/icon-192.png" alt="" width="85" height="85">시선모아</div>
 <header><div class="wrap head"><button data-act="home" class="logo" aria-label="시선모아 홈"><svg width="38" height="34" viewBox="0 0 42 36"><g transform="skewX(-18) translate(10 0)"><rect y="10" width="10" height="22" rx="4" fill="var(--m1)"/><rect x="12" y="3" width="10" height="29" rx="4" fill="var(--m2)"/><rect x="24" y="7" width="10" height="25" rx="4" fill="var(--m3)"/></g></svg>시선모아</button><nav></nav><div id="actions" class="line"></div></div></header><div id="offlineNotice" role="status" hidden></div>
-<main class="wrap"><section id="pollBanner" hidden aria-label="여론조사"></section><section id="hero" aria-labelledby="intro-title"><div>
-<h1 id="intro-title">뉴스, 어디서부터 <br>읽어야 할지 모르겠다면<span>.</span></h1>
-<div class="purpose"><p>주변 어른들로부터 뉴스를 읽고 세상이 어떻게 돌아가는지 알아야 한다는 이야기를 많이 들었습니다. 저도 관심을 가져보고 싶었지만, 수많은 언론사와 쏟아지는 기사 속에서 <strong>무엇부터 읽어야 할지 막막했습니다.</strong> 기사를 읽어도 사건의 배경을 몰라 이해하기 어려울 때가 많았습니다.</p>
-<p>조금씩 뉴스를 읽다 보니 같은 사건도 언론사마다 바라보는 시선이 다르다는 것을 느꼈습니다. 그러다 어느새 저 역시 <strong>제 생각과 비슷한 기사만 찾아 읽고 있었습니다.</strong> 다른 관점이 궁금해도 매번 여러 언론사의 기사를 찾아 비교하는 것은 쉽지 않았습니다.</p>
-<p>그래서 <strong>주요 사건을 중심으로 뉴스를 모으고</strong>, 사건이 어떻게 시작되어 지금까지 이어졌는지 살펴보며, <strong>진보·중도·보수의 다양한 시선을 한곳에서 비교할 수 있는 공간</strong>을 만들고 싶었습니다.</p>
-<p>저처럼 정치와 사회에 관심을 갖고 싶지만 어디서부터 시작해야 할지 모르는 분들에게는 <strong>작은 출발점</strong>이, 이미 뉴스를 읽고 계신 분들에게는 <strong>익숙한 시선 밖의 이야기</strong>도 접할 수 있는 공간이 되었으면 좋겠습니다.</p>
-<p>정치에 대한 정답을 알려드리기보다는, 누구나 조금 더 쉽게 뉴스를 이해하고 다양한 관점을 접한 뒤 <strong>자신만의 생각을 만들어 갈 수 있기를 바랍니다.</strong></p>
-<p class="purposeEnd">그런 마음으로 시선모아를 만들었습니다.</p></div><div class="introLinks"><button data-act="all">전체 뉴스 가기 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button><button data-act="guide">정치 뉴스 첫걸음</button></div>
-<button class="whyStory" data-act="why">시선모아를 만든 이야기 <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="paperArt" aria-hidden="true">
-<svg viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
-<defs>
- <linearGradient id="sheet" x1=".2" y1="0" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#ecf4f2"/></linearGradient>
- <linearGradient id="deep" x1="0" y1="1" x2="1" y2=".1"><stop stop-color="#165444"/><stop offset="1" stop-color="#52ae92"/></linearGradient>
- <linearGradient id="glass" x1="0" y1=".7" x2=".9" y2="0"><stop stop-color="#a2e3cc" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity=".43"/></linearGradient>
- <filter id="paperShadow" x="-50%" y="-40%" width="220%" height="220%"><feDropShadow dx="1" dy="12" stdDeviation="11" flood-color="#153c36" flood-opacity=".14"/></filter>
-</defs>
-<g filter="url(#paperShadow)">
- <g transform="translate(100 55) rotate(-15 81 96)">
-  <rect width="155" height="192" rx="15" fill="url(#deep)"/>
-  <path d="M18 24H110M18 35H124M18 46H100" stroke="#b2ebd8" stroke-width="4" stroke-linecap="round" opacity=".63"/>
-  <rect x="16" y="62" width="121" height="61" rx="5" fill="#b2ebd8" opacity=".32"/>
- </g>
- <g transform="translate(162 49) rotate(15 81 96)">
-  <rect width="155" height="192" rx="15" fill="#a4d9c7"/>
-  <path d="M19 32H135M19 48H135M19 64H120M19 144H135M19 160H119" stroke="#def8ef" stroke-width="6" stroke-linecap="round"/>
- </g>
- <g transform="translate(126 39) rotate(3 78 98)">
-  <rect x="0" y="3" width="156" height="198" rx="14" fill="#dbeae5"/>
-  <rect width="156" height="198" rx="14" fill="url(#sheet)" stroke="#d8e7e1"/>
-  <path d="M20 24H74" stroke="#237861" stroke-width="8" stroke-linecap="round"/>
-  <path d="M18 43H137" stroke="#d2e2dc" stroke-width="2"/>
-  <path d="M21 61H131M21 72H88" stroke="#445e56" stroke-width="6" stroke-linecap="round"/>
-  <rect x="18" y="90" width="52" height="43" rx="4" fill="#b7ddce"/>
-  <path d="M18 125L34 105 48 119 56 111 70 125V129Q70 133 66 133H22Q18 133 18 129Z" fill="#68ac96"/>
-  <circle cx="55" cy="101" r="5" fill="#edf9f4"/>
-  <path d="M82 93H136M82 105H129M82 117H136M82 129H115M20 149H137M20 160H124M20 172H132" stroke="#c4d7d1" stroke-width="5" stroke-linecap="round"/>
- </g>
-</g>
-<g transform="translate(263 166) rotate(-6)" filter="url(#paperShadow)">
- <path d="M30 32L73 75" stroke="#21483e" stroke-width="18" stroke-linecap="round"/>
- <path d="M44 46L74 76" stroke="#247760" stroke-width="18" stroke-linecap="round"/>
- <path d="M46 44L75 73" stroke="#62a993" stroke-width="4" stroke-linecap="round"/>
- <circle r="47" fill="url(#glass)" stroke="#1e5547" stroke-width="9"/>
- <circle r="47" stroke="#41937a" stroke-width="4"/>
- <path d="M-30 -14 A33 33 0 0 1 -7 -32" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-</g>
-</svg></div></section>
+<main class="wrap">
+<section id="hero" class="front-edition" aria-labelledby="intro-title" hidden>
+ <h1 id="intro-title">시선모아가 모은 오늘의 뉴스</h1><p id="frontDate"></p>
+</section>
+<div id="frontLayout" class="front-layout" hidden>
+ <section id="frontLead" class="front-lead" aria-label="주요 뉴스"></section>
+ <div class="front-side">
+  <section id="frontBrief" class="front-box" aria-label="주요 이슈" hidden></section>
+  <section id="pollBanner" hidden aria-label="여론조사"></section>
+ </div>
+</div>
+<section id="frontDiscover" class="front-discover" aria-label="뉴스 더 읽기" hidden>
+ <div class="front-discover-links">
+  <button type="button" data-act="compare" class="front-text-action">진보·중도·보수 비교</button>
+  <button type="button" data-act="editorials" class="front-text-action">언론사 사설</button>
+  <button type="button" data-act="guide" class="front-text-action">정치 뉴스 첫걸음</button>
+ </div>
+ <button type="button" data-act="why" class="front-text-action">시선모아를 만든 이야기 ↗</button>
+</section>
 <section id="homeCategories" hidden aria-label="관심 분야 바로보기"></section>
 <section id="homePanels" hidden aria-label="패널 의견 비교"></section>
 <div id="searchbar" hidden><input id="q" type="search" placeholder="사건, 기사 제목 또는 언론사 검색" aria-label="뉴스 검색"><button data-act="closeSearch">닫기</button></div>
@@ -4561,6 +4652,59 @@ function restoreScreen(){
   if(state.search&&typeof state.query==='string'){$('#searchbar').hidden=false;$('#q').value=query=state.query}
  }catch{}
 }
+function renderFrontPage(){
+ const now=Date.now()
+ $('#frontDate').textContent=new Intl.DateTimeFormat('ko-KR',{
+  timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',weekday:'short'
+ }).format(now)
+ currentRows=filterBy(data.filter(a=>withinDays(a,3,now)),-1,off)
+ const editions=filterBy(opinions,-1,off).filter(a=>withinDays(a,3,now))
+ all=currentRows.concat(editions)
+ const reports=groups(currentRows)
+ const built=storyFeed(reports,editions)
+ storyParents=built.parents
+ factList=reports.map((g,i)=>({g,i})).filter(x=>x.g.fact)
+ gs=built.stories
+
+ const candidates=gs.filter(g=>marketEvent(g,now)!=='')
+ const newest=candidates.reduce((time,g)=>Math.max(time,stamp(g.lead)),0)
+ const ranking=scopeRanking(rankContext(cache.monitor?.ranking,now),candidates)
+ const order=candidates.map(g=>({g,score:topicPriority(g,newest,ranking)}))
+  .sort((a,b)=>b.score-a.score||stamp(b.g.lead)-stamp(a.g.lead))
+ const primary=order[0]?.g
+ const lead=$('#frontLead')
+ const brief=$('#frontBrief')
+ brief.hidden=order.length<2
+
+ if(!primary){
+  lead.innerHTML='<div class="front-lead-body"><p class="front-kicker">주요 뉴스</p><h2>오늘의 뉴스</h2><p class="front-lead-copy">'+
+   (busy?'최신 보도를 확인하고 있어요.':'최근 사흘간 표시할 주요 기사가 없어요.')+'</p>'+
+   btn('all','전체 뉴스 '+icon('next',15),'front-action')+'</div>'
+  return
+ }
+ const groupAction=g=>(g.n>=2?'inspect:':'related:')+gs.indexOf(g)
+ const category=g=>categoryText(groupCategories(g).slice(0,2))
+ const count=g=>g.n+'개 매체 · 관련 기사 '+g.items.length+'건'
+ const words=primary.topic.split(/\s+/)
+ const accentLength=words[0].length<6&&words[1]&&words[0].length+words[1].length<13?2:1
+ const headline=words.length>accentLength?'<span class="front-accent">'+esc(words.slice(0,accentLength).join(' '))+'</span> '+esc(words.slice(accentLength).join(' ')):esc(primary.topic)
+ const fact=primary.fact&&primary.n>=2?primary.fact.text:''
+ const context=fact||primary.lead.title
+ const attribution=fact?'확인된 사실':sources[primary.lead.src].name
+ const summary=context&&context!==primary.topic?'<p class="front-lead-copy">'+esc(attribution)+' · '+esc(context)+'</p>':''
+ const photo='<figure class="front-photo"><img src="./images/front-civic.webp" width="1360" height="907" alt="" fetchpriority="high"><figcaption>AI 생성 이미지</figcaption></figure>'
+ lead.innerHTML=photo+'<div class="front-lead-body"><p class="front-kicker">주요 뉴스 · '+esc(category(primary))+'</p><h2>'+
+  btn(groupAction(primary),headline)+'</h2>'+summary+'<div class="front-lead-foot">'+
+  btn(groupAction(primary),(primary.n>=2?'관점 비교하기':'기사 보기')+' '+icon('next',15),'front-action')+
+  '<small>'+esc(count(primary))+'</small></div></div>'
+
+ if(!brief.hidden){
+  const rows=order.slice(1,4).map(({g})=>'<article class="front-brief"><p>'+esc(category(g))+' · '+esc(count(g))+
+   '</p><h3>'+btn(groupAction(g),esc(g.topic),'front-brief-title')+'</h3></article>')
+  brief.innerHTML='<div class="between"><h2>주요 이슈</h2>'+btn('all','전체 뉴스 '+icon('next',13),'front-text-action')+'</div>'+rows.join('')
+ }
+}
+
 function render(){
  saveScreen()
  const info=$('#syncInfo')
@@ -4571,13 +4715,20 @@ function render(){
  $('nav').innerHTML=Object.entries(navs).slice(0,categories.length+3).map(([k,n])=>btn(k,n,(news?(cat===-1?'all':'cat'+cat):page)===k?'active':'')).join('')
  appChrome()
  $('#actions').innerHTML=appButton()+ib('search','search','뉴스 검색',23)+ib('saved','bookmark','저장한 뉴스',23,page==='saved'?'on':'')+ib('menu','menu','전체 메뉴',24)
- $('#hero').hidden=page!=='home';renderHomeCategories();homePanels()
- pollBanner()
- if(page==='home'){
+ const front=page==='home'
+ $('#hero').hidden=!front
+ $('#frontDiscover').hidden=!front
+ const frontLayout=$('#frontLayout'),poll=$('#pollBanner')
+ frontLayout.hidden=!front
+ const pollParent=front?frontLayout.querySelector('.front-side'):frontLayout.parentNode
+ if(poll.parentNode!==pollParent){
+  if(front)pollParent.append(poll)
+  else frontLayout.after(poll)
+ }
+ renderHomeCategories();homePanels();pollBanner()
+ if(front){
   $('#main').replaceChildren()
-  currentRows=filterBy(data.filter(a=>withinDays(a,3)),-1,off)
-  gs=groups(currentRows)
-  factList=matchingFacts()
+  renderFrontPage()
   return
  }
  if(page==='archive'){archivePage();return}
