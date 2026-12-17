@@ -10,7 +10,9 @@ on:
     branches: [main]
     paths: ['.github/workflows/panels.yml', 'panels.py']
   schedule:
-    - cron: '27 9 * * *'
+    # Weekdays, 15:12 and 16:47 KST. Channel feeds expose only the newest uploads.
+    - cron: '12 6 * * 1-5'
+    - cron: '47 7 * * 1-5'
 permissions:
   contents: read
 concurrency:
@@ -25,7 +27,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Get Korean broadcast date
+        id: day
+        run: echo "date=$(TZ=Asia/Seoul date +%F)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        if: github.event_name == 'schedule'
+        id: daily
+        with:
+          key: panel-done-${{ steps.day.outputs.date }}
+          path: .panel-done
       - name: Check Gemini model access
+        if: steps.daily.outputs.cache-hit != 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
@@ -45,14 +57,21 @@ jobs:
           print('Gemini model access OK')
           PY
       - name: Collect one discussion for editorial review
-        if: hashFiles('panels.py') != ''
+        if: steps.daily.outputs.cache-hit != 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           VIDEO_ID: ${{ inputs.video }}
-        run: python3 panels.py
+        run: |
+          python3 panels.py
+          if test -f review.json; then touch .panel-done; fi
+      - uses: actions/cache/save@v4
+        if: github.event_name == 'schedule' && hashFiles('review.json') != ''
+        with:
+          key: panel-done-${{ steps.day.outputs.date }}
+          path: .panel-done
       - uses: actions/upload-artifact@v4
         if: hashFiles('review.json') != ''
         with:
           name: panel-review
           path: review.json
-          retention-days: 3
+          retention-days: 7
