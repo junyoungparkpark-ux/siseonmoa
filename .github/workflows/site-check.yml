@@ -102,7 +102,7 @@ jobs:
                   time.sleep(.3)
               assert js('return page==="panels" && document.querySelector("#pollBanner").hidden && !!document.querySelector("#panelIndex .talks details") && !!document.querySelector("#panelIndex .panelScope")')
               js('document.querySelector("#primarySections [data-act=dockNews]").click()')
-              assert js('return document.querySelector("#hero").hidden && [...document.querySelectorAll("#main article")].filter(a=>a.offsetHeight>0).length===5')
+              assert js('return document.querySelector("#hero").hidden && document.querySelectorAll("#main .topics > .topicGrid > .topicCard").length===5')
               assert js('return !!document.querySelector(".rankHelp")')
               js('document.querySelector(".rankHelp summary").click()')
               assert js('return document.querySelector(".rankHelp").innerText.includes("GDELT")')
