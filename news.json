@@ -337,7 +337,7 @@
   "20261217T044500Z"
  ],
  "source": "The GDELT Project https://www.gdeltproject.org/",
- "updatedAt": 1797483143005,
+ "updatedAt": 1797483300522,
  "articles": [
   {
    "title": "시흥시, 국토부 주거복지대상 우수지자체로 장관상 수상",
@@ -12843,10 +12843,10 @@
  "monitor": {
   "gal": {
    "status": "ok",
-   "checkedAt": 1797483143074,
+   "checkedAt": 1797483300662,
    "feedItems": 3505,
    "matched": 43,
-   "newReports": 15,
+   "newReports": 0,
    "sources": {
     "kbs.co.kr": {
      "raw": 7,
@@ -17305,7 +17305,7 @@
     "mbn.co.kr": {}
    }
   },
-  "checkedAt": 1797483143005,
+  "checkedAt": 1797483300522,
   "doc": {
    "asiae.co.kr": {
     "attemptAt": 1797327006845,
@@ -17398,10 +17398,8 @@
     "retained": 0
    },
    "donga.com": {
-    "candidates": 7,
-    "rejected": {
-     "topic": 1
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 287
@@ -17414,17 +17412,17 @@
     "retained": 0
    },
    "ohmynews.com": {
-    "candidates": 17,
+    "candidates": 6,
     "rejected": {
-     "topic": 11,
-     "path": 3
+     "topic": 5,
+     "path": 1
     },
-    "duplicates": 1,
+    "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 129
    },
    "hani.co.kr": {
-    "candidates": 10,
+    "candidates": 1,
     "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -17586,7 +17584,7 @@
      "path": 1
     },
     "duplicates": 0,
-    "capacityExcluded": 12,
+    "capacityExcluded": 0,
     "retained": 416
    },
    "mt.co.kr": {
@@ -17618,12 +17616,10 @@
     "retained": 0
    },
    "heraldcorp.com": {
-    "candidates": 5,
-    "rejected": {
-     "topic": 2
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
-    "capacityExcluded": 3,
+    "capacityExcluded": 0,
     "retained": 415
    },
    "mbn.co.kr": {
@@ -17679,7 +17675,7 @@
    },
    {
     "date": "2026-12-17",
-    "checkedAt": 1797483143005,
+    "checkedAt": 1797483300522,
     "retained": 2500,
     "outlets": 13,
     "counts": {
@@ -17703,8 +17699,8 @@
   "archiveErrors": [],
   "ranking": {
    "warmed": true,
-   "pressAt": 1797483143005,
-   "searchAt": 1797483143005,
+   "pressAt": 1797483300522,
+   "searchAt": 1797483300522,
    "press": [
     [
      "조희대 대법원장 탄핵심판과 각계 반응",
