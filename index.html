@@ -1112,24 +1112,6 @@ body>footer button{color:var(--muted)}
 #homeCategories .categoryCards button{border:0;border-radius:0;border-right:1px solid var(--bd);border-bottom:1px solid var(--bd)}
 #homeCategories .categoryCards button:hover{background:var(--soft)}
 
-#editionFeed:has(>#pollBanner:not([hidden])){
- display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,30%);align-items:start;gap:clamp(14px,2.5vw,30px)
-}
-#editionFeed>#main{min-width:0}
-#editionFeed>#pollBanner.tight{width:100%;margin:19px 0 0;padding:12px 12px 0}
-#editionFeed .smTitle{flex-wrap:wrap;gap:5px}
-#editionFeed .smFeatures{grid-template-columns:minmax(0,1fr);margin:0 0 9px;gap:9px}
-#editionFeed .smFeature{padding:0;border:0;margin:0}
-#editionFeed .smFeature+.smFeature{border-top:1px solid var(--bd);padding-top:9px}
-#editionFeed .smMini{max-width:80px;flex:0 0 30%}
-#editionFeed .smFeature .smRate b{font-size:1.68rem}
-#editionFeed .smOther{flex-wrap:wrap}
-#editionFeed .smGrid{display:grid;grid-template-columns:minmax(85px,1fr) 38px 38px 12px;column-gap:4px;padding-inline:0}
-#editionFeed .smGrid :is(.smDate,.smDiff,.smCurve){display:none}
-#editionFeed .smInlineDate{display:inline}
-@media(max-width:830px){
- #editionFeed:has(>#pollBanner:not([hidden])){display:block}
-}
 /* News issues and search use a ruled grid and the archive a continuous list. */
 #main .topics,#main .stream{max-width:none;margin:0;padding:0}
 #main .topicsTop{padding:22px 0 13px;text-align:left;border-bottom:1px solid var(--paper-heavy);margin:0 0 12px}
@@ -1232,6 +1214,37 @@ dialog .talks .voice{background:var(--soft)}
  header #actions .appGet{font-size:.73rem;padding:0 6px}
  .logo .edition-name{font-size:1.75rem}
 }
+header .head nav#primarySections{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:0;padding:0;overflow:visible
+}
+header #primarySections button{
+ min-width:0;width:100%;height:44px;padding:0 4px;
+ border-right:1px solid var(--bd);font-size:clamp(.8rem,1.7vw,1rem)
+}
+header #primarySections button:last-child{border-right:0}
+header #primarySections button[aria-current]{color:var(--p);background:var(--soft)}
+#newsSections:not([hidden]){
+ display:flex;gap:5px clamp(8px,1.3vw,19px);overflow-x:auto;
+ padding:0 3px;margin-top:5px;border-bottom:1px solid var(--bd);scrollbar-width:thin
+}
+#newsSections button{flex:none;padding:8px 0;font-size:.86rem;color:var(--muted)}
+#newsSections button[aria-current]{color:var(--p);font-weight:750;box-shadow:inset 0 -2px var(--p)}
+#newsSections button:hover{color:var(--p)}
+#main .sectionMasthead{margin:22px 0 18px;padding:0 0 11px;border-bottom:3px double var(--paper-heavy)}
+#main .sectionMasthead h1{margin:0;font-size:clamp(1.55rem,4.6vw,2.7rem);line-height:1.33}
+#main .sectionMasthead p{margin:7px 0 0;color:var(--muted);font-size:.9rem}
+#editionFeed>#main{min-width:0}
+#editionFeed>#pollBanner.tight{margin:0;background:var(--paper-highlight);box-shadow:none;border-radius:0}
+#main #panelIndex .talks{margin:0}
+#main #panelIndex summary{font-family:var(--news-serif)}
+#homePanels .talks{margin-bottom:8px}
+#homePanels .front-text-action{margin-bottom:14px}
+@media(max-width:760px){
+ header #primarySections button{height:39px}
+ #newsSections button{font-size:.8rem}
+ #moaDock button[data-act=panels] span{white-space:normal;text-align:center;line-height:1.15}
+}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;800&amp;display=swap">
 </head><body>
@@ -1241,9 +1254,10 @@ dialog .talks .voice{background:var(--soft)}
  <button type="button" data-act="home" class="logo" aria-label="시선모아 홈">
   <span class="edition-name">시선모아</span><span class="edition-tag">한 사건, 여러 시선</span>
  </button>
- <nav aria-label="뉴스 분야"></nav><div id="actions" class="line"></div>
+ <nav id="primarySections" aria-label="주요 메뉴"></nav><div id="actions" class="line"></div>
 </div></header><div id="offlineNotice" role="status" hidden></div>
 <main class="wrap">
+<div id="newsSections" role="navigation" aria-label="뉴스 분야" hidden></div>
 <section id="hero" class="front-edition" aria-labelledby="intro-title" hidden>
  <h1 id="intro-title">시선모아가 모은 오늘의 뉴스</h1><button type="button" data-act="all" class="edition-link">전체 뉴스 ↗</button>
 </section>
@@ -3431,7 +3445,7 @@ function restoreData(rows){
 }
 let toastTimer
 function note(t){$('#toast').textContent=t;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').textContent='',3200)}
-const navs={home:'홈',all:'전체',...Object.fromEntries(categoryOrder.map(i=>['cat'+i,categories[i]])),compare:'관점 비교',archive:'지난 뉴스',editorials:'사설',guide:'정치 뉴스 첫걸음',dict:'용어 사전',saved:'저장한 뉴스',recent:'최근 읽은 뉴스',sources:'언론사 분류 기준',settings:'설정',about:'서비스 소개'}
+const navs={home:'홈',all:'전체',...Object.fromEntries(categoryOrder.map(i=>['cat'+i,categories[i]])),polls:'여론조사',panels:'패널별 의견',compare:'관점 비교',archive:'지난 뉴스',editorials:'사설',guide:'정치 뉴스 첫걸음',dict:'용어 사전',saved:'저장한 뉴스',recent:'최근 읽은 뉴스',sources:'언론사 분류 기준',settings:'설정',about:'서비스 소개'}
 
 
 
@@ -4388,7 +4402,7 @@ function pollBanner(force=false){
  const root=$('#pollBanner'),today=day(Date.now())
  if(today!==pollDay){pollDay=today;pollChoice=''}
  const list=pollList()
- root.hidden=!list.length||!(page==='home'||(page==='all'&&(cat===-1||cat===0)&&!date&&!query&&!outlet&&$('#searchbar').hidden))
+ root.hidden=!list.length||(page!=='home'&&page!=='polls')
  if(root.hidden)return
  const posts=pollPosts().length
  const flag=[today,page,pollView,posts,cat,pollRevision].join('|')
@@ -4404,7 +4418,7 @@ function pollBanner(force=false){
     'pollBody front-poll-card',p.agency+' 긍정 '+pct(yes)+' 부정 '+pct(no)+' 상세 보기')
   }).join('')
   root.className='pollWrap smPoll'
-  root.innerHTML='<div class="smTitle"><h2>대통령 국정 지지율</h2>'+btn('openPoll','전체 조사 '+icon('next',13),'front-text-action')+
+  root.innerHTML='<div class="smTitle"><h2>대통령 국정 지지율</h2>'+btn('polls','전체 조사 '+icon('next',13),'front-text-action')+
    '</div><p class="front-poll-meta">'+esc(latest.replaceAll('-','.'))+' 발표 · '+now.length+'건</p>'+
    '<div class="front-poll-grid">'+metrics+'</div><div class="smNote">'+
    link(officialPollURL,'중앙여심위 ↗')+(posts?btn('todayPoll','관련 보도 '+posts+'건 '+icon('next',13),'smRelated'):'')+'</div>'
@@ -4419,7 +4433,7 @@ function pollBanner(force=false){
  const body=agencies?pollRows(list.slice().sort(agencyOrder)):'<div class="smFeatures">'+now.map(pollFeature).join('')+'</div>'+past
  const related=posts?btn('todayPoll','관련 보도 '+posts+'건 '+icon('next',13),'smRelated'):''
  const note='<div class="smNote"><span>같은 기관·의뢰처·방식으로 수록한 직전 조사와 비교했어요. '+link(officialPollURL,'중앙여심위 ↗')+'</span>'+related+'</div>'
- root.className='pollWrap smPoll'+(page==='home'?'':' tight')
+ root.className='pollWrap smPoll tight'
  root.innerHTML=heading+stamp+'<div class="smPanel">'+body+'</div>'+note
 }
 function pollTable(p,age=false){
@@ -4477,8 +4491,8 @@ function appColor(){
 function appChrome(){
  const bar=$('#moaDock')
  if(!bar)return
- const active=['all','compare','editorials','archive'].includes(page)?'dockNews':page==='saved'?'saved':page==='home'?'home':'menu'
- const pages=[['home','house','홈'],['dockNews','paper','뉴스'],['openPoll','poll','여론조사'],['saved','bookmark','저장'],['menu','menu','메뉴']]
+ const active=currentSection()||(page==='saved'?'saved':page==='home'?'':'menu')
+ const pages=[['dockNews','paper','뉴스'],['polls','poll','여론조사'],['panels','compare','패널별 의견'],['saved','bookmark','저장'],['menu','menu','메뉴']]
  bar.innerHTML=pages.map(([k,i,n])=>btn(k,icon(i,22)+'<span>'+n+'</span>',k===active?'here':'').replace('<button ',k===active?'<button aria-current="page" ':'<button ')).join('')
  document.documentElement.dataset.app=actualApp()?'yes':'no'
  document.documentElement.dataset.front=page==='home'?'yes':'no'
@@ -4598,7 +4612,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)appRefresh
 function openTopicLink(){
  const hash=globalThis.location?.hash||''
  if(hash==='#polls/agencies'||hash==='#polls/latest'){
-  pollView=hash.split('/')[1];history.replaceState(null,'',location.pathname+location.search);go('home');return true
+  pollView=hash.split('/')[1];history.replaceState(null,'',location.pathname+location.search);go('polls');return true
  }
  if(hash==='#economy/stocks'||hash==='#economy/housing'){
   history.replaceState(null,'',location.pathname+location.search)
@@ -4610,7 +4624,14 @@ function openTopicLink(){
   if(hash!=='#saved')installPanel()
   return true
  }
- if(["#polls","#polls/issues","#polls/history","#polls/age"].includes(hash)){if(globalThis.history?.replaceState)history.replaceState(null,"",location.pathname+location.search);go("home");showPoll(hash.split("/")[1]||"region");return true}
+ if(hash==='#polls'||hash==='#panels'){
+  if(globalThis.history?.replaceState)history.replaceState(null,'',location.pathname+location.search)
+  go(hash.slice(1));return true
+ }
+ if(['#polls/issues','#polls/history','#polls/age'].includes(hash)){
+  if(globalThis.history?.replaceState)history.replaceState(null,'',location.pathname+location.search)
+  go('polls');showPoll(hash.split('/')[1]);return true
+ }
  if(hash==='#story/han'||hash==='#story/court'){
   const anchor=hash.split('/')[1]
   const match=datedTopics.find(t=>t.slug===anchor)
@@ -4650,9 +4671,8 @@ function reportTitle(a){
  return esc(a.title.slice(0,pos))+'<mark>'+esc(phrase)+'</mark>'+esc(a.title.slice(pos+phrase.length))
 }
 let panelRecords=[]
-function panelMarkup(rows,home=false){
+function panelMarkup(rows,heading='h3'){
  if(!rows.length)return ''
- const label=home?'h2':'h3'
  const link=(href,text)=>'<a href="'+esc(href)+'" rel="noopener noreferrer" target="_blank">'+esc(text)+' ↗</a>'
  function cardFor(p){
   const url='https://www.youtube.com/watch?v='+p.video
@@ -4663,7 +4683,8 @@ function panelMarkup(rows,home=false){
   const source=/^https:\/\/imnews\.imbc\.com\/replay\/[\w./-]+$/.test(p.transcript)?link(p.transcript,'방송사 대담록'):''
   return '<details><summary><div>'+esc(p.topic)+'<small>'+esc(p.show)+' · '+esc(p.date.replaceAll('-','.'))+'　'+p.speakers.map(s=>esc(s.name)).join(' · ')+'</small></div></summary><div class="pair">'+people+'</div><div class="credit">'+link(url,'원본 영상')+source+'<small>AI 요약을 원문과 대조했습니다. 재생 시점은 대략적인 위치입니다.</small></div></details>'
  }
- return '<div class="talks"><'+label+'>같은 쟁점, 패널별 의견</'+label+'>'+rows.map(cardFor).join('')+'</div>'
+ const title=heading?'<'+heading+'>같은 쟁점, 패널별 의견</'+heading+'>':''
+ return '<div class="talks">'+title+rows.map(cardFor).join('')+'</div>'
 }
 function matchedPanels(rows){
  const urls=new Set(rows.map(a=>a.url))
@@ -4672,19 +4693,39 @@ function matchedPanels(rows){
 function homePanels(){
  const box=$('#homePanels')
  box.hidden=page!=='home'||!panelRecords.length
- if(!box.hidden&&!box.childElementCount)box.innerHTML=panelMarkup(panelRecords.slice(0,6),true)
+ if(!box.hidden&&!box.childElementCount)box.innerHTML=panelMarkup(panelRecords.slice(0,3),'h2')+
+  btn('panels','패널별 의견 전체 보기 '+icon('next',14),'front-text-action')
+}
+let panelStatus='loading'
+let loadingPanels=false
+function renderPanelIndex(){
+ const box=$('#panelIndex')
+ if(!box)return
+ if(panelRecords.length)box.innerHTML=panelMarkup(panelRecords,'')
+ else if(panelStatus==='error')box.innerHTML='<p>패널별 의견을 불러오지 못했어요. '+btn('fetchPanels','다시 불러오기','accent')+'</p>'
+ else box.innerHTML='<p role="status">'+(panelStatus==='loading'?'패널별 의견을 불러오는 중이에요.':'공개된 패널별 의견이 아직 없어요.')+'</p>'
 }
 async function fetchPanels(){
+ if(loadingPanels)return
+ loadingPanels=true
+ panelStatus='loading'
+ renderPanelIndex()
  try{
-  const r=await fetch('./panels.json',{cache:'no-cache',credentials:'omit'})
-  if(!r.ok)return
+  const r=await fetch('./panels.json',{cache:'no-cache',credentials:'omit',signal:AbortSignal.timeout(8500)})
+  if(!r.ok)throw Error('Panel index unavailable')
   const items=await r.json()
-  if(!Array.isArray(items))return
+  if(!Array.isArray(items))throw Error('Invalid panel index')
   panelRecords=items.filter(p=>p?.reviewed===true&&/^[\w-]{11}$/.test(p.video)&&typeof p.topic==='string'&&typeof p.show==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(p.date)&&Array.isArray(p.articles)&&Array.isArray(p.speakers)&&p.speakers.length>=2&&p.speakers.length<=4&&p.speakers.every(s=>s&&typeof s.name==='string'&&typeof s.view==='string'&&typeof s.reason==='string'&&Number.isInteger(s.start)&&s.start>=0&&s.start<900))
+  panelRecords.sort((a,b)=>b.date.localeCompare(a.date))
+  panelStatus='ready'
   homePanels()
   const slot=dialog.querySelector('[data-panel-slot]')
   if(slot&&dialog.open&&selected?.items)slot.innerHTML=matchedPanels(selected.items)
- }catch{/* News and saved items remain available offline. */}
+ }catch{panelStatus='error'}
+ finally{
+  loadingPanels=false
+  renderPanelIndex()
+ }
 }
 function details(g,compare=false){
  const voices='<div data-panel-slot>'+matchedPanels(g.items)+'</div>'
@@ -4865,6 +4906,26 @@ function renderFrontPage(){
  }
 }
 
+const newsPages=['all','compare','editorials','archive']
+function currentSection(){
+ if(newsPages.includes(page))return 'dockNews'
+ return page==='polls'||page==='panels'?page:''
+}
+function sectionButton(action,label,active){
+ return btn(action,label,active?'active':'').replace('<button ',active?'<button aria-current="page" ':'<button ')
+}
+function renderNavigation(){
+ const active=currentSection()
+ $('#primarySections').innerHTML=[['dockNews','뉴스'],['polls','여론조사'],['panels','패널별 의견']]
+  .map(([action,label])=>sectionButton(action,label,action===active)).join('')
+ const secondary=$('#newsSections')
+ secondary.hidden=active!=='dockNews'
+ if(secondary.hidden)return
+ const key=['archive','compare'].includes(page)?page:cat<0?'all':'cat'+cat
+ const entries=['all',...categoryOrder.map(id=>'cat'+id),'compare','archive']
+ secondary.innerHTML=entries.map(id=>sectionButton(id,navs[id],id===key)).join('')
+}
+const sectionIntro=(title,text)=>'<div class="sectionMasthead"><h1>'+title+'</h1><p>'+text+'</p></div>'
 const editionDateFormat=new Intl.DateTimeFormat('ko-KR',{
  timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',weekday:'short'
 })
@@ -4877,8 +4938,8 @@ function render(){
  info.hidden=page!=='settings'||!(syncMessage||busy)
  info.className=syncWarn&&!busy?'warn':''
  info.innerHTML='<span>'+esc(busy?'공개 뉴스 목록을 확인하고 있습니다.':syncMessage)+'</span>'+(busy?'':(page==='settings'?'':btn('settings','수집 상태'))+ib('dismissSync','close','알림 닫기',16))
- let feed=['all','compare','saved','recent','editorials'].includes(page),news=page==='all'||page==='editorials',library=page==='saved'||page==='recent'
- $('nav').innerHTML=Object.entries(navs).slice(0,categories.length+3).map(([k,n])=>btn(k,n,(news?(cat===-1?'all':'cat'+cat):page)===k?'active':'')).join('')
+ const feed=['all','compare','saved','recent','editorials'].includes(page),library=page==='saved'||page==='recent'
+ renderNavigation()
  appChrome()
  $('#actions').innerHTML=appButton()+ib('search','search','뉴스 검색',23)+ib('saved','bookmark','저장한 뉴스',23,page==='saved'?'on':'')+ib('menu','menu','전체 메뉴',24)
  const front=page==='home'
@@ -4892,6 +4953,18 @@ function render(){
  if(front){
   $('#main').replaceChildren()
   renderFrontPage()
+  return
+ }
+ if(page==='polls'){
+  $('#main').innerHTML=sectionIntro('여론조사','최신 발표와 기관별 결과를 보고, 조사마다 지역·연령별 수치와 현안 문항을 살펴볼 수 있어요.')+
+   (poll.hidden?'<p>표시할 여론조사가 아직 없어요.</p>':'')
+  return
+ }
+ if(page==='panels'){
+  if(!$('#panelIndex')){
+   $('#main').innerHTML=sectionIntro('패널별 의견','같은 쟁점에 대한 패널들의 주장과 근거를 원본 영상과 함께 비교해 보세요.')+'<div id="panelIndex"></div>'
+   renderPanelIndex()
+  }
   return
  }
  if(page==='archive'){archivePage();return}
@@ -4942,6 +5015,7 @@ document.addEventListener('click',async e=>{
   return
  }
  if(k==='dockNews'){page='all';return go('all')}
+ if(k==='fetchPanels')return fetchPanels()
  if(navs[k]&&!(k==='archive'&&cat===1))return go(k)
  if(k==='why')return modal('시선모아를 만든 이야기',"<div class=\"storyNote\"><p>주변 어른들로부터 뉴스를 읽고 세상이 어떻게 돌아가는지 알아야 한다는 이야기를 많이 들었습니다. 저도 관심을 가져보고 싶었지만, 수많은 언론사와 쏟아지는 기사 속에서 <strong>무엇부터 읽어야 할지 막막했습니다.</strong> 기사를 읽어도 사건의 배경을 몰라 이해하기 어려울 때가 많았습니다.</p>\n<p>조금씩 뉴스를 읽다 보니 같은 사건도 언론사마다 바라보는 시선이 다르다는 것을 느꼈습니다. 그러다 어느새 저 역시 <strong>제 생각과 비슷한 기사만 찾아 읽고 있었습니다.</strong> 다른 관점이 궁금해도 매번 여러 언론사의 기사를 찾아 비교하는 것은 쉽지 않았습니다.</p>\n<p>그래서 <strong>주요 사건을 중심으로 뉴스를 모으고</strong>, 사건이 어떻게 시작되어 지금까지 이어졌는지 살펴보며, <strong>진보·중도·보수의 다양한 시선을 한곳에서 비교할 수 있는 공간</strong>을 만들고 싶었습니다.</p>\n<p>저처럼 정치와 사회에 관심을 갖고 싶지만 어디서부터 시작해야 할지 모르는 분들에게는 <strong>작은 출발점</strong>이, 이미 뉴스를 읽고 계신 분들에게는 <strong>익숙한 시선 밖의 이야기</strong>도 접할 수 있는 공간이 되었으면 좋겠습니다.</p>\n<p>정치에 대한 정답을 알려드리기보다는, 누구나 조금 더 쉽게 뉴스를 이해하고 다양한 관점을 접한 뒤 <strong>자신만의 생각을 만들어 갈 수 있기를 바랍니다.</strong></p>\n<p class=\"purposeEnd\">그런 마음으로 시선모아를 만들었습니다.</p></div>")
  if(k==='pollView'&&['latest','agencies'].includes(id)){
@@ -4979,7 +5053,7 @@ document.addEventListener('click',async e=>{
  const item=all[n],idx=gs.findIndex(g=>g.items.includes(item)),g=gs[idx],yes=match(saved,item)
  return modal('기사 메뉴','<p class="storyName">'+esc(item.title)+'</p><div class="menu">'+btn('save:'+n,icon('bookmark')+(yes?'저장 취소':'기사 저장'))+btn('share:'+n,icon('share')+'원문 공유')+(g?btn('related:'+idx,icon('list')+'관련 기사 '+g.items.length+'건')+(g.n>1?btn('inspect:'+idx,icon('compare')+'관점 비교'):''):'')+'</div>','optionsDialog')
  }
- if(k==='menu')return modal('메뉴','<div class="menu">'+btn('appGuide',appInstalled?'앱과 알림':'앱 설치 및 알림')+btn('openPoll','여론조사')+Object.entries(navs).map(([a,b])=>btn(a,b)).join('')+btn('focusWords','주요 키워드')+'</div>')
+ if(k==='menu')return modal('메뉴','<div class="menu">'+btn('appGuide',appInstalled?'앱과 알림':'앱 설치 및 알림')+Object.entries(navs).map(([a,b])=>btn(a,b)).join('')+btn('focusWords','주요 키워드')+'</div>')
  if(k==='close')return dialog.close()
  if(k==='save'){
  let a=all[n],del=match(saved,a)
