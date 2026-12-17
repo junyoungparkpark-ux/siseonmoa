@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko" data-skin="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>시선모아 · 여러 관점으로 읽는 뉴스</title>
-<meta name="theme-color" id="appTheme" content="#f9fafa">
+<meta name="theme-color" id="appTheme" content="#f4eee0">
 <meta name="description" content="주요 사건의 흐름과 여러 언론의 보도, 여론조사를 한곳에서 확인하세요.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -971,134 +971,281 @@ dialog>.between:first-child .ib{background:var(--soft);height:33px;width:33px;bo
 .econBands [aria-pressed=true] small{color:inherit;font-weight:640}
 @media(max-width:520px){.econBands{gap:clamp(6px,3vw,15px);margin:6px 0 12px}.econBands button{font-size:.87rem;gap:4px}.econBands small{font-size:.73rem}}
 @media(max-width:370px){.econBands{justify-content:space-between;gap:4px}.econBands button{font-size:.78rem}}
-/* Newspaper-style front page */
-:root{--news-serif:"Noto Serif KR","Nanum Myeongjo",Batang,serif}
-html[data-front=yes] header{background:var(--surface)}
-html[data-front=yes] .head.wrap{width:min(1280px,calc(100% - 64px))}
-html[data-front=yes] .head{
- display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
- align-items:center;padding:15px 0;gap:14px;min-height:68px
+/* Shared edition, from the front page through article, polls and settings. */
+:root{
+ --news-serif:"Noto Serif KR","Nanum Myeongjo","Noto Serif CJK KR",Batang,serif;
+ --paper-edge:#dfdccd;--paper:#f4eee0;--paper-highlight:#fbf6eb;
+ --bg:#f5efe2;--surface:#f8f1e4;--fg:#29251e;--muted:#635649;--faint:#695d51;
+ --bd:#b9a992;--soft:#ede3d1;--p:#914225;--line:#8d7963;--ink:#622f20;
+ --l:#efdfcd;--active:#f1dfcc;--activeBorder:#aa765d;
+ --cta:#74371f;--ctaHover:#592915;--onCta:#fff7ec;
+ --m1:#b48059;--m2:#a25231;--m3:#693b28;
+ --tint:#f1e2ce;--pale:#e9d6bc;--shadeText:#635649;
+ --page-shadow:none;--paper-heavy:#44392e
 }
-html[data-front=yes] .head .logo{
- grid-area:1/2;font:750 2.15rem/1 var(--news-serif);letter-spacing:-.08em;color:var(--fg);
- padding:.15em .08em .2em 0;justify-self:center
+:root[data-skin=dark]{
+ --paper-edge:#1d1a17;--paper:#26221d;--paper-highlight:#302a24;
+ --bg:#28231e;--surface:#322b23;--fg:#f3eadb;--muted:#cfc0ac;--faint:#bfad99;
+ --bd:#665442;--soft:#3a3026;--p:#f3af89;--line:#aa8b73;--ink:#f6c3a4;
+ --l:#4a3226;--active:#51382a;--activeBorder:#a7785d;
+ --cta:#edb38d;--ctaHover:#f7c8a9;--onCta:#321c14;
+ --m1:#c5825e;--m2:#e3ac85;--m3:#f0c2a0;
+ --tint:#3a2e24;--pale:#4b392b;--shadeText:#cfc0ac;--paper-heavy:#ab9279
 }
-html[data-front=yes] .head .logo svg{display:none}
-html[data-front=yes] .head nav{
- grid-area:1/1;display:flex;justify-content:flex-start;margin:0;gap:3px 15px
+body{background:var(--paper-edge)}
+body>.wrap,header .head.wrap{width:min(1280px,calc(100% - 44px))}
+body>header{position:relative;background:transparent;border:0;padding-top:18px}
+header .head.wrap{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);
+ padding:0;gap:0;align-items:stretch;
+ background:var(--paper);border:1px solid var(--paper-heavy);border-bottom:4px double var(--paper-heavy)
 }
-html[data-front=yes] .head nav button{height:28px;font-size:.79rem}
-html[data-front=yes] .head #actions{grid-area:1/3;justify-self:end}
-html[data-front=yes] main.wrap{width:min(1280px,calc(100% - 64px))}
-.front-layout{display:grid;grid-template-columns:minmax(0,1.51fr) minmax(330px,1fr);align-items:start;gap:16px}
+header .edition-date{
+ grid-area:1/1;display:flex;align-items:center;justify-content:flex-start;padding:13px 22px;
+ color:var(--muted);font-size:clamp(.75rem,1.19vw,.9rem);font-variant-numeric:tabular-nums;
+ border-right:1px solid var(--bd);min-width:0;
+}
+header .head .logo{
+ grid-area:1/2;display:flex;flex-direction:column;gap:4px;margin:0;
+ min-height:95px;padding:12px 9px;align-self:stretch;justify-content:center;
+ color:var(--fg);font-family:var(--news-serif);
+}
+.logo .edition-name{display:block;font-size:clamp(2rem,4.7vw,3.85rem);font-weight:800;letter-spacing:-.095em;line-height:1.14;padding-right:.09em}
+.logo .edition-tag{display:block;font:620 .7rem/1.3 "Pretendard Variable",sans-serif;letter-spacing:.09em;color:var(--muted)}
+header #actions{
+ grid-area:1/3;min-width:0;padding:0 16px;justify-content:flex-end;align-items:center;gap:4px;
+ border-left:1px solid var(--bd)
+}
+header #actions .ib{border-radius:4px}
+header #actions .appGet{border-radius:4px;background:transparent;color:var(--fg)}
+header #actions .appGet:hover{background:var(--soft);color:var(--p)}
+header .head nav,html[data-front=yes] header .head nav{
+ order:0;grid-area:2/1/3/4;display:flex;justify-content:space-evenly;
+ width:100%;margin:0;border-top:1px solid var(--paper-heavy);
+ gap:5px 11px;padding:0 14px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin
+}
+header .head nav button{flex:0 0 auto;height:42px;padding:0 4px;font-size:.89rem;font-weight:600}
+header .head nav button[data-act=compare]{display:inline-flex}
+header .head nav button.active{font-weight:750}
+header .head nav button.active::after{height:2px;bottom:0;border-radius:0}
+body>main.wrap{
+ min-height:calc(100svh - 290px);background:var(--paper);border-inline:1px solid var(--paper-heavy);
+ padding:2px clamp(15px,3vw,37px) 26px
+}
+body>footer.wrap{
+ margin-top:0;background:var(--paper);border:1px solid var(--paper-heavy);
+ border-top:4px double var(--paper-heavy);padding:20px clamp(15px,3vw,37px);margin-bottom:22px
+}
+body>footer button{color:var(--muted)}
+:where(#main,#hero,#homePanels,#homeCategories,#frontLayout,#pollBanner,dialog) :is(h1,h2,h3),
+#main .story .title,dialog .inDialog .title,dialog .report>a{
+ font-family:var(--news-serif);font-weight:700;letter-spacing:-.048em
+}
+:where(#main,#hero,#homePanels,#homeCategories,#frontLayout,#pollBanner,dialog) :is(input,select):focus-visible,
+:where(header,main,footer,dialog) :is(button,summary,a):focus-visible{
+ outline:2px solid var(--p);outline-offset:2px
+}
+#searchbar{border-radius:0;background:var(--paper-highlight)}
+#hero.front-edition:not([hidden]){
+ display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+ min-height:0;margin:0;padding:14px 0 10px;text-align:left;animation:none
+}
+#hero.front-edition h1{font-size:clamp(1rem,2vw,1.25rem);margin:0;line-height:1.45;color:var(--fg);max-width:none}
+.edition-link,.front-text-action{color:var(--p);font-weight:700;font-size:.82rem}
+.edition-link:hover,.front-text-action:hover{text-decoration:underline;text-underline-offset:3px}
+.front-layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(265px,1fr);gap:0;border-block:2px solid var(--paper-heavy)}
 .front-layout[hidden],.front-discover[hidden]{display:none}
 .front-layout>*{min-width:0}
-.front-side{display:grid;gap:16px}
-#hero.front-edition:not([hidden]){
- display:flex;justify-content:space-between;min-height:0;align-items:center;
- margin:18px 0 12px;padding:0 0 0 2px;text-align:left;column-gap:10px;animation:none
+.front-lead{padding:18px clamp(19px,3vw,34px) 24px 0}
+.front-lead-heading{border:1px solid var(--paper-heavy);padding:14px clamp(13px,2vw,24px) 16px;background:var(--paper-highlight)}
+.front-kicker{color:var(--p);font-size:.76rem;font-weight:750;margin:0 0 6px}
+.front-lead h2{font-size:clamp(1.9rem,3.8vw,3.45rem);line-height:1.24;margin:0;text-wrap:balance}
+.front-lead h2 button,.front-brief-title{
+ display:block;text-align:left;color:inherit;font:inherit;white-space:normal;overflow-wrap:anywhere
 }
-#hero.front-edition h1{margin:0;color:var(--fg);font-size:1rem;font-weight:710;letter-spacing:-.035em}
-#hero.front-edition p{margin:0;color:var(--muted);font-size:.81rem;white-space:nowrap}
-.front-box,.front-lead{
- background:var(--surface);border:1px solid var(--bd);border-radius:16px;overflow:hidden
+.front-lead h2 button:hover,.front-brief-title:hover{color:var(--p)}
+.front-story-meta{display:block;margin-top:9px;color:var(--muted);font-size:.79rem}
+.front-photo{margin:14px 0 13px}
+.front-photo img{display:block;width:100%;height:auto;aspect-ratio:2.5;object-fit:cover;object-position:52% 59%;filter:sepia(.29)}
+.front-photo figcaption{margin-top:4px;color:var(--faint);font-size:.68rem}
+.front-lead-copy{font-size:.96rem;margin:8px 0 13px;line-height:1.65;color:var(--muted)}
+.front-action{background:var(--cta);color:var(--onCta);border-radius:3px;padding:8px 13px;font-size:.83rem;font-weight:700}
+.front-action:hover{background:var(--ctaHover);color:var(--onCta)}
+.front-lead>.front-action{margin-top:7px}
+.front-side{min-width:0;border-left:1px solid var(--paper-heavy)}
+.front-box{padding:16px clamp(14px,2vw,22px) 0}
+.front-box h2,.front-side .smTitle h2,#homePanels h2,#homeCategories h2{font-size:clamp(1.08rem,1.65vw,1.42rem);line-height:1.4;margin:0}
+.front-box .between{gap:8px;padding-bottom:9px;border-bottom:1px solid var(--paper-heavy)}
+.front-brief{
+ display:grid;grid-template-columns:32px minmax(0,1fr);gap:7px;
+ margin:0;padding:10px 0;border-bottom:1px solid var(--bd);min-width:0
 }
-.front-lead{
- min-height:615px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;
- isolation:isolate;background:#ebece8;color:#171d19
+.front-brief:last-child{border-bottom:0}
+.front-brief .edition-rank{font:700 1.22rem/1.4 Georgia,serif;color:var(--p)}
+.front-brief h3{font-size:clamp(.91rem,1.46vw,1.13rem);line-height:1.45;margin:0}
+.front-brief p{font-size:.71rem;margin:3px 0 0;color:var(--faint)}
+.front-side #pollBanner{
+ box-shadow:none;background:var(--soft);border:0;border-top:1px solid var(--paper-heavy);
+ border-radius:0;margin:6px 0 0;padding:13px clamp(14px,2vw,22px) 0
 }
-.front-photo{position:absolute;inset:0 0 auto;width:100%;margin:0;height:82%;z-index:-2}
-.front-photo img{width:100%;height:100%;object-fit:cover;object-position:58% center;display:block}
-.front-photo figcaption{position:absolute;top:17px;right:17px;color:#2b322d;font-size:.69rem;background:#f2f3efdc;border-radius:5px;padding:3px 7px}
-.front-lead::before{
- content:"";position:absolute;inset:0;z-index:-1;
- background:linear-gradient(180deg,transparent 23%,#eceee9a3 47%,#eceee9 77%)
-}
-.front-lead-body{padding:clamp(24px,3.3vw,47px)}
-.front-kicker{margin:0 0 12px;font-size:.79rem;font-weight:750;letter-spacing:.01em;color:#245345}
-.front-lead h2,.front-brief-title,.front-box h2,.front-side .smTitle h2,.front-discover h2,#homePanels h2{
- font-family:var(--news-serif);font-weight:700;letter-spacing:-.065em
-}
-.front-lead h2{font-size:clamp(2.1rem,4.1vw,3.9rem);line-height:1.19;margin:0 0 17px;text-wrap:balance}
-.front-lead h2 button,.front-brief-title{display:block;text-align:left;font:inherit;line-height:inherit;color:inherit;white-space:normal}
-.front-lead h2 button:hover,.front-brief-title:hover{color:#225648}
-.front-accent{background:#245747;color:#fff;padding:0 .14em .09em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.front-lead-copy{font-size:clamp(.91rem,1.45vw,1.05rem);max-width:57ch;margin:0 0 23px;line-height:1.65;color:#39433c}
-.front-lead-foot{display:flex;align-items:center;flex-wrap:wrap;column-gap:17px;row-gap:10px}
-.front-action{background:#214f40;color:white;border-radius:999px;padding:9px 15px;font-weight:660;font-size:.86rem}
-.front-action:hover{background:#173d30;color:#fff}
-.front-lead-foot small,.front-story-meta{color:#455248;font-size:.77rem}
-.front-box{padding:20px 23px}
-.front-box h2,.front-side .smTitle h2,.front-discover h2,#homePanels h2{font-size:1.28rem;margin:0;line-height:1.37}
-.front-box .between{gap:10px;margin-bottom:6px}
-.front-text-action{color:var(--p);font-size:.81rem;font-weight:680}
-.front-brief{padding:13px 0 0;margin:11px 0 0;border-top:1px solid var(--bd)}
-.front-brief-title{font-size:clamp(1.1rem,1.9vw,1.56rem);line-height:1.38;margin:3px 0 0;color:var(--fg)}
-.front-brief p{margin:0;color:var(--muted);font-size:.76rem}
-.front-side #pollBanner{margin:0;padding:17px 20px 0;border-radius:16px;box-shadow:none}
-.front-side .smTitle{flex-wrap:wrap;gap:6px 10px}
-.front-poll-meta{margin:5px 0 12px;color:var(--muted);font-size:.78rem}
-.front-poll-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(122px,100%),1fr));gap:8px;margin-bottom:12px}
+.front-side .smTitle{flex-wrap:wrap;gap:5px}
+.front-poll-meta{margin:5px 0 10px;color:var(--muted);font-size:.78rem}
+.front-poll-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(93px,100%),1fr));gap:1px;background:var(--bd);border:1px solid var(--bd);margin-bottom:10px}
 .front-poll-grid .front-poll-card{
  display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
- min-width:0;padding:10px;border:1px solid var(--bd);border-radius:9px;
- gap:2px;background:var(--bg);color:var(--fg);white-space:normal;text-align:left
+ min-width:0;padding:8px 7px;border:0;border-radius:0;margin:0;
+ gap:2px;background:var(--paper-highlight);color:var(--fg);white-space:normal;text-align:left
 }
-.front-poll-grid .front-poll-card:hover{background:var(--l);color:var(--p)}
-.front-poll-agency,.front-poll-label{font-size:.74rem;line-height:1.35}
+.front-poll-grid .front-poll-card:hover{background:var(--active);color:var(--p)}
+.front-poll-agency,.front-poll-label{font-size:.71rem;line-height:1.35}
 .front-poll-agency{font-weight:710}
-.front-poll-rate{font:700 1.43rem/1.5 var(--news-serif);color:var(--p)}
+.front-poll-rate{font:700 1.27rem/1.4 var(--news-serif);color:var(--p)}
 .front-poll-label{color:var(--muted);font-weight:540}
 .front-side .smNote{flex-wrap:wrap;gap:5px}
-.front-discover{margin:19px 0 5px;display:flex;gap:14px 20px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
-.front-discover-links{display:flex;flex-wrap:wrap;gap:7px 12px}
-#homeCategories{padding:19px 0 3px}
-#homeCategories .categoryCards button{border-radius:11px;box-shadow:none}
-#homePanels .talks{margin-top:24px}
-#homePanels .talks details{border-radius:12px}
-html[data-skin=dark] .front-lead{background:#222824;color:#f8f7f3}
-html[data-skin=dark] .front-photo img{filter:brightness(.65)}
-html[data-skin=dark] .front-lead::before{background:linear-gradient(180deg,transparent 15%,#222824c4 47%,#222824 77%)}
-html[data-skin=dark] :is(.front-lead-copy,.front-lead-foot small){color:#d3ded6}
-html[data-skin=dark] .front-kicker{color:#a4d4c3}
-html[data-skin=dark] .front-lead h2 button:hover{color:#c9eee1}
-@media(max-width:1080px){
- html[data-front=yes] .head{gap:4px 12px;padding-bottom:6px}
- html[data-front=yes] .head nav{grid-area:2/1/3/4;justify-content:center;gap:5px 16px}
- .front-lead{min-height:540px}
+.front-discover{
+ display:flex;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;
+ padding:12px 0;border-bottom:1px solid var(--bd)
+}
+.front-discover-links{display:flex;gap:7px 15px;flex-wrap:wrap}
+#homePanels .talks{margin:24px 0 15px}
+#homeCategories .categoryCards{gap:0;border:1px solid var(--bd)}
+#homeCategories .categoryCards button{border:0;border-radius:0;border-right:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+#homeCategories .categoryCards button:hover{background:var(--soft)}
+
+#editionFeed:has(>#pollBanner:not([hidden])){
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,30%);align-items:start;gap:clamp(14px,2.5vw,30px)
+}
+#editionFeed>#main{min-width:0}
+#editionFeed>#pollBanner.tight{width:100%;margin:19px 0 0;padding:12px 12px 0}
+#editionFeed .smTitle{flex-wrap:wrap;gap:5px}
+#editionFeed .smFeatures{grid-template-columns:minmax(0,1fr);margin:0 0 9px;gap:9px}
+#editionFeed .smFeature{padding:0;border:0;margin:0}
+#editionFeed .smFeature+.smFeature{border-top:1px solid var(--bd);padding-top:9px}
+#editionFeed .smMini{max-width:80px;flex:0 0 30%}
+#editionFeed .smFeature .smRate b{font-size:1.68rem}
+#editionFeed .smOther{flex-wrap:wrap}
+#editionFeed .smGrid{display:grid;grid-template-columns:minmax(85px,1fr) 38px 38px 12px;column-gap:4px;padding-inline:0}
+#editionFeed .smGrid :is(.smDate,.smDiff,.smCurve){display:none}
+#editionFeed .smInlineDate{display:inline}
+@media(max-width:830px){
+ #editionFeed:has(>#pollBanner:not([hidden])){display:block}
+}
+/* News issues and search use a ruled grid and the archive a continuous list. */
+#main .topics,#main .stream{max-width:none;margin:0;padding:0}
+#main .topicsTop{padding:22px 0 13px;text-align:left;border-bottom:1px solid var(--paper-heavy);margin:0 0 12px}
+#main .topicsTop h1{font-size:clamp(1.6rem,3.2vw,2.7rem);margin:0 0 5px}
+#main .topicsTop p{margin:0}
+#main .sectionHead{padding:0 0 10px;margin-top:20px;border-bottom:3px double var(--paper-heavy);gap:9px 12px}
+#main .sectionHead h2{font-size:clamp(1.2rem,2.65vw,2.1rem)}
+#main .topicGrid{
+ grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;border:1px solid var(--bd);
+ background:var(--bd);border-radius:0;align-items:stretch;
+}
+#main .topicGrid:empty{display:none}
+#main .topicGrid:has(>.empty){display:block;background:none}
+#main .topicGrid>article{background:var(--paper-highlight)}
+#main .topicGrid>#facts:first-child{grid-column:1/-1}
+#main .topicGrid .eventRow{
+ border:0;border-radius:0;box-shadow:none;height:100%;
+ background:var(--paper-highlight);padding:15px clamp(12px,2vw,22px)
+}
+#main .topicGrid .eventRow:hover{background:var(--soft)}
+#main .topicGrid .eventRow strong{
+ font:700 clamp(1rem,2vw,1.42rem)/1.45 var(--news-serif);letter-spacing:-.045em
+}
+#main .topicGrid #facts .eventRow strong{font-size:clamp(1.45rem,3.5vw,2.55rem)}
+#main .newsRank{background:none;color:var(--p);border:0;border-radius:0;font-family:Georgia,serif}
+#main .topicGrid .eventFoot{margin-top:auto;padding-top:8px}
+#main :is(.rankList,.rankHelp,.otherStories,.topicTools,.feedTools,.empty){
+ border-radius:0;box-shadow:none
+}
+#main .rankList{border-block:1px solid var(--bd);background:var(--surface)}
+#main .rankList h3{font-size:1.12rem}
+#main .stream article.story{padding:15px 2px;gap:12px;border-bottom:1px solid var(--bd)}
+#main .stream article.story a.title{font-size:clamp(1.02rem,2vw,1.4rem);line-height:1.5}
+#main .stream article.story .byline{color:var(--muted)}
+#main .stream article.story a.title:hover{color:var(--p)}
+#main .doc{max-width:890px;margin:20px auto 0;padding:0;background:transparent;border:0;box-shadow:none}
+#main .doc>h2{font-size:clamp(1.7rem,3.5vw,2.65rem);padding-bottom:13px;border-bottom:3px double var(--paper-heavy)}
+#main .doc>h3{margin-top:23px;padding-top:10px;border-top:1px solid var(--bd)}
+#main .doc :is(details,.word,.outletset,.categoryPreferences label),#pollBanner.tight,.talks details,.talks .voice{
+ border-radius:0;box-shadow:none
+}
+
+/* Detail windows follow the typography and column rules of the edition. */
+dialog{
+ background:var(--paper);border:1px solid var(--paper-heavy);border-radius:5px;
+ box-shadow:0 18px 60px #20170c32
+}
+dialog::backdrop{background:#20190f82}
+dialog>.between:first-child{padding-bottom:12px;margin-bottom:12px;border-bottom:4px double var(--paper-heavy)}
+dialog>.between #dialog-title{font-size:clamp(1.2rem,3vw,2.25rem);line-height:1.28;text-wrap:balance}
+dialog .paper-story-meta{font-size:.77rem;color:var(--muted);margin:0 0 13px}
+dialog .titleGuide{border-top:1px solid var(--paper-heavy);padding:9px 0;margin-bottom:8px}
+dialog .eventProof,dialog .brief,dialog .unrated,dialog .reportFlow,
+dialog .pollListTable,dialog .surveyContent,dialog .pollQuestions details,
+dialog .pBreakdown,dialog .pollMethods,dialog .categoryPreferences label,dialog .menu button{
+ border-radius:0;box-shadow:none
+}
+dialog.eventCompare .columns{gap:0;border:1px solid var(--bd)}
+dialog.eventCompare .col{background:var(--paper-highlight);border:0;border-right:1px solid var(--bd);border-radius:0}
+dialog.eventCompare .col:last-child{border-right:0}
+dialog.eventCompare .col h3{border-bottom:1px solid var(--paper-heavy);padding-bottom:8px}
+dialog.eventCompare .report>a{font-size:1.03rem;line-height:1.47}
+dialog.surveyModal .surveyTabs{border-block:1px solid var(--bd);border-radius:0;padding:5px 0}
+dialog.surveyModal .pctHero>b{font-family:var(--news-serif);color:var(--p)}
+dialog .talks .voice{background:var(--soft)}
+#moaDock{background:var(--paper-highlight);border-color:var(--paper-heavy)}
+#moaDock .here{color:var(--p)}
+@media(max-width:1050px){
+ header .head nav,html[data-front=yes] header .head nav{justify-content:flex-start}
 }
 @media(max-width:760px){
- html[data-front=yes] :is(.head,main).wrap{width:min(94%,600px)}
- html[data-front=yes] .head .logo{font-size:1.75rem}
- html[data-front=yes] .head nav{gap:4px 13px}
- .front-layout{grid-template-columns:minmax(0,1fr);gap:12px}
- .front-side{gap:12px}
- #hero.front-edition:not([hidden]){margin:14px 0 9px}
- #hero.front-edition h1{max-width:none;font-size:.89rem}
- #hero.front-edition p{font-size:.72rem}
- .front-lead{min-height:440px}
- .front-photo{height:76%}
- .front-lead-body{padding:23px 19px}
- .front-lead h2{font-size:clamp(1.77rem,7vw,2.8rem);margin-bottom:12px}
- .front-lead-copy{font-size:.88rem;margin-bottom:16px}
- .front-box{padding:16px 18px}
+ body>.wrap,header .head.wrap{width:calc(100% - 18px)}
+ body>header{padding-top:7px}
+ header .head.wrap{grid-template-columns:minmax(0,1fr) auto}
+ header .head .logo{grid-area:1/1;min-height:65px;align-items:flex-start;padding:8px 13px;gap:1px}
+ header .edition-date{display:none}
+ .logo .edition-name{font-size:2.05rem}
+ .logo .edition-tag{font-size:.62rem}
+ header #actions{grid-area:1/2;padding:0 6px;border-left:0}
+ header .head nav,html[data-front=yes] header .head nav{grid-area:2/1/3/3;max-width:100%;padding:0 8px;gap:7px}
+ header .head nav button{height:36px;font-size:.8rem}
+
+ body>main.wrap{padding-inline:12px}
+ .front-layout{grid-template-columns:minmax(0,1fr)}
+ .front-lead{padding:12px 0 16px}
+ .front-lead h2{font-size:clamp(1.7rem,6.9vw,2.7rem)}
+ .front-photo img{aspect-ratio:1.95}
+ .front-side{border-left:0;border-top:1px solid var(--paper-heavy)}
+ .front-box{padding:11px 0 0}
+ .front-side #pollBanner{margin:5px 0 0;padding:12px 10px 0}
+ .front-brief{padding:8px 0}
+ #main .topicGrid{grid-template-columns:minmax(0,1fr)}
+ #main .topicGrid .eventRow strong{font-size:1.16rem}
+ #main .topicGrid #facts .eventRow strong{font-size:1.42rem}
+ dialog.surveyModal,dialog.eventCompare{border-radius:4px}
+ dialog.eventCompare .col{border-right:0}
+ dialog>.between #dialog-title{line-height:1.4}
 }
-@media(max-width:430px){
- html[data-front=yes] .head{grid-template-columns:minmax(0,1fr) auto}
- html[data-front=yes] .head .logo{grid-area:1/1;justify-self:start}
- html[data-front=yes] .head #actions{grid-area:1/2}
- html[data-front=yes] .head nav{grid-area:2/1/3/3;justify-content:flex-start;gap:4px 12px}
- .front-lead{min-height:400px}
+@media(max-width:360px){
+ header #actions .appGet{font-size:.73rem;padding:0 6px}
+ .logo .edition-name{font-size:1.75rem}
 }
-.front-brief h3{margin:0;font-family:var(--news-serif);font-weight:700;letter-spacing:-.052em}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;800&amp;display=swap">
 </head><body>
 <div id="appIntro" aria-hidden="true"><img src="./icons/icon-192.png" alt="" width="85" height="85">시선모아</div>
-<header><div class="wrap head"><button data-act="home" class="logo" aria-label="시선모아 홈"><svg width="38" height="34" viewBox="0 0 42 36"><g transform="skewX(-18) translate(10 0)"><rect y="10" width="10" height="22" rx="4" fill="var(--m1)"/><rect x="12" y="3" width="10" height="29" rx="4" fill="var(--m2)"/><rect x="24" y="7" width="10" height="25" rx="4" fill="var(--m3)"/></g></svg>시선모아</button><nav></nav><div id="actions" class="line"></div></div></header><div id="offlineNotice" role="status" hidden></div>
+<header><div class="wrap head">
+ <time class="edition-date" id="editionDate"></time>
+ <button type="button" data-act="home" class="logo" aria-label="시선모아 홈">
+  <span class="edition-name">시선모아</span><span class="edition-tag">한 사건, 여러 시선</span>
+ </button>
+ <nav aria-label="뉴스 분야"></nav><div id="actions" class="line"></div>
+</div></header><div id="offlineNotice" role="status" hidden></div>
 <main class="wrap">
 <section id="hero" class="front-edition" aria-labelledby="intro-title" hidden>
- <h1 id="intro-title">시선모아가 모은 오늘의 뉴스</h1><p id="frontDate"></p>
+ <h1 id="intro-title">시선모아가 모은 오늘의 뉴스</h1><button type="button" data-act="all" class="edition-link">전체 뉴스 ↗</button>
 </section>
 <div id="frontLayout" class="front-layout" hidden>
  <section id="frontLead" class="front-lead" aria-label="주요 뉴스"></section>
@@ -1119,7 +1266,7 @@ html[data-skin=dark] .front-lead h2 button:hover{color:#c9eee1}
 <section id="homePanels" hidden aria-label="패널 의견 비교"></section>
 <div id="searchbar" hidden><input id="q" type="search" placeholder="사건, 기사 제목 또는 언론사 검색" aria-label="뉴스 검색"><button data-act="closeSearch">닫기</button></div>
 
-<div id="main"></div><div id="syncInfo" role="status" hidden></div></main>
+<div id="editionFeed"><div id="main"></div></div><div id="syncInfo" role="status" hidden></div></main>
 <div id="moaDock" role="navigation" aria-label="앱 메뉴"></div><footer class="wrap"><button data-act="appGuide">앱 설치 및 알림</button><button data-act="about">서비스 소개</button><button data-act="sources">언론사 분류 기준</button><button data-act="settings">설정</button><p>시선모아 · 비영리 시험판　뉴스 검색 데이터 <a href="https://www.gdeltproject.org/" target="_blank" rel="noreferrer">The GDELT Project</a><br>기사 저작권은 각 언론사에 있습니다.</p></footer>
 <dialog aria-labelledby="dialog-title"></dialog><div role="status" id="toast"></div><script>const categories=['정치','경제','외교·국제','국방·안보','사회','교육','의료·보건','과학·환경'], categoryOrder=[0,1,4,2,3,5,6,7], categoryHints=['대통령 · 국회 · 정당 · 선거','부동산 · 주식 · 금융 · 산업','국제정세 · 외교관계 · 해외 주요 사건','북한 · 군사 · 국방정책','복지 · 노동 · 인구 · 사법','입시 · 대학 · 교육정책','의료제도 · 건강보험 · 공중보건','AI · 과학기술 · 기후 · 에너지'], views=['전체','진보','중도','보수','기타']
 const research='https://www.ii.re.kr/storage/etc/2024/04/30/ETC_ATTACH_1714437677288.pdf#page=158', orb='https://orbnews.app/about/stance'
@@ -4325,7 +4472,7 @@ let alertOptions={polls:false,stories:false,periodic:false},prompting=false
 const appTools=()=>typeof navigator!=='undefined'&&'serviceWorker' in navigator&&globalThis.isSecureContext
 function appColor(){
  const dark=skin==='dark'||skin==='auto'&&window.matchMedia?.('(prefers-color-scheme: dark)').matches
- const tag=$('#appTheme');if(tag)tag.content=dark?'#181c1d':'#f9fafa'
+ const tag=$('#appTheme');if(tag)tag.content=dark?'#26221d':'#f4eee0'
 }
 function appChrome(){
  const bar=$('#moaDock')
@@ -4593,7 +4740,9 @@ function details(g,compare=false){
  const grid=tabs+'<div class="columns">'+ids.map(column).join('')+'</div>'
  const parent=storyParents.get(g)
  const back=parent&&parent.items.length>g.items.length?btn('backStory','‹ '+esc(parent.topic)+' 전체 흐름','backStory'):''
- modal(g.topic,back+summary+changes+voices+labels+(unclassifiedOnly?more+grid:grid+more)+intro+'<p class="caption">'+note+'</p>'+(fact?btn('topicLink',icon('share',15)+'이 사건 링크 복사','compare'):''),'wide eventCompare')
+ const sheetMeta='<p class="paper-story-meta">'+esc(categoryText(groupCategories(g)))+' · '+g.n+
+  '개 매체 · '+(opinion?'관련 사설 ':'관련 기사 ')+rows.length+'건</p>'
+ modal(g.topic,sheetMeta+back+summary+changes+voices+labels+(unclassifiedOnly?more+grid:grid+more)+intro+'<p class="caption">'+note+'</p>'+(fact?btn('topicLink',icon('share',15)+'이 사건 링크 복사','compare'):''),'wide eventCompare')
 }
 const sectionPage=content=>'<div class="doc"><h2>'+navs[page]+'</h2>'+content+'</div>'
 const definitions=items=>items.map(w=>'<details><summary>'+w[0]+'</summary><p>'+w[1]+'</p>'+(w[2]?'<p>'+w[2]+'</p>':'')+'</details>').join('')
@@ -4671,9 +4820,6 @@ function restoreScreen(){
 }
 function renderFrontPage(){
  const now=Date.now()
- $('#frontDate').textContent=new Intl.DateTimeFormat('ko-KR',{
-  timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',weekday:'short'
- }).format(now)
  currentRows=filterBy(data.filter(a=>withinDays(a,3,now)),-1,off)
  const editions=filterBy(opinions,-1,off).filter(a=>withinDays(a,3,now))
  all=currentRows.concat(editions)
@@ -4694,36 +4840,39 @@ function renderFrontPage(){
  brief.hidden=order.length<2
 
  if(!primary){
-  lead.innerHTML='<div class="front-lead-body"><p class="front-kicker">주요 뉴스</p><h2>오늘의 뉴스</h2><p class="front-lead-copy">'+
+  lead.innerHTML='<div class="front-lead-heading"><h2>오늘의 뉴스</h2></div><p class="front-lead-copy">'+
    (busy?'최신 보도를 확인하고 있어요.':'최근 사흘간 표시할 주요 기사가 없어요.')+'</p>'+
-   btn('all','전체 뉴스 '+icon('next',15),'front-action')+'</div>'
+   btn('all','전체 뉴스 '+icon('next',15),'front-action')
   return
  }
  const groupAction=g=>(g.n>=2?'inspect:':'related:')+gs.indexOf(g)
  const category=g=>categoryText(groupCategories(g).slice(0,2))
  const count=g=>g.n+'개 매체 · 관련 기사 '+g.items.length+'건'
- const words=primary.topic.split(/\s+/)
- const accentLength=words[0].length<6&&words[1]&&words[0].length+words[1].length<13?2:1
- const headline=words.length>accentLength?'<span class="front-accent">'+esc(words.slice(0,accentLength).join(' '))+'</span> '+esc(words.slice(accentLength).join(' ')):esc(primary.topic)
  const fact=primary.fact&&primary.n>=2?primary.fact.text:''
  const context=fact||primary.lead.title
  const attribution=fact?'확인된 사실':sources[primary.lead.src].name
  const summary=context&&context!==primary.topic?'<p class="front-lead-copy">'+esc(attribution)+' · '+esc(context)+'</p>':''
- const photo='<figure class="front-photo"><img src="./images/front-civic.webp" width="1360" height="907" alt="" fetchpriority="high"><figcaption>AI 생성 이미지</figcaption></figure>'
- lead.innerHTML=photo+'<div class="front-lead-body"><p class="front-kicker">주요 뉴스 · '+esc(category(primary))+'</p><h2>'+
-  btn(groupAction(primary),headline)+'</h2>'+summary+'<div class="front-lead-foot">'+
-  btn(groupAction(primary),(primary.n>=2?'관점 비교하기':'기사 보기')+' '+icon('next',15),'front-action')+
-  '<small>'+esc(count(primary))+'</small></div></div>'
+ const photo='<figure class="front-photo"><img src="./images/front-civic.webp" width="1360" height="907" alt="" fetchpriority="high"><figcaption>AI 생성 건축 이미지</figcaption></figure>'
+ lead.innerHTML='<div class="front-lead-heading"><p class="front-kicker">'+esc(category(primary))+' · 주요 뉴스 1위</p><h2>'+
+  btn(groupAction(primary),esc(primary.topic))+'</h2><small class="front-story-meta">'+esc(count(primary))+'</small></div>'+
+  photo+summary+btn(groupAction(primary),(primary.n>=2?'관점 비교하기':'기사 보기')+' '+icon('next',15),'front-action')
 
  if(!brief.hidden){
-  const rows=order.slice(1,4).map(({g})=>'<article class="front-brief"><p>'+esc(category(g))+' · '+esc(count(g))+
-   '</p><h3>'+btn(groupAction(g),esc(g.topic),'front-brief-title')+'</h3></article>')
-  brief.innerHTML='<div class="between"><h2>주요 이슈</h2>'+btn('all','전체 뉴스 '+icon('next',13),'front-text-action')+'</div>'+rows.join('')
+  const rows=order.slice(1,5).map(({g},i)=>'<article class="front-brief"><span class="edition-rank" aria-label="'+(i+2)+'위">'+
+   String(i+2).padStart(2,'0')+'</span><div><h3>'+btn(groupAction(g),esc(g.topic),'front-brief-title')+
+   '</h3><p>'+esc(category(g))+' · '+esc(count(g))+'</p></div></article>')
+  brief.innerHTML='<div class="between"><h2>주요 이슈 순위</h2></div>'+rows.join('')
  }
 }
 
+const editionDateFormat=new Intl.DateTimeFormat('ko-KR',{
+ timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',weekday:'short'
+})
 function render(){
  saveScreen()
+ const editionDate=$('#editionDate'),now=Date.now()
+ editionDate.dateTime=day(now)
+ editionDate.textContent=editionDateFormat.format(now)
  const info=$('#syncInfo')
  info.hidden=page!=='settings'||!(syncMessage||busy)
  info.className=syncWarn&&!busy?'warn':''
@@ -4737,11 +4886,8 @@ function render(){
  $('#frontDiscover').hidden=!front
  const frontLayout=$('#frontLayout'),poll=$('#pollBanner')
  frontLayout.hidden=!front
- const pollParent=front?frontLayout.querySelector('.front-side'):frontLayout.parentNode
- if(poll.parentNode!==pollParent){
-  if(front)pollParent.append(poll)
-  else frontLayout.after(poll)
- }
+ const pollParent=front?frontLayout.querySelector('.front-side'):$('#editionFeed')
+ if(poll.parentNode!==pollParent)pollParent.append(poll)
  renderHomeCategories();homePanels();pollBanner()
  if(front){
   $('#main').replaceChildren()
