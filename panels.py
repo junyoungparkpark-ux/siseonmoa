@@ -139,7 +139,7 @@ def main():
         return
     else:
         published = json.loads(Path("panels.json").read_text()) if Path("panels.json").exists() else []
-        seen = {p["video"] for p in published}
+        seen = {p.get("video") for p in published if p.get("video")}
         fresh = [item for item in discover(now) if item[1] not in seen]
         if not fresh:
             print("No new discussion found")
@@ -150,6 +150,9 @@ def main():
     print("Selected video:", video_url(vid), "limit:", LIMIT)
     topics = validate(analyze(vid, articles), articles)
     print("Validated topics for review:", len(topics))
+    if not topics:
+        print("No verified speaker pairs. Leave the later scheduled attempt available.")
+        return
     draft = [dict(video=vid, show=show, date=date, reviewed=False, **topic) for topic in topics]
     Path("review.json").write_text(json.dumps(draft, ensure_ascii=False, indent=2) + "\n")
 
