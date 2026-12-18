@@ -553,7 +553,10 @@ def poll_data():
         assert all(type(q[x]) is int and q[x] > 0 for x in ("register", "regNo"))
         assert q["trend"] and q["trend"][-1][0] == q["release"]
         assert all(day(x[0]) <= day(q["release"]) and pct(x[2]) and pct(x[3]) and x[2]+x[3]<=100.2 and https(x[4]) for x in q["trend"])
-        assert abs(q["trend"][-1][2] + q["trend"][-1][3] + q["unsure"] - 100) < .3
+        totals = [*q["trend"][-1][2:4], q["unsure"]]
+        rounded = (q.get("roundedPercentages") is True and q["reviewStatus"] == "reviewed"
+                   and all(float(v).is_integer() for v in totals))
+        assert abs(sum(totals) - 100) <= (1 if rounded else .300001)
         if q.get("breakdownURL"):
             assert https(q["breakdownURL"])
         for group, labels, expected in (("districts","districtLabels",7), ("ages","ageLabels",6)):
