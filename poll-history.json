@@ -188,6 +188,21 @@
    ]
   },
   {
+   "agency": "전국지표조사(NBS)",
+   "client": "한국리서치·케이스탯리서치·코리아리서치인터내셔널·엠브레인퍼블릭 공동 자체조사",
+   "method": "통신 3사 휴대전화 가상번호 무작위 추출 · 무선 전화면접 100%",
+   "population": "전국 만 18세 이상",
+   "trend": [
+    [
+     "2026-12-10",
+     "12.07~09",
+     43,
+     48,
+     "https://www.yna.co.kr/amp/view/AKR20261210094451001"
+    ]
+   ]
+  },
+  {
    "agency": "제로투원파트너스",
    "client": "KPI뉴스",
    "method": "무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD)",
@@ -399,7 +414,7 @@
  "registrations": {
   "zerotoone-kpinews-ars": {
    "release": "17413",
-   "checked": "2026-12-18",
+   "checked": "2026-12-19",
    "matches": [
     {
      "register": 17615,
@@ -412,7 +427,7 @@
   },
   "mediatomato-newstomato-ars": {
    "release": "17411",
-   "checked": "2026-12-18",
+   "checked": "2026-12-19",
    "matches": [
     {
      "register": 19653,
@@ -537,7 +552,7 @@
   },
   "kir-newscj-ars": {
    "release": "17412",
-   "checked": "2026-12-18",
+   "checked": "2026-12-19",
    "matches": [
     {
      "register": 19661,
@@ -669,7 +684,7 @@
   },
   "jowon": {
    "release": "17409",
-   "checked": "2026-12-18",
+   "checked": "2026-12-19",
    "matches": [
     {
      "register": 19652,
@@ -780,7 +795,7 @@
   },
   "hangil": {
    "release": "17410",
-   "checked": "2026-12-18",
+   "checked": "2026-12-19",
    "matches": [
     {
      "register": 19608,
@@ -828,7 +843,7 @@
   },
   "fair": {
    "release": "17408",
-   "checked": "2026-12-18",
+   "checked": "2026-12-19",
    "matches": [
     {
      "register": 19650,
@@ -918,7 +933,7 @@
   },
   "every": {
    "release": "17403",
-   "checked": "2026-12-18",
+   "checked": "2026-12-19",
    "matches": [
     {
      "register": 19618,
@@ -973,7 +988,7 @@
   },
   "flower-cati": {
    "release": "17404",
-   "checked": "2026-12-18",
+   "checked": "2026-12-19",
    "matches": [
     {
      "register": 19668,
@@ -1112,7 +1127,12 @@
   },
   "gallup": {
    "release": "17414",
-   "checked": "2026-12-18",
+   "checked": "2026-12-19",
+   "matches": []
+  },
+  "nbs": {
+   "release": "17399",
+   "checked": "2026-12-19",
    "matches": []
   }
  }
