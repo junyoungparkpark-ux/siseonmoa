@@ -4899,18 +4899,33 @@ function reportTitle(a){
  if(pos<0)return esc(a.title)
  return esc(a.title.slice(0,pos))+'<mark>'+esc(phrase)+'</mark>'+esc(a.title.slice(pos+phrase.length))
 }
-let panelRecords=[]
+let panelRecords=[],panelCheckedAt=0
+function panelSource(url){
+ if(typeof url!=='string')return false
+ return /^https:\/\/imnews\.imbc\.com\/replay\/\d{4}\/nw1400\/article\/\d+_\d+\.html$/.test(url)||
+  /^https:\/\/news\.kbs\.co\.kr\/news\/(?:pc|mobile)\/view\/view\.do\?ncd=\d+$/.test(url)
+}
+function validPanel(p){
+ const label=v=>typeof v==='string'&&v.trim().length>0&&v.length<=300&&!/[<>]/.test(v)
+ const video=typeof p?.video==='string'&&/^[\w-]{11}$/.test(p.video)
+ return p?.reviewed===true&&panelSource(p.transcript)&&(video||p.video===null)&&label(p.topic)&&label(p.show)&&
+  /^\d{4}-\d{2}-\d{2}$/.test(p.date)&&Number.isFinite(Date.parse(p.date))&&new Date(p.date).toISOString().slice(0,10)===p.date&&p.date<=day(Date.now())&&
+  Array.isArray(p.articles)&&p.articles.every(u=>typeof u==='string'&&u.startsWith('https://'))&&
+  Array.isArray(p.speakers)&&p.speakers.length>=2&&p.speakers.length<=4&&p.speakers.every(s=>s&&[s.name,s.role,s.view,s.reason].every(label)&&
+   (s.start===null||video&&Number.isInteger(s.start)&&s.start>=0&&s.start<86400))&&new Set(p.speakers.map(s=>s.name.trim())).size===p.speakers.length
+}
 function panelMarkup(rows,heading='h3'){
  if(!rows.length)return ''
  const link=(href,text)=>'<a href="'+esc(href)+'" rel="noopener noreferrer" target="_blank">'+esc(text)+' ↗</a>'
  function cardFor(p){
-  const url='https://www.youtube.com/watch?v='+p.video
+  const url=p.video?'https://www.youtube.com/watch?v='+p.video:''
   const people=p.speakers.map(s=>{
-   const time=Math.floor(s.start/60)+':'+String(s.start%60).padStart(2,'0')
-   return '<div class="voice"><b>'+esc(s.name)+'</b><small>'+esc(s.role)+'</small><p>'+esc(s.view)+'</p><span class="voiceReason">근거 · '+esc(s.reason)+'</span>'+link(url+'&t='+s.start+'s',time+' 부근 듣기')+'</div>'
+   const time=s.start==null?'':Math.floor(s.start/60)+':'+String(s.start%60).padStart(2,'0')
+   return '<div class="voice"><b>'+esc(s.name)+'</b><small>'+esc(s.role)+'</small><p>'+esc(s.view)+'</p><span class="voiceReason">근거 · '+esc(s.reason)+'</span>'+ (time?link(url+'&t='+s.start+'s',time+' 부근 듣기'):'')+'</div>'
   }).join('')
-  const source=/^https:\/\/imnews\.imbc\.com\/replay\/[\w./-]+$/.test(p.transcript)?link(p.transcript,'방송사 대담록'):''
-  return '<details><summary><div>'+esc(p.topic)+'<small>'+esc(p.show)+' · '+esc(p.date.replaceAll('-','.'))+'　'+p.speakers.map(s=>esc(s.name)).join(' · ')+'</small></div></summary><div class="pair">'+people+'</div><div class="credit">'+link(url,'원본 영상')+source+'<small>AI 요약을 원문과 대조했습니다. 재생 시점은 대략적인 위치입니다.</small></div></details>'
+  const source=link(p.transcript,'방송사 대담록')
+  const credit=p.speakers.some(s=>s.start!=null)?'AI 요약을 방송사 대담록과 대조했습니다. 재생 시각은 대략적인 위치입니다.':'방송사 공식 대담록을 바탕으로 AI가 요약했습니다.'
+  return '<details><summary><div>'+esc(p.topic)+'<small>'+esc(p.show)+' · '+esc(p.date.replaceAll('-','.'))+'　'+p.speakers.map(s=>esc(s.name)).join(' · ')+'</small></div></summary><div class="pair">'+people+'</div><div class="credit">'+(url?link(url,'원본 영상'):'')+source+'<small>'+credit+'</small></div></details>'
  }
  const title=heading?'<'+heading+'>같은 쟁점, 패널별 의견</'+heading+'>':''
  return '<div class="talks">'+title+rows.map(cardFor).join('')+'</div>'
@@ -4920,15 +4935,18 @@ function matchedPanels(rows){
  return panelMarkup(panelRecords.filter(p=>p.articles.some(u=>urls.has(u))))
 }
 function panelScope(){
- const videos=new Set(panelRecords.map(p=>p.video))
- return '검수한 영상 '+videos.size+'편 · 쟁점 '+panelRecords.length+'개'
+ const videos=new Set(panelRecords.map(p=>p.transcript))
+ return '방송 '+videos.size+'편 · 쟁점 '+panelRecords.length+'개 · 최근 방송 '+panelRecords[0].date.replaceAll('-','.')
 }
 function homePanels(){
  const box=$('#homePanels')
  box.hidden=page!=='home'||!panelRecords.length
- if(!box.hidden&&!box.childElementCount)box.innerHTML='<div class="between"><h2>패널별 의견</h2>'+
+ if(!box.hidden&&(!box.childElementCount||box.dataset.latest!==panelScope())){
+  box.dataset.latest=panelScope()
+  box.innerHTML='<div class="between"><h2>패널별 의견</h2>'+
   btn('panels','전체 보기 '+icon('next',14),'front-text-action')+'</div><p class="front-preview-meta">'+esc(panelScope())+
   '</p>'+btn('panels',esc(panelRecords[0].topic)+' '+icon('next',14),'front-panel-title')
+ }
 }
 let panelStatus='loading'
 let loadingPanels=false
@@ -4939,18 +4957,22 @@ function renderPanelIndex(){
  else if(panelStatus==='error')box.innerHTML='<p>패널별 의견을 불러오지 못했어요. '+btn('fetchPanels','다시 불러오기','accent')+'</p>'
  else box.innerHTML='<p role="status">'+(panelStatus==='loading'?'패널별 의견을 불러오는 중이에요.':'공개된 패널별 의견이 아직 없어요.')+'</p>'
 }
-async function fetchPanels(){
- if(loadingPanels)return
+async function fetchPanels(force=true){
+ if(loadingPanels||(!force&&Date.now()-panelCheckedAt<300000))return
+ panelCheckedAt=Date.now()
+ let changed=false
  loadingPanels=true
- panelStatus='loading'
- renderPanelIndex()
+ if(!panelRecords.length){panelStatus='loading';renderPanelIndex()}
  try{
-  const r=await fetch('./panels.json',{cache:'no-cache',credentials:'omit',signal:AbortSignal.timeout(8500)})
+  const r=await fetch('./panels.json?v='+Math.floor(panelCheckedAt/300000),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(8500)})
   if(!r.ok)throw Error('Panel index unavailable')
   const items=await r.json()
   if(!Array.isArray(items))throw Error('Invalid panel index')
-  panelRecords=items.filter(p=>p?.reviewed===true&&/^[\w-]{11}$/.test(p.video)&&typeof p.topic==='string'&&typeof p.show==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(p.date)&&Array.isArray(p.articles)&&Array.isArray(p.speakers)&&p.speakers.length>=2&&p.speakers.length<=4&&p.speakers.every(s=>s&&typeof s.name==='string'&&typeof s.view==='string'&&typeof s.reason==='string'&&Number.isInteger(s.start)&&s.start>=0&&s.start<900))
-  panelRecords.sort((a,b)=>b.date.localeCompare(a.date))
+  const next=items.filter(validPanel).sort((a,b)=>b.date.localeCompare(a.date))
+  if(items.length&&!next.length)throw Error('Invalid panel entries')
+  if(JSON.stringify(next)===JSON.stringify(panelRecords)){panelStatus='ready';return}
+  panelRecords=next
+  changed=true
   panelStatus='ready'
   homePanels()
   const slot=dialog.querySelector('[data-panel-slot]')
@@ -4958,7 +4980,7 @@ async function fetchPanels(){
  }catch{panelStatus='error'}
  finally{
   loadingPanels=false
-  renderPanelIndex()
+  if(changed||!panelRecords.length)renderPanelIndex()
  }
 }
 function perspectiveIds(g){
@@ -5326,7 +5348,7 @@ function render(){
  }
  if(page==='panels'){
   if(!$('#panelIndex')){
-   $('#main').innerHTML=sectionIntro('패널별 의견','같은 쟁점에 대한 패널들의 주장과 근거를 원본 영상과 함께 비교해 보세요.')+'<div id="panelIndex"></div>'
+   $('#main').innerHTML=sectionIntro('패널별 의견','같은 쟁점에 대한 패널들이 어떤 의견을 냈고 무엇을 근거로 들었는지 방송사 대담록과 함께 살펴보세요.')+'<div id="panelIndex"></div>'
    renderPanelIndex()
   }
   return
@@ -5626,5 +5648,5 @@ for(const a of [...initial,...data,...saved,...read]){
 }
 if(!openTopicLink()){restoreScreen();render()}
 window.addEventListener?.('hashchange',openTopicLink)
-bootApp();fetchPanels();refreshPolls();loadNews(false,isReload);setInterval(()=>{if(!document.hidden){if(day(Date.now())!==pollDay)pollBanner();refreshPolls();loadNews()}},refreshPeriod)
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshPolls();if(day(Date.now())!==pollDay)pollBanner();if(Date.now()-(cache.at||0)>=refreshPeriod)loadNews()}})</script></body></html>
+bootApp();fetchPanels();refreshPolls();loadNews(false,isReload);setInterval(()=>{if(!document.hidden){if(day(Date.now())!==pollDay)pollBanner();fetchPanels(false);refreshPolls();loadNews()}},refreshPeriod)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){fetchPanels(false);refreshPolls();if(day(Date.now())!==pollDay)pollBanner();if(Date.now()-(cache.at||0)>=refreshPeriod)loadNews()}})</script></body></html>
