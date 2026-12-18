@@ -1401,6 +1401,25 @@ html[data-skin=dark] :is(.pollTimeline .yes,.trendYes){color:#8acbd0}
 .trendRegistry{padding-top:9px;border-top:1px solid var(--bd)}
 .trendRegistry :is(p,li){font-size:.79rem;color:var(--muted)}
 @media(max-width:700px){.trendCards{grid-template-columns:minmax(0,1fr)}article.trendCard{padding:9px}.trendTable{font-size:.72rem}.trendTable a{font-size:.70rem}}
+
+#panelIndex .broadcastTabs{display:flex;gap:4px;border-bottom:1px solid var(--bd);margin:0 0 15px}
+#panelIndex .broadcastTabs button{min-height:44px;flex:1;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;border-radius:0;font-weight:650;font-size:.93rem;padding:8px 3px}
+#panelIndex .broadcastTabs button[aria-pressed=true]{color:var(--p);border-bottom-color:currentColor;font-weight:800}
+#panelIndex .airDate{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--surface);border:1px solid var(--bd);border-radius:12px;padding:3px}
+#panelIndex .airDate button{background:none;color:var(--fg);border:0;min-width:44px;min-height:44px;font-size:1.5rem;padding:0}
+#panelIndex .airDate button:disabled{opacity:.24;cursor:default}
+#panelIndex .airDate select{background:var(--surface);color:var(--fg);text-align:center;text-align-last:center;min-width:0;max-width:calc(100% - 100px);font:inherit;font-weight:750;border:0;cursor:pointer;padding:8px 2px}
+#panelIndex .panelScope{margin:10px 0 0;font-size:.82rem}
+#panelIndex .broadcastBlock{margin:24px 0}
+#panelIndex .broadcastBlock h3{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:1rem;margin:0 0 5px;color:var(--p)}
+#panelIndex .broadcastBlock h3 span{font-size:.78rem;font-weight:500;color:var(--muted);white-space:nowrap}
+#panelIndex .broadcastNames{font-size:.86rem;margin:0 0 11px;color:var(--muted)}
+#panelIndex .broadcastBlock .talks details{margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+#panelIndex .broadcastBlock .talks details+details{border-top:1px solid var(--bd)}
+#panelIndex .broadcastBlock .talks{border:1px solid var(--bd);border-radius:12px;background:var(--surface);overflow:hidden}
+#panelIndex .broadcastBlock summary{font-size:1rem;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;padding:14px 16px}
+#panelIndex .broadcastBlock summary:focus-visible{outline-offset:-3px}
+@media(min-width:681px){.talks .voice:nth-child(3):last-child{grid-column:1/-1}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;800&amp;display=swap">
 </head><body>
@@ -4902,7 +4921,8 @@ function reportTitle(a){
 let panelRecords=[],panelCheckedAt=0
 function panelSource(url){
  if(typeof url!=='string')return false
- return /^https:\/\/imnews\.imbc\.com\/replay\/\d{4}\/nw1400\/article\/\d+_\d+\.html$/.test(url)||
+ return /^https:\/\/ichannela\.com\/news\/detail\/(?:amp\/)?\d{12}\.do$/.test(url)||
+  /^https:\/\/imnews\.imbc\.com\/replay\/\d{4}\/nw1400\/article\/\d+_\d+\.html$/.test(url)||
   /^https:\/\/news\.kbs\.co\.kr\/news\/(?:pc|mobile)\/view\/view\.do\?ncd=\d+$/.test(url)
 }
 function validPanel(p){
@@ -4914,7 +4934,7 @@ function validPanel(p){
   Array.isArray(p.speakers)&&p.speakers.length>=2&&p.speakers.length<=4&&p.speakers.every(s=>s&&[s.name,s.role,s.view,s.reason].every(label)&&
    (s.start===null||video&&Number.isInteger(s.start)&&s.start>=0&&s.start<86400))&&new Set(p.speakers.map(s=>s.name.trim())).size===p.speakers.length
 }
-function panelMarkup(rows,heading='h3'){
+function panelMarkup(rows,heading='h3',mode='full'){
  if(!rows.length)return ''
  const link=(href,text)=>'<a href="'+esc(href)+'" rel="noopener noreferrer" target="_blank">'+esc(text)+' ↗</a>'
  function cardFor(p){
@@ -4925,7 +4945,7 @@ function panelMarkup(rows,heading='h3'){
   }).join('')
   const source=link(p.transcript,'방송사 대담록')
   const credit=p.speakers.some(s=>s.start!=null)?'AI 요약을 방송사 대담록과 대조했습니다. 재생 시각은 대략적인 위치입니다.':'방송사 공식 대담록을 바탕으로 AI가 요약했습니다.'
-  return '<details><summary><div>'+esc(p.topic)+'<small>'+esc(p.show)+' · '+esc(p.date.replaceAll('-','.'))+'　'+p.speakers.map(s=>esc(s.name)).join(' · ')+'</small></div></summary><div class="pair">'+people+'</div><div class="credit">'+(url?link(url,'원본 영상'):'')+source+'<small>'+credit+'</small></div></details>'
+  return '<details><summary><div>'+esc(p.topic)+(mode==='group'?'':'<small>'+(mode==='full'?esc(p.show)+' · '+esc(p.date.replaceAll('-','.'))+'　':'')+p.speakers.map(s=>esc(s.name)).join(' · ')+'</small>')+'</div></summary><div class="pair">'+people+'</div><div class="credit">'+(url?link(url,'원본 영상'):'')+source+'<small>'+credit+'</small></div></details>'
  }
  const title=heading?'<'+heading+'>같은 쟁점, 패널별 의견</'+heading+'>':''
  return '<div class="talks">'+title+rows.map(cardFor).join('')+'</div>'
@@ -4950,10 +4970,48 @@ function homePanels(){
 }
 let panelStatus='loading'
 let loadingPanels=false
+let broadcastFilter='all',broadcastDate=''
+function broadcaster(p){
+ if(p.transcript.startsWith('https://imnews.imbc.com/'))return 'MBC'
+ if(p.transcript.startsWith('https://news.kbs.co.kr/'))return 'KBS'
+ return '채널A'
+}
+function broadcastIndex(box){
+ const labels={all:'전체',mb:'MBC',kb:'KBS',ca:'채널A'}
+ const rows=panelRecords.filter(p=>broadcastFilter==='all'||broadcaster(p)===labels[broadcastFilter])
+ const dates=[...new Set(rows.map(p=>p.date))]
+ const current=dates.includes(broadcastDate)?broadcastDate:dates[0]
+ const idx=dates.indexOf(current)
+ const tabs=Object.entries(labels).map(([key,label])=>'<button type="button" data-act="broadcast:'+key+'" aria-pressed="'+(broadcastFilter===key)+'">'+label+'</button>').join('')
+ let html='<div class="broadcastTabs" role="group" aria-label="방송사 선택">'+tabs+'</div>'
+ if(!rows.length){box.innerHTML=html+'<p role="status">아직 대담록을 확인한 방송이 없습니다.</p>';return}
+ const label=d=>{const [y,m,a]=d.split('-').map(Number);return y+'년 '+m+'월 '+a+'일 ('+'일월화수목금토'[new Date(d).getUTCDay()]+')'}
+ const options=dates.map(d=>'<option value="'+d+'"'+(d===current?' selected':'')+'>'+label(d)+'</option>').join('')
+ const arrow=(d,title,mark)=>'<button type="button" aria-label="'+title+'" data-act="airday:'+(d||'')+'"'+(d?'':' disabled')+'>'+mark+'</button>'
+ html+='<div class="airDate">'+arrow(dates[idx+1],'이전 방송일','‹')+'<select id="broadcastDate" aria-label="방송 날짜 선택">'+options+'</select>'+arrow(dates[idx-1],'다음 방송일','›')+'</div>'
+ const dayRows=rows.filter(p=>p.date===current)
+ const shows=[...new Set(dayRows.map(p=>p.transcript))]
+ html+='<p role="status" class="panelScope">'+(idx===0?'최근 방송일 · ':'')+'방송 '+shows.length+'편 · 쟁점 '+dayRows.length+'개</p>'
+ for(const source of shows){
+  const group=dayRows.filter(p=>p.transcript===source)
+  const names=p=>p.speakers.map(s=>s.name).join(' · ')
+  const shared=group.every(p=>names(p)===names(group[0]))
+  html+='<section class="broadcastBlock"><h3>'+esc(group[0].show)+'<span>쟁점 '+group.length+'개</span></h3>'+
+   (shared?'<p class="broadcastNames">'+esc(names(group[0]))+'</p>':'')+panelMarkup(group,'',shared?'group':'names')+'</section>'
+ }
+ box.innerHTML=html
+}
+document.addEventListener('change',e=>{
+ if(e.target.id==='broadcastDate'){
+  broadcastDate=e.target.value
+  renderPanelIndex()
+  $('#broadcastDate')?.focus({preventScroll:true})
+ }
+})
 function renderPanelIndex(){
  const box=$('#panelIndex')
  if(!box)return
- if(panelRecords.length)box.innerHTML='<p class="panelScope">'+esc(panelScope())+'</p>'+panelMarkup(panelRecords,'')
+ if(panelRecords.length)broadcastIndex(box)
  else if(panelStatus==='error')box.innerHTML='<p>패널별 의견을 불러오지 못했어요. '+btn('fetchPanels','다시 불러오기','accent')+'</p>'
  else box.innerHTML='<p role="status">'+(panelStatus==='loading'?'패널별 의견을 불러오는 중이에요.':'공개된 패널별 의견이 아직 없어요.')+'</p>'
 }
@@ -5348,7 +5406,7 @@ function render(){
  }
  if(page==='panels'){
   if(!$('#panelIndex')){
-   $('#main').innerHTML=sectionIntro('패널별 의견','같은 쟁점에 대한 패널들이 어떤 의견을 냈고 무엇을 근거로 들었는지 방송사 대담록과 함께 살펴보세요.')+'<div id="panelIndex"></div>'
+   $('#main').innerHTML=sectionIntro('패널별 의견','방송일을 고르고 쟁점을 눌러 패널들의 의견과 근거를 비교해 보세요.')+'<div id="panelIndex"></div>'
    renderPanelIndex()
   }
   return
@@ -5401,6 +5459,14 @@ document.addEventListener('click',async e=>{
   return
  }
  if(k==='dockNews'){page='all';return go('all')}
+ if(k==='broadcast'||k==='airday'){
+  if(k==='broadcast'){broadcastFilter=id;broadcastDate=''}
+  else broadcastDate=id
+  renderPanelIndex()
+  const focus=k==='broadcast'?$('#panelIndex [aria-pressed=true]'):$('#broadcastDate')
+  focus?.focus({preventScroll:true})
+  return
+ }
  if(k==='fetchPanels')return fetchPanels()
  if(navs[k]&&!(k==='archive'&&cat===1))return go(k)
  if(k==='why')return modal('시선모아를 만든 이야기',"<div class=\"storyNote\"><p>주변 어른들로부터 뉴스를 읽고 세상이 어떻게 돌아가는지 알아야 한다는 이야기를 많이 들었습니다. 저도 관심을 가져보고 싶었지만, 수많은 언론사와 쏟아지는 기사 속에서 <strong>무엇부터 읽어야 할지 막막했습니다.</strong> 기사를 읽어도 사건의 배경을 몰라 이해하기 어려울 때가 많았습니다.</p>\n<p>조금씩 뉴스를 읽다 보니 같은 사건도 언론사마다 바라보는 시선이 다르다는 것을 느꼈습니다. 그러다 어느새 저 역시 <strong>제 생각과 비슷한 기사만 찾아 읽고 있었습니다.</strong> 다른 관점이 궁금해도 매번 여러 언론사의 기사를 찾아 비교하는 것은 쉽지 않았습니다.</p>\n<p>그래서 <strong>주요 사건을 중심으로 뉴스를 모으고</strong>, 사건이 어떻게 시작되어 지금까지 이어졌는지 살펴보며, <strong>진보·중도·보수의 다양한 시선을 한곳에서 비교할 수 있는 공간</strong>을 만들고 싶었습니다.</p>\n<p>저처럼 정치와 사회에 관심을 갖고 싶지만 어디서부터 시작해야 할지 모르는 분들에게는 <strong>작은 출발점</strong>이, 이미 뉴스를 읽고 계신 분들에게는 <strong>익숙한 시선 밖의 이야기</strong>도 접할 수 있는 공간이 되었으면 좋겠습니다.</p>\n<p>정치에 대한 정답을 알려드리기보다는, 누구나 조금 더 쉽게 뉴스를 이해하고 다양한 관점을 접한 뒤 <strong>자신만의 생각을 만들어 갈 수 있기를 바랍니다.</strong></p>\n<p class=\"purposeEnd\">그런 마음으로 시선모아를 만들었습니다.</p></div>")
