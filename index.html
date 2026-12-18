@@ -4370,7 +4370,9 @@ function pollDataValid(raw){
   if(![q.from,q.to,q.release].every(dt)||q.from>q.to||q.to>q.release||q.release>day(Date.now()))return false
   if(![q.sample,q.register,q.regNo].every(n=>Number.isSafeInteger(n)&&n>0)||![q.rate,q.margin,q.unsure].every(pct))return false
   if(!Array.isArray(q.trend)||!q.trend.length||q.trend.at(-1)?.[0]!==q.release||!q.trend.every((x,i)=>Array.isArray(x)&&dt(x[0])&&(!i||q.trend[i-1][0]<x[0])&&txt(x[1])&&pct(x[2])&&pct(x[3])&&x[2]+x[3]<=100.2&&url(x[4])))return false
-  if(Math.abs(q.trend.at(-1)[2]+q.trend.at(-1)[3]+q.unsure-100)>.31||q.breakdownURL&&!url(q.breakdownURL))return false
+  const totals=[...q.trend.at(-1).slice(2,4),q.unsure]
+  const rounded=q.roundedPercentages===true&&q.reviewStatus==='reviewed'&&totals.every(Number.isInteger)
+  if(Math.abs(totals.reduce((a,b)=>a+b,0)-100)>(rounded?1:.31)||q.breakdownURL&&!url(q.breakdownURL))return false
   if(!validGroup(q.districts,q.districtLabels,7,q.sample)||!validGroup(q.ages,q.ageLabels,6,q.sample)||!Array.isArray(q.questions)||!q.questions.every(question))return false
   return q.reviewStatus!=='reviewed'||(dt(q.reviewedOn)&&q.reviewedOn>=q.release)
  })
@@ -4566,7 +4568,7 @@ function pollNumber(p){
  const series=reviewedSeries(p),[, ,pos,neg]=series.at(-1),prev=series.at(-2)
  const diff=prev?Math.round((pos-prev[2])*10)/10:0
  const delta=prev?'<span class="pollChange">'+esc(md(prev[0]))+' 발표 대비 '+(diff===0?'변동 없음':(diff>0?'+':'−')+Math.abs(diff).toFixed(1)+'%p')+'</span>':''
- return '<span class="pctHero"><b>'+pos.toFixed(1)+'<small>%</small></b>'+delta+'</span><span class="pollSub"><span>긍정 <b>'+pct(pos)+'</b></span><span>부정 <b>'+pct(neg)+'</b></span><span>잘 모름 <b>'+pct(p.unsure)+'</b></span></span>'
+ return '<span class="pctHero"><b>'+pos.toFixed(1)+'<small>%</small></b>'+delta+'</span><span class="pollSub"><span>긍정 <b>'+pct(pos)+'</b></span><span>부정 <b>'+pct(neg)+'</b></span><span>'+(p.id==='gallup'?'의견 유보':'잘 모름')+' <b>'+pct(p.unsure)+'</b></span></span>'
 }
 function pollPosts(){
  const today=day(Date.now())
@@ -4606,7 +4608,7 @@ function pollFeature(p){
  const meta=esc(pollClient(p))+' · '+esc(pollModeName(p))
  const info='<span class="smMeta">'+meta+' · '+periodText(p)+' 조사 · '+p.sample.toLocaleString('ko-KR')+'명</span>'
  const value='<span class="smRate"><b>'+yes.toFixed(1)+'<small>%</small></b><span>긍정</span></span>'
- const more='<span class="smOther">부정 '+pct(no)+'<i></i>잘 모름 '+pct(p.unsure)+'</span>'
+ const more='<span class="smOther">부정 '+pct(no)+'<i></i>'+(p.id==='gallup'?'의견 유보':'잘 모름')+' '+pct(p.unsure)+'</span>'
  const prior=reviewedSeries(p).at(-2)
  const trend=prior?'<span class="pollCompareDate">'+esc(md(prior[0])+' 발표 대비 '+pollDelta(p))+'</span>':''
  const title='<span class="smFeatureTitle">'+name+icon('next',17)+'</span>'
@@ -4686,7 +4688,7 @@ function pollHistory(p){
  return description+pollTrend(p)+historyRowsTable(p)+registryHistory(p)
 }
 function pollSources(p){
- return '<details class="pollMethods"><summary>조사 개요와 출처 '+icon('next',15)+'</summary><p>'+esc(p.client)+' 의뢰 · '+esc(p.agency)+' 조사<br>'+p.release.replaceAll('-','.')+' 발표 · '+periodText(p)+' 조사<br>'+esc(p.population)+' '+p.sample.toLocaleString('ko-KR')+'명 · '+esc(p.method)+'<br>응답률 '+pct(p.rate)+' · 전국 표본오차 95% 신뢰수준 ±'+Number(p.margin).toFixed(1)+'%p</p><div class="pollLinks">'+link(p.trend.at(-1)[4],'결과 보도 ↗')+link(pollRegistration(p),'중앙선거여론조사심의위원회 제'+p.regNo+'호 ↗')+'</div><p>자세한 사항은 중앙선거여론조사심의위원회 홈페이지를 참조하세요. 등록 자료는 중앙여심위의 사전 검증을 뜻하지 않습니다. 조사기관과 의뢰처, 조사 기간, 표본 수를 발표 자료와 대조한 결과입니다.</p></details>'
+ return '<details class="pollMethods"><summary>조사 개요와 출처 '+icon('next',15)+'</summary><p>'+esc(p.client)+' 의뢰 · '+esc(p.agency)+' 조사<br>'+p.release.replaceAll('-','.')+' 발표 · '+periodText(p)+' 조사<br>'+esc(p.population)+' '+p.sample.toLocaleString('ko-KR')+'명 · '+esc(p.method)+'<br>응답률 '+pct(p.rate)+' · 전국 표본오차 95% 신뢰수준 ±'+Number(p.margin).toFixed(1)+'%p</p><div class="pollLinks">'+link(p.trend.at(-1)[4],'결과 보도 ↗')+link(pollRegistration(p),'중앙선거여론조사심의위원회 제'+p.regNo+'호 ↗')+'</div><p>응답 비율은 반올림으로 합계가 100%와 다를 수 있습니다. 자세한 사항은 중앙선거여론조사심의위원회 홈페이지를 참조하세요. 등록 자료는 중앙여심위의 사전 검증을 뜻하지 않습니다. 조사기관과 의뢰처, 조사 기간, 표본 수를 발표 자료와 대조한 결과입니다.</p></details>'
 }
 function showPoll(tab='region',focus=''){
  const p=activePoll()
