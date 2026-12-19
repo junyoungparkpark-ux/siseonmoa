@@ -5708,6 +5708,7 @@ function marketNews(){
 }
 const townGu={"반포동":"서초구","압구정동":"강남구","잠실동":"송파구","대치동":"강남구","삼성동":"강남구","청담동":"강남구","한남동":"용산구","잠원동":"서초구","이촌동":"용산구","성수동1가":"성동구","여의도동":"영등포구","목동":"양천구","아현동":"마포구"}
 const townAreas=['전체','60 이하','60~85','85~135','135 초과']
+const townAreaLabel=()=>['전체 면적','60㎡ 이하','60~85㎡','85~135㎡','135㎡ 초과'][townArea]
 let housingView='city',townData=null,townBusy=false,townFailed=false,townFetched=0
 let townPair=['반포동','압구정동'],townArea=2,townApt='',townMatch=false
 function checkedTowns(v){
@@ -5778,7 +5779,7 @@ function townSales(o){
  const row=([d,name,m,f,p,k])=>'<div class="townSale"><div><b>'+esc(name)+'</b><small>'+homeFmt(d)+' · '+m.toFixed(2)+'㎡ · '+f+'층</small></div><div><b>'+townMoney(p)+'</b><small>'+(k||'')+'</small></div></div>'
  return '<section class="townDeals"><div class="marketLine"><h2>'+o.name+' 단지별 매매 사례</h2><span>'+deals.length+'건</span></div>'+
  '<div class="townFilters"><select id="townApt" aria-label="단지 선택"><option value="">전체 단지</option>'+names.map(n=>'<option '+(n===townApt?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select>'+
- (townArea?housingOptions('townMatch',[[0,'전체 면적'],[1,townAreas[townArea]+'㎡']],+townMatch):'')+'</div>'+
+ (townArea?housingOptions('townMatch',[[0,'전체 면적'],[1,townAreaLabel()]],+townMatch):'')+'</div>'+
  (deals.length?deals.slice(0,4).map(row).join('')+(deals.length>4?'<details id="townMore"><summary>매매 사례 '+(deals.length-4)+'건 더 보기</summary>'+deals.slice(4).map(row).join('')+'</details>':''):'<p>선택한 조건에 해당하는 수록 사례가 없습니다.</p>')+
  '<p class="townFine">계약일 · 전용면적 · 층 기준으로 대조한 일부 거래입니다. '+link(o.sources[1],'동별 거래 내역 ↗')+'</p></section>'
 }
@@ -5792,7 +5793,7 @@ function townSheet(){
  '<div class="townArea"><span>전용면적 (㎡)</span>'+housingOptions('townArea',townAreas.map((n,i)=>[i,n]),townArea)+'</div>'+
  '<div class="townGrid" aria-live="polite"><b>'+a.name+'</b><b>'+b.name+'</b><span>매매 중앙값</span>'+townMetric(a,0)+townMetric(b,0)+'<span>전세 보증금 중앙값</span>'+townMetric(a,2)+townMetric(b,2)+'</div>'+
  '<p class="townFine">해제 계약 제외 · 3건 미만은 가격 미표시. 같은 면적대라도 거래된 단지와 층에 따라 중앙값이 달라집니다.</p>'+
- '<details id="townAll"><summary>13개 동 한눈에 보기 · '+(townArea?townAreas[townArea]+'㎡':'전체 면적')+'</summary><div class="townList"><b>관심 동 선택</b><b>매매</b><b>전세</b>'+
+ '<details id="townAll"><summary>13개 동 한눈에 보기 · '+townAreaLabel()+'</summary><div class="townList"><b>관심 동 선택</b><b>매매</b><b>전세</b>'+
  townData.towns.map(o=>btn('jumpTown:'+o.name,o.name+' ›')+townMetric(o,0)+townMetric(o,2)).join('')+'</div></details></section>'+
  townSales(a)+townMonth(a)+'<div class="townSources">국토교통부 실거래가 공개자료 · 자리톡 집계 '+[a,b].map(o=>link(o.sources[0],o.name+' ↗')).join(' · ')+'<br>'+link('https://land.seoul.go.kr/land/rtms/rtmsApartment.do','서울부동산정보광장 ↗')+'</div>'
 }
