@@ -1402,7 +1402,7 @@ html[data-skin=dark] :is(.pollTimeline .yes,.trendYes){color:#8acbd0}
 .trendRegistry :is(p,li){font-size:.79rem;color:var(--muted)}
 @media(max-width:700px){.trendCards{grid-template-columns:minmax(0,1fr)}article.trendCard{padding:9px}.trendTable{font-size:.72rem}.trendTable a{font-size:.70rem}}
 
-#panelIndex .broadcastTabs{display:flex;gap:4px;border-bottom:1px solid var(--bd);margin:0 0 15px}
+#panelIndex .broadcastTabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--bd);margin:0 0 15px}
 #panelIndex .broadcastTabs button{min-height:44px;flex:1;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;border-radius:0;font-weight:650;font-size:.93rem;padding:8px 3px}
 #panelIndex .broadcastTabs button[aria-pressed=true]{color:var(--p);border-bottom-color:currentColor;font-weight:800}
 #panelIndex .airDate{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--surface);border:1px solid var(--bd);border-radius:12px;padding:3px}
@@ -3503,13 +3503,17 @@ async function snapshot(url){
   return {rows,at,counts,monitor:payload.monitor||null,pollData:payload.pollData||null,pollCandidates:fromGdelt({articles:Array.isArray(payload.pollCandidates)?payload.pollCandidates:[]},now),history:fromGdelt({articles:Array.isArray(payload.milestones)?payload.milestones:[]},now,false,true),edits:fromGdelt({articles:payload.editorials},now,true)}
  }finally{clearTimeout(timer)}
 }
+function newsHeartbeat(value){
+ const at=Number(value?.monitor?.checkedAt),now=Date.now()
+ return Number.isSafeInteger(at)&&at>0&&at<=now+600000?at:Number(value?.at)||0
+}
 async function collect(){
  let lastError,backup
  for(const url of [newsURL,'./news.json']){
   try{
-   const value=await snapshot(url)
-   if(!backup||value.at>backup.at)backup=value
-   if(Date.now()-value.at<period*3)break
+   const value=await snapshot(url+'?v='+Math.floor(Date.now()/60000))
+   if(!backup||newsHeartbeat(value)>newsHeartbeat(backup)||(newsHeartbeat(value)===newsHeartbeat(backup)&&value.at>backup.at))backup=value
+   if(Date.now()-newsHeartbeat(value)<period*3)break
   }catch(e){lastError=e}
  }
  if(backup)return backup
@@ -4923,7 +4927,10 @@ function panelSource(url){
  if(typeof url!=='string')return false
  return /^https:\/\/ichannela\.com\/news\/detail\/(?:amp\/)?\d{12}\.do$/.test(url)||
   /^https:\/\/imnews\.imbc\.com\/replay\/\d{4}\/nw1400\/article\/\d+_\d+\.html$/.test(url)||
-  /^https:\/\/news\.kbs\.co\.kr\/news\/(?:pc|mobile)\/view\/view\.do\?ncd=\d+$/.test(url)
+  /^https:\/\/news\.kbs\.co\.kr\/news\/(?:pc|mobile)\/view\/view\.do\?ncd=\d+$/.test(url)||
+  /^https:\/\/www\.ytn\.co\.kr\/_ln\/0101_\d{18}(?:_\d{3})?$/.test(url)||
+  /^https:\/\/m\.ytn\.co\.kr\/news_view\.php\?key=\d{18}&s_mcd=0101$/.test(url)||
+  /^https:\/\/www\.cbs\.co\.kr\/board\/view\/cbs_P000263_[A-Za-z0-9_]+\?no=\d+$/.test(url)
 }
 function validPanel(p){
  const label=v=>typeof v==='string'&&v.trim().length>0&&v.length<=300&&!/[<>]/.test(v)
@@ -4974,10 +4981,12 @@ let broadcastFilter='all',broadcastDate=''
 function broadcaster(p){
  if(p.transcript.startsWith('https://imnews.imbc.com/'))return 'MBC'
  if(p.transcript.startsWith('https://news.kbs.co.kr/'))return 'KBS'
+ if(/^https:\/\/(?:www|m)\.ytn\.co\.kr\//.test(p.transcript))return 'YTN'
+ if(p.transcript.startsWith('https://www.cbs.co.kr/'))return 'CBS'
  return '채널A'
 }
 function broadcastIndex(box){
- const labels={all:'전체',mb:'MBC',kb:'KBS',ca:'채널A'}
+ const labels={all:'전체',mb:'MBC',kb:'KBS',ca:'채널A',yt:'YTN',cb:'CBS'}
  const rows=panelRecords.filter(p=>broadcastFilter==='all'||broadcaster(p)===labels[broadcastFilter])
  const dates=[...new Set(rows.map(p=>p.date))]
  const current=dates.includes(broadcastDate)?broadcastDate:dates[0]
@@ -5627,11 +5636,13 @@ async function loadNews(manual=false,recheck=false){
   }
   if(changedSnapshot||!cache.status)cache.status=syncMessage+' 수집 시각 '+formatTime(at)
   else syncMessage=cache.status
-  if(Date.now()-at>=3*period){
+  const checked=newsHeartbeat({at,monitor})
+  if(Date.now()-checked>=3*period){
    cache.issue='수집 지연';syncWarn=true
-   const tried=Number(monitor?.checkedAt)||0
-   const since=Math.floor((Date.now()-at)/60000)
-   cache.error=syncMessage='뉴스 갱신이 '+(since<60?since+'분':Math.floor(since/60)+'시간 '+since%60+'분')+' 늦어졌어요. 마지막 수집은 '+formatTime(at)+'입니다. '+(tried>at?'이후 수집에서 새 목록을 받지 못했습니다.':'이후 수집 실행 기록을 확인하지 못했습니다.')+' 1분마다 다시 확인합니다.'
+   const since=Math.floor((Date.now()-checked)/60000)
+   cache.error=syncMessage='뉴스 서버 점검이 '+(since<60?since+'분':Math.floor(since/60)+'시간 '+since%60+'분')+' 늦어졌어요. 마지막 점검은 '+formatTime(checked)+'입니다. 기존 기사를 유지하고 1분마다 다시 확인합니다.'
+  }else if(Date.now()-at>=3*period){
+   cache.status=syncMessage='서버 점검 정상 · 새 기사 목록 없음 · 마지막 수집 '+formatTime(at)
   }
  }catch(e){
   cache.issue=e.message==='stale'?'수집 지연':e.message==='format'?'파일 오류':'연결 지연'
