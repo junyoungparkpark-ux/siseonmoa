@@ -68,7 +68,6 @@
   }
  ],
  "intervals": [
-  "20261217T143000Z",
   "20261217T144500Z",
   "20261217T150000Z",
   "20261217T151500Z",
@@ -262,7 +261,7 @@
   "20261219T141500Z"
  ],
  "source": "The GDELT Project https://www.gdeltproject.org/",
- "updatedAt": 1797690371523,
+ "updatedAt": 1797690655502,
  "articles": [
   {
    "title": "외신도 ‘북미회담 예고’에 주목…“김정은, 응할 유인 줄어”",
@@ -8443,30 +8442,15 @@
    "title": "LA 한인타운서 난동 제지하던 85살 경비원, 20대 폭행에 끝내 숨져",
    "url": "https://www.hani.co.kr/arti/international/international_general/1292550.html",
    "seendate": "20261217T144500Z"
-  },
-  {
-   "title": "'조희대 탄핵 규탄' 고려대 학생총회 1천여명…정족수는 못 채울 듯",
-   "url": "https://www.hani.co.kr/arti/society/society_general/1292549.html",
-   "seendate": "20261217T143000Z"
-  },
-  {
-   "title": "공소청 첫 사건심의위, '홈플러스 사태' 김병주 MBK 회장 기소 권고",
-   "url": "https://www.hani.co.kr/arti/society/society_general/1292547.html",
-   "seendate": "20261217T143000Z"
-  },
-  {
-   "title": "법원장 이어 부장판사 사의…조희대 탄핵 반발 '집단사직'으로 번지나",
-   "url": "https://www.hani.co.kr/arti/society/society_general/1292548.html",
-   "seendate": "20261217T143000Z"
   }
  ],
  "monitor": {
   "gal": {
    "status": "ok",
-   "checkedAt": 1797690371584,
+   "checkedAt": 1797690655572,
    "feedItems": 3923,
    "matched": 16,
-   "newReports": 5,
+   "newReports": 0,
    "sources": {
     "kbs.co.kr": {
      "raw": 9,
@@ -8493,20 +8477,6 @@
    }
   },
   "gkgAuditSlots": {
-   "20261217T143000Z": {
-    "hani.co.kr": {
-     "raw": 3,
-     "koreanTitle": 3,
-     "validMetadata": 3,
-     "acceptedReport": 3
-    },
-    "heraldcorp.com": {
-     "raw": 1,
-     "koreanTitle": 1,
-     "validMetadata": 1,
-     "excluded_topic": 1
-    }
-   },
    "20261217T191500Z": {
     "edaily.co.kr": {
      "raw": 11,
@@ -11890,7 +11860,7 @@
    }
   },
   "gkgAudit": {
-   "intervals": 192,
+   "intervals": 191,
    "sources": {
     "khan.co.kr": {},
     "sbs.co.kr": {},
@@ -11915,10 +11885,10 @@
      "excluded_path": 57
     },
     "hani.co.kr": {
-     "raw": 190,
-     "koreanTitle": 190,
-     "validMetadata": 190,
-     "acceptedReport": 149,
+     "raw": 187,
+     "koreanTitle": 187,
+     "validMetadata": 187,
+     "acceptedReport": 146,
      "excluded_path": 38,
      "excluded_excluded": 1,
      "acceptedEditorial": 2
@@ -12028,18 +11998,18 @@
     },
     "asiae.co.kr": {},
     "heraldcorp.com": {
-     "raw": 478,
-     "koreanTitle": 478,
-     "validMetadata": 474,
-     "excluded_topic": 215,
+     "raw": 477,
+     "koreanTitle": 477,
+     "validMetadata": 473,
      "acceptedReport": 254,
+     "excluded_topic": 214,
      "excluded_excluded": 3,
      "acceptedEditorial": 2
     },
     "mbn.co.kr": {}
    }
   },
-  "checkedAt": 1797690371523,
+  "checkedAt": 1797690655502,
   "doc": {
    "asiae.co.kr": {
     "attemptAt": 1797327006845,
@@ -12218,11 +12188,11 @@
     "retained": 74
    },
    "hani.co.kr": {
-    "candidates": 1,
+    "candidates": 0,
     "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
-    "retained": 158
+    "retained": 155
    },
    "imbc.com": {
     "candidates": 0,
@@ -12367,7 +12337,7 @@
     "retained": 0
    },
    "kmib.co.kr": {
-    "candidates": 2,
+    "candidates": 0,
     "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -12409,10 +12379,10 @@
     "retained": 0
    },
    "heraldcorp.com": {
-    "candidates": 4,
+    "candidates": 2,
     "rejected": {
      "path": 1,
-     "topic": 3
+     "topic": 1
     },
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -12515,14 +12485,14 @@
    },
    {
     "date": "2026-12-19",
-    "checkedAt": 1797690371523,
-    "retained": 1639,
+    "checkedAt": 1797690655502,
+    "retained": 1636,
     "outlets": 14,
     "counts": {
      "kbs.co.kr": 13,
      "donga.com": 227,
      "kmib.co.kr": 91,
-     "hani.co.kr": 158,
+     "hani.co.kr": 155,
      "edaily.co.kr": 290,
      "heraldcorp.com": 263,
      "fnnews.com": 220,
@@ -12536,12 +12506,12 @@
     }
    }
   ],
-  "archiveIntervals": 192,
+  "archiveIntervals": 191,
   "archiveErrors": [],
   "ranking": {
    "warmed": true,
    "pressAt": 1797690371523,
-   "searchAt": 1797690371523,
+   "searchAt": 1797690655502,
    "press": [
     [
      "조희대 대법원장 탄핵심판과 각계 반응",
@@ -12655,10 +12625,6 @@
       [
        "newstomato.com",
        1797667200000
-      ],
-      [
-       "voakorea.com",
-       1797647400000
       ],
       [
        "munhwa.com",
