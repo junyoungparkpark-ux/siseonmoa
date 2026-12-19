@@ -1372,12 +1372,7 @@ dialog.readerIssue>.between #dialog-title{font-size:clamp(1.25rem,2.6vw,1.92rem)
 .issueCoverageHint{margin:0 0 9px;color:var(--muted);font-size:.78rem}
 .front-story-meta,.front-lead-copy small{font-size:.80rem;color:var(--muted)}
 .front-panel-title{display:block;text-align:left;white-space:normal;line-height:1.5}
-#editionFeed>#pollBanner.trends{max-width:1050px;width:100%;margin-inline:auto}
-.trendCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-article.trendCard{display:block;min-width:0;padding:12px;border:1px solid var(--bd);background:var(--paper)}
-.trendCard h3{margin:0;font-size:1.06rem}
-.trendCard p{margin:2px 0;font-size:.79rem;color:var(--muted)}
-.trendCard summary,.trendRegistry summary{cursor:pointer;font-size:.83rem;color:var(--p)}
+.trendRegistry summary{cursor:pointer;font-size:.83rem;color:var(--p)}
 .trendNote{font-size:.82rem;color:var(--muted);margin:5px 0 10px}
 .trendRange{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 13px}
 .trendRange button{padding:6px 9px;border:1px solid var(--bd);font-size:.81rem}
@@ -1396,11 +1391,10 @@ html[data-skin=dark] :is(.pollTimeline .yes,.trendYes){color:#8acbd0}
 .trendTable{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:.79rem;line-height:1.5;table-layout:fixed}
 .trendTable td,.trendTable th{padding:5px 3px;border-bottom:1px solid var(--bd);text-align:left}
 .trendTable :is(td,th):first-child{width:25%}
-.trendTable a,.trendOpen{font-size:.76rem;color:var(--p)}
-.trendOpen{margin-top:6px}
+.trendTable a{font-size:.76rem;color:var(--p)}
 .trendRegistry{padding-top:9px;border-top:1px solid var(--bd)}
 .trendRegistry :is(p,li){font-size:.79rem;color:var(--muted)}
-@media(max-width:700px){.trendCards{grid-template-columns:minmax(0,1fr)}article.trendCard{padding:9px}.trendTable{font-size:.72rem}.trendTable a{font-size:.70rem}}
+@media(max-width:700px){.trendTable{font-size:.72rem}.trendTable a{font-size:.70rem}}
 
 #panelIndex .broadcastTabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--bd);margin:0 0 15px}
 #panelIndex .broadcastTabs button{min-height:44px;flex:1;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;border-radius:0;font-weight:650;font-size:.93rem;padding:8px 3px}
@@ -1500,6 +1494,80 @@ header #primarySections button{font-weight:600;letter-spacing:-.025em}
 
 html[data-skin=dark] .marketSheet{--rise:#ff9895;--fall:#8bc0ff}
 @media(prefers-color-scheme:dark){html[data-skin=auto] .marketSheet{--rise:#ff9895;--fall:#8bc0ff}}
+
+/* Seoul housing */
+.marketSheet .homeStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0 24px;border-block:1px solid var(--paper-heavy)}
+.homeStats>div{padding:16px 8px 15px 0;min-width:0}
+.homeStats>div:nth-child(n+5){border-top:1px solid var(--bd)}
+.homeStats dt,.homeStats dd{margin:0;line-height:1.5}
+.homeStats dt{font-size:.92rem;font-weight:600}
+.homeStats dd:first-of-type{font-size:clamp(1.3rem,3vw,1.7rem);letter-spacing:-.035em;font-weight:700;padding:3px 0}
+.homeStats dd:not(:first-of-type),.marketSheet .housingSub,.compareDetail,.housingNotes p{color:var(--muted);font-size:.84rem;line-height:1.6}
+.homeStats dd:last-child{font-size:.76rem}
+.weeklyRead .marketLine{margin-bottom:10px}
+.marketSheet .weeklyRead .marketBrief{padding:0;border:0}
+.weeklyKey{display:grid;grid-template-columns:3em 1fr;margin:12px 0;font-size:.96rem;line-height:1.7}
+.weeklyKey b{color:var(--p)}
+.marketSheet :is(#homeChart,.tradeChart,#guSection,.tradeExamples,.housingPublic){border-top:1px solid var(--paper-heavy);padding-top:20px;margin-block:30px}
+.marketSheet summary{list-style-position:inside;color:var(--p);font-size:.86rem;font-weight:600;cursor:pointer;padding-block:10px}
+.marketSheet .housingNotes{margin-top:10px;border-top:1px solid var(--bd)}
+.housingNotes p,.marketSheet .housingSub{margin:8px 0}
+.housingNotes .marketRefs{margin:5px 0 12px}
+.homeScroll,.mapLicense{overflow:auto;max-height:270px}
+.mapLicense{white-space:pre-wrap;word-break:break-word;font-size:.8rem}
+.housingTabs{display:inline-flex;gap:3px;flex-wrap:wrap}
+.housingTabs button,.marketSheet .guChooser select{padding:8px 12px;color:var(--fg);font-weight:550;font-size:.85rem;border-radius:3px;background:transparent}
+.housingTabs button[aria-pressed=true]{background:var(--p);color:var(--paper)}
+.homePlot{display:block;width:100%;max-width:690px;margin:12px auto 4px;overflow:visible}
+.homePlot text{font-family:var(--reading);font-size:15px;fill:var(--muted)}
+.tradeChart text{font-size:14px;text-anchor:middle}
+.plotKeys{display:flex;justify-content:center;gap:1.4em;padding:8px 0;font-size:.95rem}
+.plotKeys b:before{display:inline-block;content:"";width:20px;vertical-align:middle;margin-right:6px;border-top:3px solid}
+.plotKeys .leaseInk:before{border-top-style:dashed}
+.saleInk{color:#17634e}
+.leaseInk{color:#854c9e}
+html[data-skin=dark] .saleInk{color:#70d8ac}html[data-skin=dark] .leaseInk{color:#e5b4ff}
+@media(prefers-color-scheme:dark){html[data-skin=auto] .saleInk{color:#70d8ac}html[data-skin=auto] .leaseInk{color:#e5b4ff}}
+.mapHeading{margin:12px 0 20px}
+.mapLayout{display:grid;grid-template-columns:1.55fr 1fr;gap:24px;align-items:center}
+.guMap{width:100%;display:block;margin:10px auto}
+.guMap g{cursor:pointer;outline:0}
+.guMap g:is(:hover,:focus-visible,[aria-pressed="true"]) path{stroke:#1a211e;stroke-width:5}
+.guMap text{font:650 16px var(--reading);text-anchor:middle;pointer-events:none;letter-spacing:-.05em}
+.guCounts,.guLegend{text-align:center;font-size:.86rem;color:var(--muted)}
+.guLegend{display:flex;align-items:center;justify-content:center;gap:9px}
+.guLegend i{width:24%;height:9px;background:linear-gradient(90deg,#1c5699,#e4edf6)}
+.guLegend i+i{background:linear-gradient(90deg,#f6e3e3,#b72d2d)}
+.guChooser{display:flex;align-items:center;justify-content:space-between;color:var(--p);font-weight:600;font-size:.95rem}
+.marketSheet .guChooser select{max-width:148px;font-size:1rem;background:var(--paper)}
+#guFocus{padding:14px;background:var(--paper-highlight);border-block:1px solid var(--bd)}
+.marketSheet #guFocus :is(th,td){font-size:.86rem;padding:9px 2px;color:var(--fg)}
+.compareDetail{margin-top:10px}
+.guMore{margin-top:12px;border-block-start:1px solid var(--bd)}
+.tradeExamples>div,.housingPublic>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.tradeExamples>div>div{border-left:3px solid var(--paper-heavy);padding:2px 12px}
+.tradeExamples h3{font-size:1.02rem;margin:0 0 5px}
+.tradeExamples p{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;font-size:.86rem;margin:7px 0}
+.tradeExamples .marketLine .move{font-weight:700;color:var(--fg)}
+.housingPublic>div a{display:block;color:var(--p);font-size:.92rem;padding:10px 0;border-bottom:1px solid var(--bd)}
+@media(max-width:720px){
+ .marketSheet .homeStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .homeStats>div:nth-child(n+3){border-top:1px solid var(--bd)}
+ .homeStats>div{padding:10px 4px 10px 0}
+ .homeStats>div:nth-child(even){padding-left:8px;border-left:1px solid var(--bd)}
+ .homeStats dt{font-size:.83rem}
+ .homeStats dd:not(:first-of-type){font-size:.75rem}
+ .mapLayout,.tradeExamples>div{grid-template-columns:minmax(0,1fr);gap:16px}
+ .guMap{max-width:460px}
+ .housingTabs button{padding:8px 10px}
+ .marketSheet #homeChart .marketLine{display:block}
+ #homeChart .housingTabs{margin-top:12px}
+ .homePlot text{font-size:17px}
+ .tradeChart text{font-size:15px}
+ .housingPublic>div a{font-size:.82rem}
+ .guMap text{font-size:17px}
+}
+@media(max-width:370px){.housingTabs button{padding:8px 7px;font-size:.8rem}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;800&amp;display=swap">
 </head><body>
@@ -4635,26 +4703,6 @@ function trendSummary(series){
  const first=series[0][0],last=series.at(-1)[0]
  return esc((first===last?last:first+' ~ '+last).replaceAll('-','.'))+' · '+series.length+'회'
 }
-function historicalDeck(list){
- const current=new Map()
- for(const poll of list)if(!current.has(pollSeriesKey(poll)))current.set(pollSeriesKey(poll),poll)
- for(const series of trendArchive.series){
-  const key=pollSeriesKey(series)
-  const trend=series.trend.filter(row=>row[0]<=day(Date.now())).sort((a,b)=>a[0].localeCompare(b[0]))
-  if(!current.has(key)&&trend.length)current.set(key,{...series,trend,release:trend.at(-1)[0]})
- }
- const rows=[...current.values()].sort(agencyOrder)
- const cards=rows.map(p=>{
-  const series=trendRows(p,trendRange)
-  const meta=esc(pollClient(p)+' · '+pollModeName(p))
-  return '<article class="trendCard"><h3>'+esc(p.agency)+'</h3><p>'+meta+'</p><p>'+trendSummary(series)+'</p>'+
-   pollTrend(p,trendRange)+'<details><summary>회차별 수치와 출처</summary>'+historyRowsTable(p,trendRange)+'</details>'+
-   (p.id?btn('pollDetail:'+p.id,'최신 조사 상세 '+icon('next',13),'trendOpen'):'')+
-   '</article>'
- }).join('')
- return '<p class="trendNote">각 시리즈의 최신 발표일 기준 · 조사기관, 의뢰처, 방식, 대상이 같은 조사만 비교</p>'+
-  trendControls()+'<div class="trendCards">'+cards+'</div>'
-}
 function registryHistory(p){
  const tracked=trendArchive.registrations[p.id]
  const entries=tracked?.release===String(p.regNo)&&Array.isArray(tracked.matches)?tracked.matches:[]
@@ -4765,15 +4813,15 @@ function pollBanner(force=false){
   return
  }
  const agencies=pollView==='agencies'
- const tabs=[['latest','최신 발표'],['trends','추이 그래프'],['agencies','기관별 목록']].map(([key,label])=>btn('pollView:'+key,label).replace('<button ','<button aria-pressed="'+(pollView===key)+'" ')).join('')
+ const tabs=[['latest','최신 발표'],['agencies','기관별 목록']].map(([key,label])=>btn('pollView:'+key,label).replace('<button ','<button aria-pressed="'+(pollView===key)+'" ')).join('')
  const heading='<div class="smTitle"><h2>대통령 국정 지지율</h2><div class="smSwitch" role="group" aria-label="여론조사 보기 방식">'+tabs+'</div></div>'
  const sub=agencies?new Set(list.map(p=>p.agency)).size+'개 기관 · 가나다순':(latest===today?'오늘 발표':'최근 발표')+' · '+latest.replaceAll('-','.')+' · '+now.length+'건'
- const stamp=pollView==='trends'?'':'<div class="smStamp">'+(latest===today&&!agencies?'<i></i>':'')+sub+'</div>'
+ const stamp='<div class="smStamp">'+(latest===today&&!agencies?'<i></i>':'')+sub+'</div>'
  const past=older.length?'<details class="smPast"'+(expanded?' open':'')+'><summary>이전 발표 '+older.length+'건 '+icon('next',14)+'</summary>'+pollRows(older)+'</details>':''
- const body=pollView==='trends'?historicalDeck(list):agencies?pollRows(list.slice().sort(agencyOrder)):'<div class="smFeatures">'+now.map(pollFeature).join('')+'</div>'+past
+ const body=agencies?pollRows(list.slice().sort(agencyOrder)):'<div class="smFeatures">'+now.map(pollFeature).join('')+'</div>'+past
  const related=posts?btn('todayPoll','관련 보도 '+posts+'건 '+icon('next',13),'smRelated'):''
  const note='<div class="smNote"><span>같은 기관·의뢰처·방식의 직전 발표 대비 · '+link(officialPollURL,'중앙여심위 ↗')+'</span>'+related+'</div>'
- root.className='pollWrap smPoll tight'+(pollView==='trends'?' trends':'')
+ root.className='pollWrap smPoll tight'
  root.innerHTML=heading+stamp+'<div class="smPanel">'+body+'</div>'+note
 }
 function pollTable(p,age=false){
@@ -4954,7 +5002,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)appRefresh
 function openTopicLink(target){
  const hash=typeof target==='string'?target:globalThis.location?.hash||''
  if(['#polls/agencies','#polls/latest','#polls/trends'].includes(hash)){
-  pollView=hash.split('/')[1];clearRouteHash();go('polls');return true
+  pollView=hash==='#polls/trends'?'agencies':hash.split('/')[1];clearRouteHash();go('polls');return true
  }
  if(hash==='#economy/stocks'||hash==='#economy/housing'){
   clearRouteHash()
@@ -5436,6 +5484,156 @@ function seoulSheet(s){
  '<div class="seoulRate"><strong>'+marketChange(s.rate)+'</strong><span>전주 대비<br>직전 주 '+changeText(s.previous)+'</span></div>'+marketBrief(s)+'</section>'+
  '<section class="marketTable"><div class="marketLine"><h2>자치구별 주간 변동률</h2><select id="districtOrder" aria-label="자치구 정렬">'+[['fall','하락순'],['rise','상승순'],['name','가나다순']].map(([id,label])=>'<option value="'+id+'"'+(id===districtOrder?' selected':'')+'>'+label+'</option>').join('')+'</select></div><p>'+counts+'</p><ul class="districtRows">'+districtList(s)+'</ul></section>'
 }
+
+// KOSTAT Seoul, 2013. Lucy Park / southkorea/seoul-maps (Apache 2.0).
+// Projected, simplified and relabelled for the 25 district comparison.
+const guOutline=[["강동구",501,642,"M458,628 462,628 466,624 470,621 484,614 502,609 509,606 524,597 529,597 536,597 540,595 538,600 539,605 541,609 542,613 543,619 546,627 545,640 548,642 547,647 548,652 546,652 542,650 538,652 534,651 526,653 522,652 510,670 509,678 504,684 502,689 500,689 498,694 498,697 498,697 496,697 466,680 467,676 471,663 465,659 453,655 453,655 457,648 459,639 459,630 458,628Z"],["송파구",461,717,"M399,684 406,687 412,687 421,685 431,682 440,680 445,670 453,655 453,655 465,659 471,663 467,676 466,680 496,697 498,697 498,697 498,700 496,702 494,705 492,711 494,716 499,719 502,720 505,718 508,720 516,722 520,724 518,730 518,734 516,740 514,743 508,745 504,757 504,760 501,762 495,763 491,768 485,765 480,764 481,770 486,774 483,777 478,777 473,774 473,778 470,781 470,781 470,778 467,773 456,753 457,751 453,743 448,739 444,735 437,732 413,724 408,723 402,717 399,693 398,691 399,684Z"],["강남구",393,733,"M386,678 399,684 399,684 398,691 399,693 402,717 408,723 413,724 437,732 444,735 448,739 453,743 457,751 456,753 467,773 470,778 470,781 470,781 464,786 463,792 458,789 457,787 449,785 446,790 439,791 436,787 436,787 435,783 426,776 421,769 421,764 413,765 408,769 406,765 403,765 402,767 393,769 392,775 386,776 382,775 371,761 366,748 357,750 354,742 339,704 336,692 335,688 328,680 328,680 340,668 340,668 345,664 351,662 372,672 373,670 376,672 386,678Z"],["서초구",351,767,"M328,680 335,688 336,692 339,704 354,742 357,750 366,748 371,761 382,775 386,776 392,775 393,769 402,767 403,765 406,765 408,769 413,765 421,764 421,769 426,776 435,783 436,787 436,787 434,791 435,795 433,796 432,799 429,801 426,807 426,812 421,815 418,820 409,818 405,819 405,821 409,823 408,826 405,828 404,834 404,836 399,837 397,839 391,837 387,837 380,840 377,837 374,836 372,832 364,824 359,823 358,820 362,814 361,811 361,806 359,803 361,798 360,795 358,792 356,787 358,783 353,780 346,792 339,795 334,797 327,797 325,794 321,786 320,785 317,778 310,777 308,778 310,783 309,786 304,787 298,792 298,792 297,789 298,780 296,777 293,774 291,769 289,762 289,762 291,731 294,725 289,721 288,718 288,705 288,705 291,703 297,703 299,704 311,698 318,693 321,690 323,685 328,680Z"],["관악구",244,777,"M289,762 291,769 293,774 296,777 298,780 297,789 298,792 298,792 291,795 289,800 283,805 280,809 276,809 268,813 267,818 266,820 261,820 260,822 253,822 243,825 239,825 236,828 234,826 234,821 231,816 225,812 225,808 222,805 222,805 215,798 214,795 206,793 204,793 203,787 201,783 203,781 200,779 196,769 199,767 200,762 197,760 197,756 186,758 184,757 184,757 189,749 189,749 193,749 202,745 207,742 216,741 219,734 220,733 225,736 229,736 232,737 238,737 245,734 251,737 254,739 258,738 263,736 263,740 265,745 264,751 275,764 284,763 289,762Z"],["동작구",252,725,"M288,705 288,718 289,721 294,725 291,731 289,762 289,762 284,763 275,764 264,751 265,745 263,740 263,736 258,738 254,739 251,737 245,734 238,737 232,737 229,736 225,736 220,733 219,734 216,741 207,742 202,745 193,749 189,749 189,749 201,731 210,729 212,721 218,704 220,704 218,699 227,700 239,697 250,693 250,693 253,697 258,700 268,704 288,705Z"],["영등포구",198,690,"M172,644 186,654 193,657 222,665 229,666 241,677 241,677 245,681 246,687 250,693 250,693 239,697 227,700 218,699 220,704 218,704 212,721 210,729 201,731 189,749 189,749 186,748 181,742 177,730 177,720 177,713 173,706 159,698 159,698 159,689 160,684 162,682 168,679 170,675 172,676 174,671 174,667 169,655 167,655 167,655 166,650 172,644Z"],["금천구",186,788,"M184,757 186,758 197,756 197,760 200,762 199,767 196,769 200,779 203,781 201,783 203,787 204,793 206,793 214,795 215,798 222,805 222,805 215,811 212,815 210,819 208,822 203,821 200,825 196,831 189,831 188,828 184,824 183,823 184,816 183,814 179,812 180,808 177,801 176,802 172,801 171,797 167,795 167,790 170,785 159,769 155,761 151,750 153,748 153,748 158,746 160,747 167,753 171,758 178,759 184,759 184,757Z"],["구로구",130,728,"M89,711 94,712 98,716 104,721 109,718 108,716 114,716 115,712 119,711 121,709 125,708 128,710 131,709 134,714 137,714 138,716 141,716 145,717 149,716 151,711 157,702 159,698 159,698 173,706 177,713 177,720 177,730 181,742 186,748 189,749 189,749 184,757 184,757 184,759 178,759 171,758 167,753 160,747 158,746 153,748 153,748 156,744 154,742 150,744 150,741 144,735 140,739 135,741 131,748 128,749 126,752 123,754 117,754 116,756 115,766 107,764 102,765 98,761 94,763 88,763 85,764 82,760 82,754 82,750 83,748 87,744 86,741 80,738 75,736 73,731 74,728 77,729 81,727 82,723 85,721 86,715 86,712 89,711Z"],["강서구",88,626,"M131,605 130,610 132,613 142,619 157,632 172,644 172,644 166,650 167,655 167,655 166,655 160,648 152,649 147,648 139,642 137,653 139,659 138,666 139,677 120,680 109,682 101,666 102,664 99,657 96,658 95,653 93,652 91,657 85,659 85,659 76,659 70,658 69,655 61,656 57,660 55,664 50,667 49,661 50,658 46,657 46,654 42,653 40,650 31,650 26,646 20,646 16,639 12,635 17,635 18,633 27,625 27,621 24,616 28,617 32,615 35,612 34,609 35,606 44,600 48,600 48,595 49,591 52,591 55,583 58,581 56,578 56,575 54,570 53,566 55,562 57,562 58,557 59,556 64,558 78,573 83,578 91,582 122,603 131,605Z"],["양천구",129,691,"M85,659 91,657 93,652 95,653 96,658 99,657 102,664 101,666 109,682 120,680 139,677 138,666 139,659 137,653 139,642 147,648 152,649 160,648 166,655 167,655 167,655 169,655 174,667 174,671 172,676 170,675 168,679 162,682 160,684 159,689 159,698 159,698 157,702 151,711 149,716 145,717 141,716 138,716 137,714 134,714 131,709 128,710 125,708 121,709 119,711 115,712 114,716 108,716 109,718 104,721 98,716 94,712 89,711 89,711 88,708 88,704 87,699 90,693 89,688 93,682 92,677 90,677 85,669 85,659Z"],["마포구",197,631,"M189,601 187,603 191,607 210,617 218,620 221,623 219,627 219,630 232,636 238,634 258,632 260,633 264,630 264,630 266,634 264,636 265,642 265,642 267,645 264,646 262,650 260,652 258,657 251,666 243,669 241,677 241,677 229,666 222,665 193,657 186,654 172,644 172,644 157,632 142,619 132,613 130,610 131,605 131,605 131,603 136,603 138,601 141,603 144,600 148,600 154,597 156,592 155,589 158,585 160,580 162,578 162,578 171,588 176,592 179,594 183,599 187,602 189,601Z"],["서대문구",231,602,"M250,551 252,553 254,556 253,563 254,566 258,567 257,571 260,577 260,580 258,588 261,592 256,595 254,598 270,619 270,619 274,625 271,626 266,629 264,630 264,630 260,633 258,632 238,634 232,636 219,630 219,627 221,623 218,620 210,617 191,607 187,603 189,601 189,601 201,586 206,587 205,591 214,589 216,584 218,584 221,582 221,579 222,575 228,570 237,566 238,559 239,556 243,556 245,551 250,551Z"],["은평구",222,532,"M277,512 274,515 261,518 258,523 252,524 251,529 250,533 248,535 250,538 250,544 249,550 250,551 250,551 245,551 243,556 239,556 238,559 237,566 228,570 222,575 221,579 221,582 218,584 216,584 214,589 205,591 206,587 201,586 189,601 189,601 187,602 183,599 179,594 176,592 171,588 162,578 162,578 166,574 169,574 166,578 169,582 174,582 176,581 181,582 185,580 184,575 187,572 186,568 187,565 185,559 188,558 187,548 186,543 189,533 192,533 194,528 193,525 196,522 197,518 193,511 199,506 198,501 200,498 201,492 195,489 196,487 203,492 212,490 218,487 222,483 229,482 232,480 237,472 241,470 246,469 246,471 251,475 255,475 258,479 259,484 262,486 265,494 268,494 273,501 273,505 277,512Z"],["노원구",410,480,"M448,530 443,532 441,534 436,536 427,532 423,531 417,533 404,539 404,539 400,539 396,541 392,541 382,531 377,524 377,524 374,520 366,513 366,513 369,510 371,504 377,491 383,498 385,490 383,482 382,474 379,466 379,461 376,452 376,446 378,439 380,427 378,424 378,424 383,420 386,419 392,421 396,419 402,412 406,411 412,408 418,408 421,412 424,418 435,420 436,425 432,432 431,436 433,440 434,445 435,446 436,451 434,457 436,464 436,468 424,474 432,475 434,479 431,483 434,490 439,491 442,490 451,492 456,499 457,507 455,514 448,520 448,523 446,527 448,530Z"],["도봉구",354,452,"M378,424 380,427 378,439 376,446 376,452 379,461 379,466 382,474 383,482 385,490 383,498 377,491 371,504 369,510 366,513 366,513 362,509 360,505 357,503 355,497 348,491 344,487 339,485 333,485 330,482 329,480 331,469 332,464 333,456 337,451 334,447 331,442 328,436 324,435 324,427 324,427 324,423 323,420 324,411 328,405 331,405 333,401 338,400 341,403 345,404 349,402 350,404 351,409 353,414 355,416 359,415 366,410 368,413 372,415 376,412 378,424Z"],["강북구",325,496,"M324,427 324,435 328,436 331,442 334,447 337,451 333,456 332,464 331,469 329,480 330,482 333,485 339,485 344,487 348,491 355,497 357,503 360,505 362,509 366,513 366,513 374,520 377,524 377,524 373,527 369,534 364,538 360,544 352,549 352,544 347,543 342,546 338,542 332,539 327,537 324,534 323,530 323,525 313,522 309,517 305,515 304,512 302,512 295,507 293,505 293,505 295,499 292,493 294,490 292,483 289,479 287,475 287,472 294,468 298,461 304,459 305,454 306,447 304,439 302,436 305,434 310,429 318,427 324,427Z"],["성북구",334,556,"M281,513 284,510 289,508 293,505 293,505 295,507 302,512 304,512 305,515 309,517 313,522 323,525 323,530 324,534 327,537 332,539 338,542 342,546 347,543 352,544 352,549 360,544 364,538 369,534 373,527 377,524 377,524 382,531 392,541 396,541 400,539 404,539 404,539 405,553 405,553 403,549 401,549 401,553 397,555 393,555 389,562 387,561 380,564 377,562 374,570 369,570 365,571 363,578 360,580 350,592 343,599 343,599 341,598 336,598 334,593 332,592 324,595 322,593 322,587 321,585 316,581 314,576 308,576 306,578 302,578 296,576 292,574 290,570 289,565 294,565 297,562 295,552 296,547 296,540 291,537 289,527 286,524 287,517 283,517 281,513Z"],["중랑구",432,567,"M404,539 417,533 423,531 427,532 436,536 441,534 443,532 448,530 448,530 456,530 463,535 462,538 464,545 462,549 465,551 464,556 459,564 459,565 465,572 464,573 458,574 455,581 453,588 443,590 445,593 445,599 442,603 442,606 442,606 440,608 430,613 420,610 414,609 414,609 413,599 412,594 404,582 402,570 403,567 406,562 406,559 405,553 405,553 404,539Z"],["동대문구",382,597,"M343,599 350,592 360,580 363,578 365,571 369,570 374,570 377,562 380,564 387,561 389,562 393,555 397,555 401,553 401,549 403,549 405,553 405,553 406,559 406,562 403,567 402,570 404,582 412,594 413,599 414,609 414,609 405,628 405,628 404,627 389,625 388,624 374,611 367,607 362,607 355,612 351,612 343,609 343,609 343,599Z"],["광진구",424,650,"M414,609 420,610 430,613 440,608 442,606 442,606 446,611 445,613 444,624 443,628 455,628 458,628 458,628 459,630 459,639 457,648 453,655 453,655 445,670 440,680 431,682 421,685 412,687 406,687 399,684 399,684 386,678 386,678 399,649 407,629 405,628 405,628 414,609Z"],["성동구",366,642,"M343,609 351,612 355,612 362,607 367,607 374,611 388,624 389,625 404,627 405,628 405,628 407,629 399,649 386,678 386,678 376,672 373,670 372,672 351,662 345,664 340,668 340,668 332,662 325,661 324,657 324,654 324,654 325,647 328,647 335,639 335,635 338,632 342,632 343,626 347,623 347,620 343,620 343,609Z"],["용산구",288,673,"M324,654 324,657 325,661 332,662 340,668 340,668 328,680 328,680 323,685 321,690 318,693 311,698 299,704 297,703 291,703 288,705 288,705 268,704 258,700 253,697 250,693 250,693 246,687 245,681 241,677 241,677 243,669 251,666 258,657 260,652 262,650 264,646 267,645 265,642 265,642 269,638 277,638 283,639 284,636 288,639 292,639 294,638 297,642 301,642 307,649 311,644 316,645 318,644 319,650 322,654 324,654Z"],["중구",308,628,"M343,609 343,620 347,620 347,623 343,626 342,632 338,632 335,635 335,639 328,647 325,647 324,654 324,654 322,654 319,650 318,644 316,645 311,644 307,649 301,642 297,642 294,638 292,639 288,639 284,636 283,639 277,638 269,638 265,642 265,642 264,636 266,634 264,630 264,630 266,629 271,626 274,625 270,619 270,619 273,615 278,613 285,613 299,615 309,614 315,613 333,612 339,609 343,609Z"],["종로구",281,577,"M277,512 281,513 281,513 283,517 287,517 286,524 289,527 291,537 296,540 296,547 295,552 297,562 294,565 289,565 290,570 292,574 296,576 302,578 306,578 308,576 314,576 316,581 321,585 322,587 322,593 324,595 332,592 334,593 336,598 341,598 343,599 343,599 343,609 343,609 339,609 333,612 315,613 309,614 299,615 285,613 278,613 273,615 270,619 270,619 254,598 256,595 261,592 258,588 260,580 260,577 257,571 258,567 254,566 253,563 254,556 252,553 250,551 250,551 249,550 250,544 250,538 248,535 250,533 251,529 252,524 258,523 261,518 274,515 277,512Z"]]
+let housingTerm=12,guMetric=0,guPeriod=0,selectedGu=''
+const homeFmt=d=>d.replaceAll('-','.')
+const homeCount=n=>n.toLocaleString('ko-KR')
+const homeRef=o=>'<div class="marketRefs">'+o.sources.map(([n,u])=>link(u,n+' ↗')).join('')+'</div>'
+const homeSign=v=>(v>0?'+':'')+v.toFixed(2)
+const homeDiff=(a,b)=>(a/b-1)*100
+function checkedDashboard(h,s){
+ try{
+  const {weekly:w,prices:p,volume:v,loans:l,ratio:q,listings:m,supply:f,examples}=h
+  const now=day(Date.now())
+  const month=d=>/^\d{4}-(0[1-9]|1[012])$/.test(d)&&d<=now.slice(0,7)
+  const valid=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&new Date(d).toISOString().slice(0,10)===d&&d<=now
+  const hasLinks=x=>x.sources.length>0&&x.sources.every(([n,u])=>typeof n==='string'&&marketURL(u))
+  const range=(a,n)=>a.length===n&&a.every(x=>Number.isFinite(x)&&Math.abs(x)<=200)
+  const ix=d=>12*Number(d.slice(0,4))+Number(d.slice(5))
+  const series=(t,n)=>t.rows.length>=2&&t.rows.every(([d,...r],i)=>month(d)&&r.length===n&&r.every(x=>Number.isFinite(x)&&x>0)&&(!i||ix(d)-ix(t.rows[i-1][0])===1))
+  const deal=([d,b,c])=>valid(d)&&Number.isInteger(b)&&Number.isInteger(c)&&c>0
+  return [w,p,v,l,q,m,f,...examples].every(hasLinks)&&valid(w.date)&&w.date<=s.date&&range(w.city,8)&&range(w.balance,4)&&
+   (w.date!==s.date||w.city[0]===s.rate&&w.city[1]===s.previous)&&Object.keys(w.districts).length===25&&
+   marketCities.every(n=>range(w.districts[n],8)&&(w.date!==s.date||s.districts[n]===w.districts[n][0]))&&
+   month(p.base)&&series(p,2)&&series(v,1)&&series(q,1)&&valid(v.asOf)&&v.rows.every(r=>Number.isInteger(r[1]))&&
+   marketCities.every(n=>Number.isInteger(v.districts[n])&&v.districts[n]>=0)&&marketCities.reduce((a,n)=>a+v.districts[n],0)===v.rows.at(-1)[1]&&
+   month(l.month)&&range([l.rate,l.change],2)&&valid(m.date)&&Number.isInteger(m.count)&&m.count>0&&Number.isInteger(m.upDistricts)&&m.upDistricts>=0&&m.upDistricts<=25&&
+   month(f.asOf)&&Number.isInteger(f.year)&&Number.isInteger(f.count)&&f.count>0&&examples.every(t=>marketCities.includes(t.district)&&deal(t.contract)&&deal(t.prior)&&t.contract[0]>t.prior[0]&&Number.isFinite(t.area)&&t.area>0)
+ }catch{return false}
+}
+function tile(label,metric,date,note){
+ return '<div><dt>'+label+'</dt><dd>'+metric+'</dd><dd>'+note+'</dd><dd>'+homeFmt(date)+'</dd></div>'
+}
+function housingTop(s,h){
+ const {weekly:w,ratio:q,loans:l,volume:v,listings:m,supply:f}=h
+ const c=w.city,[d,r]=q.rows.at(-1),[t,n]=v.rows.at(-1)
+ const prev=v.rows.at(-2)[1],chg=homeDiff(n,prev)
+ const context=v.rows.length>=13?' · 전년 동월 '+changeText(homeDiff(n,v.rows.at(-13)[1])):''
+ const fields=tile('매매 · 전주 대비',marketChange(c[0]),w.date,'전주 '+changeText(c[1]))+
+ tile('전세 · 전주 대비',marketChange(c[4]),w.date,'전주 '+changeText(c[5]))+
+ tile('매매 계약',homeCount(n)+'건',t,'전월 '+changeText(chg))+
+ tile('매매 매물',homeCount(m.count)+'건',m.date,'한 달 새 '+m.upDistricts+'개 구 증가')+
+ tile('전세가율',r.toFixed(2)+'%',d,'전월 '+homeSign(r-q.rows.at(-2)[1])+'%p')+
+ tile('매매 수급지수',w.balance[0].toFixed(2),w.date,'전주 '+homeSign(w.balance[1])+'p')+
+ tile('은행 주담대 · 전국',l.rate.toFixed(2)+'%',l.month,'신규 취급 · 전월 '+homeSign(l.change)+'%p')+
+ tile(f.year+'년 입주 예정',homeCount(f.count)+'가구',f.asOf+' 추정','30가구 이상 공동주택')
+ return '<section class="marketLead housingTop"><div class="marketLine"><b>서울 아파트</b><span>주간 조사 '+marketDate(w.date,10)+'</span></div><dl class="homeStats">'+fields+'</dl>'+
+ (s.date>w.date?'<p>추가 지표는 '+homeFmt(w.date)+' 기준입니다.</p>':'')+
+ '<div class="weeklyRead"><div class="marketLine"><b>이번 주 서울</b><span>'+homeFmt(s.released)+' 발표</span></div>'+marketBrief(s)+
+ '<div class="weeklyKey"><b>전세</b><div>최근 4주간 전세 '+changeText(c[6])+' · 매매 '+changeText(c[2])+'<br>전세 수급지수 '+w.balance[2].toFixed(2)+' (전주 대비 '+homeSign(w.balance[3])+'p) · 100 초과 시 수요 우위</div></div>'+
+ '<div class="weeklyKey"><b>거래</b><div>'+homeFmt(t)+' 매매 계약 '+homeCount(n)+'건. 전월 '+homeCount(prev)+'건 대비 '+changeText(chg)+context+'.</div></div></div>'+
+ '<details class="housingNotes"><summary>지표별 기준과 출처</summary>'+
+ [['매매·전세 및 수급 · 한국부동산원 주간 조사',w],['매매 계약 · 해제 제외, '+homeFmt(v.asOf)+' 집계',v],['아실 등록 매물 · 중복 가능, 거래량과 구분',m],['서울 아파트 매매가격 대비 전세가격 비율',q],['전국 예금은행 신규 가계 주택담보대출 평균금리',l],['서울 공동주택 입주 예정 · 일정 변경 가능',f]].map(([n,x])=>'<p>'+n+'</p>'+homeRef(x)).join('')+'</details></section>'
+}
+function housingOptions(key,items,value){
+ return '<div class="housingTabs">'+items.map(([k,n])=>btn(key+':'+k,n).replace('<button ','<button aria-pressed="'+(k===value)+'" ')).join('')+'</div>'
+}
+function priceChart(p){
+ const rows=p.rows.slice(-housingTerm-1),last=rows.at(-1),start=rows[0],period=homeFmt(start[0])+' – '+homeFmt(last[0])
+ const lines=[1,2].map(i=>rows.map(r=>homeDiff(r[i],start[i])))
+ const lo=Math.floor(Math.min(...lines.flat())*2)/2,hi=Math.max(lo+1,Math.ceil(Math.max(...lines.flat())*2)/2)
+ const x=i=>55+i*453/(rows.length-1),y=n=>18+161*(hi-n)/(hi-lo)
+ const grid=[hi,lo<0&&hi>0?0:(hi+lo)/2,lo].map(n=>'<line x1="55" x2="508" y1="'+y(n)+'" y2="'+y(n)+'" stroke="var(--paper-heavy)" opacity="'+(n===0?1:.3)+'"/><text x="48" y="'+(y(n)+5)+'" text-anchor="end">'+Number(n.toFixed(1))+'%</text>').join('')
+ const ticks=Array.from({length:4},(_,i)=>Math.round(i*(rows.length-1)/3)).map(i=>'<text x="'+x(i)+'" y="205" text-anchor="middle">'+homeFmt(rows[i][0].slice(2))+'</text>').join('')
+ const series=lines.map((points,j)=>'<g class="'+(j?'leaseInk':'saleInk')+'"><polyline points="'+points.map((n,i)=>x(i)+','+y(n)).join(' ')+'" fill="none" stroke="currentColor" stroke-width="3.2" '+(j?'stroke-dasharray="7 4"':'')+'/>'+points.map((n,i)=>'<circle cx="'+x(i)+'" cy="'+y(n)+'" r="'+(rows.length>18&&i!==rows.length-1?1.6:3.8)+'" fill="currentColor"><title>'+rows[i][0]+' '+(j?'전세':'매매')+' '+changeText(n)+'</title></circle>').join('')+'</g>').join('')
+ const delta=i=>changeText(lines[i].at(-1))
+ const vsPeak=homeDiff(last[1],Math.max(...rows.map(row=>row[1])))
+ return '<div class="marketLine"><h2>매매·전세 추이</h2>'+housingOptions('housingTerm',[[3,'3개월'],[6,'6개월'],[12,'1년'],[36,'3년'],[60,'5년']].filter(([m])=>p.rows.length>m),housingTerm)+'</div>'+
+ '<p class="housingSub">'+period+' · 첫 달 대비 누적 변동률</p><div class="plotKeys"><b class="saleInk">매매 '+delta(0)+'</b><b class="leaseInk">전세 '+delta(1)+'</b></div>'+
+ '<svg class="homePlot" viewBox="0 0 548 218" role="img" aria-label="'+period+' 매매 '+delta(0)+', 전세 '+delta(1)+'">'+grid+ticks+series+'</svg>'+
+ '<p class="housingSub">'+(vsPeak<0?'매매지수는 선택 기간 최고점 대비 '+changeText(vsPeak):'마지막 달 매매지수가 선택 기간 중 최고치')+'</p>'+
+ '<p class="housingSub">KB 월간 서울 아파트 지수 · 한국은행 ECOS 수록값 기준 계산. 위 주간 조사와 조사기관·기간이 다릅니다.</p>'+
+ '<details class="housingNotes"><summary>월별 지수와 출처</summary>'+homeRef(p)+'<p>'+homeFmt(p.base)+' = 100</p><div class="homeScroll"><table><thead><tr><th>월</th><th>매매</th><th>전세</th></tr></thead><tbody>'+rows.slice().reverse().map(([d,a,b])=>'<tr><th>'+homeFmt(d)+'</th><td>'+a.toFixed(2)+'</td><td>'+b.toFixed(2)+'</td></tr>').join('')+'</tbody></table></div></details>'
+}
+function volumeChart(v){
+ const rows=v.rows.slice(-12),max=Math.max(...rows.map(r=>r[1])),slot=516/rows.length
+ return '<section class="tradeChart"><h2>서울 아파트 매매 계약</h2><p class="housingSub">'+homeFmt(rows[0][0])+' – '+homeFmt(rows.at(-1)[0])+' · 계약월 기준, 단위 건</p>'+
+ '<svg class="homePlot" viewBox="0 0 552 165" role="img" aria-label="계약월별 거래량, 아래 표에 월별 수치 제공">'+rows.map(([d,n],i)=>{
+ const x=18+slot*i,h=104*n/max
+ return '<rect x="'+(x+6)+'" y="'+(133-h)+'" height="'+h+'" width="'+(slot-12)+'" fill="var(--p)" opacity="'+(i===rows.length-1?1:.53)+'"/><text x="'+(x+slot/2)+'" y="'+(126-h)+'">'+n+'</text><text x="'+(x+slot/2)+'" y="154">'+(d.endsWith('01')?d.slice(2,4)+'.1':Number(d.slice(5))+'월')+'</text>'
+ }).join('')+'</svg><p class="housingSub">신고 기한 30일이 지난 계약월만 집계 · '+homeFmt(v.asOf)+' 기준, 해제 신고에 따라 변경 가능</p>'+
+ '<details class="housingNotes"><summary>월별 계약 건수와 출처</summary>'+homeRef(v)+'<div class="homeScroll"><table><tbody>'+v.rows.slice().reverse().map(([d,n])=>'<tr><th>'+homeFmt(d)+'</th><td>'+homeCount(n)+'건</td></tr>').join('')+'</tbody></table></div></details></section>'
+}
+
+function guCompare(h){
+ const w=h.weekly,d=selectedGu||'서울',r=w.districts[d]||w.city
+ const options=['서울',...marketCities.slice().sort((a,b)=>a.localeCompare(b,'ko'))]
+ const lines=[['이번 주',0],['지난주',1],['4주',2],['52주',3]]
+ return '<label class="guChooser"><span>비교 지역</span><select id="guPick">'+options.map(n=>'<option '+(d===n?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
+ '<table><thead><tr><th>'+d+'</th><th>매매</th><th>전세</th></tr></thead><tbody>'+lines.map(([label,i])=>'<tr><th>'+label+'</th><td>'+marketChange(r[i])+'</td><td>'+marketChange(r[i+4])+'</td></tr>').join('')+'</tbody></table>'+
+ '<div class="compareDetail"><b>'+['이번 주','지난주','4주','52주'][guPeriod]+' '+(guMetric?'전세':'매매')+'</b><br>서울 '+changeText(w.city[guMetric+guPeriod])+(selectedGu?' · '+d+' '+changeText(r[guMetric+guPeriod])+'<br>서울 대비 '+homeSign(r[guMetric+guPeriod]-w.city[guMetric+guPeriod])+'%p':'')+
+ '<br>'+homeFmt(h.volume.rows.at(-1)[0])+' 매매 '+homeCount(selectedGu?h.volume.districts[d]:h.volume.rows.at(-1)[1])+'건</div>'
+}
+function guMap(h){
+ const values=Object.fromEntries(marketCities.map(n=>[n,h.weekly.districts[n][guMetric+guPeriod]]))
+ const rates=Object.values(values)
+ const scale=Math.max(.01,...rates.map(Math.abs))
+ const counts=['상승','보합','하락'].map((n,i)=>n+' '+rates.filter(v=>Math.sign(v)===1-i).length+'곳').join(' · ')
+ const map=guOutline.map(([name,x,y,path])=>{
+  const v=values[name],chosen=name===selectedGu,shade=v===0?'#eeeae3':'color-mix(in srgb,'+(v>0?'#b72d2d':'#1c5699')+' '+(12+Math.sqrt(Math.abs(v)/scale)*74).toFixed(1)+'%,white)'
+  return '<g data-act="gu:'+name+'" role="button" tabindex="0" aria-pressed="'+chosen+'" aria-label="'+name+' '+changeText(v)+'"><title>'+name+' '+changeText(v)+'</title><path d="'+path+'" fill="'+shade+'" stroke="#fff" stroke-width="1.8"/><text x="'+x+'" y="'+(y+5)+'" fill="'+(Math.abs(v)/scale>.46?'white':'#18202b')+'">'+(name==='중구'?name:name.slice(0,-1))+'</text></g>'
+ }).join('')
+ return '<div class="marketLine"><h2>서울 25개 구</h2>'+housingOptions('guMetric',[[0,'매매'],[4,'전세']],guMetric)+'</div>'+
+ '<div class="marketLine mapHeading">'+housingOptions('guPeriod',[[0,'이번 주'],[2,'4주'],[3,'52주']],guPeriod)+'<span>'+homeFmt(h.weekly.date)+' 기준</span></div>'+
+ '<div class="mapLayout"><div><div class="guCounts">'+counts+'</div><svg class="guMap" viewBox="0 388 560 464" role="group" aria-label="서울 자치구별 '+(guMetric?'전세':'매매')+' 변동률">'+map+'</svg>'+
+ '<div class="guLegend"><span class="loss">하락</span><i></i>0<i></i><span class="gain">상승</span></div></div><div id="guFocus" aria-live="polite">'+guCompare(h)+'</div></div>'+
+ '<p class="housingSub">색이 진할수록 선택한 기간의 변동 폭이 큽니다. 4주와 52주는 주간 가격지수로 계산한 누적 변동률입니다.</p>'+
+ '<details class="guMore"><summary>25개 구 전체 순위</summary><div class="marketLine"><b>'+(guMetric?'전세':'매매')+' · '+['이번 주','지난주','4주','52주'][guPeriod]+'</b><select id="districtOrder" aria-label="자치구 정렬">'+[['fall','하락순'],['rise','상승순'],['name','가나다순']].map(([id,label])=>'<option value="'+id+'"'+(id===districtOrder?' selected':'')+'>'+label+'</option>').join('')+'</select></div><ul class="districtRows">'+districtList({districts:values})+'</ul></details>'+
+ '<details class="housingNotes"><summary>통계 및 지도 출처</summary>'+homeRef(h.weekly)+'<p>행정구역은 통계청 2013년 서울 시군구 경계를 화면용으로 단순화했습니다. '+link('https://github.com/southkorea/seoul-maps','Lucy Park · southkorea/seoul-maps ↗')+'</p><details><summary>Apache License 2.0</summary><pre class="mapLicense">'+esc("\n                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n\n   APPENDIX: How to apply the Apache License to your work.\n\n      To apply the Apache License to your work, attach the following\n      boilerplate notice, with the fields enclosed by brackets \"[]\"\n      replaced with your own identifying information. (Don't include\n      the brackets!)  The text should be enclosed in the appropriate\n      comment syntax for the file format. We also recommend that a\n      file or class name and description of purpose be included on the\n      same \"printed page\" as the copyright notice for easier\n      identification within third-party archives.\n\n   Copyright [yyyy] [name of copyright owner]\n\n   Licensed under the Apache License, Version 2.0 (the \"License\");\n   you may not use this file except in compliance with the License.\n   You may obtain a copy of the License at\n\n       http://www.apache.org/licenses/LICENSE-2.0\n\n   Unless required by applicable law or agreed to in writing, software\n   distributed under the License is distributed on an \"AS IS\" BASIS,\n   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n   See the License for the specific language governing permissions and\n   limitations under the License.\n")+'</pre></details></details>'
+}
+function guSelect(n){
+ selectedGu=marketCities.includes(n)?n:''
+ $('#guFocus').innerHTML=guCompare(markets.housing)
+ for(const g of document.querySelectorAll('.guMap g'))g.setAttribute('aria-pressed',String(g.dataset.act==='gu:'+selectedGu))
+}
+function housingAction(k,id){
+ const h=markets.housing,n=Number(id)
+ if(k==='gu')return guSelect(id)
+ if(k==='housingTerm'){
+  if(![3,6,12,36,60].includes(n)||h.prices.rows.length<=n)return
+  housingTerm=n
+  $('#homeChart').innerHTML=priceChart(h.prices)
+ }else{
+  if(k==='guMetric'&&[0,4].includes(n))guMetric=n
+  if(k==='guPeriod'&&[0,2,3].includes(n))guPeriod=n
+  const more=$('.guMore').open
+  $('#guSection').innerHTML=guMap(h)
+  $('.guMore').open=more
+ }
+ document.querySelector('[data-act="'+k+':'+n+'"]')?.focus({preventScroll:true})
+}
+document.addEventListener('keydown',e=>{
+ if((e.key==='Enter'||e.key===' ')&&e.target.closest?.('.guMap g')){
+  e.preventDefault()
+  guSelect(e.target.closest('.guMap g').dataset.act.split(':')[1])
+ }
+})
+function tradeExamples(list){
+ const amount=v=>(v>=10000?Math.floor(v/10000)+'억 ':'')+(v%10000?homeCount(v%10000)+'만':'')+'원'
+ const details=([d,f,n])=>'<span>'+homeFmt(d)+' · '+f+'층</span><b>'+amount(n)+'</b>'
+ const cases=list.filter(r=>Date.parse(day(Date.now()))-Date.parse(r.contract[0])<=45*86400000)
+ return (cases.length?'<section class="tradeExamples"><h2>같은 단지, 같은 전용면적</h2><p class="housingSub">계약일 기준 매매 사례 · 층과 동, 내부 상태에 따라 가격 차이가 있습니다.</p><div>'+cases.map(t=>'<div><h3>'+esc(t.district+' '+t.name)+'</h3><div class="marketLine"><span>전용 '+t.area+'㎡</span>'+marketChange(homeDiff(t.contract[2],t.prior[2]))+'</div><p>'+details(t.contract)+'</p><p>'+details(t.prior)+'</p>'+homeRef(t)+'</div>').join('')+'</div></section>':'')+
+ '<section class="housingPublic"><h2>서울 주거 정보</h2><div>'+[['서울시 아파트 실거래','https://land.seoul.go.kr/land/rtms/rtmsApartment.do'],['SH 공공분양 공고','https://housing.seoul.go.kr/site/main/sh/publicSale/01/list'],['LH 공공분양 공고','https://housing.seoul.go.kr/site/main/lh/publicSale/list'],['서울주거포털','https://housing.seoul.go.kr/']].map(([label,url])=>link(url,label+' ↗')).join('')+'</div></section>'
+}
+function dashboardSheet(s){
+ const h=markets.housing
+ if(!checkedDashboard(h,s))return seoulSheet(s)
+ return housingTop(s,h)+'<section id="homeChart">'+priceChart(h.prices)+'</section>'+volumeChart(h.volume)+'<section id="guSection">'+guMap(h)+'</section>'+tradeExamples(h.examples)
+}
+
 function marketNews(){
  const seoul=page==='housing'
  const housingArea=/(서울|강남[권3]|강북권|여의도|잠실|압구정|목동|반포동|대치동|마포구|성수동|노도강|마용성)/
@@ -5459,8 +5657,8 @@ function marketNews(){
 }
 function renderMarkets(){
  const error=marketError?'<div class="marketStatus">'+(markets?'저장된 자료입니다.':'시세 자료를 불러오지 못했습니다.')+' '+btn('retryMarkets','다시 시도')+'</div>':''
- const sheet=markets?(page==='stocks'?stockSheet(markets):seoulSheet(markets.seoul)):(!marketError?'<p role="status">자료 불러오는 중…</p>':'')
- $('#main').innerHTML=sectionIntro(navs[page])+'<div class="marketSheet">'+error+sheet+marketNews()+'</div>'
+ const sheet=markets?(page==='stocks'?stockSheet(markets):dashboardSheet(markets.seoul)):(!marketError?'<p role="status">자료 불러오는 중…</p>':'')
+ $('#main').innerHTML=sectionIntro(page==='housing'?'서울 부동산':navs[page])+'<div class="marketSheet">'+error+sheet+marketNews()+'</div>'
 }
 async function loadMarkets(force=false){
  if(marketBusy||(!force&&Date.now()-marketFetched<300000))return
@@ -5471,6 +5669,7 @@ async function loadMarkets(force=false){
   if(!res.ok)throw Error('status')
   const value=await res.json()
   if(!validMarkets(value))throw Error('format')
+  if(value.housing&&!checkedDashboard(value.housing,value.seoul))delete value.housing
   markets=value;marketError=false;marketFetched=Date.now()
   try{localStorage.setItem('siseon-markets-v1',JSON.stringify(value))}catch{}
  }catch{
@@ -5483,9 +5682,12 @@ async function loadMarkets(force=false){
  }
 }
 document.addEventListener('change',e=>{
+ if(e.target.id==='guPick')return guSelect(e.target.value)
  if(e.target.id==='districtOrder'){
   districtOrder=e.target.value
-  $('.districtRows').innerHTML=districtList(markets.seoul)
+  const w=markets.housing?.weekly
+  const model=$('#guSection')&&w?{districts:Object.fromEntries(marketCities.map(n=>[n,w.districts[n][guMetric+guPeriod]]))}:markets.seoul
+  $('.districtRows').innerHTML=districtList(model)
  }
 })
 
@@ -5527,6 +5729,7 @@ function restoreView(s){
  restoringView=true
  if(dialog.open)dialog.close()
  ;({page,cat,mode,econView,query,outlet,limit,date,pollView,pollChoice,trendRange,broadcastFilter,broadcastDate,districtOrder}=s)
+ if(pollView==='trends')pollView='agencies'
  $('#searchbar').hidden=!s.search;$('#q').value=query
  if(page==='panels')$('#panelIndex')?.remove()
  pollSignal=''
@@ -5586,7 +5789,7 @@ function restoreScreen(){
   if(/^\d{4}-\d\d-\d\d$/.test(state.date))date=state.date
   if(state.mode==='new')mode='new'
   if(cat===1&&Object.hasOwn(econLabels,state.econView))econView=state.econView
-  if(['agencies','trends'].includes(state.pollView))pollView=state.pollView
+  if(['agencies','trends'].includes(state.pollView))pollView='agencies'
   if(page==='home'&&(mode==='new'||cat!==-1||outlet||date||state.search))page='all'
   if(Number.isInteger(state.limit))limit=Math.min(3000,Math.max(15,state.limit))
   if(state.search&&typeof state.query==='string'){$('#searchbar').hidden=false;$('#q').value=query=state.query}
@@ -5736,6 +5939,7 @@ document.addEventListener('click',async e=>{
  if(!button)return
  let [k,id]=button.dataset.act.split(':'),n=+id
  if(k==='retryMarkets')return loadMarkets(true)
+ if(page==='housing'&&['gu','guMetric','guPeriod','housingTerm'].includes(k)&&$('#guSection'))return housingAction(k,id)
  if(k==='appGuide')return installPanel()
  if(k==='installNow')return requestInstall()
  if(k==='alertOpt')return toggleAppAlert(id)
@@ -5762,14 +5966,11 @@ document.addEventListener('click',async e=>{
    const scroll=dialog.scrollTop
    showPoll('history','trendRange:'+id)
    dialog.scrollTop=scroll
-   if(pollView==='trends')pollBanner(true)
    return
   }
-  pollBanner(true)
-  $('#pollBanner').querySelector('[data-act="trendRange:'+id+'"]')?.focus({preventScroll:true})
   return
  }
- if(k==='pollView'&&['latest','agencies','trends'].includes(id)){
+ if(k==='pollView'&&['latest','agencies'].includes(id)){
   pollView=id;pollBanner(true)
   $('#pollBanner').querySelector('[data-act="pollView:'+id+'"]')?.focus({preventScroll:true})
   return
