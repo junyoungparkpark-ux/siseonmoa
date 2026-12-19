@@ -68,13 +68,6 @@
   }
  ],
  "intervals": [
-  "20261217T150000Z",
-  "20261217T151500Z",
-  "20261217T153000Z",
-  "20261217T154500Z",
-  "20261217T160000Z",
-  "20261217T161500Z",
-  "20261217T163000Z",
   "20261217T164500Z",
   "20261217T170000Z",
   "20261217T171500Z",
@@ -259,20 +252,82 @@
   "20261219T140000Z",
   "20261219T141500Z",
   "20261219T143000Z",
-  "20261219T144500Z"
+  "20261219T144500Z",
+  "20261219T150000Z",
+  "20261219T151500Z",
+  "20261219T153000Z",
+  "20261219T154500Z",
+  "20261219T160000Z",
+  "20261219T161500Z",
+  "20261219T163000Z"
  ],
  "source": "The GDELT Project https://www.gdeltproject.org/",
- "updatedAt": 1797692275528,
+ "updatedAt": 1797698669149,
  "articles": [
   {
-   "title": "이 대통령 “불편해도 협조해달라”…거리로 나온 한은",
+   "title": "한국은행 노조 \"금융회사 감독권 다시 가져와야\"",
+   "url": "https://www.hani.co.kr/arti/economy/economy_general/1205081.html",
+   "seendate": "20261219T163000Z"
+  },
+  {
+   "title": "핵잠·전작권 '속도' 공감했지만, 트럼프, '무역적자' 새 청구서 내밀었다",
+   "url": "https://www.hani.co.kr/arti/politics/bluehouse/1292751.html",
+   "seendate": "20261219T163000Z"
+  },
+  {
+   "title": "트럼프 \"무역적자 해소\" 압박…李대통령 \"핵잠 협의 가속\" 당부",
+   "url": "https://www.pressian.com/pages/articles/2026121920425852120",
+   "seendate": "20261219T160000Z"
+  },
+  {
+   "title": "국힘, 대구 국토대장정·서울 시민문화제…탄핵반대 주말 여론전(종합)",
+   "url": "https://www.fnnews.com/news/202612192141402331",
+   "seendate": "20261219T154500Z"
+  },
+  {
+   "title": "국힘, 헌재 앞 토요시민문화제 \"대법원장 탄핵 기각해야\"",
+   "url": "https://www.fnnews.com/news/202612192202549756",
+   "seendate": "20261219T154500Z"
+  },
+  {
+   "title": "추미애 \"실질적 상생 성과 만들려 최선\"⋯용인 반도체 방류수 수질 대폭 강화",
+   "url": "https://www.kmib.co.kr/article/20261219500100",
+   "seendate": "20261219T153000Z"
+  },
+  {
+   "title": "홍준표 \"대학가 분노 확산할 것...국힘, 숟가락 얹지 마라\"",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=02276326645680160&mediaCodeNo=257",
+   "seendate": "20261219T153000Z"
+  },
+  {
+   "title": "\"민주당도, 우리 당도 싫은...\" 지지율 첫 역전에도 웃을 수 없는 정점식",
+   "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003295543&PAGE_CD=N0002&CMPT_CD=M0114",
+   "seendate": "20261219T153000Z"
+  },
+  {
+   "title": "[전립선 방광살리기] 간질성방광염 치료, 환자의 고통부터 이해해야!",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=01082406645680488&mediaCodeNo=257",
+   "seendate": "20261219T153000Z"
+  },
+  {
+   "title": "李 대통령 \"한반도 평화 위한 트럼프 노력 감사… 피스메이커 역할 뒷받침\"",
+   "url": "https://biz.chosun.com/policy/politics/president_office/2026/12/19/HK4DCQL5XBGHPJHHYS5DL4K2T4/",
+   "seendate": "20261219T151500Z"
+  },
+  {
+   "title": "외신 \"트럼프, 주한미군 철수로 무역 압박\"… 북미 정상회담엔 \"北 응할지 의문\"",
+   "url": "https://biz.chosun.com/international/international_general/2026/12/19/3SM6TRRFBVC4XMQNXPLNNLJDMM/",
+   "seendate": "20261219T151500Z"
+  },
+  {
+   "title": "이 대통령 \"불편해도 협조해달라\"…거리로 나온 한은",
    "url": "https://ichannela.com/news/detail/000000565300.do",
-   "seendate": "20261219T144700Z"
+   "seendate": "20261219T150000Z"
   },
   {
    "title": "30명 투숙 중인 대전 모텔서 화재…7명 중경상",
    "url": "https://ichannela.com/news/detail/000000565301.do",
-   "seendate": "20261219T144700Z"
+   "seendate": "20261219T150000Z"
   },
   {
    "title": "외신도 ‘북미회담 예고’에 주목…“김정은, 응할 유인 줄어”",
@@ -415,13 +470,13 @@
    "seendate": "20261219T110000Z"
   },
   {
-   "title": "\"김민석 구의원 제명안 가결하라\" 강서구의회에 쏠린 눈",
-   "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003295739&PAGE_CD=N0002&BLCK_NO=&CMPT_CD=M0147",
+   "title": "\"민주당 잘못 가장 크지만, 사법부 실책 지우지 말자\"는 대학생들",
+   "url": "https://www.pressian.com/pages/articles/2026121816242581703",
    "seendate": "20261219T110000Z"
   },
   {
-   "title": "\"민주당 잘못 가장 크지만, 사법부 실책 지우지 말자\"는 대학생들",
-   "url": "https://www.pressian.com/pages/articles/2026121816242581703",
+   "title": "\"김민석 구의원 제명안 가결하라\" 강서구의회에 쏠린 눈",
+   "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003295739&PAGE_CD=N0002&BLCK_NO=&CMPT_CD=M0147",
    "seendate": "20261219T110000Z"
   },
   {
@@ -530,23 +585,23 @@
    "seendate": "20261219T101500Z"
   },
   {
-   "title": "[단독] \"서영교, 성폭력 사건 '정치적 이용' 말라\" 피해자 변호사의 비판",
-   "url": "https://www.kmib.co.kr/article/20261219500077",
-   "seendate": "20261219T101500Z"
-  },
-  {
    "title": "들불처럼 번지는 대학가 '탄핵 반발'… 민주당 \"쓴소리 깊이 새기겠다\"-정치ㅣ한국일보",
    "url": "https://www.hankookilbo.com/news/article/A2026121915390001207",
    "seendate": "20261219T101500Z"
   },
   {
-   "title": "한은 노조, 정부와 여당에 \"지방 이전 공개 토론해야\"",
-   "url": "https://www.kmib.co.kr/article/20261219500080",
+   "title": "[단독] \"서영교, 성폭력 사건 '정치적 이용' 말라\" 피해자 변호사의 비판",
+   "url": "https://www.kmib.co.kr/article/20261219500077",
    "seendate": "20261219T101500Z"
   },
   {
    "title": "편입시험도 부정행위? 연세대서 의심 사례 적발… 20대 2명 경찰조사-사회ㅣ한국일보",
    "url": "https://www.hankookilbo.com/news/article/A2026121916040005655",
+   "seendate": "20261219T101500Z"
+  },
+  {
+   "title": "한은 노조, 정부와 여당에 \"지방 이전 공개 토론해야\"",
+   "url": "https://www.kmib.co.kr/article/20261219500080",
    "seendate": "20261219T101500Z"
   },
   {
@@ -710,13 +765,18 @@
    "seendate": "20261219T080000Z"
   },
   {
+   "title": "대전 호텔 화재 심정지 40대 여성 호흡 돌아와…병원 이송 7명",
+   "url": "https://www.donga.com/news/Society/article/all/20261219/135230272/1",
+   "seendate": "20261219T080000Z"
+  },
+  {
    "title": "李대통령, 트럼프에 '황금빛 드라이버' 선물",
    "url": "https://biz.chosun.com/policy/politics/president_office/2026/12/19/BT4MI7RSXJCGPFIFE7YKR6ITUY/",
    "seendate": "20261219T080000Z"
   },
   {
-   "title": "대전 호텔 화재 심정지 40대 여성 호흡 돌아와…병원 이송 7명",
-   "url": "https://www.donga.com/news/Society/article/all/20261219/135230272/1",
+   "title": "\"고려대생 2000명이 남기고 간 쓰레기\"…사진 한 장에 '경악'｜동아일보",
+   "url": "https://www.donga.com/news/Society/article/all/20261219/135230238/2",
    "seendate": "20261219T080000Z"
   },
   {
@@ -730,18 +790,13 @@
    "seendate": "20261219T080000Z"
   },
   {
-   "title": "\"고려대생 2000명이 남기고 간 쓰레기\"…사진 한 장에 '경악'｜동아일보",
-   "url": "https://www.donga.com/news/Society/article/all/20261219/135230238/2",
+   "title": "\"김민석 야위었네\" 호떡-꽈배기 입에 넣어준 전남광주 상인들｜동아일보",
+   "url": "https://www.donga.com/news/Politics/article/all/20261219/135230252/2",
    "seendate": "20261219T080000Z"
   },
   {
    "title": "AI 수익성 따지는 월가 vs 반도체 호황에 도취된 韓 정부",
    "url": "https://biz.chosun.com/policy/policy_sub/2026/12/19/N23K3S7NMJEIDJ7DSRIEU36MBM/",
-   "seendate": "20261219T080000Z"
-  },
-  {
-   "title": "\"김민석 야위었네\" 호떡-꽈배기 입에 넣어준 전남광주 상인들｜동아일보",
-   "url": "https://www.donga.com/news/Politics/article/all/20261219/135230252/2",
    "seendate": "20261219T080000Z"
   },
   {
@@ -850,23 +905,23 @@
    "seendate": "20261219T071500Z"
   },
   {
-   "title": "靑 \"내년초 핵잠 실무협의 진전\"⋯'무역 적자' 압박도 커져",
-   "url": "https://www.kmib.co.kr/article/20261219500076",
-   "seendate": "20261219T071500Z"
-  },
-  {
    "title": "\"무분별한 탄핵 방지책 있나\" 고교생 질문에 헌재소장 \"답변 못하는 상황\"-사회ㅣ한국일보",
    "url": "https://www.hankookilbo.com/news/article/A2026121913380000114",
    "seendate": "20261219T071500Z"
   },
   {
-   "title": "\"탄핵 남용 어떻게 막나\" 고교생 질문에…헌재소장 \"답변 어려운 상황\"",
-   "url": "https://www.kmib.co.kr/article/20261219500075",
+   "title": "靑 \"내년초 핵잠 실무협의 진전\"⋯'무역 적자' 압박도 커져",
+   "url": "https://www.kmib.co.kr/article/20261219500076",
    "seendate": "20261219T071500Z"
   },
   {
    "title": "이 대통령 \"핵잠·원자력·조선 협력 진전 당부...한미동맹 황금기 함께 열어갈 것\"-정치ㅣ한국일보",
    "url": "https://www.hankookilbo.com/news/article/A2026121914270001578",
+   "seendate": "20261219T071500Z"
+  },
+  {
+   "title": "\"탄핵 남용 어떻게 막나\" 고교생 질문에…헌재소장 \"답변 어려운 상황\"",
+   "url": "https://www.kmib.co.kr/article/20261219500075",
    "seendate": "20261219T071500Z"
   },
   {
@@ -935,13 +990,13 @@
    "seendate": "20261219T070000Z"
   },
   {
-   "title": "골프 대신 '라이브러리 바'…한-미 정상, 트럼프 사적 공간서 1시간 회담",
-   "url": "https://www.hani.co.kr/arti/politics/bluehouse/1292741.html",
+   "title": "장동혁, 조희대 탄핵 규탄 15㎞ 도보행진…\"이재명 내려올 때까지 싸울 것\"｜동아일보",
+   "url": "https://www.donga.com/news/Politics/article/all/20261219/135230001/1",
    "seendate": "20261219T064500Z"
   },
   {
-   "title": "장동혁, 조희대 탄핵 규탄 15㎞ 도보행진…\"이재명 내려올 때까지 싸울 것\"｜동아일보",
-   "url": "https://www.donga.com/news/Politics/article/all/20261219/135230001/1",
+   "title": "골프 대신 '라이브러리 바'…한-미 정상, 트럼프 사적 공간서 1시간 회담",
+   "url": "https://www.hani.co.kr/arti/politics/bluehouse/1292741.html",
    "seendate": "20261219T064500Z"
   },
   {
@@ -970,23 +1025,23 @@
    "seendate": "20261219T063000Z"
   },
   {
-   "title": "고교생 '대법원장 탄핵 평가?' 질문…헌재소장 \"답 못하는 상황\"",
-   "url": "https://www.hani.co.kr/arti/society/society_general/1292732.html",
-   "seendate": "20261219T063000Z"
-  },
-  {
    "title": "외신 \"트럼프, 한국 노골적 위협... 무역적자 줄이려 미군 활용\"",
    "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003295704&PAGE_CD=N0002&BLCK_NO=&CMPT_CD=M0147",
    "seendate": "20261219T063000Z"
   },
   {
-   "title": "기름값 31주째 하락세…서울 휘발유 5주 연속 1800원대",
-   "url": "https://www.hani.co.kr/arti/economy/economy_general/1292739.html",
+   "title": "고교생 '대법원장 탄핵 평가?' 질문…헌재소장 \"답 못하는 상황\"",
+   "url": "https://www.hani.co.kr/arti/society/society_general/1292732.html",
    "seendate": "20261219T063000Z"
   },
   {
    "title": "20초짜리 AI 영상 300여 편을 보고 든 생각",
    "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003294435&SRS_CD=0000023100&CMPT_CD=M0153",
+   "seendate": "20261219T063000Z"
+  },
+  {
+   "title": "기름값 31주째 하락세…서울 휘발유 5주 연속 1800원대",
+   "url": "https://www.hani.co.kr/arti/economy/economy_general/1292739.html",
    "seendate": "20261219T063000Z"
   },
   {
@@ -1860,23 +1915,13 @@
    "seendate": "20261219T011500Z"
   },
   {
-   "title": "[속보]트럼프 \"전작권 전환 폭넓은 공감대 공유...최종 확정된 건 없다\"",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01397286645680160&mediaCodeNo=257",
-   "seendate": "20261219T011500Z"
-  },
-  {
-   "title": "알고리즘 추천 선택권 보장엔 공감…산업계 \"성급한 입법 안 돼\"",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01718726645680160&mediaCodeNo=257",
-   "seendate": "20261219T011500Z"
-  },
-  {
    "title": "경주시, 관광객 6000만 시대 정조준…미래차·원자력 산업 육성 박차",
    "url": "https://biz.heraldcorp.com/article/10974615",
    "seendate": "20261219T011500Z"
   },
   {
-   "title": "트럼프 , 회담 초반 주한미군·무역적자 압박…\"합의 못하면 떠날 것\"(종합)",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01715446645680160&mediaCodeNo=257",
+   "title": "[속보]트럼프 \"전작권 전환 폭넓은 공감대 공유...최종 확정된 건 없다\"",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=01397286645680160&mediaCodeNo=257",
    "seendate": "20261219T011500Z"
   },
   {
@@ -1885,13 +1930,23 @@
    "seendate": "20261219T011500Z"
   },
   {
-   "title": "AI 시대 정주영 회장의 야성력[문성후의 킥]",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01712166645680160&mediaCodeNo=257",
+   "title": "알고리즘 추천 선택권 보장엔 공감…산업계 \"성급한 입법 안 돼\"",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=01718726645680160&mediaCodeNo=257",
    "seendate": "20261219T011500Z"
   },
   {
    "title": "경북교육청, 2027년 1월 1일자 지방공무원 정기인사 단행",
    "url": "https://biz.heraldcorp.com/article/10974610",
+   "seendate": "20261219T011500Z"
+  },
+  {
+   "title": "트럼프 , 회담 초반 주한미군·무역적자 압박…\"합의 못하면 떠날 것\"(종합)",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=01715446645680160&mediaCodeNo=257",
+   "seendate": "20261219T011500Z"
+  },
+  {
+   "title": "AI 시대 정주영 회장의 야성력[문성후의 킥]",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=01712166645680160&mediaCodeNo=257",
    "seendate": "20261219T011500Z"
   },
   {
@@ -2180,18 +2235,13 @@
    "seendate": "20261218T234500Z"
   },
   {
-   "title": "[속보] 李, 마러라고 도착⋯트럼프와 정상회담 시작",
-   "url": "https://www.kmib.co.kr/article/20261219500017",
-   "seendate": "20261218T234500Z"
-  },
-  {
    "title": "美싱크탱크 \"삼성 투자는 정상회담 '입장료'\"…전작권 시간표 주목-국제ㅣ한국일보",
    "url": "https://www.hankookilbo.com/news/article/A2026121907250004747",
    "seendate": "20261218T234500Z"
   },
   {
-   "title": "트럼프 \"주한미군 떠날 수도\"⋯李 \"우리 스스로 방어\"",
-   "url": "https://www.kmib.co.kr/article/20261219500028",
+   "title": "[속보] 李, 마러라고 도착⋯트럼프와 정상회담 시작",
+   "url": "https://www.kmib.co.kr/article/20261219500017",
    "seendate": "20261218T234500Z"
   },
   {
@@ -2200,8 +2250,8 @@
    "seendate": "20261218T234500Z"
   },
   {
-   "title": "이 대통령, 한은 반발에 \"어느 기관도 지방이전 원치 않아⋯협조해야\"",
-   "url": "https://www.kmib.co.kr/article/20261219500020",
+   "title": "트럼프 \"주한미군 떠날 수도\"⋯李 \"우리 스스로 방어\"",
+   "url": "https://www.kmib.co.kr/article/20261219500028",
    "seendate": "20261218T234500Z"
   },
   {
@@ -2210,13 +2260,18 @@
    "seendate": "20261218T234500Z"
   },
   {
-   "title": "[속보] 李 \"트럼프 위대한 리더십⋯美협조에 韓 경제·안보 안정\"",
-   "url": "https://www.kmib.co.kr/article/20261219500026",
+   "title": "이 대통령, 한은 반발에 \"어느 기관도 지방이전 원치 않아⋯협조해야\"",
+   "url": "https://www.kmib.co.kr/article/20261219500020",
    "seendate": "20261218T234500Z"
   },
   {
    "title": "트럼프, 이 대통령 면전서 주한미군 철수 시사… \"이대로면 미군 떠날 수밖에\" 압박-정치ㅣ한국일보",
    "url": "https://www.hankookilbo.com/news/article/A2026121907100002658",
+   "seendate": "20261218T234500Z"
+  },
+  {
+   "title": "[속보] 李 \"트럼프 위대한 리더십⋯美협조에 韓 경제·안보 안정\"",
+   "url": "https://www.kmib.co.kr/article/20261219500026",
    "seendate": "20261218T234500Z"
   },
   {
@@ -3605,23 +3660,23 @@
    "seendate": "20261218T100000Z"
   },
   {
-   "title": "SK네트웍스, 1280억원에 FSK L&S 지분 100% 인수… \"AI 연계 물류 사업 확대\"",
-   "url": "https://biz.chosun.com/industry/company/2026/12/18/AXVN7LDJWFHV5KWVQMLSTQLLTA/",
-   "seendate": "20261218T100000Z"
-  },
-  {
    "title": "\"조희대 탄핵 없이 내란청산 불가능\" - 오마이뉴스",
    "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003295562&CMPT_CD=M0153",
    "seendate": "20261218T100000Z"
   },
   {
-   "title": "국방부, '독도 영유권 억지 주장' 日 방위주재관 초치",
-   "url": "https://biz.chosun.com/policy/politics/2026/12/18/TFXYCOVHVJF6HBYB2PPBSLCVOI/",
+   "title": "SK네트웍스, 1280억원에 FSK L&S 지분 100% 인수… \"AI 연계 물류 사업 확대\"",
+   "url": "https://biz.chosun.com/industry/company/2026/12/18/AXVN7LDJWFHV5KWVQMLSTQLLTA/",
    "seendate": "20261218T100000Z"
   },
   {
    "title": "북한이탈주민이 국제회의에서 북한 인권 증언했다 들은 말",
    "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003295348&PAGE_CD=N0002&CMPT_CD=M0112",
+   "seendate": "20261218T100000Z"
+  },
+  {
+   "title": "국방부, '독도 영유권 억지 주장' 日 방위주재관 초치",
+   "url": "https://biz.chosun.com/policy/politics/2026/12/18/TFXYCOVHVJF6HBYB2PPBSLCVOI/",
    "seendate": "20261218T100000Z"
   },
   {
@@ -3755,13 +3810,13 @@
    "seendate": "20261218T094500Z"
   },
   {
-   "title": "촛불행동, '조희대 탄핵 반대' 입장 낸 법관들 경찰 고발 [초유의 대법원장 탄핵]",
-   "url": "https://www.fnnews.com/news/202612181609090234",
+   "title": "서울남부지법 판사들 \"曺 탄핵 유감\"…북부지법도 전체판사회의｜동아일보",
+   "url": "https://www.donga.com/news/Society/article/all/20261218/135227735/1",
    "seendate": "20261218T094500Z"
   },
   {
-   "title": "서울남부지법 판사들 \"曺 탄핵 유감\"…북부지법도 전체판사회의｜동아일보",
-   "url": "https://www.donga.com/news/Society/article/all/20261218/135227735/1",
+   "title": "촛불행동, '조희대 탄핵 반대' 입장 낸 법관들 경찰 고발 [초유의 대법원장 탄핵]",
+   "url": "https://www.fnnews.com/news/202612181609090234",
    "seendate": "20261218T094500Z"
   },
   {
@@ -3775,6 +3830,11 @@
    "seendate": "20261218T094500Z"
   },
   {
+   "title": "日 안보전략에 또 \"다케시마는 고유 영토\"…외교부 \"즉각 철회하라\"",
+   "url": "https://biz.heraldcorp.com/article/10974351",
+   "seendate": "20261218T094500Z"
+  },
+  {
    "title": "삼성 홈런 140개가 기부금 2800만원으로…iM금융, 겨울나기 지원",
    "url": "https://www.edaily.co.kr/News/Read?newsId=04070486645679832&mediaCodeNo=257",
    "seendate": "20261218T094500Z"
@@ -3782,11 +3842,6 @@
   {
    "title": "고려대 이어 서울대도…'조희대 탄핵 규탄' 학생총회 추진",
    "url": "https://www.edaily.co.kr/News/Read?newsId=03683446645679832&mediaCodeNo=257",
-   "seendate": "20261218T094500Z"
-  },
-  {
-   "title": "日 안보전략에 또 \"다케시마는 고유 영토\"…외교부 \"즉각 철회하라\"",
-   "url": "https://biz.heraldcorp.com/article/10974351",
    "seendate": "20261218T094500Z"
   },
   {
@@ -3985,23 +4040,13 @@
    "seendate": "20261218T084500Z"
   },
   {
-   "title": "한국은행과 싸우는 민주당 \"2차 이전 맨 앞에 서야 할 기관\"",
-   "url": "https://biz.chosun.com/policy/politics/assembly/2026/12/18/NYKXSJQGLNFQ7F66ASH3OHAG2A/",
-   "seendate": "20261218T084500Z"
-  },
-  {
-   "title": "'모두의 AI', 하루 203만명 접속… 프롬프트 입력한 활성 이용자는 63만명",
-   "url": "https://biz.chosun.com/it-science/ict/2026/12/18/AAK6NKPM5JA3ZKLGAJMRE4W2IU/",
-   "seendate": "20261218T084500Z"
-  },
-  {
    "title": "美 의회 벽에 막힌 조선·핵잠… 트럼프 만나는 李의 '딜레마'-정치ㅣ한국일보",
    "url": "https://www.hankookilbo.com/news/article/A2026121811560004474",
    "seendate": "20261218T084500Z"
   },
   {
-   "title": "애니플러스, 국내 웹툰 IP·제작사 15곳 AI 애니메이션 공동 제작",
-   "url": "https://biz.chosun.com/it-science/ict/2026/12/18/PG2KLS4FFJGNFNBCTLCTK24AWM/",
+   "title": "한국은행과 싸우는 민주당 \"2차 이전 맨 앞에 서야 할 기관\"",
+   "url": "https://biz.chosun.com/policy/politics/assembly/2026/12/18/NYKXSJQGLNFQ7F66ASH3OHAG2A/",
    "seendate": "20261218T084500Z"
   },
   {
@@ -4010,8 +4055,8 @@
    "seendate": "20261218T084500Z"
   },
   {
-   "title": "김어준 \"고대 학생의 98% 아닌 모인 사람의 98%…숫자에 속으면 안돼\"",
-   "url": "https://biz.chosun.com/policy/politics/assembly/2026/12/18/KCNZEEO345DGBN547NH5BF2DVE/",
+   "title": "'모두의 AI', 하루 203만명 접속… 프롬프트 입력한 활성 이용자는 63만명",
+   "url": "https://biz.chosun.com/it-science/ict/2026/12/18/AAK6NKPM5JA3ZKLGAJMRE4W2IU/",
    "seendate": "20261218T084500Z"
   },
   {
@@ -4020,8 +4065,8 @@
    "seendate": "20261218T084500Z"
   },
   {
-   "title": "삼성전자, 올해 D램 점유율 38% 전망… 1년 만에 1위 탈환",
-   "url": "https://biz.chosun.com/it-science/ict/2026/12/18/7RY6SDLZVBAGXPNVPFUWCGSUXQ/",
+   "title": "애니플러스, 국내 웹툰 IP·제작사 15곳 AI 애니메이션 공동 제작",
+   "url": "https://biz.chosun.com/it-science/ict/2026/12/18/PG2KLS4FFJGNFNBCTLCTK24AWM/",
    "seendate": "20261218T084500Z"
   },
   {
@@ -4030,8 +4075,18 @@
    "seendate": "20261218T084500Z"
   },
   {
+   "title": "김어준 \"고대 학생의 98% 아닌 모인 사람의 98%…숫자에 속으면 안돼\"",
+   "url": "https://biz.chosun.com/policy/politics/assembly/2026/12/18/KCNZEEO345DGBN547NH5BF2DVE/",
+   "seendate": "20261218T084500Z"
+  },
+  {
    "title": "홍준표 \"윤석열·이재명 똑같은 길로… '대통령 놀이' 하다 망해\"-정치ㅣ한국일보",
    "url": "https://www.hankookilbo.com/news/article/A2026121816110005097",
+   "seendate": "20261218T084500Z"
+  },
+  {
+   "title": "삼성전자, 올해 D램 점유율 38% 전망… 1년 만에 1위 탈환",
+   "url": "https://biz.chosun.com/it-science/ict/2026/12/18/7RY6SDLZVBAGXPNVPFUWCGSUXQ/",
    "seendate": "20261218T084500Z"
   },
   {
@@ -4295,23 +4350,23 @@
    "seendate": "20261218T081500Z"
   },
   {
-   "title": "국정농단·尹탄핵 때 '여론 거점' 이화여대…'조희대 탄핵'엔 신중 왜?",
-   "url": "https://www.fnnews.com/news/202612181554591929",
-   "seendate": "20261218T081500Z"
-  },
-  {
    "title": "내년 6월 모평부터 'AI 부정행위 방지' 기술 시범 적용｜동아일보",
    "url": "https://www.donga.com/news/Society/article/all/20261218/135226023/1",
    "seendate": "20261218T081500Z"
   },
   {
-   "title": "'曺탄핵심판 규탄' 서울대 번지나…학생총회 소집위한 서명돌입",
-   "url": "https://www.fnnews.com/news/202612181610311821",
+   "title": "국정농단·尹탄핵 때 '여론 거점' 이화여대…'조희대 탄핵'엔 신중 왜?",
+   "url": "https://www.fnnews.com/news/202612181554591929",
    "seendate": "20261218T081500Z"
   },
   {
    "title": "고려대 이어 서울대도 학생총회 추진…\"曺 탄핵 본질은 권한 남용\"｜동아일보",
    "url": "https://www.donga.com/news/Society/article/all/20261218/135226593/2",
+   "seendate": "20261218T081500Z"
+  },
+  {
+   "title": "'曺탄핵심판 규탄' 서울대 번지나…학생총회 소집위한 서명돌입",
+   "url": "https://www.fnnews.com/news/202612181610311821",
    "seendate": "20261218T081500Z"
   },
   {
@@ -4375,23 +4430,23 @@
    "seendate": "20261218T074500Z"
   },
   {
-   "title": "한은 노조 '지방 이전 반대' 집회에 900여명 참여… \"한은 공공기관 아니다\"",
-   "url": "https://biz.chosun.com/policy/policy_sub/2026/12/18/RSVKPOLCINENDH7MA2RJUBP7LA/",
-   "seendate": "20261218T074500Z"
-  },
-  {
    "title": "사상 최대 과징금에 틱톡 \"정치적 결정, EU 법원에 항소\"",
    "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003295548&PAGE_CD=N0002&BLCK_NO=&CMPT_CD=M0147",
    "seendate": "20261218T074500Z"
   },
   {
-   "title": "[마켓뷰] 美 반도체 훈풍에도… 코스피, 약보합 마감",
-   "url": "https://biz.chosun.com/stock/stock_general/2026/12/18/Q5QSS5HR4FDBVP32IFUWKGHTXM/",
+   "title": "한은 노조 '지방 이전 반대' 집회에 900여명 참여… \"한은 공공기관 아니다\"",
+   "url": "https://biz.chosun.com/policy/policy_sub/2026/12/18/RSVKPOLCINENDH7MA2RJUBP7LA/",
    "seendate": "20261218T074500Z"
   },
   {
    "title": "한국교회에 던지는 색다른 질문 네 가지",
    "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003295505&PAGE_CD=N0002&BLCK_NO=&CMPT_CD=M0147",
+   "seendate": "20261218T074500Z"
+  },
+  {
+   "title": "[마켓뷰] 美 반도체 훈풍에도… 코스피, 약보합 마감",
+   "url": "https://biz.chosun.com/stock/stock_general/2026/12/18/Q5QSS5HR4FDBVP32IFUWKGHTXM/",
    "seendate": "20261218T074500Z"
   },
   {
@@ -4610,23 +4665,13 @@
    "seendate": "20261218T071500Z"
   },
   {
-   "title": "해병특검, '박정훈 허위영장' 군검사 무죄에 \"인권침해 우려\"",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=03394806645679832&mediaCodeNo=257",
-   "seendate": "20261218T071500Z"
-  },
-  {
-   "title": "반도체·AI에 베팅한 대기업…조 단위 빅딜 잇따라",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=03362006645679832&mediaCodeNo=257",
-   "seendate": "20261218T071500Z"
-  },
-  {
    "title": "한일, LNG 수급 위기시 서로 빌려준다…양국 산업장관, 공급망 협력 논의",
    "url": "https://biz.heraldcorp.com/article/10974210",
    "seendate": "20261218T071500Z"
   },
   {
-   "title": "이억원 \"올해 금융 대전환…내년 민생·초격차 성장에 집중\"",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=03345606645679832&mediaCodeNo=257",
+   "title": "해병특검, '박정훈 허위영장' 군검사 무죄에 \"인권침해 우려\"",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=03394806645679832&mediaCodeNo=257",
    "seendate": "20261218T071500Z"
   },
   {
@@ -4635,8 +4680,8 @@
    "seendate": "20261218T071500Z"
   },
   {
-   "title": "토허제 연장에 전세난 심화 우려…10억 이하 아파트 몸값 뛰나",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=03329206645679832&mediaCodeNo=257",
+   "title": "반도체·AI에 베팅한 대기업…조 단위 빅딜 잇따라",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=03362006645679832&mediaCodeNo=257",
    "seendate": "20261218T071500Z"
   },
   {
@@ -4645,8 +4690,18 @@
    "seendate": "20261218T071500Z"
   },
   {
+   "title": "이억원 \"올해 금융 대전환…내년 민생·초격차 성장에 집중\"",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=03345606645679832&mediaCodeNo=257",
+   "seendate": "20261218T071500Z"
+  },
+  {
    "title": "LH, 2030년까지 전세임대 19만1000가구 공급…수도권에 10만8000가구",
    "url": "https://biz.heraldcorp.com/article/10974220",
+   "seendate": "20261218T071500Z"
+  },
+  {
+   "title": "토허제 연장에 전세난 심화 우려…10억 이하 아파트 몸값 뛰나",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=03329206645679832&mediaCodeNo=257",
    "seendate": "20261218T071500Z"
   },
   {
@@ -4695,13 +4750,13 @@
    "seendate": "20261218T070000Z"
   },
   {
-   "title": "한은 직원들 '이전 반대' 가세…\"중앙은행 독립성 짓밟지 말라\"",
-   "url": "https://www.fnnews.com/news/202612181414537740",
+   "title": "8% vs 15%…마운자로 실제 체중 감량 효과, 임상시험보다 훨씬 작았다 [건강팩트체크]",
+   "url": "https://www.donga.com/news/It/article/all/20261218/135225736/2",
    "seendate": "20261218T070000Z"
   },
   {
-   "title": "8% vs 15%…마운자로 실제 체중 감량 효과, 임상시험보다 훨씬 작았다 [건강팩트체크]",
-   "url": "https://www.donga.com/news/It/article/all/20261218/135225736/2",
+   "title": "한은 직원들 '이전 반대' 가세…\"중앙은행 독립성 짓밟지 말라\"",
+   "url": "https://www.fnnews.com/news/202612181414537740",
    "seendate": "20261218T070000Z"
   },
   {
@@ -5000,13 +5055,13 @@
    "seendate": "20261218T060000Z"
   },
   {
-   "title": "조국 \"김민석, 한계 확인된 현금 배당 집착…집권 민주당 안이하다\"",
-   "url": "https://www.fnnews.com/news/202612180924504386",
+   "title": "[속보]서울 전역·경기 12곳 '토허구역' 내년 6월까지 6개월 연장｜동아일보",
+   "url": "https://www.donga.com/news/Economy/article/all/20261218/135225478/1",
    "seendate": "20261218T060000Z"
   },
   {
-   "title": "[속보]서울 전역·경기 12곳 '토허구역' 내년 6월까지 6개월 연장｜동아일보",
-   "url": "https://www.donga.com/news/Economy/article/all/20261218/135225478/1",
+   "title": "조국 \"김민석, 한계 확인된 현금 배당 집착…집권 민주당 안이하다\"",
+   "url": "https://www.fnnews.com/news/202612180924504386",
    "seendate": "20261218T060000Z"
   },
   {
@@ -5085,23 +5140,13 @@
    "seendate": "20261218T060000Z"
   },
   {
-   "title": "\"비상금 확보하고 통장 내역 출력해 둬라\"…AI 사이버공격 대비령",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=03079926645679832&mediaCodeNo=257",
-   "seendate": "20261218T060000Z"
-  },
-  {
-   "title": "장시간 노동·자녀 성공에 집착…韓 저출산 닮은 '이 나라'",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=03168486645679832&mediaCodeNo=257",
-   "seendate": "20261218T060000Z"
-  },
-  {
    "title": "일본은행, 기준금리 1.5%로 인상…31년만 최고 수준",
    "url": "https://biz.heraldcorp.com/article/10974092",
    "seendate": "20261218T060000Z"
   },
   {
-   "title": "美, 정제용 원유 中 수출 논의…에너지 교역 확대 모색",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=03184886645679832&mediaCodeNo=257",
+   "title": "\"비상금 확보하고 통장 내역 출력해 둬라\"…AI 사이버공격 대비령",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=03079926645679832&mediaCodeNo=257",
    "seendate": "20261218T060000Z"
   },
   {
@@ -5110,8 +5155,8 @@
    "seendate": "20261218T060000Z"
   },
   {
-   "title": "코스피·두쫀쿠·AI 노래…올해 네이버 검색창 달궜다",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=03129126645679832&mediaCodeNo=257",
+   "title": "장시간 노동·자녀 성공에 집착…韓 저출산 닮은 '이 나라'",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=03168486645679832&mediaCodeNo=257",
    "seendate": "20261218T060000Z"
   },
   {
@@ -5120,13 +5165,23 @@
    "seendate": "20261218T060000Z"
   },
   {
-   "title": "암호체계 바꿔야 하는 기업들…레드햇, 양자보안 무상 진단",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=03142246645679832&mediaCodeNo=257",
+   "title": "美, 정제용 원유 中 수출 논의…에너지 교역 확대 모색",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=03184886645679832&mediaCodeNo=257",
    "seendate": "20261218T060000Z"
   },
   {
    "title": "與, 국면 전환 '안간힘' 불구 안팎 쓴소리…\"탄핵 기각시 책임 질 건가\"",
    "url": "https://biz.heraldcorp.com/article/10974099",
+   "seendate": "20261218T060000Z"
+  },
+  {
+   "title": "코스피·두쫀쿠·AI 노래…올해 네이버 검색창 달궜다",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=03129126645679832&mediaCodeNo=257",
+   "seendate": "20261218T060000Z"
+  },
+  {
+   "title": "암호체계 바꿔야 하는 기업들…레드햇, 양자보안 무상 진단",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=03142246645679832&mediaCodeNo=257",
    "seendate": "20261218T060000Z"
   },
   {
@@ -5460,23 +5515,23 @@
    "seendate": "20261218T041500Z"
   },
   {
-   "title": "논산시의회 김태성 의원 \"문화관광재단 대표이사, 인사청문회 거쳐야\"",
-   "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003295431&PAGE_CD=N0002&BLCK_NO=&CMPT_CD=M0147",
-   "seendate": "20261218T041500Z"
-  },
-  {
    "title": "물가지수에 마라탕 들어간다… 집세 비중도 확대-경제ㅣ한국일보",
    "url": "https://www.hankookilbo.com/news/article/A2026121712440005367",
    "seendate": "20261218T041500Z"
   },
   {
-   "title": "총학생회 공동행동, 대법원장 탄핵 총의 조사 나선다",
-   "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003295467&PAGE_CD=N0002&CMPT_CD=M0112",
+   "title": "논산시의회 김태성 의원 \"문화관광재단 대표이사, 인사청문회 거쳐야\"",
+   "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003295431&PAGE_CD=N0002&BLCK_NO=&CMPT_CD=M0147",
    "seendate": "20261218T041500Z"
   },
   {
    "title": "'국회 위증' 임성근 무죄 취지 파기환송… 대법 \"답변 회피만으론 처벌 못 해\"-사회ㅣ한국일보",
    "url": "https://www.hankookilbo.com/news/article/A2026121811120002931",
+   "seendate": "20261218T041500Z"
+  },
+  {
+   "title": "총학생회 공동행동, 대법원장 탄핵 총의 조사 나선다",
+   "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003295467&PAGE_CD=N0002&CMPT_CD=M0112",
    "seendate": "20261218T041500Z"
   },
   {
@@ -6680,18 +6735,8 @@
    "seendate": "20261218T013000Z"
   },
   {
-   "title": "신이문역세권에 1179가구 재개발…장기전세 240가구 공급",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=02407526645679832&mediaCodeNo=257",
-   "seendate": "20261218T013000Z"
-  },
-  {
    "title": "\"압구정·여의도·목동 휩쓸었다\" 현대건설, 업계 첫 15조 수주 신기록 [부동산360]",
    "url": "https://biz.heraldcorp.com/article/10973606",
-   "seendate": "20261218T013000Z"
-  },
-  {
-   "title": "앰코테크놀로지, 송도 테스트동 준공…반도체 테스트 역량↑",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=02463286645679832&mediaCodeNo=257",
    "seendate": "20261218T013000Z"
   },
   {
@@ -6700,8 +6745,8 @@
    "seendate": "20261218T013000Z"
   },
   {
-   "title": "IPARK현대산업개발, 공정거래 자율준수 평가 4년째 AA",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=02456726645679832&mediaCodeNo=257",
+   "title": "신이문역세권에 1179가구 재개발…장기전세 240가구 공급",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=02407526645679832&mediaCodeNo=257",
    "seendate": "20261218T013000Z"
   },
   {
@@ -6710,8 +6755,8 @@
    "seendate": "20261218T013000Z"
   },
   {
-   "title": "네이버 D2SF, 신발 제조 AI 스타트업 크리스틴컴퍼니에 투자",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=02443606645679832&mediaCodeNo=257",
+   "title": "앰코테크놀로지, 송도 테스트동 준공…반도체 테스트 역량↑",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=02463286645679832&mediaCodeNo=257",
    "seendate": "20261218T013000Z"
   },
   {
@@ -6720,8 +6765,8 @@
    "seendate": "20261218T013000Z"
   },
   {
-   "title": "로블, 법령·규제 변화 추적 서비스 베타 오픈… 중소기업 사전 대응 지원",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=02437046645679832&mediaCodeNo=257",
+   "title": "IPARK현대산업개발, 공정거래 자율준수 평가 4년째 AA",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=02456726645679832&mediaCodeNo=257",
    "seendate": "20261218T013000Z"
   },
   {
@@ -6730,8 +6775,18 @@
    "seendate": "20261218T013000Z"
   },
   {
+   "title": "네이버 D2SF, 신발 제조 AI 스타트업 크리스틴컴퍼니에 투자",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=02443606645679832&mediaCodeNo=257",
+   "seendate": "20261218T013000Z"
+  },
+  {
    "title": "외국인 11거래일째 '팔자'에도…코스피 1.6% 반등, 5200선 회복 [투자360]",
    "url": "https://biz.heraldcorp.com/article/10973706",
+   "seendate": "20261218T013000Z"
+  },
+  {
+   "title": "로블, 법령·규제 변화 추적 서비스 베타 오픈… 중소기업 사전 대응 지원",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=02437046645679832&mediaCodeNo=257",
    "seendate": "20261218T013000Z"
   },
   {
@@ -7055,23 +7110,13 @@
    "seendate": "20261218T003000Z"
   },
   {
-   "title": "'주식 안 하는 이유 있었네'...6억에 산 집 24억, 빚투 개미들은?",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01807286645679832&mediaCodeNo=257",
-   "seendate": "20261218T003000Z"
-  },
-  {
-   "title": "美기술주 훈풍에 반등…비트코인 4.5만달러대[코인 모닝콜]",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=02036886645679832&mediaCodeNo=257",
-   "seendate": "20261218T003000Z"
-  },
-  {
    "title": "벤츠 사회공헌위원회, '산타데이' 개최…전국 아동복지시설에 방한·학습용품 전달",
    "url": "https://biz.heraldcorp.com/article/10973531",
    "seendate": "20261218T003000Z"
   },
   {
-   "title": "MSD·모더나 암백신 병용 임상 진전…알테오젠 '키트루다SC' 수혜 기대",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=02158246645679832&mediaCodeNo=257",
+   "title": "'주식 안 하는 이유 있었네'...6억에 산 집 24억, 빚투 개미들은?",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=01807286645679832&mediaCodeNo=257",
    "seendate": "20261218T003000Z"
   },
   {
@@ -7080,8 +7125,8 @@
    "seendate": "20261218T003000Z"
   },
   {
-   "title": "삼성전자, 멕시코 오븐 생산 접는다…신규 투자도 전면 재검토",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=02066406645679832&mediaCodeNo=257",
+   "title": "美기술주 훈풍에 반등…비트코인 4.5만달러대[코인 모닝콜]",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=02036886645679832&mediaCodeNo=257",
    "seendate": "20261218T003000Z"
   },
   {
@@ -7090,8 +7135,8 @@
    "seendate": "20261218T003000Z"
   },
   {
-   "title": "美 기술주 랠리에 강달러 주춤…환율 1330원대 전망[외환브리핑]",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01905686645679832&mediaCodeNo=257",
+   "title": "MSD·모더나 암백신 병용 임상 진전…알테오젠 '키트루다SC' 수혜 기대",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=02158246645679832&mediaCodeNo=257",
    "seendate": "20261218T003000Z"
   },
   {
@@ -7100,8 +7145,8 @@
    "seendate": "20261218T003000Z"
   },
   {
-   "title": "장애인 고용 '0명' 기업 어디…10년 넘게 명단 오른 곳도 30곳",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=02132006645679832&mediaCodeNo=257",
+   "title": "삼성전자, 멕시코 오븐 생산 접는다…신규 투자도 전면 재검토",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=02066406645679832&mediaCodeNo=257",
    "seendate": "20261218T003000Z"
   },
   {
@@ -7110,8 +7155,18 @@
    "seendate": "20261218T003000Z"
   },
   {
+   "title": "美 기술주 랠리에 강달러 주춤…환율 1330원대 전망[외환브리핑]",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=01905686645679832&mediaCodeNo=257",
+   "seendate": "20261218T003000Z"
+  },
+  {
    "title": "탄소중립부터 배터리 재활용까지…환경기술 신규과제 40개에 442억 쏜다",
    "url": "https://biz.heraldcorp.com/article/10973520",
+   "seendate": "20261218T003000Z"
+  },
+  {
+   "title": "장애인 고용 '0명' 기업 어디…10년 넘게 명단 오른 곳도 30곳",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=02132006645679832&mediaCodeNo=257",
    "seendate": "20261218T003000Z"
   },
   {
@@ -7710,18 +7765,13 @@
    "seendate": "20261217T221500Z"
   },
   {
-   "title": "\"무시무시한 주담대, 못 갚아\"⋯ 서울 아파트 경매 급증",
-   "url": "https://www.kmib.co.kr/article/20261218500027",
-   "seendate": "20261217T221500Z"
-  },
-  {
    "title": "'알맹이 없는 권고'에 원전 증설 부담 던 정부… 신설 규모, 내달 발표-경제ㅣ한국일보",
    "url": "https://www.hankookilbo.com/news/article/A2026121716360002959",
    "seendate": "20261217T221500Z"
   },
   {
-   "title": "李 \"페루와 경제협력 발전시키기로\"⋯후지모리 \"양국 모두에 도움\"",
-   "url": "https://www.kmib.co.kr/article/20261218500021",
+   "title": "\"무시무시한 주담대, 못 갚아\"⋯ 서울 아파트 경매 급증",
+   "url": "https://www.kmib.co.kr/article/20261218500027",
    "seendate": "20261217T221500Z"
   },
   {
@@ -7730,13 +7780,18 @@
    "seendate": "20261217T221500Z"
   },
   {
-   "title": "대학 꼴찌, 감사 렌즈로 간호사를 간호하다",
-   "url": "https://www.kmib.co.kr/article/20261217501948",
+   "title": "李 \"페루와 경제협력 발전시키기로\"⋯후지모리 \"양국 모두에 도움\"",
+   "url": "https://www.kmib.co.kr/article/20261218500021",
    "seendate": "20261217T221500Z"
   },
   {
    "title": "18시간 씨름에도 '전작권 전환 시기' 못 정했다… 이 대통령·트럼프 담판 지을까-정치ㅣ한국일보",
    "url": "https://www.hankookilbo.com/news/article/A2026121715100003593",
+   "seendate": "20261217T221500Z"
+  },
+  {
+   "title": "대학 꼴찌, 감사 렌즈로 간호사를 간호하다",
+   "url": "https://www.kmib.co.kr/article/20261217501948",
    "seendate": "20261217T221500Z"
   },
   {
@@ -8153,282 +8208,19 @@
    "title": "[단독]LG 계열사 4곳서 임직원 포털 아이디 유출",
    "url": "https://www.donga.com/news/Economy/article/all/20261217/135221461/2",
    "seendate": "20261217T164500Z"
-  },
-  {
-   "title": "\"공영주차장 위에 청년주택\"⋯ 부산, 도심 공간 활용법 바꾼다",
-   "url": "https://www.kmib.co.kr/article/20261217502165",
-   "seendate": "20261217T163000Z"
-  },
-  {
-   "title": "전북 햇빛소득마을 93% 전력망 보완 조건부 선정⋯ 송·배전망 확충 과제",
-   "url": "https://www.kmib.co.kr/article/20261217502163",
-   "seendate": "20261217T163000Z"
-  },
-  {
-   "title": "해남 배추, 프랑스 첫 수출⋯ 유럽 시장 개척",
-   "url": "https://www.kmib.co.kr/article/20261217502166",
-   "seendate": "20261217T163000Z"
-  },
-  {
-   "title": "우리은행도 AI 해킹에 뚫렸다⋯ 두 달 새 4대 은행 모두 당해",
-   "url": "https://www.kmib.co.kr/article/20261217502149",
-   "seendate": "20261217T163000Z"
-  },
-  {
-   "title": "1시간 거리 TSMC 두고⋯ 삼성, 텍사스 180조로 투자 확대",
-   "url": "https://www.kmib.co.kr/article/20261217502063",
-   "seendate": "20261217T163000Z"
-  },
-  {
-   "title": "이철우 \"경북을 식품산업 대전환 국가 테스트베드로\"",
-   "url": "https://www.kmib.co.kr/article/20261217502167",
-   "seendate": "20261217T163000Z"
-  },
-  {
-   "title": "경기도, 31개 시·군 전역에 주거복지센터 설치",
-   "url": "https://www.kmib.co.kr/article/20261217502161",
-   "seendate": "20261217T163000Z"
-  },
-  {
-   "title": "청년 50만명에 1년간 유료 AI 지원⋯ 서울시, 내년 예산 확정",
-   "url": "https://www.kmib.co.kr/article/20261217502160",
-   "seendate": "20261217T163000Z"
-  },
-  {
-   "title": "공소청사건심의위, MBK 김병주 기소 권고",
-   "url": "https://www.kmib.co.kr/article/20261217502251",
-   "seendate": "20261217T163000Z"
-  },
-  {
-   "title": "[TODAY스페이스X]머스크 \"이르면 내주부터 美 어린이에 주식 기부\"",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01128326645679832&mediaCodeNo=257",
-   "seendate": "20261217T163000Z"
-  },
-  {
-   "title": "삼전닉스 경쟁사 CXMT 제재 보류…러트닉 \"무역팀이 막았다\"",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01148006645679832&mediaCodeNo=257",
-   "seendate": "20261217T163000Z"
-  },
-  {
-   "title": "한미정상회담 앞두고 전문가들 \"美 확장억제, 협상 대상 아냐\"",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01141446645679832&mediaCodeNo=257",
-   "seendate": "20261217T163000Z"
-  },
-  {
-   "title": "'曺 탄핵 규탄' 고대 학생총회…자정까지 1500여명 모였다(종합)",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01131606645679832&mediaCodeNo=257",
-   "seendate": "20261217T163000Z"
-  },
-  {
-   "title": "자빌, 주가 급등에 차익 실현 권고…'중립' 하향-베어드",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01121766645679832&mediaCodeNo=257",
-   "seendate": "20261217T163000Z"
-  },
-  {
-   "title": "새 회계기준 도입 코앞인데...미리 설명한 기업은 없었다",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01144726645679832&mediaCodeNo=257",
-   "seendate": "20261217T163000Z"
-  },
-  {
-   "title": "영업이익 반 토막 나도…지주사 신용등급은 무사할까",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01138166645679832&mediaCodeNo=257",
-   "seendate": "20261217T163000Z"
-  },
-  {
-   "title": "유럽중앙은행, 예금금리 연 2.75%로 인상…올 들어 세번째",
-   "url": "https://www.hani.co.kr/arti/international/international_general/1292551.html",
-   "seendate": "20261217T161500Z"
-  },
-  {
-   "title": "[우병탁의 절세통통(㪌通)]아버지 별장 한 채에 날아간 상속공제 6억 원",
-   "url": "https://www.donga.com/news/Economy/article/all/20261217/135221090/2",
-   "seendate": "20261217T161500Z"
-  },
-  {
-   "title": "조원태 \"책임감 무거워, '퍼스트 무버' 될 것\"｜동아일보",
-   "url": "https://www.donga.com/news/Economy/article/all/20261217/135221154/2",
-   "seendate": "20261217T161500Z"
-  },
-  {
-   "title": "\"탄핵 추진에 스리랑카 등 개도국 변호사들 한국 걱정해…국가망신\"[법정모독 업앤다운]｜동아일보",
-   "url": "https://www.donga.com/news/Politics/article/all/20261217/135221143/1",
-   "seendate": "20261217T161500Z"
-  },
-  {
-   "title": "AI해킹 전면전 나선 오픈AI \"한국 보안인력 1000명 양성\"｜동아일보",
-   "url": "https://www.donga.com/news/Economy/article/all/20261217/135221469/2",
-   "seendate": "20261217T161500Z"
-  },
-  {
-   "title": "현대차그룹, 임원 232명 인사… 기술 경쟁력 강화에 방점",
-   "url": "https://www.donga.com/news/Economy/article/all/20261217/135222589/2",
-   "seendate": "20261217T161500Z"
-  },
-  {
-   "title": "반도체가 국경을 넘을 때, 위험도 함께 넘는다",
-   "url": "https://www.pressian.com/pages/articles/2026121616001424880",
-   "seendate": "20261217T160000Z"
-  },
-  {
-   "title": "'한동훈 연대' 주장 윤상현, 강성당원에 뭇매…'탄핵연대' 못 살리는 국힘",
-   "url": "https://www.pressian.com/pages/articles/2026121718441897671",
-   "seendate": "20261217T160000Z"
-  },
-  {
-   "title": "이언주 \"조희대 탄핵, 실익 없고 대통령에 도움 안 돼…국민 설득 못한 것\"",
-   "url": "https://www.pressian.com/pages/articles/2026121717555995463",
-   "seendate": "20261217T160000Z"
-  },
-  {
-   "title": "최민희 \"민주 지지율 30.1% 최저치…내부자들 침묵, 이래도 되는 걸까?\"",
-   "url": "https://www.pressian.com/pages/articles/2026121716261701823",
-   "seendate": "20261217T160000Z"
-  },
-  {
-   "title": "네타냐후 물러나도 여전한 이스라엘…유엔 평화유지군 시설 포격으로 4명 숨져",
-   "url": "https://www.pressian.com/pages/articles/2026121717331988824",
-   "seendate": "20261217T160000Z"
-  },
-  {
-   "title": "영진전문대, 최근 10년간 대기업 취업 3788명…해외취업 전문대 1위",
-   "url": "https://biz.heraldcorp.com/article/10973321",
-   "seendate": "20261217T154500Z"
-  },
-  {
-   "title": "경북농협, 교육복지기금 15억7000만원 전달…미래인재 육성 지원",
-   "url": "https://biz.heraldcorp.com/article/10973319",
-   "seendate": "20261217T154500Z"
-  },
-  {
-   "title": "[김종석의 왜]조희대 측 \"탄핵, 다른 목적 있나\"…진실은?",
-   "url": "https://ichannela.com/news/detail/000000565058.do",
-   "seendate": "20261217T153000Z"
-  },
-  {
-   "title": "'尹 체포 방해' 줄줄이 법정행…\"재판받을 사람은 한준호\"",
-   "url": "https://ichannela.com/news/detail/000000565026.do",
-   "seendate": "20261217T153000Z"
-  },
-  {
-   "title": "이 대통령 지지율 29.1%…4050 급락",
-   "url": "https://ichannela.com/news/detail/000000565021.do",
-   "seendate": "20261217T153000Z"
-  },
-  {
-   "title": "[김종석의 왜]여당도 한준호에 등 돌렸나…\"민심과 싸워 이긴 정권 없다\"",
-   "url": "https://ichannela.com/news/detail/000000565059.do",
-   "seendate": "20261217T153000Z"
-  },
-  {
-   "title": "정청래 \"탄핵으로 당 분위기 일신\" 발언에 갈등 폭발",
-   "url": "https://ichannela.com/news/detail/000000565025.do",
-   "seendate": "20261217T153000Z"
-  },
-  {
-   "title": "'서울시장 후보' 출신 김정철, 개혁신당 탈당⋯\"신념 지키기 위해\"",
-   "url": "https://ichannela.com/news/detail/000000564924.do",
-   "seendate": "20261217T153000Z"
-  },
-  {
-   "title": "경찰청장·소방청장 빠진 한준호 취임식…왜?",
-   "url": "https://ichannela.com/news/detail/000000565022.do",
-   "seendate": "20261217T153000Z"
-  },
-  {
-   "title": "[김종석의 리포트]근조화환에 상복 입고…한국은행 무슨 일?",
-   "url": "https://ichannela.com/news/detail/000000565057.do",
-   "seendate": "20261217T153000Z"
-  },
-  {
-   "title": "'메모리 풍향계' 마이크론 실적발표…'고점론' 불식할까",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=04933126645679504&mediaCodeNo=257",
-   "seendate": "20261217T153000Z"
-  },
-  {
-   "title": "해고는 57년來 최저, 집짓기는 급랭…엇갈린 美경제",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=04880646645679504&mediaCodeNo=257",
-   "seendate": "20261217T153000Z"
-  },
-  {
-   "title": "세일즈포스, AI 수익화 불확실성 지속…목표가 하향-모건스탠리",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01108646645679832&mediaCodeNo=257",
-   "seendate": "20261217T153000Z"
-  },
-  {
-   "title": "NXP 세미콘덕터, 반도체 탑재 가치 증가·주주환원 확대 주목...'매수'-로스/MKM",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01098806645679832&mediaCodeNo=257",
-   "seendate": "20261217T153000Z"
-  },
-  {
-   "title": "영란은행 깜짝 동결·ECB 세번째 인상…끝 보이는 유럽 긴축",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=04916726645679504&mediaCodeNo=257",
-   "seendate": "20261217T153000Z"
-  },
-  {
-   "title": "어레이 테크놀로지스, 태양광 정책 개선에 주가 반등 기대...투자의견 '상향'-모건스탠리",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=04975766645679504&mediaCodeNo=257",
-   "seendate": "20261217T153000Z"
-  },
-  {
-   "title": "[美특징주]액센추어, 성장 기대 불구 경영진 리스크·실적 전망 부담에 주가 '하락'",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=04969206645679504&mediaCodeNo=257",
-   "seendate": "20261217T153000Z"
-  },
-  {
-   "title": "[美특징주]카맥스, 판매량 14% 증가·실적 회복 가속 힘입어 주가 6%↑",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=04956086645679504&mediaCodeNo=257",
-   "seendate": "20261217T153000Z"
-  },
-  {
-   "title": "러트닉 \"앨리스 황 곧 기소될 것\"…칩 유출 추궁엔 \"가짜뉴스\"",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=01092246645679832&mediaCodeNo=257",
-   "seendate": "20261217T153000Z"
-  },
-  {
-   "title": "[美특징주]비브마크·스마트스톱 리츠, JP모간 투자의견 상향에 강세",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=04965926645679504&mediaCodeNo=257",
-   "seendate": "20261217T153000Z"
-  },
-  {
-   "title": "EU, 틱톡 중독 설계에 2.8조원 과징금…무한 스크롤도 손본다",
-   "url": "https://biz.chosun.com/international/international_economy/2026/12/17/3ALNF3LTXVEFHGLU7MXMFMQ4U4/",
-   "seendate": "20261217T151500Z"
-  },
-  {
-   "title": "ECB, 올해 세 번째 금리 인상…예금금리 2.75%로 상향",
-   "url": "https://biz.chosun.com/international/international_economy/2026/12/17/N2VERVIDDRHBPN2CYEWIRYPFDY/",
-   "seendate": "20261217T151500Z"
-  },
-  {
-   "title": "포항시, 설문조사로 시정 10대 뉴스 선정…AI 데이터센터·로봇 특화단지 등",
-   "url": "https://biz.heraldcorp.com/article/10973313",
-   "seendate": "20261217T151500Z"
-  },
-  {
-   "title": "영풍문화재단, 국립경국대 의대 설립 특별모금 1호 기부…1억원 쾌척",
-   "url": "https://biz.heraldcorp.com/article/10973317",
-   "seendate": "20261217T151500Z"
-  },
-  {
-   "title": "한자리 모이는 대학생들⋯ 총회 소집하고 공론장 마련",
-   "url": "https://www.kmib.co.kr/article/20261217502235",
-   "seendate": "20261217T150000Z"
   }
  ],
  "monitor": {
   "gal": {
    "status": "ok",
-   "checkedAt": 1797692275622,
-   "feedItems": 3898,
-   "matched": 3,
-   "newReports": 2,
+   "checkedAt": 1797698669204,
+   "feedItems": 3892,
+   "matched": 8,
+   "newReports": 0,
    "sources": {
-    "ichannela.com": {
-     "raw": 3,
-     "koreanTitle": 3,
-     "validMetadata": 3,
-     "excluded_topic": 1,
-     "acceptedReport": 2
+    "segye.com": {
+     "raw": 8,
+     "koreanTitle": 8
     }
    }
   },
@@ -8564,120 +8356,6 @@
      "raw": 1,
      "koreanTitle": 1,
      "validMetadata": 1,
-     "acceptedReport": 1
-    }
-   },
-   "20261217T163000Z": {
-    "kmib.co.kr": {
-     "raw": 18,
-     "koreanTitle": 18,
-     "validMetadata": 18,
-     "acceptedReport": 9,
-     "excluded_topic": 9
-    },
-    "edaily.co.kr": {
-     "raw": 8,
-     "koreanTitle": 8,
-     "validMetadata": 8,
-     "acceptedReport": 7,
-     "excluded_topic": 1
-    },
-    "donga.com": {
-     "raw": 1,
-     "koreanTitle": 1,
-     "validMetadata": 1,
-     "excluded_topic": 1
-    }
-   },
-   "20261217T161500Z": {
-    "donga.com": {
-     "raw": 11,
-     "koreanTitle": 11,
-     "validMetadata": 11,
-     "excluded_path": 1,
-     "acceptedReport": 8,
-     "excluded_topic": 2
-    },
-    "hani.co.kr": {
-     "raw": 1,
-     "koreanTitle": 1,
-     "validMetadata": 1,
-     "acceptedReport": 1
-    }
-   },
-   "20261217T160000Z": {
-    "pressian.com": {
-     "raw": 5,
-     "koreanTitle": 5,
-     "validMetadata": 5,
-     "acceptedReport": 5
-    },
-    "fnnews.com": {
-     "raw": 1,
-     "koreanTitle": 1,
-     "validMetadata": 1,
-     "excluded_topic": 1
-    }
-   },
-   "20261217T154500Z": {
-    "heraldcorp.com": {
-     "raw": 2,
-     "koreanTitle": 2,
-     "validMetadata": 2,
-     "acceptedReport": 2
-    }
-   },
-   "20261217T153000Z": {
-    "ichannela.com": {
-     "raw": 20,
-     "koreanTitle": 20,
-     "validMetadata": 20,
-     "acceptedReport": 8,
-     "excluded_topic": 12
-    },
-    "edaily.co.kr": {
-     "raw": 19,
-     "koreanTitle": 19,
-     "validMetadata": 19,
-     "acceptedReport": 10,
-     "excluded_topic": 9
-    }
-   },
-   "20261217T151500Z": {
-    "biz.chosun.com": {
-     "raw": 5,
-     "koreanTitle": 5,
-     "validMetadata": 5,
-     "acceptedReport": 2,
-     "excluded_path": 3
-    },
-    "ohmynews.com": {
-     "raw": 2,
-     "koreanTitle": 2,
-     "validMetadata": 2,
-     "excluded_topic": 2
-    },
-    "heraldcorp.com": {
-     "raw": 6,
-     "koreanTitle": 6,
-     "validMetadata": 6,
-     "excluded_topic": 4,
-     "acceptedReport": 2
-    }
-   },
-   "20261217T150000Z": {
-    "donga.com": {
-     "raw": 5,
-     "koreanTitle": 5,
-     "validMetadata": 5,
-     "acceptedEditorial": 2,
-     "excluded_topic": 3
-    },
-    "kmib.co.kr": {
-     "raw": 3,
-     "koreanTitle": 3,
-     "validMetadata": 3,
-     "excluded_topic": 2,
      "acceptedReport": 1
     }
    },
@@ -11805,6 +11483,74 @@
      "raw": 2,
      "koreanTitle": 2
     }
+   },
+   "20261219T163000Z": {
+    "hani.co.kr": {
+     "raw": 2,
+     "koreanTitle": 2,
+     "validMetadata": 2,
+     "acceptedReport": 2
+    }
+   },
+   "20261219T161500Z": {},
+   "20261219T160000Z": {
+    "pressian.com": {
+     "raw": 3,
+     "koreanTitle": 3,
+     "validMetadata": 3,
+     "excluded_topic": 2,
+     "acceptedReport": 1
+    }
+   },
+   "20261219T154500Z": {
+    "fnnews.com": {
+     "raw": 2,
+     "koreanTitle": 2,
+     "validMetadata": 2,
+     "acceptedReport": 2
+    }
+   },
+   "20261219T153000Z": {
+    "edaily.co.kr": {
+     "raw": 4,
+     "koreanTitle": 4,
+     "validMetadata": 4,
+     "excluded_topic": 2,
+     "acceptedReport": 2
+    },
+    "kmib.co.kr": {
+     "raw": 2,
+     "koreanTitle": 2,
+     "validMetadata": 2,
+     "acceptedReport": 1,
+     "excluded_topic": 1
+    },
+    "ohmynews.com": {
+     "raw": 3,
+     "koreanTitle": 3,
+     "validMetadata": 3,
+     "excluded_topic": 1,
+     "excluded_path": 1,
+     "acceptedReport": 1
+    }
+   },
+   "20261219T151500Z": {
+    "biz.chosun.com": {
+     "raw": 5,
+     "koreanTitle": 5,
+     "validMetadata": 5,
+     "acceptedReport": 2,
+     "excluded_path": 3
+    }
+   },
+   "20261219T150000Z": {
+    "ichannela.com": {
+     "raw": 3,
+     "koreanTitle": 3,
+     "validMetadata": 3,
+     "acceptedReport": 2,
+     "excluded_topic": 1
+    }
    }
   },
   "gkgAudit": {
@@ -11813,30 +11559,30 @@
     "khan.co.kr": {},
     "sbs.co.kr": {},
     "donga.com": {
-     "raw": 422,
-     "koreanTitle": 422,
-     "validMetadata": 422,
-     "excluded_path": 9,
-     "excluded_topic": 139,
-     "acceptedReport": 260,
-     "acceptedEditorial": 8,
-     "excluded_excluded": 6
+     "raw": 405,
+     "koreanTitle": 405,
+     "validMetadata": 405,
+     "excluded_path": 8,
+     "excluded_topic": 133,
+     "acceptedReport": 252,
+     "excluded_excluded": 6,
+     "acceptedEditorial": 6
     },
     "yna.co.kr": {},
     "ohmynews.com": {
-     "raw": 333,
-     "koreanTitle": 333,
-     "validMetadata": 331,
-     "excluded_topic": 166,
+     "raw": 334,
+     "koreanTitle": 334,
+     "validMetadata": 332,
+     "excluded_topic": 165,
      "invalid": 2,
-     "acceptedReport": 108,
-     "excluded_path": 57
+     "acceptedReport": 109,
+     "excluded_path": 58
     },
     "hani.co.kr": {
-     "raw": 186,
-     "koreanTitle": 186,
-     "validMetadata": 186,
-     "acceptedReport": 145,
+     "raw": 187,
+     "koreanTitle": 187,
+     "validMetadata": 187,
+     "acceptedReport": 146,
      "excluded_path": 38,
      "excluded_excluded": 1,
      "acceptedEditorial": 2
@@ -11860,11 +11606,11 @@
     "joongang.co.kr": {},
     "tvchosun.com": {},
     "ichannela.com": {
-     "raw": 87,
-     "koreanTitle": 87,
-     "validMetadata": 87,
-     "acceptedReport": 51,
-     "excluded_topic": 36
+     "raw": 70,
+     "koreanTitle": 70,
+     "validMetadata": 70,
+     "excluded_topic": 25,
+     "acceptedReport": 45
     },
     "ytn.co.kr": {},
     "newsis.com": {},
@@ -11897,11 +11643,11 @@
      "acceptedReport": 2
     },
     "pressian.com": {
-     "raw": 49,
-     "koreanTitle": 49,
-     "validMetadata": 49,
-     "acceptedReport": 35,
-     "excluded_topic": 14
+     "raw": 47,
+     "koreanTitle": 47,
+     "validMetadata": 47,
+     "acceptedReport": 31,
+     "excluded_topic": 16
     },
     "nocutnews.co.kr": {},
     "segye.com": {
@@ -11913,20 +11659,20 @@
      "koreanTitle": 132
     },
     "kmib.co.kr": {
-     "raw": 189,
-     "koreanTitle": 189,
-     "validMetadata": 189,
-     "excluded_topic": 98,
-     "acceptedReport": 87,
+     "raw": 170,
+     "koreanTitle": 170,
+     "validMetadata": 170,
+     "excluded_topic": 88,
+     "acceptedReport": 78,
      "acceptedEditorial": 3,
      "excluded_excluded": 1
     },
     "edaily.co.kr": {
-     "raw": 596,
-     "koreanTitle": 596,
-     "validMetadata": 596,
-     "acceptedReport": 285,
-     "excluded_topic": 310,
+     "raw": 573,
+     "koreanTitle": 573,
+     "validMetadata": 573,
+     "acceptedReport": 270,
+     "excluded_topic": 302,
      "excluded_excluded": 1
     },
     "mt.co.kr": {
@@ -11937,27 +11683,27 @@
     },
     "yonhapnewstv.co.kr": {},
     "fnnews.com": {
-     "raw": 325,
-     "koreanTitle": 325,
-     "validMetadata": 325,
-     "excluded_topic": 102,
-     "acceptedReport": 220,
+     "raw": 326,
+     "koreanTitle": 326,
+     "validMetadata": 326,
+     "excluded_topic": 101,
+     "acceptedReport": 222,
      "excluded_excluded": 3
     },
     "asiae.co.kr": {},
     "heraldcorp.com": {
-     "raw": 478,
-     "koreanTitle": 478,
-     "validMetadata": 474,
-     "acceptedReport": 254,
-     "excluded_topic": 215,
+     "raw": 470,
+     "koreanTitle": 470,
+     "validMetadata": 466,
+     "acceptedReport": 250,
+     "excluded_topic": 211,
      "excluded_excluded": 3,
      "acceptedEditorial": 2
     },
     "mbn.co.kr": {}
    }
   },
-  "checkedAt": 1797692275528,
+  "checkedAt": 1797698669149,
   "doc": {
    "asiae.co.kr": {
     "attemptAt": 1797327006845,
@@ -12117,7 +11863,7 @@
     "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
-    "retained": 227
+    "retained": 222
    },
    "yna.co.kr": {
     "candidates": 0,
@@ -12127,18 +11873,21 @@
     "retained": 0
    },
    "ohmynews.com": {
-    "candidates": 0,
-    "rejected": {},
+    "candidates": 3,
+    "rejected": {
+     "topic": 1,
+     "path": 1
+    },
     "duplicates": 0,
     "capacityExcluded": 0,
-    "retained": 74
+    "retained": 75
    },
    "hani.co.kr": {
-    "candidates": 0,
+    "candidates": 2,
     "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
-    "retained": 154
+    "retained": 155
    },
    "imbc.com": {
     "candidates": 0,
@@ -12189,7 +11938,7 @@
     },
     "duplicates": 0,
     "capacityExcluded": 0,
-    "retained": 53
+    "retained": 45
    },
    "ytn.co.kr": {
     "candidates": 0,
@@ -12213,8 +11962,10 @@
     "retained": 0
    },
    "biz.chosun.com": {
-    "candidates": 0,
-    "rejected": {},
+    "candidates": 5,
+    "rejected": {
+     "path": 3
+    },
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 115
@@ -12255,11 +12006,13 @@
     "retained": 14
    },
    "pressian.com": {
-    "candidates": 0,
-    "rejected": {},
+    "candidates": 3,
+    "rejected": {
+     "topic": 2
+    },
     "duplicates": 0,
     "capacityExcluded": 0,
-    "retained": 35
+    "retained": 31
    },
    "nocutnews.co.kr": {
     "candidates": 0,
@@ -12283,18 +12036,22 @@
     "retained": 0
    },
    "kmib.co.kr": {
-    "candidates": 0,
-    "rejected": {},
+    "candidates": 2,
+    "rejected": {
+     "topic": 1
+    },
     "duplicates": 0,
     "capacityExcluded": 0,
-    "retained": 88
+    "retained": 79
    },
    "edaily.co.kr": {
-    "candidates": 0,
-    "rejected": {},
+    "candidates": 4,
+    "rejected": {
+     "topic": 2
+    },
     "duplicates": 0,
     "capacityExcluded": 0,
-    "retained": 290
+    "retained": 275
    },
    "mt.co.kr": {
     "candidates": 0,
@@ -12311,11 +12068,11 @@
     "retained": 0
    },
    "fnnews.com": {
-    "candidates": 0,
+    "candidates": 2,
     "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
-    "retained": 220
+    "retained": 222
    },
    "asiae.co.kr": {
     "candidates": 0,
@@ -12329,7 +12086,7 @@
     "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
-    "retained": 263
+    "retained": 259
    },
    "mbn.co.kr": {
     "candidates": 0,
@@ -12443,6 +12200,28 @@
      "ohmynews.com": 74,
      "biz.chosun.com": 115,
      "pressian.com": 35,
+     "hankookilbo.com": 76,
+     "chosun.com": 8,
+     "seoul.co.kr": 14
+    }
+   },
+   {
+    "date": "2026-12-20",
+    "checkedAt": 1797698669149,
+    "retained": 1589,
+    "outlets": 14,
+    "counts": {
+     "hani.co.kr": 155,
+     "pressian.com": 31,
+     "fnnews.com": 222,
+     "kmib.co.kr": 79,
+     "edaily.co.kr": 275,
+     "ohmynews.com": 75,
+     "biz.chosun.com": 115,
+     "ichannela.com": 45,
+     "kbs.co.kr": 13,
+     "donga.com": 222,
+     "heraldcorp.com": 259,
      "hankookilbo.com": 76,
      "chosun.com": 8,
      "seoul.co.kr": 14
@@ -12820,6 +12599,16 @@
    "seendate": "20261217T200000Z"
   },
   {
+   "title": "한미정상회담 앞두고 전문가들 \"美 확장억제, 협상 대상 아냐\"",
+   "url": "https://www.edaily.co.kr/News/Read?newsId=01141446645679832&mediaCodeNo=257",
+   "seendate": "20261217T163000Z"
+  },
+  {
+   "title": "경찰청장·소방청장 빠진 한준호 취임식…왜?",
+   "url": "https://ichannela.com/news/detail/000000565022.do",
+   "seendate": "20261217T153000Z"
+  },
+  {
    "title": "[美특징주]美 상원, 엔비디아 이사회 의장 등 청문회 증언 요청…개장 전 주가는 '강세'",
    "url": "https://www.edaily.co.kr/News/Read?newsId=04749446645679504&mediaCodeNo=257",
    "seendate": "20261217T140000Z"
@@ -13153,16 +12942,6 @@
    "title": "일본은행, 3개월 만에 추가 금리 인상 눈앞…기준금리 1.5% 전망",
    "url": "https://www.fnnews.com/news/202612171032003048",
    "seendate": "20261217T051500Z"
-  },
-  {
-   "title": "수도권 주택 착공 4만가구 미달 전망…내년 공급 부담 커진다",
-   "url": "https://www.edaily.co.kr/News/Read?newsId=02929046645679504&mediaCodeNo=257",
-   "seendate": "20261217T050000Z"
-  },
-  {
-   "title": "오마이뉴스 '이상한 나라의 문완나' 위한 복지 3법 발의됐다",
-   "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003294809&PAGE_CD=N0002&CMPT_CD=M0112",
-   "seendate": "20261217T041500Z"
   },
   {
    "title": "오마이뉴스 '이상한 나라의 문완나' 위한 복지 3법 발의됐다",
@@ -17586,6 +17365,11 @@
  },
  "pollCandidates": [
   {
+   "title": "\"민주당도, 우리 당도 싫은...\" 지지율 첫 역전에도 웃을 수 없는 정점식",
+   "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003295543&PAGE_CD=N0002&CMPT_CD=M0114",
+   "seendate": "20261219T153000Z"
+  },
+  {
    "title": "이 대통령 지지율 31% 또 최저…국힘 33%＞민주 32% [갤럽]",
    "url": "https://www.hani.co.kr/arti/politics/politics_general/1292589.html",
    "seendate": "20261219T031600Z"
@@ -17739,16 +17523,6 @@
    "title": "'2'자 찍은 지지율, '성과'로 돌파한다지만... \"대통령이 공소취소 내려놓는 것 외엔 답 없다\"-정치ㅣ한국일보",
    "url": "https://www.hankookilbo.com/news/article/A2026121716140002081",
    "seendate": "20261217T221500Z"
-  },
-  {
-   "title": "최민희 \"민주 지지율 30.1% 최저치…내부자들 침묵, 이래도 되는 걸까?\"",
-   "url": "https://www.pressian.com/pages/articles/2026121716261701823",
-   "seendate": "20261217T160000Z"
-  },
-  {
-   "title": "이 대통령 지지율 29.1%…4050 급락",
-   "url": "https://ichannela.com/news/detail/000000565021.do",
-   "seendate": "20261217T153000Z"
   }
  ]
 }
