@@ -1568,6 +1568,52 @@ html[data-skin=dark] .saleInk{color:#70d8ac}html[data-skin=dark] .leaseInk{color
  .guMap text{font-size:17px}
 }
 @media(max-width:370px){.housingTabs button{padding:8px 7px;font-size:.8rem}}
+
+.townNav{border-bottom:1px solid var(--bd);margin:0 0 22px;display:flex;align-items:center}
+.townNav button,.townShort button,.townList button,.townPicks button{background:transparent;color:var(--p);border:0;font-weight:650}
+.townNav button{font-size:.98rem;color:var(--muted);padding:12px 14px;border-bottom:3px solid transparent;border-radius:0}
+.townNav button[aria-pressed=true]{border-color:var(--p);color:var(--p)}
+.townNav button:last-child{margin-left:auto;font-size:.85rem;padding-right:0}
+#guSection{scroll-margin-top:125px}
+.townShort{display:flex;gap:0 9px;flex-wrap:wrap;margin-top:8px}
+.townShort button,.townList button{padding:8px 0;text-align:left;font-size:.85rem}
+.townPicks{display:grid;grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);margin:18px 0 14px;align-items:end}
+.townPicks label,.townArea>span,.townFine,.townSources{font-size:.82rem;color:var(--muted);line-height:1.65}
+.townPicks button{height:44px;padding:0;font-size:1.4rem}
+.marketSheet :is(.townPicks,.townFilters) select{max-width:100%;width:100%;margin-top:4px;display:block;color:var(--fg);background:var(--paper);font-size:1rem;min-height:44px;font-weight:600}
+.marketSheet .townFilters select{margin:0;max-width:290px;flex:1 1 130px;min-width:120px}
+.townArea,.townFilters{display:flex;gap:6px 15px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.townFilters{justify-content:space-between}
+.townGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center;background:var(--soft);border-block:1px solid var(--bd);padding:16px 0}
+.townGrid>b{color:var(--p);font-size:1.1rem}
+.townGrid>span{grid-column:1/-1;color:var(--muted);font-size:.81rem;display:flex;align-items:center;gap:10px;margin:14px 14px 5px}
+.townGrid>span:before,.townGrid>span:after{content:'';height:1px;flex:1;background:var(--bd)}
+.townGrid strong{font-size:clamp(1.02rem,4.5vw,1.5rem);letter-spacing:-.035em}
+:is(.townGrid,.townList,.townSale) small{display:block;font-size:.8rem;color:var(--muted);margin-top:3px}
+.townList{display:grid;grid-template-columns:24% 38% 38%;text-align:right;font-size:.9rem}
+.townList>*{padding:9px 0;border-bottom:1px solid var(--bd)}
+.townList>b{color:var(--muted);font-size:.8rem}
+.townList>b:first-child{text-align:left}
+.townSale{display:grid;grid-template-columns:1fr auto;text-align:left;gap:10px;padding:13px 0;border-top:1px solid var(--bd);font-size:1rem}
+.townSale>div+div{text-align:right}
+.townBars{display:grid;grid-template-columns:repeat(12,1fr);align-items:end;text-align:center;border-bottom:1px solid var(--bd);padding:8px 0;margin:16px 0 8px;font-size:.81rem;color:var(--muted)}
+.townBars b{color:var(--fg)}
+.townBars i{display:block;width:60%;max-width:30px;margin:5px auto;background:var(--p)}
+.townBars>div:nth-last-child(-n+2) i{opacity:.45}
+.townFine{margin:9px 0}
+.townSources{padding:12px 0 24px;border-top:1px solid var(--bd)}
+.townFine a,.townSources a{text-decoration:underline;text-underline-offset:3px;color:var(--p)}
+@media(max-width:540px){
+ .townNav button{padding:11px 8px;font-size:.89rem}
+ .townPicks{grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr)}
+ .marketSheet .townPicks select{padding-inline:3px;font-size:.86rem}
+ .townArea .housingTabs{width:100%;display:grid;grid-template-columns:repeat(5,auto);gap:1px}
+ .townArea .housingTabs button,.townFilters .housingTabs button{font-size:.78rem;padding:11px 3px;letter-spacing:-.04em}
+ .townFilters .housingTabs button{padding-inline:7px}
+ .townSale{font-size:.9rem}
+ .townBars,.townList,.townList button,.townList>b,.townSale small{font-size:.75rem}
+ .townList strong{letter-spacing:-.05em}
+}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;800&amp;display=swap">
 </head><body>
@@ -5001,6 +5047,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)appRefresh
 
 function openTopicLink(target){
  const hash=typeof target==='string'?target:globalThis.location?.hash||''
+ if(hash==='#housing/towns'||hash.startsWith('#housing/towns/')){
+  try{chooseTown(decodeURIComponent(hash.split('/')[2]||''))}catch{}
+  clearRouteHash();townApt='';townMatch=false;go('housing','towns');return true
+ }
+ if(hash==='#housing')housingView='city'
  if(['#polls/agencies','#polls/latest','#polls/trends'].includes(hash)){
   pollView=hash==='#polls/trends'?'agencies':hash.split('/')[1];clearRouteHash();go('polls');return true
  }
@@ -5575,7 +5626,7 @@ function guCompare(h){
  return '<label class="guChooser"><span>비교 지역</span><select id="guPick">'+options.map(n=>'<option '+(d===n?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
  '<table><thead><tr><th>'+d+'</th><th>매매</th><th>전세</th></tr></thead><tbody>'+lines.map(([label,i])=>'<tr><th>'+label+'</th><td>'+marketChange(r[i])+'</td><td>'+marketChange(r[i+4])+'</td></tr>').join('')+'</tbody></table>'+
  '<div class="compareDetail"><b>'+['이번 주','지난주','4주','52주'][guPeriod]+' '+(guMetric?'전세':'매매')+'</b><br>서울 '+changeText(w.city[guMetric+guPeriod])+(selectedGu?' · '+d+' '+changeText(r[guMetric+guPeriod])+'<br>서울 대비 '+homeSign(r[guMetric+guPeriod]-w.city[guMetric+guPeriod])+'%p':'')+
- '<br>'+homeFmt(h.volume.rows.at(-1)[0])+' 매매 '+homeCount(selectedGu?h.volume.districts[d]:h.volume.rows.at(-1)[1])+'건</div>'
+ '<br>'+homeFmt(h.volume.rows.at(-1)[0])+' 매매 '+homeCount(selectedGu?h.volume.districts[d]:h.volume.rows.at(-1)[1])+'건</div>'+guTownLinks(d)
 }
 function guMap(h){
  const values=Object.fromEntries(marketCities.map(n=>[n,h.weekly.districts[n][guMetric+guPeriod]]))
@@ -5636,7 +5687,7 @@ function dashboardSheet(s){
 
 function marketNews(){
  const seoul=page==='housing'
- const housingArea=/(서울|강남[권3]|강북권|여의도|잠실|압구정|목동|반포동|대치동|마포구|성수동|노도강|마용성)/
+ const housingArea=/(서울|강남[권3]|강북권|여의도|잠실|압구정|목동|반포동|대치동|마포구|성수동|노도강|마용성|삼성동|한남동|청담동|이촌동|아현동|잠원동)/
  const otherArea=/(경기|인천|수도권|부산|울산|대구|대전|광주|세종|제주|전북|전남|충남|충북|경남|경북|강원|전국|지방|김포|과천|분당|하남|성남|수원|용인|판교)/
  const area=t=>!otherArea.test(t)&&(housingArea.test(t)||marketCities.some(n=>!['중구','강서구','강북구'].includes(n)&&t.includes(n)))
  const rows=filterBy(data.filter(a=>withinDays(a,3)),-1,off).filter(a=>{
@@ -5655,12 +5706,142 @@ function marketNews(){
  gs=[]
  return '<section class="marketNews"><h2>'+(seoul?'서울 부동산 뉴스':'증시 뉴스')+'</h2>'+(all.map((a,i)=>'<div>'+link(a.url,a.title).replace('<a ','<a data-read="'+i+'" ')+'<small>'+esc(sources[a.src].name)+' · '+esc(md(a.date))+'</small></div>').join('')||'<p>최근 3일간 수집된 관련 기사가 없습니다.</p>')+'</section>'
 }
+const townGu={"반포동":"서초구","압구정동":"강남구","잠실동":"송파구","대치동":"강남구","삼성동":"강남구","청담동":"강남구","한남동":"용산구","잠원동":"서초구","이촌동":"용산구","성수동1가":"성동구","여의도동":"영등포구","목동":"양천구","아현동":"마포구"}
+const townAreas=['전체','60 이하','60~85','85~135','135 초과']
+let housingView='city',townData=null,townBusy=false,townFailed=false,townFetched=0
+let townPair=['반포동','압구정동'],townArea=2,townApt='',townMatch=false
+function checkedTowns(v){
+ try{
+  const count=n=>Number.isSafeInteger(n)&&n>=0
+  const dateOK=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&new Date(s).toISOString().slice(0,10)===s
+  const summary=r=>Array.isArray(r)&&r.length===4&&[0,2].every(i=>count(r[i+1])&&(r[i+1]<3?r[i]===null:count(r[i])&&r[i]>0))
+  if(!dateOK(v.asOf)||!/^\d{4}-\d{2}$/.test(v.from)||!dateOK(v.from+'-01'))return false
+  const end=new Date(v.asOf)
+  end.setUTCDate(1);end.setUTCMonth(end.getUTCMonth()-11)
+  if(end.toISOString().slice(0,7)!==v.from||!Array.isArray(v.towns)||v.towns.length!==Object.keys(townGu).length)return false
+  return v.towns.every((o,i)=>o.name===Object.keys(townGu)[i]&&o.gu===townGu[o.name]&&
+   summary(o.all)&&Array.isArray(o.bands)&&o.bands.length===4&&o.bands.every(r=>r===null||summary(r))&&
+   [1,3].every(k=>o.bands.reduce((n,r)=>n+(r?.[k]||0),0)===o.all[k])&&
+   Array.isArray(o.monthly)&&o.monthly.length===12&&o.monthly.every(count)&&o.monthly.reduce((a,b)=>a+b)===o.all[1]&&
+   Array.isArray(o.sources)&&['https://apt.zaritalk.com/town/','https://apt.k9gle.com/region/'].every((p,j)=>o.sources[j].startsWith(p)&&marketURL(o.sources[j]))&&
+   Array.isArray(o.sales)&&new Set(o.sales.map(r=>JSON.stringify(r.slice(0,5)))).size===o.sales.length&&
+   o.sales.every(([d,name,m,f,p,k],j)=>dateOK(d)&&d>=v.from+'-01'&&d<=(j?o.sales[j-1][0]:v.asOf)&&typeof name==='string'&&name.length>0&&
+    Number.isFinite(m)&&m>0&&Number.isInteger(f)&&count(p)&&p>0&&[null,'중개거래','직거래'].includes(k)))
+ }catch{return false}
+}
+async function loadTowns(force=false){
+ if(townBusy||(!force&&Date.now()-townFetched<300000))return
+ townBusy=true;townFetched=Date.now()
+ const old=townData,failed=townFailed
+ try{
+  const res=await fetch('./neighborhoods.json',{cache:'no-cache',credentials:'omit',signal:AbortSignal.timeout(12000)})
+  if(!res.ok)throw Error()
+  const v=await res.json()
+  if(!checkedTowns(v)||old&&v.asOf<old.asOf)throw Error()
+  if(JSON.stringify(v)!==JSON.stringify(old)){townData=v;set('townData',v)}
+  townFailed=false
+ }catch{
+  const saved=get('townData',null)
+  if(!townData&&checkedTowns(saved))townData=saved
+  townFailed=true
+ }finally{
+  townBusy=false
+  if(page==='housing'&&housingView==='towns'&&!dialog.open&&(old!==townData||failed!==townFailed))renderMarkets()
+ }
+}
+function townMoney(p){
+ if(p==null)return '—'
+ return [p>=10000?Math.floor(p/10000)+'억':'',p%10000?homeCount(p%10000)+'만':''].filter(Boolean).join(' ')+'원'
+}
+function townMetric(o,i){
+ const r=townArea?o.bands[townArea-1]:o.all
+ return '<div><strong>'+townMoney(r?.[i])+'</strong><small>'+(r?homeCount(r[i+1])+'건':'집계 없음')+'</small></div>'
+}
+function townPicker(n){
+ return '<label>'+(n?'비교 동':'관심 동')+' · '+townGu[townPair[n]]+'<select id="townPick'+n+'">'+Object.keys(townGu).map(t=>'<option value="'+t+'" '+(townPair[n]===t?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'
+}
+function guTownLinks(d){
+ const names=Object.keys(townGu).filter(n=>townGu[n]===d)
+ return names.length?'<div class="townShort">'+names.map(n=>btn('jumpTown:'+n,n+' 실거래 ›')).join('')+'</div>':''
+}
+function townMonth(o){
+ const start=new Date(townData.from+'-01'),peak=Math.max(1,...o.monthly)
+ return '<section class="townVolume"><div class="marketLine"><h2>'+o.name+' 월별 매매</h2><span>전체 면적 · '+homeCount(o.all[1])+'건</span></div><div class="townBars">'+o.monthly.map((n,i)=>{
+  const month=(start.getUTCMonth()+i)%12+1
+  return '<div aria-label="'+month+'월 '+n+'건"><b>'+n+'</b><i style="height:'+Math.round(n/peak*90)+'px"></i>'+month+'월</div>'
+ }).join('')+'</div><p class="townFine">옅은 두 달은 신고가 진행 중입니다. 계약 해제나 추가 신고로 건수가 바뀔 수 있습니다.</p></section>'
+}
+function townSales(o){
+ const names=[...new Set(o.sales.map(r=>r[1]))].sort((a,b)=>a.localeCompare(b,'ko'))
+ if(!names.includes(townApt))townApt=''
+ const deals=o.sales.filter(([,name,m])=>(!townApt||townApt===name)&&(!townMatch||!townArea||townArea===(m<=60?1:m<=85?2:m<=135?3:4)))
+ const row=([d,name,m,f,p,k])=>'<div class="townSale"><div><b>'+esc(name)+'</b><small>'+homeFmt(d)+' · '+m.toFixed(2)+'㎡ · '+f+'층</small></div><div><b>'+townMoney(p)+'</b><small>'+(k||'')+'</small></div></div>'
+ return '<section class="townDeals"><div class="marketLine"><h2>'+o.name+' 단지별 매매 사례</h2><span>'+deals.length+'건</span></div>'+
+ '<div class="townFilters"><select id="townApt" aria-label="단지 선택"><option value="">전체 단지</option>'+names.map(n=>'<option '+(n===townApt?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select>'+
+ (townArea?housingOptions('townMatch',[[0,'전체 면적'],[1,townAreas[townArea]+'㎡']],+townMatch):'')+'</div>'+
+ (deals.length?deals.slice(0,4).map(row).join('')+(deals.length>4?'<details id="townMore"><summary>매매 사례 '+(deals.length-4)+'건 더 보기</summary>'+deals.slice(4).map(row).join('')+'</details>':''):'<p>선택한 조건에 해당하는 수록 사례가 없습니다.</p>')+
+ '<p class="townFine">계약일 · 전용면적 · 층 기준으로 대조한 일부 거래입니다. '+link(o.sources[1],'동별 거래 내역 ↗')+'</p></section>'
+}
+function townSheet(){
+ loadTowns()
+ const status=townFailed?'<div class="marketStatus">'+(townData?'저장된 자료입니다.':'동별 자료를 불러오지 못했습니다.')+' '+btn('retryTowns','다시 시도')+'</div>':''
+ if(!townData)return status||'<p role="status">동별 자료 불러오는 중…</p>'
+ const [a,b]=townPair.map(t=>townData.towns.find(o=>o.name===t))
+ return status+'<section class="townCompare"><div class="marketLine"><h2>아파트 실거래 비교</h2><span>'+homeFmt(townData.from)+' – '+homeFmt(townData.asOf)+'</span></div>'+
+ '<div class="townPicks">'+townPicker(0)+btn('townSwap','⇄','','관심 동과 비교 동 바꾸기')+townPicker(1)+'</div>'+
+ '<div class="townArea"><span>전용면적 (㎡)</span>'+housingOptions('townArea',townAreas.map((n,i)=>[i,n]),townArea)+'</div>'+
+ '<div class="townGrid" aria-live="polite"><b>'+a.name+'</b><b>'+b.name+'</b><span>매매 중앙값</span>'+townMetric(a,0)+townMetric(b,0)+'<span>전세 보증금 중앙값</span>'+townMetric(a,2)+townMetric(b,2)+'</div>'+
+ '<p class="townFine">해제 계약 제외 · 3건 미만은 가격 미표시. 같은 면적대라도 거래된 단지와 층에 따라 중앙값이 달라집니다.</p>'+
+ '<details id="townAll"><summary>13개 동 한눈에 보기 · '+(townArea?townAreas[townArea]+'㎡':'전체 면적')+'</summary><div class="townList"><b>관심 동 선택</b><b>매매</b><b>전세</b>'+
+ townData.towns.map(o=>btn('jumpTown:'+o.name,o.name+' ›')+townMetric(o,0)+townMetric(o,2)).join('')+'</div></details></section>'+
+ townSales(a)+townMonth(a)+'<div class="townSources">국토교통부 실거래가 공개자료 · 자리톡 집계 '+[a,b].map(o=>link(o.sources[0],o.name+' ↗')).join(' · ')+'<br>'+link('https://land.seoul.go.kr/land/rtms/rtmsApartment.do','서울부동산정보광장 ↗')+'</div>'
+}
+function chooseTown(name,side=0){
+ if(!Object.hasOwn(townGu,name))return
+ const before=townPair[0]
+ if(townPair[1-side]===name)townPair.reverse()
+ else townPair[side]=name
+ if(before!==townPair[0])townApt=''
+}
+function townRedraw(target){
+ const keep=$('#townAll')?.open
+ renderMarkets()
+ if(keep&&$('#townAll'))$('#townAll').open=true
+ $(target)?.focus?.({preventScroll:true})
+}
+document.addEventListener('change',e=>{
+ if(page!=='housing'||housingView!=='towns')return
+ const {id,value}=e.target
+ if(id==='townPick0'||id==='townPick1')chooseTown(value,+id.slice(-1))
+ else if(id==='townApt')townApt=value
+ else return
+ townRedraw('#'+id)
+})
+function townAction(k,id){
+ if(k==='retryTowns')return loadTowns(true)
+ if(k==='jumpTown'||k==='housingView'){
+  if(k==='jumpTown'){chooseTown(id);townApt='';townMatch=false}
+  housingView=k==='jumpTown'||id==='towns'?'towns':'city'
+  renderMarkets();window.scrollTo(0,0)
+  if(id==='map')$('#guSection')?.scrollIntoView?.({block:'start'})
+  return
+ }
+ if(k==='townArea'&&townAreas[+id]){townArea=+id;if(!townArea)townMatch=false}
+ if(k==='townSwap'){townPair.reverse();townApt=''}
+ if(k==='townMatch')townMatch=id==='1'
+ townRedraw('[data-act="'+k+(id?':'+id:'')+'"]')
+}
+
 function renderMarkets(){
+ const towns=page==='housing'&&housingView==='towns'
+ const navigation=page==='housing'?'<div class="townNav">'+btn('housingView:city','서울 전체').replace('<button ','<button aria-pressed="'+!towns+'" ')+btn('housingView:towns','주요 동 13').replace('<button ','<button aria-pressed="'+towns+'" ')+(markets?.housing?btn('housingView:map','구별 지도 ↓'):'')+'</div>':''
+
  const error=marketError?'<div class="marketStatus">'+(markets?'저장된 자료입니다.':'시세 자료를 불러오지 못했습니다.')+' '+btn('retryMarkets','다시 시도')+'</div>':''
- const sheet=markets?(page==='stocks'?stockSheet(markets):dashboardSheet(markets.seoul)):(!marketError?'<p role="status">자료 불러오는 중…</p>':'')
- $('#main').innerHTML=sectionIntro(page==='housing'?'서울 부동산':navs[page])+'<div class="marketSheet">'+error+sheet+marketNews()+'</div>'
+ const sheet=towns?townSheet():markets?(page==='stocks'?stockSheet(markets):dashboardSheet(markets.seoul)):(!marketError?'<p role="status">자료 불러오는 중…</p>':'')
+ $('#main').innerHTML=sectionIntro(page==='housing'?'서울 부동산':navs[page])+'<div class="marketSheet">'+navigation+(towns?'':error)+sheet+marketNews()+'</div>'
 }
 async function loadMarkets(force=false){
+ if(page==='housing'&&housingView==='towns')loadTowns(force)
  if(marketBusy||(!force&&Date.now()-marketFetched<300000))return
  marketBusy=true
  const before=JSON.stringify(markets),wasError=marketError
@@ -5694,9 +5875,9 @@ document.addEventListener('change',e=>{
 let navigationReady=false,restoringView=false,returningFromDialog=false
 function screenState(){
  const search=!$('#searchbar').hidden
- const key=JSON.stringify([page,cat,mode,econView,search,page==='polls'?pollView:'',page==='panels'?[broadcastFilter,broadcastDate]:''])
+ const key=JSON.stringify([page,cat,mode,econView,search,page==='polls'?pollView:'',page==='panels'?[broadcastFilter,broadcastDate]:'',page==='housing'?housingView:''])
  const opened=Array.from(document.querySelectorAll('main details')).flatMap((el,i)=>el.open?[i]:[])
- return {moa:1,key,page,cat,mode,econView,search,query,outlet,limit,date,pollView,pollChoice,trendRange,broadcastFilter,broadcastDate,districtOrder,opened,y:window.scrollY}
+ return {moa:1,key,page,cat,mode,econView,search,query,outlet,limit,date,pollView,pollChoice,trendRange,broadcastFilter,broadcastDate,districtOrder,housingView,townPair:townPair.slice(),townArea,townApt,townMatch,selectedGu,guMetric,guPeriod,opened,y:window.scrollY}
 }
 function rememberView(){
  if(!navigationReady||restoringView||dialog.open||history.state?.overlay)return
@@ -5729,6 +5910,13 @@ function restoreView(s){
  restoringView=true
  if(dialog.open)dialog.close()
  ;({page,cat,mode,econView,query,outlet,limit,date,pollView,pollChoice,trendRange,broadcastFilter,broadcastDate,districtOrder}=s)
+ if(page==='housing'){
+  housingView=s.housingView==='towns'?'towns':'city'
+  if(s.townPair?.length===2&&s.townPair.every(t=>Object.hasOwn(townGu,t))&&s.townPair[0]!==s.townPair[1]){
+   townPair=s.townPair.slice()
+   ;({townArea,townApt,townMatch,selectedGu,guMetric,guPeriod}=s)
+  }
+ }
  if(pollView==='trends')pollView='agencies'
  $('#searchbar').hidden=!s.search;$('#q').value=query
  if(page==='panels')$('#panelIndex')?.remove()
@@ -5921,7 +6109,8 @@ function render(){
  $('#main').innerHTML='<section class="stream">'+head+cards+'</section>'
 }
 
-function go(k){
+function go(k,view='city'){
+ if(k==='housing')housingView=view==='towns'?'towns':'city'
  if(k!=='cat1')econView='all'
  outlet=''
  dialog.close()
@@ -5938,6 +6127,7 @@ document.addEventListener('click',async e=>{
  let button=e.target.closest('[data-act]')
  if(!button)return
  let [k,id]=button.dataset.act.split(':'),n=+id
+ if(page==='housing'&&['housingView','jumpTown','retryTowns','townArea','townSwap','townMatch'].includes(k))return townAction(k,id)
  if(k==='retryMarkets')return loadMarkets(true)
  if(page==='housing'&&['gu','guMetric','guPeriod','housingTerm'].includes(k)&&$('#guSection'))return housingAction(k,id)
  if(k==='appGuide')return installPanel()
