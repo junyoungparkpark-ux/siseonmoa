@@ -4467,7 +4467,7 @@ document.addEventListener('change',e=>{
 const pollRegistration=p=>'https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?nttId='+p.register+'&menuNo=200467'
 const byPoll=p=>p.agency+' · '+p.client+' 의뢰 · '+periodText(p)+' 조사 · '+(p.method.includes('ARS')&&p.method.includes('100%')&&!p.method.includes('유선')?'무선 ARS':p.method)
 const pollRef=p=>'<span class="pRef">자세한 내용은 '+link(pollRegistration(p),'중앙선거여론조사심의위원회 참조 ↗')+'</span>'
-let trendArchive={series:[],registrations:{}}, trendRange='all', trendFetchAt=0
+let trendArchive={series:[],registrations:{}}, trendRange='latest5', trendFetchAt=0
 const pollSeriesKey=p=>JSON.stringify([p.agency,p.client,p.method,p.population])
 function reviewedSeries(p){
  const key=pollSeriesKey(p)
@@ -4478,8 +4478,9 @@ function reviewedSeries(p){
  }
  return [...rows.values()].sort((a,b)=>a[0].localeCompare(b[0]))
 }
-function trendRows(p,range='all'){
+function trendRows(p,range=trendRange){
  const series=reviewedSeries(p)
+ if(range==='latest5')return series.slice(-5)
  if(range==='all')return series
  const cutoff=new Date(Date.parse(series.at(-1)[0]))
  const targetMonth=cutoff.getUTCMonth()-Number(range)
@@ -4514,7 +4515,7 @@ async function refreshTrendArchive(){
   }
  }catch{/* Keep the last verified history and the latest embedded data. */}
 }
-function pollTrend(p,range='all'){
+function pollTrend(p,range=trendRange){
  const rows=trendRows(p,range)
  const width=540,height=184,left=38,right=518,top=14,bottom=150
  const start=Date.parse(rows[0][0]),end=Date.parse(rows.at(-1)[0])
@@ -4534,12 +4535,21 @@ function pollTrend(p,range='all'){
   '">'+guides+dates+paths+'</svg><figcaption><span class="trendYes">긍정</span><span class="trendNo">부정</span>'+
   (rows.length===1?'<span>확인된 조사 1건</span>':'')+'</figcaption></figure>'
 }
-function historyRowsTable(p,range='all'){
+function historyRowsTable(p,range=trendRange){
  const rows=trendRows(p,range)
  const header='<thead><tr><th scope="col">발표일</th><th scope="col">조사 기간</th><th scope="col">긍정</th><th scope="col">부정</th><th scope="col">출처</th></tr></thead>'
  return '<table class="trendTable">'+header+'<tbody>'+[...rows].reverse().map(([date,period,yes,no,url])=>
   '<tr><th scope="row">'+esc(date.replaceAll('-','.'))+'</th><td>'+esc(period)+'</td><td>'+pct(yes)+'</td><td>'+pct(no)+'</td><td>'+link(url,'원문 ↗')+'</td></tr>'
  ).join('')+'</tbody></table>'
+}
+const trendOptions=[['latest5','최근 5회'],['1','1개월'],['3','3개월'],['6','6개월'],['all','전체 기간']]
+function trendControls(){
+ return '<div class="trendRange" role="group" aria-label="추이 표시 범위">'+trendOptions.map(([key,label])=>
+  btn('trendRange:'+key,label).replace('<button ','<button aria-pressed="'+(trendRange===key)+'" ')).join('')+'</div>'
+}
+function trendSummary(series){
+ const first=series[0][0],last=series.at(-1)[0]
+ return esc((first===last?last:first+' ~ '+last).replaceAll('-','.'))+' · '+series.length+'회'
 }
 function historicalDeck(list){
  const current=new Map()
@@ -4550,19 +4560,16 @@ function historicalDeck(list){
   if(!current.has(key)&&trend.length)current.set(key,{...series,trend,release:trend.at(-1)[0]})
  }
  const rows=[...current.values()].sort(agencyOrder)
- const ranges='<div class="trendRange" role="group" aria-label="그래프 기간">'+[['all','전체 기간'],['6','최근 6개월'],['3','최근 3개월']].map(([key,label])=>
-  btn('trendRange:'+key,label).replace('<button ','<button aria-pressed="'+(trendRange===key)+'" ')).join('')+'</div>'
  const cards=rows.map(p=>{
   const series=trendRows(p,trendRange)
-  const range=series.length>1?series[0][0].replaceAll('-','.')+' ~ '+series.at(-1)[0].replaceAll('-','.'):series[0][0].replaceAll('-','.')
   const meta=esc(pollClient(p)+' · '+pollModeName(p))
-  return '<article class="trendCard"><h3>'+esc(p.agency)+'</h3><p>'+meta+'</p><p>'+esc(range)+' · '+series.length+'회</p>'+
+  return '<article class="trendCard"><h3>'+esc(p.agency)+'</h3><p>'+meta+'</p><p>'+trendSummary(series)+'</p>'+
    pollTrend(p,trendRange)+'<details><summary>회차별 수치와 출처</summary>'+historyRowsTable(p,trendRange)+'</details>'+
    (p.id?btn('pollDetail:'+p.id,'최신 조사 상세 '+icon('next',13),'trendOpen'):'')+
    '</article>'
  }).join('')
- return '<p class="trendNote">같은 기관·의뢰처·조사 방식·대상의 회차를 연결했어요. 최근 기간은 각각의 최신 발표일을 기준으로 계산합니다.</p>'+
-  ranges+'<div class="trendCards">'+cards+'</div>'
+ return '<p class="trendNote">같은 조사기관·의뢰처·방식·대상의 발표만 연결합니다. 최근 5회는 최신 발표를 포함하며, 자료가 5회 미만이면 확인된 회차만 표시합니다. 기간은 각 조사의 최신 발표일 기준입니다.</p>'+
+  trendControls()+'<div class="trendCards">'+cards+'</div>'
 }
 function registryHistory(p){
  const tracked=trendArchive.registrations[p.id]
@@ -4616,7 +4623,7 @@ function pollDelta(p){
  return d===0?'동일':(d>0?'+':'−')+Math.abs(d).toFixed(1)+'%p'
 }
 function pollSpark(p){
- const s=reviewedSeries(p).slice(-5)
+ const s=trendRows(p,'latest5')
  if(s.length<2)return '<span class="smFirst">첫 수록</span>'
  const start=Date.parse(s[0][0]),span=Date.parse(s.at(-1)[0])-start
  const v=s.map(r=>r[2]),lo=Math.min(...v),hi=Math.max(...v)
@@ -4705,10 +4712,9 @@ function pollTopics(p){
  }).join('')+'</div><p class="pNote">같은 조사에서 확인한 문항을 담았습니다. 질문은 짧게 정리했으며 반올림에 따라 응답 합계가 100%와 다를 수 있어요.</p>'
 }
 function pollHistory(p){
- const series=reviewedSeries(p)
- const description='<p class="trendNote">'+series.length+'개 회차 · 첫 수록 '+esc(series[0][0].replaceAll('-','.'))+
-  '</p>'
- return description+pollTrend(p)+historyRowsTable(p)+registryHistory(p)
+ const series=trendRows(p)
+ const description='<p class="trendNote">'+trendSummary(series)+'</p>'
+ return trendControls()+description+pollTrend(p)+historyRowsTable(p)+registryHistory(p)
 }
 function pollSources(p){
  return '<details class="pollMethods"><summary>조사 개요와 출처 '+icon('next',15)+'</summary><p>'+esc(p.client)+' 의뢰 · '+esc(p.agency)+' 조사<br>'+p.release.replaceAll('-','.')+' 발표 · '+periodText(p)+' 조사<br>'+esc(p.population)+' '+p.sample.toLocaleString('ko-KR')+'명 · '+esc(p.method)+'<br>응답률 '+pct(p.rate)+' · 전국 표본오차 95% 신뢰수준 ±'+Number(p.margin).toFixed(1)+'%p</p><div class="pollLinks">'+link(p.trend.at(-1)[4],'결과 보도 ↗')+link(pollRegistration(p),'중앙선거여론조사심의위원회 제'+p.regNo+'호 ↗')+'</div><p>응답 비율은 반올림으로 합계가 100%와 다를 수 있습니다. 자세한 사항은 중앙선거여론조사심의위원회 홈페이지를 참조하세요. 등록 자료는 중앙여심위의 사전 검증을 뜻하지 않습니다. 조사기관과 의뢰처, 조사 기간, 표본 수를 발표 자료와 대조한 결과입니다.</p></details>'
@@ -5479,8 +5485,15 @@ document.addEventListener('click',async e=>{
  if(k==='fetchPanels')return fetchPanels()
  if(navs[k]&&!(k==='archive'&&cat===1))return go(k)
  if(k==='why')return modal('시선모아를 만든 이야기',"<div class=\"storyNote\"><p>주변 어른들로부터 뉴스를 읽고 세상이 어떻게 돌아가는지 알아야 한다는 이야기를 많이 들었습니다. 저도 관심을 가져보고 싶었지만, 수많은 언론사와 쏟아지는 기사 속에서 <strong>무엇부터 읽어야 할지 막막했습니다.</strong> 기사를 읽어도 사건의 배경을 몰라 이해하기 어려울 때가 많았습니다.</p>\n<p>조금씩 뉴스를 읽다 보니 같은 사건도 언론사마다 바라보는 시선이 다르다는 것을 느꼈습니다. 그러다 어느새 저 역시 <strong>제 생각과 비슷한 기사만 찾아 읽고 있었습니다.</strong> 다른 관점이 궁금해도 매번 여러 언론사의 기사를 찾아 비교하는 것은 쉽지 않았습니다.</p>\n<p>그래서 <strong>주요 사건을 중심으로 뉴스를 모으고</strong>, 사건이 어떻게 시작되어 지금까지 이어졌는지 살펴보며, <strong>진보·중도·보수의 다양한 시선을 한곳에서 비교할 수 있는 공간</strong>을 만들고 싶었습니다.</p>\n<p>저처럼 정치와 사회에 관심을 갖고 싶지만 어디서부터 시작해야 할지 모르는 분들에게는 <strong>작은 출발점</strong>이, 이미 뉴스를 읽고 계신 분들에게는 <strong>익숙한 시선 밖의 이야기</strong>도 접할 수 있는 공간이 되었으면 좋겠습니다.</p>\n<p>정치에 대한 정답을 알려드리기보다는, 누구나 조금 더 쉽게 뉴스를 이해하고 다양한 관점을 접한 뒤 <strong>자신만의 생각을 만들어 갈 수 있기를 바랍니다.</strong></p>\n<p class=\"purposeEnd\">그런 마음으로 시선모아를 만들었습니다.</p></div>")
- if(k==='trendRange'&&['all','6','3'].includes(id)){
+ if(k==='trendRange'&&trendOptions.some(([key])=>key===id)){
   trendRange=id
+  if(dialog.open&&dialog.classList.contains('surveyModal')&&pollTab==='history'){
+   const scroll=dialog.scrollTop
+   showPoll('history','trendRange:'+id)
+   dialog.scrollTop=scroll
+   if(pollView==='trends')pollBanner(true)
+   return
+  }
   pollBanner(true)
   $('#pollBanner').querySelector('[data-act="trendRange:'+id+'"]')?.focus({preventScroll:true})
   return
