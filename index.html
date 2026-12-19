@@ -1420,6 +1420,86 @@ html[data-skin=dark] :is(.pollTimeline .yes,.trendYes){color:#8acbd0}
 #panelIndex .broadcastBlock summary{font-size:1rem;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;padding:14px 16px}
 #panelIndex .broadcastBlock summary:focus-visible{outline-offset:-3px}
 @media(min-width:681px){.talks .voice:nth-child(3):last-child{grid-column:1/-1}}
+
+/* Section navigation and market tables */
+:root{--reading:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Pretendard Variable",sans-serif}
+body,button,input,select,textarea{font-family:var(--reading)}
+body{letter-spacing:-.014em}
+:is(#main,#hero,#homePanels,#homeCategories,#frontLayout,#pollBanner,dialog) :is(h1,h2,h3),#main .story .title,dialog .inDialog .title,dialog .report>a,#main #panelIndex summary,#main .topicGrid .eventRow strong,.front-poll-rate,.front-panel-title{
+ font-family:var(--reading);letter-spacing:-.027em;font-weight:700;word-break:keep-all;overflow-wrap:anywhere
+}
+header .head nav#primarySections{grid-template-columns:repeat(5,minmax(0,1fr))}
+header #primarySections button{font-weight:600;letter-spacing:-.025em}
+#marketTeasers:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:24px;border-top:1px solid var(--paper-heavy);margin-top:16px;padding:14px 0 4px}
+#marketTeasers button{display:block;text-align:left;padding:0;line-height:1.5;white-space:normal}
+#marketTeasers button>span{display:flex;align-items:center;gap:8px;color:var(--p);font-weight:700;font-size:.92rem}
+#marketTeasers small{font-size:.78rem;color:var(--muted);font-weight:400}
+#marketTeasers strong{display:block;margin-top:5px;font-size:1.05rem;word-break:keep-all}
+#marketTeasers button:hover strong,.marketSheet a:hover{text-decoration:underline;text-underline-offset:4px}
+.marketSheet{max-width:860px;margin:0 auto 48px;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere;--rise:#b33332;--fall:#205ca8}
+.marketSheet section{margin:0 0 32px}
+.marketSheet h2{margin:0;font-size:1.25rem;line-height:1.46}
+.marketSheet .marketLine{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px 14px}
+.marketLine b{font-size:1rem;color:var(--p)}
+.marketLine span,.marketTable p,.seoulRate>span,.marketRefs,.marketNews small,.marketStatus{color:var(--muted);font-size:.84rem}
+.marketSheet .gain{color:var(--rise)}
+.marketSheet .loss{color:var(--fall)}
+.marketSheet .move{font-weight:650}
+.marketSheet .marketBrief{padding:19px 0 0;border-top:1px solid var(--paper-heavy)}
+.marketSheet .marketBrief h2{font-size:clamp(1.22rem,3vw,1.65rem)}
+.marketBrief p{margin:9px 0 10px;line-height:1.8;font-size:1.02rem;max-width:48em}
+.marketRefs{display:flex;flex-wrap:wrap;gap:4px 16px}
+.marketRefs a{display:block;padding:3px 0;color:var(--p)}
+.marketSheet .usQuotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;margin:20px 0}
+.usQuotes>div{padding-left:10%;border-left:1px solid var(--bd)}
+.usQuotes>div:first-child{padding-left:0;border:0}
+.usQuotes dt{font-size:clamp(.78rem,2vw,.95rem);font-weight:600}
+.usQuotes dd{margin:0;white-space:nowrap}
+.usQuotes dd:first-of-type{font-size:clamp(1rem,4.65vw,2.2rem);letter-spacing:-.035em;font-weight:700;line-height:1.5}
+.usQuotes dd:last-child{font-size:clamp(.88rem,2vw,1.1rem)}
+.marketSheet .seoulRate{display:flex;align-items:center;gap:18px;margin:12px 0 18px}
+.seoulRate strong{font-size:clamp(2.35rem,7vw,3.2rem);line-height:1.2;letter-spacing:-.04em}
+.marketSheet table{width:100%;border-collapse:collapse;table-layout:auto;margin-top:12px;font-size:.98rem}
+.marketSheet :is(td,th){border:0;border-bottom:1px solid var(--bd);padding:12px 3px;text-align:right;background:none;white-space:nowrap}
+.marketSheet th:first-child{text-align:left;padding-left:0;font-weight:600}
+.marketSheet thead th,.marketSheet td:last-child{color:var(--muted);font-size:.83rem;font-weight:400}
+.marketSheet thead th{background:var(--soft);padding-block:7px}
+.marketSheet thead th:first-child{padding-left:7px}
+.marketSheet th a{color:inherit}
+.marketSheet select{font-size:.88rem;padding:7px 9px;border:1px solid var(--bd);border-radius:4px;max-width:105px}
+.marketTable p{margin:4px 0 10px}
+.marketSheet .districtRows{padding:0;margin:0;border-top:1px solid var(--paper-heavy)}
+.districtRows li{list-style:none;display:grid;grid-template-columns:5em 1fr 5em;align-items:center;gap:8px;border-bottom:1px solid var(--bd);font-size:.94rem;min-height:38px}
+.districtRows .move{text-align:right}
+.districtAxis{height:100%;position:relative;background:linear-gradient(to right,transparent calc(50% - .5px),var(--paper-heavy) calc(50% - .5px) calc(50% + .5px),transparent calc(50% + .5px))}
+.districtAxis i{position:absolute;top:calc(50% - 4px);height:8px;background:currentColor}
+.marketNews h2{border-bottom:2px solid var(--paper-heavy);padding-bottom:10px}
+.marketNews>div{padding:14px 0;border-bottom:1px solid var(--bd)}
+.marketNews>div a{display:block;font-size:1.03rem;font-weight:600;color:var(--fg);margin-bottom:3px}
+.marketStatus button{color:var(--p);text-decoration:underline}
+@media(max-width:940px){
+ header #actions button:is([data-act=saved],[data-act=menu]){display:inline-flex}
+ header .head nav#primarySections,html[data-front=yes] header .head nav#primarySections{display:none}
+ #moaDock button span{white-space:nowrap}
+}
+@media(max-width:600px){
+ #marketTeasers:not([hidden]){grid-template-columns:1fr;gap:15px}
+ .marketSheet table{font-size:clamp(.73rem,3.55vw,.94rem)}
+ .marketSheet thead th,.marketSheet td:last-child{font-size:.72rem}
+ .marketSheet :is(td,th){padding-inline:2px}
+ .usQuotes>div{padding-left:6%}
+ .marketSheet .marketLine span{font-size:.78rem}
+ .marketBrief p{font-size:.97rem}
+ .marketSheet .marketLine h2{font-size:1.09rem}
+}
+@media(max-width:360px){
+ .usQuotes dd:first-of-type{font-size:4.2vw}
+ header #actions{gap:0}
+ header #actions button{padding-inline:5px}
+}
+
+html[data-skin=dark] .marketSheet{--rise:#ff9895;--fall:#8bc0ff}
+@media(prefers-color-scheme:dark){html[data-skin=auto] .marketSheet{--rise:#ff9895;--fall:#8bc0ff}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;800&amp;display=swap">
 </head><body>
@@ -1434,7 +1514,7 @@ html[data-skin=dark] :is(.pollTimeline .yes,.trendYes){color:#8acbd0}
 <main class="wrap">
 <div id="newsSections" role="navigation" aria-label="뉴스 분야" hidden></div>
 <section id="hero" class="front-edition" aria-labelledby="intro-title" hidden>
- <div><h1 id="intro-title">오늘의 주요 뉴스</h1><p>한 사건을 여러 언론의 보도로 읽어보세요.</p></div><button type="button" data-act="dockNews" class="edition-link">전체 뉴스 ↗</button>
+ <div><h1 id="intro-title">오늘의 주요 뉴스</h1></div><button type="button" data-act="dockNews" class="edition-link">전체 뉴스 ↗</button>
 </section>
 <div id="frontLayout" class="front-layout" hidden>
  <section id="frontLead" class="front-lead" aria-label="주요 뉴스"></section>
@@ -1444,6 +1524,7 @@ html[data-skin=dark] :is(.pollTimeline .yes,.trendYes){color:#8acbd0}
  <section id="pollBanner" hidden aria-label="여론조사"></section>
  <section id="homePanels" hidden aria-label="패널 의견 비교"></section>
 </div>
+<div id="marketTeasers" hidden></div>
 <details id="homeCategories" hidden aria-label="관심 분야 바로보기"></details>
 <div id="searchbar" hidden><input id="q" type="search" placeholder="사건, 기사 제목 또는 언론사 검색" aria-label="뉴스 검색"><button data-act="closeSearch">닫기</button></div>
 
@@ -3522,6 +3603,8 @@ async function collect(){
 ;
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
 const icons={
+ market:'<path d="M3 4v16h18M6 15l5-6 4 3 6-8m-6 0h6v6"/>',
+ building:'<path d="M3 21h18M5 21V4h9v17m0-12h5v12M8 8h3m-3 4h3m-3 4h3"/>',
  download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
  bell:'<path d="M18 9a6 6 0 0 0-12 0c0 5-2.5 6-2.5 8h17c0-2-2.5-3-2.5-8ZM10 20c1 1.7 3 1.7 4 0"/>',
  house:'<path d="M3.5 10.5 12 3l8.5 7.5V20a1 1 0 0 1-1 1H15v-7H9v7H4.5a1 1 0 0 1-1-1z"/>',
@@ -3616,7 +3699,7 @@ function restoreData(rows){
 }
 let toastTimer
 function note(t){$('#toast').textContent=t;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').textContent='',3200)}
-const navs={home:'홈',all:'전체',...Object.fromEntries(categoryOrder.map(i=>['cat'+i,categories[i]])),polls:'여론조사',panels:'패널별 의견',compare:'관점 비교',archive:'지난 뉴스',editorials:'사설',guide:'정치 뉴스 첫걸음',dict:'용어 사전',saved:'저장한 뉴스',recent:'최근 읽은 뉴스',sources:'언론사 분류 기준',settings:'설정',about:'서비스 소개'}
+const navs={home:'홈',all:'전체',...Object.fromEntries(categoryOrder.map(i=>['cat'+i,categories[i]])),polls:'여론조사',panels:'패널별 의견',stocks:'주식',housing:'부동산',compare:'관점 비교',archive:'지난 뉴스',editorials:'사설',guide:'정치 뉴스 첫걸음',dict:'용어 사전',saved:'저장한 뉴스',recent:'최근 읽은 뉴스',sources:'언론사 분류 기준',settings:'설정',about:'서비스 소개'}
 
 
 
@@ -4144,7 +4227,7 @@ function eventCalendar(g,evidence){
  const reports=events.filter(e=>e.kind==='reports')
  const content=section('사건 연표',completed,'occurred')+section('다음 일정',plans,'scheduled')+section('지난 예정일',prior,'previous')+section('여러 매체가 보도한 내용',reports,'reportsByDay')
  if(!content&&!alerts.length)return ''
- return '<div class="chronology">'+content+alerts.map(t=>'<p>'+esc(t)+'</p>').join('')+'<p>항목을 누르면 출처가 열려요.'+(reports.length?' 보도일은 발행 또는 수집 시각 기준이며 실제 사건 날짜와 다를 수 있어요.':'')+'</p></div>'
+ return '<div class="chronology">'+content+alerts.map(t=>'<p>'+esc(t)+'</p>').join('')+(reports.length?'<p>보도일은 기사 발행·수집 시각 기준</p>':'')+'</div>'
 }
 function timeline(g){
  const points=g.points||[]
@@ -4157,7 +4240,7 @@ function timeline(g){
   const body='<span class="stepTime">'+esc(time)+'</span><span class="stepBody"><small>'+caption+'</small><b>'+esc(p.fact?.text||a.title)+'</b></span>'+icon('next',15)
   return '<li>'+btn('step:'+i,body,'stepRow')+'</li>'
  }).join('')
- return '<section class="brief timeline"><h3>보도 흐름</h3><p>사건이 일어난 날짜와 보도 날짜는 다를 수 있어요. 항목을 눌러 원문을 비교해 보세요.</p><ol>'+flow+'</ol><p>기사 발행·포착 시각순입니다.</p></section>'
+ return '<section class="brief timeline"><h3>보도 흐름</h3><ol>'+flow+'</ol><p>기사 발행·수집 시각순</p></section>'
 }
 function compactReports(rows,visible=3){
  if(rows.length<=visible)return rows.join('')
@@ -4319,15 +4402,15 @@ function topicPage(filtered){
  let head='<div class="between sectionHead"><h1>'+esc(heading)+'</h1></div>'+
   '<div class="readerControls">'+kind+order+filterButton()+btn('settings',esc(currentLabel),'stamp','뉴스 수집 상태')+
   ib('refresh','refresh','새로고침',15,busy?'spin':'')+'</div>'+economyBar+filterChips()
- if(comparison)head+='<p class="rankInfo">진보·중도·보수 중 두 가지 이상으로 분류된 언론사가 보도한 이슈예요.</p>'
+ if(comparison)head+='<p class="rankInfo">서로 다른 성향의 매체가 보도한 주제</p>'
  if(page==='editorials')head+='<p class="opinionHint">사설은 언론사의 의견입니다.</p>'
  if(outlet&&page!=='editorials')head+='<p class="outletHint">'+(cache.counts&&!cache.counts[outlet]?'최근 자동 수집 목록에 이 매체의 기사가 없어요.':'일부 보도는 목록에서 빠질 수 있어요.')+' '+link(outletURL(outlet),sources[outlet].name+'에서 더 보기 ↗')+'</p>'
- if(outlet)head+='<p class="outletHint">선택한 매체가 다룬 주제예요. 열면 다른 관점의 글도 함께 볼 수 있어요.</p>'
+
  const daily=roundups.length?'<details class="otherStories" '+(!ranked.length?'open':'')+'><summary>일상 시황 · '+roundups.length+'개 주제</summary><div class="topicGrid">'+roundups.sort((a,b)=>b.at-a.at).map(x=>eventLine(x,false)).join('')+'</div></details>':''
  const cards=ranked.slice(0,5).map((x,k)=>eventLine(x,k===0)).join('')
- const empty='<div class="empty">이 조건에 맞는 주제가 없어요.<br>'+btn('all','전체 주제 보기','compare')+'</div>'
+ const empty='<div class="empty">조건에 맞는 주제가 없습니다.<br>'+btn('all','전체 주제 보기','compare')+'</div>'
  const end=10+Math.floor((limit-15)/15)*5
- const tail=ranked.length>5?'<details class="otherStories" '+(limit>15?'open':'')+'><summary>다른 주제 살펴보기</summary><div class="topicGrid">'+ranked.slice(5,end).map(x=>eventLine(x,false)).join('')+'</div>'+(ranked.length>end?btn('more','주제 더 보기','more'):'')+'</details>':''
+ const tail=ranked.length>5?'<details class="otherStories" '+(limit>15?'open':'')+'><summary>다른 주제</summary><div class="topicGrid">'+ranked.slice(5,end).map(x=>eventLine(x,false)).join('')+'</div>'+(ranked.length>end?btn('more','주제 더 보기','more'):'')+'</details>':''
  $('#main').innerHTML='<section class="topics">'+head+'<div class="topicGrid">'+(cards||(daily?'':empty))+'</div>'+tail+daily+(mode==='top'&&page!=='editorials'?rankingNote(ctx):'')+'</section>'
 }
 function makePicker(counts,library){
@@ -4362,7 +4445,7 @@ function aside(rows){
 const dialog=$('dialog')
 function modal(title,html,css=''){
  dialog.className=css;dialog.innerHTML='<div class="between"><h2 id="dialog-title">'+esc(title)+'</h2>'+ib('close','close','닫기')+'</div>'+html
- if(!dialog.open)dialog.showModal();dialog.scrollTop=0
+ if(!dialog.open){enterDialog();dialog.showModal()}dialog.scrollTop=0
 }
 function topicPath(fact){
  const key=fact.ids[0]
@@ -4467,7 +4550,7 @@ document.addEventListener('change',e=>{
 const pollRegistration=p=>'https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?nttId='+p.register+'&menuNo=200467'
 const byPoll=p=>p.agency+' · '+p.client+' 의뢰 · '+periodText(p)+' 조사 · '+(p.method.includes('ARS')&&p.method.includes('100%')&&!p.method.includes('유선')?'무선 ARS':p.method)
 const pollRef=p=>'<span class="pRef">자세한 내용은 '+link(pollRegistration(p),'중앙선거여론조사심의위원회 참조 ↗')+'</span>'
-let trendArchive={series:[],registrations:{}}, trendRange='latest5', trendFetchAt=0
+let trendArchive={series:[],registrations:{}}, trendRange='3', trendFetchAt=0
 const pollSeriesKey=p=>JSON.stringify([p.agency,p.client,p.method,p.population])
 function reviewedSeries(p){
  const key=pollSeriesKey(p)
@@ -4480,7 +4563,6 @@ function reviewedSeries(p){
 }
 function trendRows(p,range=trendRange){
  const series=reviewedSeries(p)
- if(range==='latest5')return series.slice(-5)
  if(range==='all')return series
  const cutoff=new Date(Date.parse(series.at(-1)[0]))
  const targetMonth=cutoff.getUTCMonth()-Number(range)
@@ -4517,13 +4599,15 @@ async function refreshTrendArchive(){
 }
 function pollTrend(p,range=trendRange){
  const rows=trendRows(p,range)
- const width=540,height=184,left=38,right=518,top=14,bottom=150
+ const width=540,height=184,left=40,right=505,top=14,bottom=150
  const start=Date.parse(rows[0][0]),end=Date.parse(rows.at(-1)[0])
  const x=date=>start===end?(left+right)/2:left+(Date.parse(date)-start)/(end-start)*(right-left)
  const y=value=>bottom-value/100*(bottom-top)
  const guides=[0,25,50,75,100].map(value=>'<line x1="'+left+'" x2="'+right+'" y1="'+y(value)+'" y2="'+y(value)+'"/>'+
   '<text x="'+(left-7)+'" y="'+(y(value)+4)+'" text-anchor="end">'+value+'%</text>').join('')
- const ticks=[...new Set(Array.from({length:Math.min(5,rows.length)},(_,i)=>Math.round(i*(rows.length-1)/Math.max(1,Math.min(5,rows.length)-1))))]
+ const ticks=[0]
+ for(let i=1;i<rows.length-1;i++)if(x(rows[i][0])-x(rows[ticks.at(-1)][0])>=96&&right-x(rows[i][0])>=96)ticks.push(i)
+ if(rows.length>1)ticks.push(rows.length-1)
  const dates=ticks.map(i=>'<text x="'+x(rows[i][0])+'" y="171" text-anchor="middle">'+esc(rows[i][0].slice(start===end||rows[0][0].slice(0,4)===rows.at(-1)[0].slice(0,4)?5:2).replaceAll('-','.'))+'</text>').join('')
  const paths=[['yes',2,'긍정'],['no',3,'부정']].map(([cls,index,label])=>{
   const points=rows.map(row=>x(row[0]).toFixed(1)+','+y(row[index]).toFixed(1)).join(' ')
@@ -4531,7 +4615,7 @@ function pollTrend(p,range=trendRange){
    rows.map(row=>'<circle cx="'+x(row[0]).toFixed(1)+'" cy="'+y(row[index]).toFixed(1)+'" r="'+(rows.length>35?1.9:3.3)+'"><title>'+
    esc(row[0]+' '+label+' '+pct(row[index]))+'</title></circle>').join('')+'</g>'
  }).join('')
- return '<figure class="trendFigure"><svg class="pollTimeline" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="'+esc(p.agency+' 국정 수행 긍정과 부정 추이, '+rows.length+'개 회차. 아래 표에서 정확한 수치를 확인할 수 있어요.')+
+ return '<figure class="trendFigure"><svg class="pollTimeline" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="'+esc(p.agency+' 국정 수행 긍정과 부정 추이, '+rows.length+'개 회차. 회차별 수치는 표 참고.')+
   '">'+guides+dates+paths+'</svg><figcaption><span class="trendYes">긍정</span><span class="trendNo">부정</span>'+
   (rows.length===1?'<span>확인된 조사 1건</span>':'')+'</figcaption></figure>'
 }
@@ -4542,7 +4626,7 @@ function historyRowsTable(p,range=trendRange){
   '<tr><th scope="row">'+esc(date.replaceAll('-','.'))+'</th><td>'+esc(period)+'</td><td>'+pct(yes)+'</td><td>'+pct(no)+'</td><td>'+link(url,'원문 ↗')+'</td></tr>'
  ).join('')+'</tbody></table>'
 }
-const trendOptions=[['latest5','최근 5회'],['1','1개월'],['3','3개월'],['6','6개월'],['all','전체 기간']]
+const trendOptions=[['3','최근 3개월'],['all','전체 기간']]
 function trendControls(){
  return '<div class="trendRange" role="group" aria-label="추이 표시 범위">'+trendOptions.map(([key,label])=>
   btn('trendRange:'+key,label).replace('<button ','<button aria-pressed="'+(trendRange===key)+'" ')).join('')+'</div>'
@@ -4568,7 +4652,7 @@ function historicalDeck(list){
    (p.id?btn('pollDetail:'+p.id,'최신 조사 상세 '+icon('next',13),'trendOpen'):'')+
    '</article>'
  }).join('')
- return '<p class="trendNote">같은 조사기관·의뢰처·방식·대상의 발표만 연결합니다. 최근 5회는 최신 발표를 포함하며, 자료가 5회 미만이면 확인된 회차만 표시합니다. 기간은 각 조사의 최신 발표일 기준입니다.</p>'+
+ return '<p class="trendNote">각 시리즈의 최신 발표일 기준 · 조사기관, 의뢰처, 방식, 대상이 같은 조사만 비교</p>'+
   trendControls()+'<div class="trendCards">'+cards+'</div>'
 }
 function registryHistory(p){
@@ -4580,7 +4664,7 @@ function registryHistory(p){
   return '<li>'+link(pollRegistration({register:entry.register}),String(entry.date)+' · 등록 '+entry.number+' ↗')+
    '<span> '+esc(entry.title)+' · '+esc(entry.method)+'</span></li>'
  }).join('')
- return '<details class="trendRegistry"><summary>이 기관의 이전 공식 등록 자료</summary><p>같은 기관과 의뢰처의 전국 조사 등록 목록이에요. 문항이 다르거나 수치를 확인하지 못한 자료도 포함돼요. '+
+ return '<details class="trendRegistry"><summary>이 기관의 이전 공식 등록 자료</summary><p>동일 기관·의뢰처의 전국 조사. 다른 문항과 수치 미확인 자료 포함. '+
   link(official,'공식 등록 목록 전체 보기 ↗')+'</p>'+(records?'<ul>'+records+'</ul>':'')+'</details>'
 }
 
@@ -4623,13 +4707,13 @@ function pollDelta(p){
  return d===0?'동일':(d>0?'+':'−')+Math.abs(d).toFixed(1)+'%p'
 }
 function pollSpark(p){
- const s=trendRows(p,'latest5')
+ const s=trendRows(p,'3')
  if(s.length<2)return '<span class="smFirst">첫 수록</span>'
  const start=Date.parse(s[0][0]),span=Date.parse(s.at(-1)[0])-start
  const v=s.map(r=>r[2]),lo=Math.min(...v),hi=Math.max(...v)
  const pts=s.map(([d,,y])=>[4+108*(Date.parse(d)-start)/span,20-29*(y-(hi+lo)/2)/Math.max(10,hi-lo)])
  const line=pts.map(([x,y])=>x.toFixed(1)+','+y.toFixed(1)).join(' ')
- const desc='긍정 평가 '+s.map(([d,,y])=>md(d)+' '+pct(y)).join(', ')
+ const desc='최근 3개월 긍정 평가 '+s.map(([d,,y])=>md(d)+' '+pct(y)).join(', ')
  return '<svg class="smSpark" viewBox="0 0 116 40" role="img" aria-label="'+esc(desc)+'"><path d="M4 20H112" stroke="var(--bd)" stroke-dasharray="3 3"/><polyline fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" points="'+line+'"/>'+pts.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="'+(i===pts.length-1?3.7:2)+'" fill="currentColor"/>').join('')+'</svg>'
 }
 function pollFeature(p){
@@ -4688,7 +4772,7 @@ function pollBanner(force=false){
  const past=older.length?'<details class="smPast"'+(expanded?' open':'')+'><summary>이전 발표 '+older.length+'건 '+icon('next',14)+'</summary>'+pollRows(older)+'</details>':''
  const body=pollView==='trends'?historicalDeck(list):agencies?pollRows(list.slice().sort(agencyOrder)):'<div class="smFeatures">'+now.map(pollFeature).join('')+'</div>'+past
  const related=posts?btn('todayPoll','관련 보도 '+posts+'건 '+icon('next',13),'smRelated'):''
- const note='<div class="smNote"><span>증감은 같은 조사기관·의뢰처·방식의 직전 발표와 비교했어요. 다른 기관의 수치는 별도로 읽어주세요. '+link(officialPollURL,'중앙여심위 ↗')+'</span>'+related+'</div>'
+ const note='<div class="smNote"><span>같은 기관·의뢰처·방식의 직전 발표 대비 · '+link(officialPollURL,'중앙여심위 ↗')+'</span>'+related+'</div>'
  root.className='pollWrap smPoll tight'+(pollView==='trends'?' trends':'')
  root.innerHTML=heading+stamp+'<div class="smPanel">'+body+'</div>'+note
 }
@@ -4704,12 +4788,12 @@ function pollTable(p,age=false){
 function pollTopics(p){
  if(!p.questions.length){
   const other=pollList().find(q=>q.questions.length)
-  return '<p class="pNote">이 조사에서 확인된 추가 문항이 아직 없어요.</p>'+(other?btn('agencyIn:'+other.id,esc(other.agency)+' 현안 보기 · '+md(other.release),'pText'):'')
+  return '<p class="pNote">확인된 추가 문항이 없습니다.</p>'+(other?btn('agencyIn:'+other.id,esc(other.agency)+' 현안 보기 · '+md(other.release),'pText'):'')
  }
  return '<div class="pollQuestions">'+p.questions.map(([q,url,answers,story,note],i)=>{
   const bars=answers.map(([lab,val])=>'<div class="questionBar"><span>'+esc(lab)+'</span><i><i style="width:'+val+'%"></i></i><b>'+pct(val)+'</b></div>').join('')
   return '<details '+(i===0?'open':'')+'><summary>'+esc(q)+icon('next',16)+'</summary>'+bars+(note?'<p class="pNote">'+esc(note)+'</p>':'')+'<div class="pollLinks">'+link(url,'문항 보도 ↗')+(story?btn('surveyStory:'+story,'사건 연표 보기 '+icon('next',14),'pText'):'')+'</div></details>'
- }).join('')+'</div><p class="pNote">같은 조사에서 확인한 문항을 담았습니다. 질문은 짧게 정리했으며 반올림에 따라 응답 합계가 100%와 다를 수 있어요.</p>'
+ }).join('')+'</div><p class="pNote">질문은 요약문이며 반올림으로 응답 합계가 100%와 다를 수 있습니다.</p>'
 }
 function pollHistory(p){
  const series=trendRows(p)
@@ -4750,7 +4834,7 @@ function appChrome(){
  const bar=$('#moaDock')
  if(!bar)return
  const active=currentSection()||(page==='saved'?'saved':page==='home'?'':'menu')
- const pages=[['dockNews','paper','뉴스'],['polls','poll','여론조사'],['panels','compare','패널별 의견'],['saved','bookmark','저장'],['menu','menu','메뉴']]
+ const pages=[['dockNews','paper','뉴스'],['polls','poll','여론조사'],['panels','compare','패널'],['stocks','market','주식'],['housing','building','부동산']]
  bar.innerHTML=pages.map(([k,i,n])=>btn(k,icon(i,22)+'<span>'+n+'</span>',k===active?'here':'').replace('<button ',k===active?'<button aria-current="page" ':'<button ')).join('')
  document.documentElement.dataset.app=actualApp()?'yes':'no'
  document.documentElement.dataset.front=page==='home'?'yes':'no'
@@ -4867,33 +4951,33 @@ window.addEventListener?.('pageshow',appChrome)
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change',appColor)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)appRefresh()})
 
-function openTopicLink(){
- const hash=globalThis.location?.hash||''
+function openTopicLink(target){
+ const hash=typeof target==='string'?target:globalThis.location?.hash||''
  if(['#polls/agencies','#polls/latest','#polls/trends'].includes(hash)){
-  pollView=hash.split('/')[1];history.replaceState(null,'',location.pathname+location.search);go('polls');return true
+  pollView=hash.split('/')[1];clearRouteHash();go('polls');return true
  }
  if(hash==='#economy/stocks'||hash==='#economy/housing'){
-  history.replaceState(null,'',location.pathname+location.search)
+  clearRouteHash()
   page='all';econView=hash.split('/')[1];go('cat1');return true
  }
  if(['#install','#saved','#alerts'].includes(hash)){
-  if(globalThis.history?.replaceState)history.replaceState(null,'',location.pathname+location.search)
+  if(globalThis.history?.replaceState)clearRouteHash()
   go(hash==='#saved'?'saved':'home')
   if(hash!=='#saved')installPanel()
   return true
  }
- if(hash==='#polls'||hash==='#panels'){
-  if(globalThis.history?.replaceState)history.replaceState(null,'',location.pathname+location.search)
+ if(['#polls','#panels','#stocks','#housing'].includes(hash)){
+  if(globalThis.history?.replaceState)clearRouteHash()
   go(hash.slice(1));return true
  }
  if(['#polls/issues','#polls/history','#polls/age'].includes(hash)){
-  if(globalThis.history?.replaceState)history.replaceState(null,'',location.pathname+location.search)
+  if(globalThis.history?.replaceState)clearRouteHash()
   go('polls');showPoll(hash.split('/')[1]);return true
  }
  if(hash==='#story/han'||hash==='#story/court'){
   const anchor=hash.split('/')[1]
   const match=datedTopics.find(t=>t.slug===anchor)
-  if(globalThis.history?.replaceState)history.replaceState(null,'',location.pathname+location.search)
+  if(globalThis.history?.replaceState)clearRouteHash()
   page='all';go('all')
   const show=()=>{
    const best=gs.filter(g=>match.pattern.test(g.topic)).sort((a,b)=>b.items.length-a.items.length)[0]
@@ -4904,13 +4988,13 @@ function openTopicLink(){
   loadNews().then(()=>{if(page==='all'&&!dialog.open&&!show())note('이 주제의 보도를 찾지 못했어요.')})
   return true
  }
- if(hash==='#editorials/retirement'){if(globalThis.history?.replaceState)history.replaceState(null,'',location.pathname+location.search);go('editorials');const topic=gs.find(g=>g.longTopic);if(topic){tab=[1,2,3].find(v=>topic.items.some(a=>sources[a.src].v===v))||1;details(topic,true)}return true}
- if(hash==='#other'){if(globalThis.history?.replaceState)history.replaceState(null,'',location.pathname+location.search);showOthers();return true}
- if(['#sources','#editorials'].includes(hash)){if(globalThis.history?.replaceState)history.replaceState(null,'',location.pathname+location.search);go(hash.slice(1));return true}
- if(hash==='#all'){if(globalThis.history?.replaceState)history.replaceState(null,'',location.pathname+location.search);page='all';go('all');return true}
+ if(hash==='#editorials/retirement'){if(globalThis.history?.replaceState)clearRouteHash();go('editorials');const topic=gs.find(g=>g.longTopic);if(topic){tab=[1,2,3].find(v=>topic.items.some(a=>sources[a.src].v===v))||1;details(topic,true)}return true}
+ if(hash==='#other'){if(globalThis.history?.replaceState)clearRouteHash();showOthers();return true}
+ if(['#sources','#editorials'].includes(hash)){if(globalThis.history?.replaceState)clearRouteHash();go(hash.slice(1));return true}
+ if(hash==='#all'){if(globalThis.history?.replaceState)clearRouteHash();page='all';go('all');return true}
  if(hash!=='#compare'&&!hash.startsWith('#topic/'))return false
  const fact=verified.find(f=>topicPath(f)===hash)
- if(globalThis.history?.replaceState)history.replaceState(null,'',location.pathname+location.search)
+ if(globalThis.history?.replaceState)clearRouteHash()
  go('compare')
  if(hash==='#compare')return true
  const item=fact&&factList.find(x=>x.g.fact===fact)
@@ -5229,7 +5313,7 @@ function details(g,view='summary'){
  const ranking=mode==='top'?rankEvidence(g):''
  const coverage='<div class="titleGuide"><b>'+esc(opinion?'언론사 사설':comparable?'관점별 보도':'관련 기사')+
   '</b><span>'+esc(rows.length+'건 · '+g.n+'개 매체')+'</span></div>'+
-  (comparable?'<p class="issueCoverageHint">언론사별로 대표 기사부터 보여드려요. 관점은 언론사 기준입니다.</p>':'')+remaining+alternate+sourcesNote+
+  (comparable?'<p class="issueCoverageHint">매체별 대표 기사 · 관점 분류는 언론사 기준</p>':'')+remaining+alternate+sourcesNote+
   (ranking?'<details class="issueSources"><summary>이 이슈가 순위에 오른 근거</summary>'+ranking+'</details>':'')
  const panel=matchedPanels(rows)
  const panelEmpty='<p>이 사건에 연결해 공개한 패널 의견이 아직 없어요.</p>'+btn('panels','패널별 의견 전체 보기','accent')
@@ -5303,6 +5387,191 @@ function doc(){
 function formatTime(t){return Number.isFinite(t)?day(t)+' '+clock(t):'없음'}
 const isReload=globalThis.performance?.getEntriesByType?.('navigation')?.[0]?.type==='reload'
 let syncMessage=cache.error||cache.status||'',syncWarn=!!cache.error
+
+const marketCities='종로 중 용산 성동 광진 동대문 중랑 성북 강북 도봉 노원 은평 서대문 마포 양천 강서 구로 금천 영등포 동작 관악 서초 강남 송파 강동'.split(' ').map(n=>n+'구')
+const indexNames=['다우존스','나스닥 종합','S&P 500','코스피','코스닥','닛케이 225','상하이 종합','홍콩 항셍','독일 DAX','영국 FTSE 100']
+const marketURL=u=>{try{const url=new URL(u);return url.protocol==='https:'&&!url.username&&!url.password}catch{return false}}
+function validMarkets(m){
+ const dateOK=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d&&d<=day(Date.now())
+ const rate=n=>Number.isFinite(n)&&Math.abs(n)<=100
+ const report=r=>r&&dateOK(r.date)&&[r.headline,r.brief].every(s=>typeof s==='string'&&s.trim().length)&&Array.isArray(r.sources)&&r.sources.length>=2&&r.sources.every(([title,u])=>typeof title==='string'&&marketURL(u))
+ const {us,world,seoul:s}=m
+ return report(us)&&report(s)&&dateOK(s.released)&&s.released>=s.date&&rate(s.rate)&&rate(s.previous)&&
+  Object.keys(s.districts).length===25&&marketCities.every(k=>rate(s.districts[k]))&&
+  us.indices.length===3&&world.length===7&&[...us.indices,...world].every(([name,v,r,d,u],i)=>name===indexNames[i]&&Number.isFinite(v)&&v>0&&rate(r)&&(i<3||dateOK(d)&&marketURL(u)))
+}
+let markets=null,marketBusy=false,marketFetched=0,marketError=false,districtOrder='fall'
+const marketPage=()=>page==='stocks'||page==='housing'
+const closeNumber=v=>v.toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2})
+const changeText=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)+'%'
+const marketChange=v=>'<span class="move '+(v>0?'gain':v<0?'loss':'flat')+'">'+changeText(v)+'</span>'
+const marketDate=(date,days=4)=>'<time datetime="'+date+'">'+date.replaceAll('-','.')+'</time>'+(Date.parse(day(Date.now()))-Date.parse(date)>days*86400000?' · 이전 자료':'')
+function marketTeasers(){
+ const root=$('#marketTeasers')
+ root.hidden=page!=='home'||!markets
+ if(root.hidden)return
+ const {us,seoul:s}=markets
+ root.innerHTML=btn('stocks','<span>미국 증시 <small>'+md(us.date)+' 마감</small>'+icon('next',16)+'</span><strong>'+esc(us.headline)+'</strong>')+
+  btn('housing','<span>서울 아파트 <small>'+md(s.date)+' 기준</small>'+icon('next',16)+'</span><strong>'+esc(s.headline)+'</strong>')
+}
+function marketBrief(r){
+ return '<div class="marketBrief"><h2>'+esc(r.headline)+'</h2><p>'+esc(r.brief)+'</p><div class="marketRefs">'+r.sources.map(([name,url])=>link(url,name+' ↗')).join('')+'</div></div>'
+}
+function stockSheet({us,world}){
+ const strip=us.indices.map(([name,v,r])=>'<div><dt>'+esc(name)+'</dt><dd>'+closeNumber(v)+'</dd><dd>'+marketChange(r)+'</dd></div>').join('')
+ const rows=world.map(([name,v,r,d,url])=>'<tr><th scope="row">'+link(url,name+' ↗')+'</th><td>'+closeNumber(v)+'</td><td>'+marketChange(r)+'</td><td title="'+d+'">'+(Date.parse(day(Date.now()))-Date.parse(d)>4*86400000?'이전 ':'')+md(d)+'</td></tr>').join('')
+ return '<section class="marketLead"><div class="marketLine"><b>미국 정규장</b><span>'+marketDate(us.date)+' 뉴욕 마감 · 전일 대비</span></div><dl class="usQuotes">'+strip+'</dl>'+marketBrief(us)+'</section>'+
+ '<section class="marketTable"><h2>세계 주요 지수</h2><table><thead><tr><th>지수</th><th>종가</th><th>등락률</th><th>현지일</th></tr></thead><tbody>'+rows+'</tbody></table></section>'
+}
+function districtList(s){
+ const entries=Object.entries(s.districts)
+ const max=Math.max(.01,...entries.map(([,v])=>Math.abs(v)))
+ const rows=entries.sort(([a,x],[b,y])=>(districtOrder==='fall'?x-y:districtOrder==='rise'?y-x:0)||a.localeCompare(b,'ko'))
+ return rows.map(([name,v])=>'<li><span>'+name+'</span><div class="districtAxis" aria-hidden="true"><i class="'+(v>0?'gain':'loss')+'" style="'+(v>0?'left':'right')+':50%;width:'+(Math.abs(v)/max*50).toFixed(3)+'%"></i></div>'+marketChange(v)+'</li>').join('')
+}
+function seoulSheet(s){
+ const values=Object.values(s.districts)
+ const counts=['상승','보합','하락'].map((label,i)=>label+' '+values.filter(n=>Math.sign(n)===1-i).length+'곳').join(' · ')
+ return '<section class="marketLead"><div class="marketLine"><b>서울 아파트 매매가격</b><span>'+marketDate(s.date,10)+' 기준 · '+md(s.released)+' 발표</span></div>'+
+ '<div class="seoulRate"><strong>'+marketChange(s.rate)+'</strong><span>전주 대비<br>직전 주 '+changeText(s.previous)+'</span></div>'+marketBrief(s)+'</section>'+
+ '<section class="marketTable"><div class="marketLine"><h2>자치구별 주간 변동률</h2><select id="districtOrder" aria-label="자치구 정렬">'+[['fall','하락순'],['rise','상승순'],['name','가나다순']].map(([id,label])=>'<option value="'+id+'"'+(id===districtOrder?' selected':'')+'>'+label+'</option>').join('')+'</select></div><p>'+counts+'</p><ul class="districtRows">'+districtList(s)+'</ul></section>'
+}
+function marketNews(){
+ const seoul=page==='housing'
+ const housingArea=/(서울|강남[권3]|강북권|여의도|잠실|압구정|목동|반포동|대치동|마포구|성수동|노도강|마용성)/
+ const otherArea=/(경기|인천|수도권|부산|울산|대구|대전|광주|세종|제주|전북|전남|충남|충북|경남|경북|강원|전국|지방|김포|과천|분당|하남|성남|수원|용인|판교)/
+ const area=t=>!otherArea.test(t)&&(housingArea.test(t)||marketCities.some(n=>!['중구','강서구','강북구'].includes(n)&&t.includes(n)))
+ const rows=filterBy(data.filter(a=>withinDays(a,3)),-1,off).filter(a=>{
+  const t=a.title
+  if(!marketURL(a.url)||!sources[a.src])return false
+  if(seoul)return area(t)&&/집값|매매가|재개발|재건축|전셋값|전세|월세|아파트|주택|실거래|부동산|청약|분양|정비사업/.test(t)&&!/사건사고|화재|분신|배달기사/.test(t)
+  return beatOf(a)==='stocks'||/나스닥|다우지수|다우존스|S&P\s?500|뉴욕증시|미국 증시|미 증시|코스피|코스닥|닛케이|항셍/.test(t)
+ }).sort((a,b)=>stamp(b)-stamp(a))
+ if(!seoul){
+  const close=a=>/뉴욕증시|나스닥|미국 증시|미 증시|다우존스|S&P\s?500/.test(a.title)&&/마감|종가|월스트리트|뉴욕마켓|뉴욕증시/.test(a.title)&&!/전망|출발|개장|장중/.test(a.title)
+  const reports=rows.filter(close).slice(0,3)
+  rows.unshift(...reports)
+ }
+ const seen=new Set()
+ all=rows.filter(a=>{if(seen.has(a.title))return false;seen.add(a.title);return true}).slice(0,10)
+ gs=[]
+ return '<section class="marketNews"><h2>'+(seoul?'서울 부동산 뉴스':'증시 뉴스')+'</h2>'+(all.map((a,i)=>'<div>'+link(a.url,a.title).replace('<a ','<a data-read="'+i+'" ')+'<small>'+esc(sources[a.src].name)+' · '+esc(md(a.date))+'</small></div>').join('')||'<p>최근 3일간 수집된 관련 기사가 없습니다.</p>')+'</section>'
+}
+function renderMarkets(){
+ const error=marketError?'<div class="marketStatus">'+(markets?'저장된 자료입니다.':'시세 자료를 불러오지 못했습니다.')+' '+btn('retryMarkets','다시 시도')+'</div>':''
+ const sheet=markets?(page==='stocks'?stockSheet(markets):seoulSheet(markets.seoul)):(!marketError?'<p role="status">자료 불러오는 중…</p>':'')
+ $('#main').innerHTML=sectionIntro(navs[page])+'<div class="marketSheet">'+error+sheet+marketNews()+'</div>'
+}
+async function loadMarkets(force=false){
+ if(marketBusy||(!force&&Date.now()-marketFetched<300000))return
+ marketBusy=true
+ const before=JSON.stringify(markets),wasError=marketError
+ try{
+  const res=await fetch('./markets.json',{cache:'no-cache',credentials:'omit',signal:AbortSignal.timeout(10000)})
+  if(!res.ok)throw Error('status')
+  const value=await res.json()
+  if(!validMarkets(value))throw Error('format')
+  markets=value;marketError=false;marketFetched=Date.now()
+  try{localStorage.setItem('siseon-markets-v1',JSON.stringify(value))}catch{}
+ }catch{
+  marketError=true
+  try{const value=JSON.parse(localStorage.getItem('siseon-markets-v1'));if(!markets&&validMarkets(value))markets=value}catch{}
+ }finally{marketBusy=false}
+ if(before!==JSON.stringify(markets)||marketError!==wasError){
+  marketTeasers()
+  if(marketPage()&&!dialog.open)renderMarkets()
+ }
+}
+document.addEventListener('change',e=>{
+ if(e.target.id==='districtOrder'){
+  districtOrder=e.target.value
+  $('.districtRows').innerHTML=districtList(markets.seoul)
+ }
+})
+
+let navigationReady=false,restoringView=false,returningFromDialog=false
+function screenState(){
+ const search=!$('#searchbar').hidden
+ const key=JSON.stringify([page,cat,mode,econView,search,page==='polls'?pollView:'',page==='panels'?[broadcastFilter,broadcastDate]:''])
+ const opened=Array.from(document.querySelectorAll('main details')).flatMap((el,i)=>el.open?[i]:[])
+ return {moa:1,key,page,cat,mode,econView,search,query,outlet,limit,date,pollView,pollChoice,trendRange,broadcastFilter,broadcastDate,districtOrder,opened,y:window.scrollY}
+}
+function rememberView(){
+ if(!navigationReady||restoringView||dialog.open||history.state?.overlay)return
+ const next=screenState()
+ if(next.key===history.state?.key)history.replaceState(next,'')
+}
+function syncView(){
+ if(!navigationReady||restoringView||dialog.open||returningFromDialog)return
+ const next=screenState(),prev=history.state
+ if(prev?.overlay){
+  if(prev.key===next.key)return
+  history.replaceState(next,'')
+ }else if(prev?.key!==next.key)history.pushState(next,'')
+ else history.replaceState(next,'')
+}
+function enterDialog(){
+ if(!navigationReady||restoringView||history.state?.overlay)return
+ syncView()
+ history.pushState({...screenState(),overlay:true},'')
+}
+function leaveDialog(){
+ if(dialog.open||restoringView)return
+ if(history.state?.overlay&&history.state.key===screenState().key){
+  returningFromDialog=true
+  history.back()
+ }else{syncView();render()}
+}
+function restoreView(s){
+ if(!s?.moa||!Object.hasOwn(navs,s.page))return
+ restoringView=true
+ if(dialog.open)dialog.close()
+ ;({page,cat,mode,econView,query,outlet,limit,date,pollView,pollChoice,trendRange,broadcastFilter,broadcastDate,districtOrder}=s)
+ $('#searchbar').hidden=!s.search;$('#q').value=query
+ if(page==='panels')$('#panelIndex')?.remove()
+ pollSignal=''
+ render()
+ const position=()=>{
+  const details=document.querySelectorAll('main details')
+  for(const item of details)item.open=false
+  for(const i of s.opened||[])if(details[i])details[i].open=true
+  window.scrollTo({top:s.y||0,behavior:'instant'})
+ }
+ position()
+ requestAnimationFrame(()=>{if(history.state?.key===s.key&&!dialog.open)position()})
+ restoringView=false
+ if(s.overlay)history.replaceState(screenState(),'')
+}
+function startNavigation(){
+ if(!history.pushState){if(!openTopicLink()){restoreScreen();render()}return}
+ history.scrollRestoration='manual'
+ const initial=history.state
+ if(!location.hash&&initial?.moa)restoreView(initial)
+ else if(location.hash){
+  const url=location.pathname+location.search
+  navigationReady=true
+  const hash=location.hash
+  history.replaceState(screenState(),'',url)
+  if(!openTopicLink(hash))render()
+  syncView()
+ }else{restoreScreen();render()}
+ if(!history.state?.moa)history.replaceState(screenState(),'')
+ navigationReady=true
+ window.addEventListener('popstate',e=>{
+  returningFromDialog=false
+  if(!e.state?.moa)return
+  restoreView(e.state)
+ })
+ for(const type of ['click','change']){
+  document.addEventListener(type,rememberView,true)
+  document.addEventListener(type,syncView)
+ }
+ window.addEventListener('pagehide',rememberView)
+}
+
+function clearRouteHash(){
+ if(location.hash)history.replaceState(screenState(),'',location.pathname+location.search)
+}
 function saveScreen(){
  try{sessionStorage.setItem('moa-share-v5-screen',JSON.stringify({page,outlet,cat,date,mode,query,limit,econView,pollView,search:!$('#searchbar').hidden}))}catch{}
 }
@@ -5342,7 +5611,7 @@ function renderFrontPage(){
  const primary=order[0]?.g,lead=$('#frontLead'),brief=$('#frontBrief')
  brief.hidden=order.length<2
  if(!primary){
-  lead.innerHTML='<p class="front-lead-copy">'+(busy?'최신 기사를 불러오는 중이에요.':'최근 사흘간 표시할 주요 기사가 없어요.')+'</p>'
+  lead.innerHTML='<p class="front-lead-copy">'+(busy?'기사 불러오는 중…':'최근 사흘간 주요 기사가 없습니다.')+'</p>'
   return
  }
  const id=gs.indexOf(primary),title=issueTitle(primary)
@@ -5366,14 +5635,14 @@ function renderFrontPage(){
 const newsPages=['all','compare','editorials','archive']
 function currentSection(){
  if(newsPages.includes(page))return 'dockNews'
- return page==='polls'||page==='panels'?page:''
+ return page==='polls'||page==='panels'||marketPage()?page:''
 }
 function sectionButton(action,label,active){
  return btn(action,label,active?'active':'').replace('<button ',active?'<button aria-current="page" ':'<button ')
 }
 function renderNavigation(){
  const active=currentSection()
- $('#primarySections').innerHTML=[['dockNews','뉴스'],['polls','여론조사'],['panels','패널별 의견']]
+ $('#primarySections').innerHTML=[['dockNews','뉴스'],['polls','여론조사'],['panels','패널별 의견'],['stocks','주식'],['housing','부동산']]
   .map(([action,label])=>sectionButton(action,label,action===active)).join('')
  const secondary=$('#newsSections')
  secondary.hidden=active!=='dockNews'
@@ -5384,7 +5653,7 @@ function renderNavigation(){
   page==='compare'&&id==='all'?'topicCat:0':id,navs[id],id===key||(page==='compare'&&id==='cat'+cat)
  )).join('')
 }
-const sectionIntro=(title,text)=>'<div class="sectionMasthead"><h1>'+title+'</h1><p>'+text+'</p></div>'
+const sectionIntro=title=>'<div class="sectionMasthead"><h1>'+title+'</h1></div>'
 const editionDateFormat=new Intl.DateTimeFormat('ko-KR',{
  timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',weekday:'short'
 })
@@ -5408,20 +5677,21 @@ function render(){
  frontLayout.hidden=!front
  const pollParent=front?$('#frontPreviews'):$('#editionFeed')
  if(poll.parentNode!==pollParent)pollParent.append(poll)
- renderHomeCategories();homePanels();pollBanner()
+ renderHomeCategories();homePanels();pollBanner();marketTeasers()
+ if(marketPage()){renderMarkets();return}
  if(front){
   $('#main').replaceChildren()
   renderFrontPage()
   return
  }
  if(page==='polls'){
-  $('#main').innerHTML=sectionIntro('여론조사','최신 조사와 기관별 추이 그래프를 확인해 보세요.')+
-   (poll.hidden?'<p>표시할 여론조사가 아직 없어요.</p>':'')
+  $('#main').innerHTML=sectionIntro('여론조사')+
+   (poll.hidden?'<p>공개된 여론조사가 없습니다.</p>':'')
   return
  }
  if(page==='panels'){
   if(!$('#panelIndex')){
-   $('#main').innerHTML=sectionIntro('패널별 의견','방송일을 고르고 쟁점을 눌러 패널들의 의견과 근거를 비교해 보세요.')+'<div id="panelIndex"></div>'
+   $('#main').innerHTML=sectionIntro('패널별 의견')+'<div id="panelIndex"></div>'
    renderPanelIndex()
   }
   return
@@ -5465,6 +5735,7 @@ document.addEventListener('click',async e=>{
  let button=e.target.closest('[data-act]')
  if(!button)return
  let [k,id]=button.dataset.act.split(':'),n=+id
+ if(k==='retryMarkets')return loadMarkets(true)
  if(k==='appGuide')return installPanel()
  if(k==='installNow')return requestInstall()
  if(k==='alertOpt')return toggleAppAlert(id)
@@ -5595,7 +5866,7 @@ document.addEventListener('click',async e=>{
  if(k==='dismissSync'){syncMessage='';$('#syncInfo').hidden=true;return}
  if(k==='otherMedia')return showOthers()
  if(k==='refreshArchive'){loadArchive(true);archivePage();return}
- if(k==='refresh'){refreshPolls(true);return loadNews(true)}
+ if(k==='refresh'){loadMarkets(true);refreshPolls(true);return loadNews(true)}
  render()
 })
 document.addEventListener('input',e=>{
@@ -5608,7 +5879,7 @@ document.addEventListener('input',e=>{
  if(o.dataset.src){off=o.checked?off.filter(k=>k!==o.dataset.src):[...off,o.dataset.src];set('off',off)}
 })
 dialog.addEventListener('click',e=>{if(e.target===dialog){let r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}})
-dialog.addEventListener('close',()=>{if(!dialog.open)render()})
+dialog.addEventListener('close',leaveDialog)
 function addRows(fresh,now){
  if(!fresh.length)throw Error('empty')
  const prior=new Map(data.map(x=>[x.url,x]))
@@ -5736,7 +6007,7 @@ for(const a of [...initial,...data,...saved,...read]){
  const at=a.key?.startsWith('new')?Date.parse('2026-12-15T00:05:00+09:00'):Date.parse('2026-12-14T'+(/^i[0-9]+$/.test(a.key||'')?'14:43':'15:07')+':00+09:00')
  a.first??=at;a.last??=a.first
 }
-if(!openTopicLink()){restoreScreen();render()}
-window.addEventListener?.('hashchange',openTopicLink)
-bootApp();fetchPanels();refreshPolls();loadNews(false,isReload);setInterval(()=>{if(!document.hidden){if(day(Date.now())!==pollDay)pollBanner();fetchPanels(false);refreshPolls();loadNews()}},refreshPeriod)
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){fetchPanels(false);refreshPolls();if(day(Date.now())!==pollDay)pollBanner();if(Date.now()-(cache.at||0)>=refreshPeriod)loadNews()}})</script></body></html>
+startNavigation();loadMarkets()
+window.addEventListener?.('hashchange',()=>{if(location.hash&&openTopicLink())syncView()})
+bootApp();fetchPanels();refreshPolls();loadNews(false,isReload);setInterval(()=>{if(!document.hidden){loadMarkets();if(day(Date.now())!==pollDay)pollBanner();fetchPanels(false);refreshPolls();loadNews()}},refreshPeriod)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadMarkets();fetchPanels(false);refreshPolls();if(day(Date.now())!==pollDay)pollBanner();if(Date.now()-(cache.at||0)>=refreshPeriod)loadNews()}})</script></body></html>
