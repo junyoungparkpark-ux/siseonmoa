@@ -68,7 +68,6 @@
   }
  ],
  "intervals": [
-  "20261217T171500Z",
   "20261217T173000Z",
   "20261217T174500Z",
   "20261217T180000Z",
@@ -258,15 +257,16 @@
   "20261219T160000Z",
   "20261219T161500Z",
   "20261219T163000Z",
-  "20261219T164500Z"
+  "20261219T164500Z",
+  "20261219T170000Z"
  ],
  "source": "The GDELT Project https://www.gdeltproject.org/",
- "updatedAt": 1797699670199,
+ "updatedAt": 1797700563471,
  "articles": [
   {
    "title": "중앙대 21일·연세대 22일 '조희대 탄핵' 학생총회… 서울대·이화여대 요건 충족-정치ㅣ한국일보",
    "url": "https://www.hankookilbo.com/news/article/A2026121922080005952",
-   "seendate": "20261219T164700Z"
+   "seendate": "20261219T170000Z"
   },
   {
    "title": "한국은행 노조 \"금융회사 감독권 다시 가져와야\"",
@@ -8182,39 +8182,16 @@
    "title": "고려대 학생총회, 자정 넘겨 개의…조희대 탄핵 규탄 안건 논의",
    "url": "https://www.donga.com/news/Society/article/all/20261218/135222912/1",
    "seendate": "20261217T173000Z"
-  },
-  {
-   "title": "청문회 선 美 상무장관 \"앨리스 황 곧 기소될 것...상무부가 먼저 찾아냈다\"-국제ㅣ한국일보",
-   "url": "https://www.hankookilbo.com/news/article/A2026121723460000400",
-   "seendate": "20261217T171500Z"
-  },
-  {
-   "title": "재가결 시 거부권 못 쓰는데...트럼프 \"몇 번이고 쓸 것\" 엡스타인 자료공개법 반발-국제ㅣ한국일보",
-   "url": "https://www.hankookilbo.com/news/article/A2026121723090001504",
-   "seendate": "20261217T171500Z"
-  },
-  {
-   "title": "자정 넘어 2000명 모였다… 고려대 '조희대 탄핵 규탄' 학생총회 개의-사회ㅣ한국일보",
-   "url": "https://www.hankookilbo.com/news/article/A2026121801020003935",
-   "seendate": "20261217T171500Z"
   }
  ],
  "monitor": {
   "gal": {
    "status": "ok",
-   "checkedAt": 1797699670253,
-   "feedItems": 4169,
-   "matched": 2,
-   "newReports": 1,
-   "sources": {
-    "hankookilbo.com": {
-     "raw": 2,
-     "koreanTitle": 2,
-     "validMetadata": 2,
-     "excluded_topic": 1,
-     "acceptedReport": 1
-    }
-   }
+   "checkedAt": 1797700563530,
+   "feedItems": 3608,
+   "matched": 0,
+   "newReports": 0,
+   "sources": {}
   },
   "gkgAuditSlots": {
    "20261217T191500Z": {
@@ -8308,16 +8285,6 @@
      "validMetadata": 3,
      "excluded_topic": 2,
      "acceptedReport": 1
-    }
-   },
-   "20261217T171500Z": {
-    "hankookilbo.com": {
-     "raw": 8,
-     "koreanTitle": 8,
-     "validMetadata": 8,
-     "excluded_topic": 3,
-     "excluded_excluded": 2,
-     "acceptedReport": 3
     }
    },
    "20261217T201500Z": {
@@ -11518,6 +11485,15 @@
      "raw": 7,
      "koreanTitle": 7
     }
+   },
+   "20261219T170000Z": {
+    "hankookilbo.com": {
+     "raw": 2,
+     "koreanTitle": 2,
+     "validMetadata": 2,
+     "excluded_topic": 1,
+     "acceptedReport": 1
+    }
    }
   },
   "gkgAudit": {
@@ -11595,12 +11571,12 @@
     "hankyung.com": {},
     "sedaily.com": {},
     "hankookilbo.com": {
-     "raw": 129,
-     "koreanTitle": 129,
-     "validMetadata": 129,
-     "excluded_topic": 50,
-     "excluded_excluded": 5,
-     "acceptedReport": 74
+     "raw": 123,
+     "koreanTitle": 123,
+     "validMetadata": 123,
+     "acceptedReport": 72,
+     "excluded_topic": 48,
+     "excluded_excluded": 3
     },
     "seoul.co.kr": {
      "raw": 8,
@@ -11670,7 +11646,7 @@
     "mbn.co.kr": {}
    }
   },
-  "checkedAt": 1797699670199,
+  "checkedAt": 1797700563471,
   "doc": {
    "asiae.co.kr": {
     "attemptAt": 1797327006845,
@@ -11958,7 +11934,7 @@
     },
     "duplicates": 0,
     "capacityExcluded": 0,
-    "retained": 77
+    "retained": 74
    },
    "seoul.co.kr": {
     "candidates": 0,
@@ -12163,11 +12139,11 @@
    },
    {
     "date": "2026-12-20",
-    "checkedAt": 1797699670199,
-    "retained": 1587,
+    "checkedAt": 1797700563471,
+    "retained": 1584,
     "outlets": 14,
     "counts": {
-     "hankookilbo.com": 77,
+     "hankookilbo.com": 74,
      "hani.co.kr": 155,
      "pressian.com": 31,
      "fnnews.com": 222,
@@ -12555,6 +12531,16 @@
    "seendate": "20261217T200000Z"
   },
   {
+   "title": "청문회 선 美 상무장관 \"앨리스 황 곧 기소될 것...상무부가 먼저 찾아냈다\"-국제ㅣ한국일보",
+   "url": "https://www.hankookilbo.com/news/article/A2026121723460000400",
+   "seendate": "20261217T171500Z"
+  },
+  {
+   "title": "재가결 시 거부권 못 쓰는데...트럼프 \"몇 번이고 쓸 것\" 엡스타인 자료공개법 반발-국제ㅣ한국일보",
+   "url": "https://www.hankookilbo.com/news/article/A2026121723090001504",
+   "seendate": "20261217T171500Z"
+  },
+  {
    "title": "한미정상회담 앞두고 전문가들 \"美 확장억제, 협상 대상 아냐\"",
    "url": "https://www.edaily.co.kr/News/Read?newsId=01141446645679832&mediaCodeNo=257",
    "seendate": "20261217T163000Z"
@@ -12887,16 +12873,6 @@
   {
    "title": "曺탄핵소추단 \"대리인단 곧 발표…전관 배제, 상당수 변호사 합류\"",
    "url": "https://www.fnnews.com/news/202612171250260178",
-   "seendate": "20261217T051500Z"
-  },
-  {
-   "title": "201조 미래대응기금 출범…여유자금 65% 국내 투자",
-   "url": "https://www.fnnews.com/news/202612171201541408",
-   "seendate": "20261217T051500Z"
-  },
-  {
-   "title": "일본은행, 3개월 만에 추가 금리 인상 눈앞…기준금리 1.5% 전망",
-   "url": "https://www.fnnews.com/news/202612171032003048",
    "seendate": "20261217T051500Z"
   },
   {
