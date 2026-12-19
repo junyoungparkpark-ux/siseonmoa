@@ -68,8 +68,6 @@
   }
  ],
  "intervals": [
-  "20261217T164500Z",
-  "20261217T170000Z",
   "20261217T171500Z",
   "20261217T173000Z",
   "20261217T174500Z",
@@ -259,11 +257,17 @@
   "20261219T154500Z",
   "20261219T160000Z",
   "20261219T161500Z",
-  "20261219T163000Z"
+  "20261219T163000Z",
+  "20261219T164500Z"
  ],
  "source": "The GDELT Project https://www.gdeltproject.org/",
- "updatedAt": 1797698669149,
+ "updatedAt": 1797699670199,
  "articles": [
+  {
+   "title": "중앙대 21일·연세대 22일 '조희대 탄핵' 학생총회… 서울대·이화여대 요건 충족-정치ㅣ한국일보",
+   "url": "https://www.hankookilbo.com/news/article/A2026121922080005952",
+   "seendate": "20261219T164700Z"
+  },
   {
    "title": "한국은행 노조 \"금융회사 감독권 다시 가져와야\"",
    "url": "https://www.hani.co.kr/arti/economy/economy_general/1205081.html",
@@ -8193,34 +8197,22 @@
    "title": "자정 넘어 2000명 모였다… 고려대 '조희대 탄핵 규탄' 학생총회 개의-사회ㅣ한국일보",
    "url": "https://www.hankookilbo.com/news/article/A2026121801020003935",
    "seendate": "20261217T171500Z"
-  },
-  {
-   "title": "\"공격자 대비할 시간 빠르게 줄어⋯ 한국서 AI 보안 인재 1천명 양성\"",
-   "url": "https://www.kmib.co.kr/article/20261217502108",
-   "seendate": "20261217T170000Z"
-  },
-  {
-   "title": "아동 계정에 'AI 챗봇' 무단 적용했다가 구글, 美정부와 10억弗 합의⋯ 역대 최대",
-   "url": "https://www.kmib.co.kr/article/20261217502102",
-   "seendate": "20261217T170000Z"
-  },
-  {
-   "title": "[단독]LG 계열사 4곳서 임직원 포털 아이디 유출",
-   "url": "https://www.donga.com/news/Economy/article/all/20261217/135221461/2",
-   "seendate": "20261217T164500Z"
   }
  ],
  "monitor": {
   "gal": {
    "status": "ok",
-   "checkedAt": 1797698669204,
-   "feedItems": 3892,
-   "matched": 8,
-   "newReports": 0,
+   "checkedAt": 1797699670253,
+   "feedItems": 4169,
+   "matched": 2,
+   "newReports": 1,
    "sources": {
-    "segye.com": {
-     "raw": 8,
-     "koreanTitle": 8
+    "hankookilbo.com": {
+     "raw": 2,
+     "koreanTitle": 2,
+     "validMetadata": 2,
+     "excluded_topic": 1,
+     "acceptedReport": 1
     }
    }
   },
@@ -8326,37 +8318,6 @@
      "excluded_topic": 3,
      "excluded_excluded": 2,
      "acceptedReport": 3
-    }
-   },
-   "20261217T170000Z": {
-    "kbs.co.kr": {
-     "raw": 3,
-     "koreanTitle": 3,
-     "validMetadata": 3,
-     "excluded_topic": 3
-    },
-    "ohmynews.com": {
-     "raw": 3,
-     "koreanTitle": 3,
-     "validMetadata": 2,
-     "excluded_topic": 1,
-     "invalid": 1,
-     "acceptedReport": 1
-    },
-    "kmib.co.kr": {
-     "raw": 4,
-     "koreanTitle": 4,
-     "validMetadata": 4,
-     "excluded_topic": 2,
-     "acceptedReport": 2
-    }
-   },
-   "20261217T164500Z": {
-    "donga.com": {
-     "raw": 1,
-     "koreanTitle": 1,
-     "validMetadata": 1,
-     "acceptedReport": 1
     }
    },
    "20261217T201500Z": {
@@ -11551,32 +11512,38 @@
      "acceptedReport": 2,
      "excluded_topic": 1
     }
+   },
+   "20261219T164500Z": {
+    "segye.com": {
+     "raw": 7,
+     "koreanTitle": 7
+    }
    }
   },
   "gkgAudit": {
-   "intervals": 192,
+   "intervals": 191,
    "sources": {
     "khan.co.kr": {},
     "sbs.co.kr": {},
     "donga.com": {
-     "raw": 405,
-     "koreanTitle": 405,
-     "validMetadata": 405,
+     "raw": 404,
+     "koreanTitle": 404,
+     "validMetadata": 404,
      "excluded_path": 8,
      "excluded_topic": 133,
-     "acceptedReport": 252,
+     "acceptedReport": 251,
      "excluded_excluded": 6,
      "acceptedEditorial": 6
     },
     "yna.co.kr": {},
     "ohmynews.com": {
-     "raw": 334,
-     "koreanTitle": 334,
-     "validMetadata": 332,
-     "excluded_topic": 165,
-     "invalid": 2,
-     "acceptedReport": 109,
-     "excluded_path": 58
+     "raw": 331,
+     "koreanTitle": 331,
+     "validMetadata": 330,
+     "excluded_topic": 164,
+     "acceptedReport": 108,
+     "excluded_path": 58,
+     "invalid": 1
     },
     "hani.co.kr": {
      "raw": 187,
@@ -11590,11 +11557,11 @@
     "imbc.com": {},
     "jtbc.co.kr": {},
     "kbs.co.kr": {
-     "raw": 77,
-     "koreanTitle": 25,
-     "validMetadata": 25,
-     "excluded_topic": 25,
-     "nonKorean": 52
+     "raw": 74,
+     "nonKorean": 52,
+     "koreanTitle": 22,
+     "validMetadata": 22,
+     "excluded_topic": 22
     },
     "chosun.com": {
      "raw": 15,
@@ -11651,19 +11618,19 @@
     },
     "nocutnews.co.kr": {},
     "segye.com": {
-     "raw": 125,
-     "koreanTitle": 125
+     "raw": 132,
+     "koreanTitle": 132
     },
     "munhwa.com": {
      "raw": 132,
      "koreanTitle": 132
     },
     "kmib.co.kr": {
-     "raw": 170,
-     "koreanTitle": 170,
-     "validMetadata": 170,
-     "excluded_topic": 88,
-     "acceptedReport": 78,
+     "raw": 166,
+     "koreanTitle": 166,
+     "validMetadata": 166,
+     "excluded_topic": 86,
+     "acceptedReport": 76,
      "acceptedEditorial": 3,
      "excluded_excluded": 1
     },
@@ -11703,7 +11670,7 @@
     "mbn.co.kr": {}
    }
   },
-  "checkedAt": 1797698669149,
+  "checkedAt": 1797699670199,
   "doc": {
    "asiae.co.kr": {
     "attemptAt": 1797327006845,
@@ -11863,7 +11830,7 @@
     "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
-    "retained": 222
+    "retained": 221
    },
    "yna.co.kr": {
     "candidates": 0,
@@ -11873,17 +11840,14 @@
     "retained": 0
    },
    "ohmynews.com": {
-    "candidates": 3,
-    "rejected": {
-     "topic": 1,
-     "path": 1
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 75
    },
    "hani.co.kr": {
-    "candidates": 2,
+    "candidates": 0,
     "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -11932,10 +11896,8 @@
     "retained": 0
    },
    "ichannela.com": {
-    "candidates": 3,
-    "rejected": {
-     "topic": 1
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 45
@@ -11962,10 +11924,8 @@
     "retained": 0
    },
    "biz.chosun.com": {
-    "candidates": 5,
-    "rejected": {
-     "path": 3
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 115
@@ -11992,11 +11952,13 @@
     "retained": 0
    },
    "hankookilbo.com": {
-    "candidates": 0,
-    "rejected": {},
+    "candidates": 2,
+    "rejected": {
+     "topic": 1
+    },
     "duplicates": 0,
     "capacityExcluded": 0,
-    "retained": 76
+    "retained": 77
    },
    "seoul.co.kr": {
     "candidates": 0,
@@ -12006,10 +11968,8 @@
     "retained": 14
    },
    "pressian.com": {
-    "candidates": 3,
-    "rejected": {
-     "topic": 2
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 31
@@ -12036,19 +11996,15 @@
     "retained": 0
    },
    "kmib.co.kr": {
-    "candidates": 2,
-    "rejected": {
-     "topic": 1
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
-    "retained": 79
+    "retained": 77
    },
    "edaily.co.kr": {
-    "candidates": 4,
-    "rejected": {
-     "topic": 2
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 275
@@ -12068,7 +12024,7 @@
     "retained": 0
    },
    "fnnews.com": {
-    "candidates": 2,
+    "candidates": 0,
     "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -12207,28 +12163,28 @@
    },
    {
     "date": "2026-12-20",
-    "checkedAt": 1797698669149,
-    "retained": 1589,
+    "checkedAt": 1797699670199,
+    "retained": 1587,
     "outlets": 14,
     "counts": {
+     "hankookilbo.com": 77,
      "hani.co.kr": 155,
      "pressian.com": 31,
      "fnnews.com": 222,
-     "kmib.co.kr": 79,
+     "kmib.co.kr": 77,
      "edaily.co.kr": 275,
      "ohmynews.com": 75,
      "biz.chosun.com": 115,
      "ichannela.com": 45,
      "kbs.co.kr": 13,
-     "donga.com": 222,
+     "donga.com": 221,
      "heraldcorp.com": 259,
-     "hankookilbo.com": 76,
      "chosun.com": 8,
      "seoul.co.kr": 14
     }
    }
   ],
-  "archiveIntervals": 192,
+  "archiveIntervals": 191,
   "archiveErrors": [],
   "ranking": {
    "warmed": true,
