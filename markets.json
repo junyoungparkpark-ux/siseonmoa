@@ -1,0 +1,134 @@
+{
+  "us": {
+    "date": "2026-12-18",
+    "indices": [
+      [
+        "다우존스",
+        49574.63,
+        1.23
+      ],
+      [
+        "나스닥 종합",
+        24888.18,
+        1.92
+      ],
+      [
+        "S&P 500",
+        7301.33,
+        1.46
+      ]
+    ],
+    "headline": "뉴욕증시 사흘째 상승, 나스닥 1.92% 올라",
+    "brief": "S&P 500에서는 에너지 업종이 2.4% 올라 상승 폭이 가장 컸다. 마이크론은 분기 실적이 시장 예상을 웃돌았지만 주가는 6.2% 내렸다. 회사는 미국의 수출 규제와 중국 수요 부진을 부담으로 꼽았다.",
+    "sources": [
+      [
+        "로이터",
+        "https://www.reuters.com/world/china/global-markets-global-markets-2026-12-18/"
+      ],
+      [
+        "AP",
+        "https://apnews.com/article/d4b680a5fa081093dd08a4b022ae55ac"
+      ]
+    ]
+  },
+  "world": [
+    [
+      "코스피",
+      5150.48,
+      -0.06,
+      "2026-12-18",
+      "https://www.yna.co.kr/view/AKR20261218124900008"
+    ],
+    [
+      "코스닥",
+      746.92,
+      0.47,
+      "2026-12-18",
+      "https://www.yna.co.kr/view/AKR20261218124900008"
+    ],
+    [
+      "닛케이 225",
+      60482.35,
+      1.2,
+      "2026-12-18",
+      "https://indexes.nikkei.co.jp/en/nkave/archives/summary?dt=12182026&idx=nk225"
+    ],
+    [
+      "상하이 종합",
+      3619.74,
+      0.1,
+      "2026-12-18",
+      "https://www.etnet.com.hk/www/eng/news/news-article.php?ad_step=2&category=market&newsid=20261218074&section=categorized"
+    ],
+    [
+      "홍콩 항셍",
+      22006.64,
+      0.61,
+      "2026-12-18",
+      "https://www.etnet.com.hk/www/eng/news/news-article.php?ad_step=2&category=market&newsid=20261218074&section=categorized"
+    ],
+    [
+      "독일 DAX",
+      25424.41,
+      0.99,
+      "2026-12-18",
+      "https://money.rediff.com/indicators/global"
+    ],
+    [
+      "영국 FTSE 100",
+      10673.45,
+      0.73,
+      "2026-12-18",
+      "https://money.rediff.com/indicators/global"
+    ]
+  ],
+  "seoul": {
+    "date": "2026-12-14",
+    "released": "2026-12-17",
+    "rate": -0.1,
+    "previous": -0.05,
+    "districts": {
+      "종로구": 0.07,
+      "중구": -0.04,
+      "용산구": -0.08,
+      "성동구": -0.07,
+      "광진구": -0.04,
+      "동대문구": 0.02,
+      "중랑구": 0.06,
+      "성북구": 0.04,
+      "강북구": 0.03,
+      "도봉구": 0.08,
+      "노원구": 0.09,
+      "은평구": 0.01,
+      "서대문구": 0.04,
+      "마포구": -0.06,
+      "양천구": 0.01,
+      "강서구": 0.02,
+      "구로구": 0.08,
+      "금천구": 0.02,
+      "영등포구": 0,
+      "동작구": -0.08,
+      "관악구": 0.07,
+      "서초구": -0.27,
+      "강남구": -0.45,
+      "송파구": -0.76,
+      "강동구": -0.13
+    },
+    "headline": "서울 아파트값 3주째 하락, 14개 구는 상승",
+    "brief": "서울 전체 하락 폭은 지난주 0.05%에서 0.10%로 커졌다. 송파구(−0.76%), 강남구(−0.45%), 서초구(−0.27%) 순으로 낙폭이 컸다. 노원구는 0.09%, 도봉구와 구로구는 각각 0.08% 올랐다.",
+    "sources": [
+      [
+        "한국부동산원",
+        "https://www.reb.or.kr/reb/na/ntt/selectNttInfo.do?bbsId=1154&mi=9565&nttSn=118864"
+      ],
+      [
+        "자치구별 통계",
+        "https://dnpq.net/2026-12-14-apartment-prices/"
+      ],
+      [
+        "연합뉴스",
+        "https://www.yna.co.kr/view/AKR20261217092651003"
+      ]
+    ]
+  }
+}
