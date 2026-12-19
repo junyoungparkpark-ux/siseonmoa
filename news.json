@@ -258,10 +258,11 @@
   "20261219T133000Z",
   "20261219T134500Z",
   "20261219T140000Z",
-  "20261219T141500Z"
+  "20261219T141500Z",
+  "20261219T143000Z"
  ],
  "source": "The GDELT Project https://www.gdeltproject.org/",
- "updatedAt": 1797690655502,
+ "updatedAt": 1797691379878,
  "articles": [
   {
    "title": "외신도 ‘북미회담 예고’에 주목…“김정은, 응할 유인 줄어”",
@@ -8447,32 +8448,14 @@
  "monitor": {
   "gal": {
    "status": "ok",
-   "checkedAt": 1797690655572,
-   "feedItems": 3923,
-   "matched": 16,
+   "checkedAt": 1797691379940,
+   "feedItems": 3604,
+   "matched": 2,
    "newReports": 0,
    "sources": {
-    "kbs.co.kr": {
-     "raw": 9,
-     "nonKorean": 2,
-     "koreanTitle": 7,
-     "validMetadata": 7,
-     "acceptedReport": 4,
-     "excluded_topic": 3
-    },
-    "heraldcorp.com": {
+    "munhwa.com": {
      "raw": 2,
-     "koreanTitle": 2,
-     "validMetadata": 2,
-     "excluded_path": 1,
-     "excluded_topic": 1
-    },
-    "donga.com": {
-     "raw": 5,
-     "koreanTitle": 5,
-     "validMetadata": 5,
-     "excluded_path": 4,
-     "acceptedReport": 1
+     "koreanTitle": 2
     }
    }
   },
@@ -11857,10 +11840,24 @@
      "validMetadata": 1,
      "acceptedReport": 1
     }
+   },
+   "20261219T143000Z": {
+    "kbs.co.kr": {
+     "raw": 5,
+     "koreanTitle": 5,
+     "validMetadata": 5,
+     "excluded_topic": 5
+    },
+    "heraldcorp.com": {
+     "raw": 1,
+     "koreanTitle": 1,
+     "validMetadata": 1,
+     "excluded_topic": 1
+    }
    }
   },
   "gkgAudit": {
-   "intervals": 191,
+   "intervals": 192,
    "sources": {
     "khan.co.kr": {},
     "sbs.co.kr": {},
@@ -11896,10 +11893,10 @@
     "imbc.com": {},
     "jtbc.co.kr": {},
     "kbs.co.kr": {
-     "raw": 72,
-     "koreanTitle": 20,
-     "validMetadata": 20,
-     "excluded_topic": 20,
+     "raw": 77,
+     "koreanTitle": 25,
+     "validMetadata": 25,
+     "excluded_topic": 25,
      "nonKorean": 52
     },
     "chosun.com": {
@@ -11998,18 +11995,18 @@
     },
     "asiae.co.kr": {},
     "heraldcorp.com": {
-     "raw": 477,
-     "koreanTitle": 477,
-     "validMetadata": 473,
+     "raw": 478,
+     "koreanTitle": 478,
+     "validMetadata": 474,
      "acceptedReport": 254,
-     "excluded_topic": 214,
+     "excluded_topic": 215,
      "excluded_excluded": 3,
      "acceptedEditorial": 2
     },
     "mbn.co.kr": {}
    }
   },
-  "checkedAt": 1797690655502,
+  "checkedAt": 1797691379878,
   "doc": {
    "asiae.co.kr": {
     "attemptAt": 1797327006845,
@@ -12165,10 +12162,8 @@
     "retained": 0
    },
    "donga.com": {
-    "candidates": 5,
-    "rejected": {
-     "path": 4
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 227
@@ -12209,9 +12204,9 @@
     "retained": 0
    },
    "kbs.co.kr": {
-    "candidates": 7,
+    "candidates": 5,
     "rejected": {
-     "topic": 3
+     "topic": 5
     },
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -12379,9 +12374,8 @@
     "retained": 0
    },
    "heraldcorp.com": {
-    "candidates": 2,
+    "candidates": 1,
     "rejected": {
-     "path": 1,
      "topic": 1
     },
     "duplicates": 0,
@@ -12485,7 +12479,7 @@
    },
    {
     "date": "2026-12-19",
-    "checkedAt": 1797690655502,
+    "checkedAt": 1797691379878,
     "retained": 1636,
     "outlets": 14,
     "counts": {
@@ -12506,12 +12500,12 @@
     }
    }
   ],
-  "archiveIntervals": 191,
+  "archiveIntervals": 192,
   "archiveErrors": [],
   "ranking": {
    "warmed": true,
-   "pressAt": 1797690371523,
-   "searchAt": 1797690655502,
+   "pressAt": 1797691379878,
+   "searchAt": 1797691379878,
    "press": [
     [
      "조희대 대법원장 탄핵심판과 각계 반응",
@@ -12522,7 +12516,7 @@
       ],
       [
        "munhwa.com",
-       1797675300000
+       1797690720000
       ],
       [
        "etoday.co.kr",
@@ -17043,6 +17037,214 @@
     ]
    },
    {
+    "from": "2026-12-09",
+    "to": "2026-12-10",
+    "release": "2026-12-11",
+    "population": "전국 만 18세 이상",
+    "reviewedOn": "2026-12-19",
+    "reviewStatus": "reviewed",
+    "id": "researchwell-newdaily-ars",
+    "agency": "리서치웰",
+    "client": "뉴데일리",
+    "sample": 1000,
+    "rate": 3.3,
+    "register": 19664,
+    "regNo": 17401,
+    "method": "무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD)",
+    "margin": 3.1,
+    "trend": [
+     [
+      "2026-12-11",
+      "12.9~10",
+      33.6,
+      62.3,
+      "https://www.newdaily.co.kr/site/data/html/2026/12/11/2026121150087.html"
+     ]
+    ],
+    "unsure": 4.1,
+    "districts": [
+     [
+      198,
+      28.8,
+      70.4
+     ],
+     [
+      344,
+      33.4,
+      64.4
+     ],
+     [
+      106,
+      28.7,
+      65.2
+     ],
+     [
+      97,
+      50.1,
+      46.4
+     ],
+     [
+      79,
+      25.5,
+      null
+     ],
+     [
+      135,
+      39.3,
+      55.6
+     ],
+     [
+      41,
+      32.5,
+      65.6
+     ]
+    ],
+    "ages": [
+     [
+      127,
+      31.4,
+      64.3
+     ],
+     [
+      111,
+      18.7,
+      76.2
+     ],
+     [
+      165,
+      37.4,
+      59.7
+     ],
+     [
+      216,
+      40,
+      57.5
+     ],
+     [
+      204,
+      36.4,
+      59.4
+     ],
+     [
+      177,
+      35.3,
+      58.8
+     ]
+    ],
+    "questions": [
+     [
+      "2028년 총선에서 투표할 후보의 소속 정당",
+      "https://www.newdaily.co.kr/site/data/html/2026/12/11/2026121150087.html",
+      [
+       [
+        "국민의힘",
+        51.7
+       ],
+       [
+        "더불어민주당",
+        27
+       ],
+       [
+        "조국혁신당",
+        8.2
+       ],
+       [
+        "개혁신당",
+        2.3
+       ],
+       [
+        "진보당",
+        1.2
+       ],
+       [
+        "기타 정당",
+        2.6
+       ],
+       [
+        "없다",
+        4.6
+       ],
+       [
+        "잘 모르겠다",
+        2.5
+       ]
+      ]
+     ],
+     [
+      "한준호 행정안전부 장관 후보자의 사퇴 필요성",
+      "https://www.newdaily.co.kr/site/data/html/2026/12/11/2026121150081.html",
+      [
+       [
+        "사퇴해야 한다",
+        67.4
+       ],
+       [
+        "사퇴할 필요가 없다",
+        23
+       ],
+       [
+        "잘 모르겠다",
+        9.6
+       ]
+      ]
+     ],
+     [
+      "조희대 대법원장 탄핵 추진에 반발한 법관들의 집단행동에 대한 의견",
+      "https://www.newdaily.co.kr/site/data/html/2026/12/11/2026121150081.html",
+      [
+       [
+        "찬성",
+        50.9
+       ],
+       [
+        "반대",
+        41.3
+       ],
+       [
+        "모르겠다",
+        7.8
+       ]
+      ]
+     ],
+     [
+      "더불어민주당 분당 가능성에 대한 의견",
+      "https://www.newdaily.co.kr/site/data/html/2026/12/11/2026121150084.html",
+      [
+       [
+        "분당할 것이다",
+        32.9
+       ],
+       [
+        "분당하지 않을 것이다",
+        44.8
+       ],
+       [
+        "잘 모르겠다",
+        22.3
+       ]
+      ]
+     ],
+     [
+      "현재 대한민국 경제 상황에 대한 평가",
+      "https://www.newdaily.co.kr/site/data/html/2026/12/11/2026121150084.html",
+      [
+       [
+        "긍정",
+        26
+       ],
+       [
+        "부정",
+        66.9
+       ],
+       [
+        "잘 모르겠다",
+        7.1
+       ]
+      ]
+     ]
+    ]
+   },
+   {
     "from": "2026-12-07",
     "to": "2026-12-09",
     "release": "2026-12-10",
@@ -17240,9 +17442,198 @@
       "보도된 세 가지 응답만 표시합니다."
      ]
     ]
+   },
+   {
+    "from": "2026-12-07",
+    "to": "2026-12-08",
+    "release": "2026-12-09",
+    "population": "전국 만 18세 이상",
+    "reviewedOn": "2026-12-19",
+    "reviewStatus": "reviewed",
+    "id": "ksoi-ars",
+    "agency": "한국사회여론연구소(KSOI)",
+    "client": "한국사회여론연구소 자체조사",
+    "sample": 1000,
+    "rate": 5.7,
+    "register": 19660,
+    "regNo": 17397,
+    "method": "무선 전화 자동응답(ARS) 100% · 휴대전화 가상번호",
+    "margin": 3.1,
+    "trend": [
+     [
+      "2026-12-09",
+      "12.7~8",
+      37.7,
+      58.8,
+      "https://www.ksoi.org/83/?bmode=view&idx=176904608&q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&t=board"
+     ]
+    ],
+    "unsure": 3.6,
+    "districts": [
+     [
+      206
+     ],
+     [
+      307
+     ],
+     [
+      109
+     ],
+     [
+      97
+     ],
+     [
+      103
+     ],
+     [
+      135
+     ],
+     [
+      43
+     ]
+    ],
+    "ages": [
+     [
+      177
+     ],
+     [
+      162
+     ],
+     [
+      135
+     ],
+     [
+      182
+     ],
+     [
+      181
+     ],
+     [
+      163
+     ]
+    ],
+    "questions": [
+     [
+      "정당 지지도",
+      "https://www.ksoi.org/83/?bmode=view&idx=176904608&q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&t=board",
+      [
+       [
+        "더불어민주당",
+        28.4
+       ],
+       [
+        "국민의힘",
+        36.1
+       ],
+       [
+        "조국혁신당",
+        10.2
+       ],
+       [
+        "개혁신당",
+        5.2
+       ],
+       [
+        "진보당",
+        1.9
+       ],
+       [
+        "기타 정당",
+        2.4
+       ],
+       [
+        "지지 정당 없음",
+        14
+       ],
+       [
+        "잘 모름",
+        1.8
+       ]
+      ]
+     ],
+     [
+      "국회의 조희대 대법원장 탄핵소추안 가결에 대한 의견",
+      "https://www.ksoi.org/83/?bmode=view&idx=176904608&q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&t=board",
+      [
+       [
+        "잘한 결정이다",
+        32.1
+       ],
+       [
+        "잘못한 결정이다",
+        62.4
+       ],
+       [
+        "잘 모름",
+        5.5
+       ]
+      ],
+      "court"
+     ],
+     [
+      "차기 더불어민주당 당대표 적합도",
+      "https://www.ksoi.org/83/?bmode=view&idx=176904608&q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&t=board",
+      [
+       [
+        "우상호",
+        7.4
+       ],
+       [
+        "김민석",
+        6.6
+       ],
+       [
+        "그 외 인물",
+        11.1
+       ],
+       [
+        "적합인물 없음",
+        39.3
+       ],
+       [
+        "잘 모름",
+        7.5
+       ]
+      ],
+      null,
+      "전국 응답자 1,000명 기준. 공식 그래프의 인물 중 상위 2명과 그 외 인물·적합 인물 없음·잘 모름 항목만 부분 수록했습니다."
+     ],
+     [
+      "차기 국민의힘 당대표 적합도",
+      "https://www.ksoi.org/83/?bmode=view&idx=176904608&q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&t=board",
+      [
+       [
+        "한동훈",
+        28.3
+       ],
+       [
+        "장동혁",
+        12.7
+       ],
+       [
+        "나경원",
+        10.3
+       ],
+       [
+        "그 외 인물",
+        5.9
+       ],
+       [
+        "적합인물 없음",
+        23.3
+       ],
+       [
+        "잘 모름",
+        5.7
+       ]
+      ],
+      null,
+      "전국 응답자 1,000명 기준. 공식 그래프의 인물 중 상위 3명과 그 외 인물·적합 인물 없음·잘 모름 항목만 부분 수록했습니다."
+     ]
+    ]
    }
   ],
-  "revision": 16
+  "revision": 17
  },
  "pollCandidates": [
   {
