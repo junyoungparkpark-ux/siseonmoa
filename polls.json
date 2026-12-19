@@ -6,7 +6,7 @@
       "to": "2026-12-17",
       "release": "2026-12-18",
       "population": "전국 만 18세 이상",
-      "reviewedOn": "2026-12-19",
+      "reviewedOn": "2026-12-20",
       "reviewStatus": "reviewed",
       "id": "gallup",
       "agency": "한국갤럽",
@@ -118,7 +118,7 @@
       "questions": [
         [
           "정당 지지도",
-          "https://www.gallup.co.kr/gallupdb/reportContent.asp?seqNo=1677",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19680&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
           [
             [
               "국민의힘",
@@ -139,6 +139,10 @@
             [
               "진보당",
               1
+            ],
+            [
+              "사회민주당",
+              0.2
             ],
             [
               "이외 정당·단체",
@@ -255,7 +259,7 @@
         ],
         [
           "대통령 직무 수행을 긍정적으로 평가한 이유",
-          "https://www.newsis.com/view/NISX20261218_0003914641",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19680&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
           [
             [
               "외교",
@@ -284,14 +288,62 @@
             [
               "전 정부 극복",
               3
+            ],
+            [
+              "부동산 정책",
+              2
+            ],
+            [
+              "신뢰·기대감",
+              2
+            ],
+            [
+              "열심히 한다·노력한다",
+              2
+            ],
+            [
+              "소통",
+              2
+            ],
+            [
+              "국가 안정·정상화",
+              2
+            ],
+            [
+              "과학기술 정책",
+              2
+            ],
+            [
+              "직무 능력·유능함",
+              2
+            ],
+            [
+              "공정·원칙",
+              1
+            ],
+            [
+              "변화·혁신",
+              1
+            ],
+            [
+              "주관·소신",
+              1
+            ],
+            [
+              "기타",
+              5
+            ],
+            [
+              "모름·응답 거절",
+              15
             ]
           ],
           null,
-          "직무 긍정 평가자 대상 자유응답으로, 보도에서 확인된 일부 응답만 표시합니다."
+          "직무 긍정 평가자 312명(가중 적용 316명)의 자유응답. 한 가지 이유만 질문."
         ],
         [
           "대통령 직무 수행을 부정적으로 평가한 이유",
-          "https://www.newsis.com/view/NISX20261218_0003914641",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19680&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
           [
             [
               "인사",
@@ -324,10 +376,62 @@
             [
               "통합·협치 부족",
               3
+            ],
+            [
+              "소통 부족",
+              2
+            ],
+            [
+              "국방·안보·대북",
+              2
+            ],
+            [
+              "외교",
+              2
+            ],
+            [
+              "하는 일 없음·직무 태도",
+              1
+            ],
+            [
+              "과도한 복지·민생지원금",
+              1
+            ],
+            [
+              "정책 방향 비공감",
+              1
+            ],
+            [
+              "좌편향",
+              1
+            ],
+            [
+              "법을 마음대로 변경",
+              1
+            ],
+            [
+              "신뢰하지 않음·비호감",
+              1
+            ],
+            [
+              "검찰청 폐지",
+              1
+            ],
+            [
+              "나라를 망침·불안정",
+              1
+            ],
+            [
+              "기타",
+              5
+            ],
+            [
+              "모름·응답 거절",
+              6
             ]
           ],
           null,
-          "직무 부정 평가자 대상 자유응답으로, 보도에서 확인된 일부 응답만 표시합니다."
+          "직무 부정 평가자 620명(가중 적용 616명)의 자유응답. 한 가지 이유만 질문."
         ]
       ],
       "breakdownURL": "https://www.gallup.co.kr/gallupdb/reportContent.asp?seqNo=1677"
@@ -2187,7 +2291,7 @@
       "to": "2026-12-12",
       "release": "2026-12-14",
       "population": "전국 만 18세 이상",
-      "reviewedOn": "2026-12-16",
+      "reviewedOn": "2026-12-20",
       "reviewStatus": "reviewed",
       "id": "flower-cati",
       "agency": "여론조사꽃",
@@ -2236,25 +2340,31 @@
         ]
       ],
       "unsure": 0.5,
-      "breakdownURL": "https://www.news33.net/news/articleView.html?idxno=119944",
+      "breakdownURL": "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19667&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
       "districts": [
         [
-          188
+          188,
+          43.6,
+          55.4
         ],
         [
-          330
+          330,
+          40,
+          59.4
         ],
         [
-          108
+          108,
+          39.6,
+          60.4
         ],
         [
           95,
           71.5,
-          null
+          28.5
         ],
         [
           97,
-          null,
+          30.3,
           69.7
         ],
         [
@@ -2263,7 +2373,9 @@
           67
         ],
         [
-          43
+          43,
+          41.1,
+          58.9
         ]
       ],
       "ages": [
@@ -2274,30 +2386,34 @@
         ],
         [
           155,
-          null,
+          32,
           67.4
         ],
         [
           169,
           50.8,
-          null
+          48.7
         ],
         [
           192,
           53.7,
-          null
+          46.3
         ],
         [
-          180
+          180,
+          44.1,
+          55.3
         ],
         [
-          167
+          167,
+          38.4,
+          61.6
         ]
       ],
       "questions": [
         [
           "한준호 행정안전부 장관 후보자 임명에 대한 의견",
-          "https://www.news33.net/news/articleView.html?idxno=119944",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19667&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
           [
             [
               "찬성",
@@ -2306,14 +2422,17 @@
             [
               "반대",
               68.3
+            ],
+            [
+              "모름·무응답",
+              10.5
             ]
           ],
-          "han",
-          "전화면접 조사에서 보도된 찬반 응답만 표시합니다."
+          "han"
         ],
         [
           "조희대 대법원장 탄핵에 대한 의견",
-          "https://www.news33.net/news/articleView.html?idxno=119944",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19667&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
           [
             [
               "찬성",
@@ -2322,14 +2441,17 @@
             [
               "반대",
               50
+            ],
+            [
+              "모름·무응답",
+              5.4
             ]
           ],
-          "court",
-          "전화면접 조사에서 보도된 찬반 응답만 표시합니다."
+          "court"
         ],
         [
           "더불어민주당과 조국혁신당의 합당에 대한 의견",
-          "https://www.news33.net/news/articleView.html?idxno=119944",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19667&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
           [
             [
               "찬성",
@@ -2338,14 +2460,16 @@
             [
               "반대",
               52.4
+            ],
+            [
+              "모름·무응답",
+              15.8
             ]
-          ],
-          null,
-          "전화면접 조사에서 보도된 찬반 응답만 표시합니다."
+          ]
         ],
         [
           "정당 지지도",
-          "https://www.ulsansaram.com/news/view.php?no=648",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19667&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
           [
             [
               "더불어민주당",
@@ -2360,12 +2484,12 @@
               6.4
             ],
             [
-              "개혁신당",
-              2.3
-            ],
-            [
               "진보당",
               1.2
+            ],
+            [
+              "개혁신당",
+              2.3
             ],
             [
               "기타 정당",
@@ -2380,6 +2504,322 @@
               0.2
             ]
           ]
+        ],
+        [
+          "서울시 공무원의 한강버스 업체 금품 수수 의혹과 오세훈 시장 측의 은폐 의혹에 대한 수사 필요성",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19667&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "필요하다",
+              72
+            ],
+            [
+              "필요하지 않다",
+              21.8
+            ],
+            [
+              "모름·무응답",
+              6.2
+            ]
+          ]
+        ],
+        [
+          "조희대 대법원장 탄핵소추 사유 중 가장 주된 사유",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19667&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "계엄 당시 사법권 수호 조치 미이행",
+              34.8
+            ],
+            [
+              "내란 사건 재판의 절차상 하자",
+              28.4
+            ],
+            [
+              "이재명 후보 파기환송 과정의 이례적 운영",
+              14.8
+            ],
+            [
+              "대법관 제청 지연과 재제청 거부",
+              8.2
+            ],
+            [
+              "대법관 격려금·업무추진비 부당 집행",
+              5.3
+            ],
+            [
+              "국회 출석 불응·국정감사 증언 거부",
+              5.2
+            ],
+            [
+              "기타",
+              0.5
+            ],
+            [
+              "모름·무응답",
+              2.8
+            ]
+          ],
+          null,
+          "탄핵 찬성 응답자 451명(가중 적용 449명) 대상."
+        ]
+      ]
+    },
+    {
+      "from": "2026-12-11",
+      "to": "2026-12-12",
+      "release": "2026-12-14",
+      "population": "전국 만 18세 이상",
+      "reviewedOn": "2026-12-20",
+      "reviewStatus": "reviewed",
+      "id": "flower-ars",
+      "agency": "여론조사꽃",
+      "client": "여론조사꽃 자체조사",
+      "sample": 1006,
+      "rate": 2,
+      "margin": 3.1,
+      "register": 19668,
+      "regNo": 17405,
+      "method": "무선 전화 자동응답(ARS) 100% · 휴대전화 번호 무작위 생성(RDD)",
+      "trend": [
+        [
+          "2026-12-07",
+          "12.04~05",
+          37.9,
+          61.1,
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19658&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd="
+        ],
+        [
+          "2026-12-14",
+          "12.11~12",
+          36.3,
+          62.6,
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19668&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd="
+        ]
+      ],
+      "unsure": 1.1,
+      "breakdownURL": "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19668&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+      "districts": [
+        [
+          188,
+          26.6,
+          71.9
+        ],
+        [
+          329,
+          33.8,
+          65.3
+        ],
+        [
+          109,
+          41.7,
+          58.3
+        ],
+        [
+          95,
+          59.2,
+          38
+        ],
+        [
+          96,
+          33.2,
+          66.8
+        ],
+        [
+          144,
+          37.1,
+          62.2
+        ],
+        [
+          45,
+          38.7,
+          59
+        ]
+      ],
+      "ages": [
+        [
+          120,
+          28,
+          70.1
+        ],
+        [
+          150,
+          31.2,
+          67.6
+        ],
+        [
+          169,
+          38.7,
+          60.6
+        ],
+        [
+          204,
+          39.9,
+          60.1
+        ],
+        [
+          191,
+          37.8,
+          62.2
+        ],
+        [
+          172,
+          40.2,
+          56.8
+        ]
+      ],
+      "questions": [
+        [
+          "한준호 행정안전부 장관 후보자 임명에 대한 의견",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19668&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "찬성",
+              19.5
+            ],
+            [
+              "반대",
+              68.8
+            ],
+            [
+              "잘 모름",
+              11.8
+            ]
+          ],
+          "han"
+        ],
+        [
+          "조희대 대법원장 탄핵에 대한 의견",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19668&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "찬성",
+              40.3
+            ],
+            [
+              "반대",
+              53.7
+            ],
+            [
+              "잘 모름",
+              6
+            ]
+          ],
+          "court"
+        ],
+        [
+          "더불어민주당과 조국혁신당의 합당에 대한 의견",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19668&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "찬성",
+              26.2
+            ],
+            [
+              "반대",
+              51.1
+            ],
+            [
+              "잘 모름",
+              22.7
+            ]
+          ]
+        ],
+        [
+          "정당 지지도",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19668&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "더불어민주당",
+              37
+            ],
+            [
+              "국민의힘",
+              46
+            ],
+            [
+              "조국혁신당",
+              7.6
+            ],
+            [
+              "진보당",
+              1.1
+            ],
+            [
+              "개혁신당",
+              2.9
+            ],
+            [
+              "기타 정당",
+              2.2
+            ],
+            [
+              "지지 정당 없음",
+              3
+            ],
+            [
+              "잘 모름",
+              0.3
+            ]
+          ]
+        ],
+        [
+          "서울시 공무원의 한강버스 업체 금품 수수 의혹과 오세훈 시장 측의 은폐 의혹에 대한 수사 필요성",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19668&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "필요하다",
+              51
+            ],
+            [
+              "필요하지 않다",
+              30.3
+            ],
+            [
+              "잘 모름",
+              18.7
+            ]
+          ]
+        ],
+        [
+          "조희대 대법원장 탄핵소추 사유 중 가장 주된 사유",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19668&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "계엄 당시 사법권 수호 조치 미이행",
+              36.5
+            ],
+            [
+              "내란 사건 재판의 절차상 하자",
+              23.8
+            ],
+            [
+              "이재명 후보 파기환송 과정의 이례적 운영",
+              13.3
+            ],
+            [
+              "대법관 제청 지연과 재제청 거부",
+              12.9
+            ],
+            [
+              "대법관 격려금·업무추진비 부당 집행",
+              5.8
+            ],
+            [
+              "국회 출석 불응·국정감사 증언 거부",
+              3.8
+            ],
+            [
+              "기타",
+              3.2
+            ],
+            [
+              "잘 모름",
+              0.7
+            ]
+          ],
+          null,
+          "탄핵 찬성 응답자 412명(가중 적용 406명) 대상."
         ]
       ]
     },
@@ -2795,7 +3235,7 @@
       "to": "2026-12-08",
       "release": "2026-12-09",
       "population": "전국 만 18세 이상",
-      "reviewedOn": "2026-12-19",
+      "reviewedOn": "2026-12-20",
       "reviewStatus": "reviewed",
       "id": "ksoi-ars",
       "agency": "한국사회여론연구소(KSOI)",
@@ -2818,167 +3258,286 @@
       "unsure": 3.6,
       "districts": [
         [
-          206
+          206,
+          38.4,
+          58
         ],
         [
-          307
+          307,
+          37.3,
+          58.7
         ],
         [
-          109
+          109,
+          32.9,
+          62.4
         ],
         [
-          97
+          97,
+          66.8,
+          28.5
         ],
         [
-          103
+          103,
+          19.8,
+          77.1
         ],
         [
-          135
+          135,
+          34.1,
+          63.8
         ],
         [
-          43
+          43,
+          37.4,
+          62.6
         ]
       ],
       "ages": [
         [
-          177
+          177,
+          25.1,
+          64.9
         ],
         [
-          162
+          162,
+          28.2,
+          69.1
         ],
         [
-          135
+          135,
+          46.3,
+          50.5
         ],
         [
-          182
+          182,
+          45.2,
+          53.2
         ],
         [
-          181
+          181,
+          38.5,
+          61
         ],
         [
-          163
+          163,
+          39.1,
+          56.2
         ]
       ],
       "questions": [
         [
           "정당 지지도",
-          "https://www.ksoi.org/83/?bmode=view&idx=176904608&q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&t=board",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
           [
             [
               "더불어민주당",
-              28.4
+              32.8
             ],
             [
               "국민의힘",
-              36.1
+              38.3
             ],
             [
               "조국혁신당",
-              10.2
-            ],
-            [
-              "개혁신당",
-              5.2
+              3.3
             ],
             [
               "진보당",
-              1.9
+              1.6
+            ],
+            [
+              "개혁신당",
+              2.3
             ],
             [
               "기타 정당",
-              2.4
+              2.8
             ],
             [
               "지지 정당 없음",
-              14
+              17.3
             ],
             [
               "잘 모름",
-              1.8
+              1.6
             ]
           ]
         ],
         [
-          "국회의 조희대 대법원장 탄핵소추안 가결에 대한 의견",
-          "https://www.ksoi.org/83/?bmode=view&idx=176904608&q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&t=board",
+          "한준호 의원의 행정안전부 장관 임명에 대한 찬반",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
           [
             [
-              "잘한 결정이다",
-              32.1
+              "찬성",
+              24.5
             ],
             [
-              "잘못한 결정이다",
-              62.4
+              "반대",
+              53.9
             ],
             [
               "잘 모름",
-              5.5
+              21.7
             ]
           ],
-          "court"
+          "han"
         ],
         [
-          "차기 더불어민주당 당대표 적합도",
-          "https://www.ksoi.org/83/?bmode=view&idx=176904608&q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&t=board",
+          "조희대 대법원장 탄핵 추진에 관한 법관들의 집단적 의견 표명",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
           [
             [
-              "우상호",
-              7.4
+              "적절하다",
+              44
             ],
             [
-              "김민석",
-              6.6
-            ],
-            [
-              "그 외 인물",
-              11.1
-            ],
-            [
-              "적합인물 없음",
-              39.3
+              "적절하지 않다",
+              40.1
             ],
             [
               "잘 모름",
-              7.5
+              15.9
             ]
-          ],
-          null,
-          "전국 응답자 1,000명 기준. 공식 그래프의 인물 중 상위 2명과 그 외 인물·적합 인물 없음·잘 모름 항목만 부분 수록했습니다."
+          ]
         ],
         [
-          "차기 국민의힘 당대표 적합도",
-          "https://www.ksoi.org/83/?bmode=view&idx=176904608&q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&t=board",
+          "법정 정년을 2037년까지 60세에서 65세로 단계적으로 연장하는 방안",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
           [
             [
-              "한동훈",
-              28.3
+              "찬성",
+              55.3
             ],
             [
-              "장동혁",
-              12.7
+              "반대",
+              30.5
             ],
             [
-              "나경원",
-              10.3
+              "잘 모름",
+              14.3
+            ]
+          ]
+        ],
+        [
+          "향후 우리나라 경제 전망",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "좋아질 것",
+              35
             ],
             [
-              "그 외 인물",
+              "나빠질 것",
+              58.5
+            ],
+            [
+              "잘 모름",
+              6.5
+            ]
+          ]
+        ],
+        [
+          "향후 한반도 평화 전망",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "좋아질 것",
+              32.6
+            ],
+            [
+              "나빠질 것",
+              56
+            ],
+            [
+              "잘 모름",
+              11.4
+            ]
+          ]
+        ],
+        [
+          "대통령이 직무를 가장 잘 수행하고 있다고 보는 분야",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "국민통합",
+              2.1
+            ],
+            [
+              "내란세력 척결",
               5.9
             ],
             [
-              "적합인물 없음",
-              23.3
+              "경제회복",
+              12.8
+            ],
+            [
+              "외교안보",
+              13.7
+            ],
+            [
+              "복지노동",
+              8.1
+            ],
+            [
+              "기타",
+              7.4
+            ],
+            [
+              "없음",
+              44
             ],
             [
               "잘 모름",
-              5.7
+              5.9
             ]
           ],
           null,
-          "전국 응답자 1,000명 기준. 공식 그래프의 인물 중 상위 3명과 그 외 인물·적합 인물 없음·잘 모름 항목만 부분 수록했습니다."
+          "전체 응답자 1,000명 대상."
+        ],
+        [
+          "대통령이 직무를 가장 잘못 수행하고 있다고 보는 분야",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "국민통합",
+              15.8
+            ],
+            [
+              "내란세력 척결",
+              19.9
+            ],
+            [
+              "경제회복",
+              19.8
+            ],
+            [
+              "외교안보",
+              11
+            ],
+            [
+              "복지노동",
+              2.9
+            ],
+            [
+              "기타",
+              10.7
+            ],
+            [
+              "없음",
+              14.7
+            ],
+            [
+              "잘 모름",
+              5.2
+            ]
+          ],
+          null,
+          "전체 응답자 1,000명 대상."
         ]
-      ]
+      ],
+      "breakdownURL": "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd="
     }
   ],
-  "revision": 17
+  "revision": 18
 }
