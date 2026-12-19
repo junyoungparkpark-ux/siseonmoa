@@ -8187,7 +8187,7 @@
  "monitor": {
   "gal": {
    "status": "ok",
-   "checkedAt": 1797700563530,
+   "checkedAt": 1797700693922,
    "feedItems": 3608,
    "matched": 0,
    "newReports": 0,
@@ -11646,7 +11646,7 @@
     "mbn.co.kr": {}
    }
   },
-  "checkedAt": 1797700563471,
+  "checkedAt": 1797700693835,
   "doc": {
    "asiae.co.kr": {
     "attemptAt": 1797327006845,
@@ -11928,10 +11928,8 @@
     "retained": 0
    },
    "hankookilbo.com": {
-    "candidates": 2,
-    "rejected": {
-     "topic": 1
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 74
@@ -12139,7 +12137,7 @@
    },
    {
     "date": "2026-12-20",
-    "checkedAt": 1797700563471,
+    "checkedAt": 1797700693835,
     "retained": 1584,
     "outlets": 14,
     "counts": {
