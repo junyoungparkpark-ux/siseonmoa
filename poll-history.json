@@ -162,6 +162,28 @@
   {
    "agency": "여론조사꽃",
    "client": "여론조사꽃 자체조사",
+   "method": "무선 전화 자동응답(ARS) 100% · 휴대전화 번호 무작위 생성(RDD)",
+   "population": "전국 만 18세 이상",
+   "trend": [
+    [
+     "2026-12-07",
+     "12.04~05",
+     37.9,
+     61.1,
+     "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19658&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd="
+    ],
+    [
+     "2026-12-14",
+     "12.11~12",
+     36.3,
+     62.6,
+     "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19668&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd="
+    ]
+   ]
+  },
+  {
+   "agency": "여론조사꽃",
+   "client": "여론조사꽃 자체조사",
    "method": "무선 전화면접(CATI) 100% · 통신 3사 휴대전화 가상번호 무작위 추출",
    "population": "전국 만 18세 이상",
    "trend": [
@@ -444,7 +466,7 @@
  "registrations": {
   "zerotoone-kpinews-ars": {
    "release": "17413",
-   "checked": "2026-12-19",
+   "checked": "2026-12-20",
    "matches": [
     {
      "register": 17615,
@@ -457,7 +479,7 @@
   },
   "mediatomato-newstomato-ars": {
    "release": "17411",
-   "checked": "2026-12-19",
+   "checked": "2026-12-20",
    "matches": [
     {
      "register": 19653,
@@ -582,7 +604,7 @@
   },
   "kir-newscj-ars": {
    "release": "17412",
-   "checked": "2026-12-19",
+   "checked": "2026-12-20",
    "matches": [
     {
      "register": 19661,
@@ -714,7 +736,7 @@
   },
   "jowon": {
    "release": "17409",
-   "checked": "2026-12-19",
+   "checked": "2026-12-20",
    "matches": [
     {
      "register": 19652,
@@ -825,7 +847,7 @@
   },
   "hangil": {
    "release": "17410",
-   "checked": "2026-12-19",
+   "checked": "2026-12-20",
    "matches": [
     {
      "register": 19608,
@@ -873,7 +895,7 @@
   },
   "fair": {
    "release": "17408",
-   "checked": "2026-12-19",
+   "checked": "2026-12-20",
    "matches": [
     {
      "register": 19650,
@@ -963,7 +985,7 @@
   },
   "every": {
    "release": "17403",
-   "checked": "2026-12-19",
+   "checked": "2026-12-20",
    "matches": [
     {
      "register": 19618,
@@ -1018,7 +1040,7 @@
   },
   "flower-cati": {
    "release": "17404",
-   "checked": "2026-12-19",
+   "checked": "2026-12-20",
    "matches": [
     {
      "register": 19668,
@@ -1157,17 +1179,17 @@
   },
   "gallup": {
    "release": "17414",
-   "checked": "2026-12-19",
+   "checked": "2026-12-20",
    "matches": []
   },
   "nbs": {
    "release": "17399",
-   "checked": "2026-12-19",
+   "checked": "2026-12-20",
    "matches": []
   },
   "researchwell-newdaily-ars": {
    "release": "17401",
-   "checked": "2026-12-19",
+   "checked": "2026-12-20",
    "matches": [
     {
      "register": 19645,
@@ -1278,8 +1300,147 @@
   },
   "ksoi-ars": {
    "release": "17397",
-   "checked": "2026-12-19",
+   "checked": "2026-12-20",
    "matches": []
+  },
+  "flower-ars": {
+   "release": "17405",
+   "checked": "2026-12-20",
+   "matches": [
+    {
+     "register": 19667,
+     "number": 17404,
+     "date": "2026-12-12",
+     "method": "무선전화면접",
+     "title": "전국 정기(정례)조사 정당지지도"
+    },
+    {
+     "register": 19657,
+     "number": 17395,
+     "date": "2026-12-05",
+     "method": "무선전화면접",
+     "title": "전국 정기(정례)조사 정당지지도 대통령선거"
+    },
+    {
+     "register": 19658,
+     "number": 17394,
+     "date": "2026-12-05",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 정당지지도 대통령선거"
+    },
+    {
+     "register": 19648,
+     "number": 17385,
+     "date": "2026-11-28",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 정당지지도"
+    },
+    {
+     "register": 19647,
+     "number": 17384,
+     "date": "2026-11-28",
+     "method": "무선전화면접",
+     "title": "전국 정기(정례)조사 정당지지도"
+    },
+    {
+     "register": 19633,
+     "number": 17373,
+     "date": "2026-11-21",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 정당지지도"
+    },
+    {
+     "register": 19632,
+     "number": 17372,
+     "date": "2026-11-21",
+     "method": "무선전화면접",
+     "title": "전국 정기(정례)조사 정당지지도"
+    },
+    {
+     "register": 19620,
+     "number": 17360,
+     "date": "2026-11-14",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 정당지지도"
+    },
+    {
+     "register": 19619,
+     "number": 17359,
+     "date": "2026-11-14",
+     "method": "무선전화면접",
+     "title": "전국 정기(정례)조사 정당지지도"
+    },
+    {
+     "register": 19606,
+     "number": 17347,
+     "date": "2026-11-07",
+     "method": "무선 ARS",
+     "title": "전국 전체 정기(정례)조사정당지지도대통령선거"
+    },
+    {
+     "register": 19605,
+     "number": 17346,
+     "date": "2026-11-07",
+     "method": "무선전화면접",
+     "title": "전국 전체 정기(정례)조사정당지지도대통령선거"
+    },
+    {
+     "register": 19596,
+     "number": 17338,
+     "date": "2026-10-31",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 정당지지도"
+    },
+    {
+     "register": 19595,
+     "number": 17337,
+     "date": "2026-10-31",
+     "method": "무선전화면접",
+     "title": "전국 정기(정례)조사 정당지지도"
+    },
+    {
+     "register": 19587,
+     "number": 17329,
+     "date": "2026-10-24",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 정당지지도"
+    },
+    {
+     "register": 19586,
+     "number": 17328,
+     "date": "2026-10-24",
+     "method": "무선전화면접",
+     "title": "전국 정기(정례)조사 정당지지도"
+    },
+    {
+     "register": 19573,
+     "number": 17317,
+     "date": "2026-10-17",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 정당지지도"
+    },
+    {
+     "register": 19572,
+     "number": 17316,
+     "date": "2026-10-17",
+     "method": "무선전화면접",
+     "title": "전국 정기(정례)조사 정당지지도"
+    },
+    {
+     "register": 19563,
+     "number": 17307,
+     "date": "2026-10-10",
+     "method": "무선전화면접",
+     "title": "전국 전체 정기(정례)조사정당지지도"
+    },
+    {
+     "register": 19561,
+     "number": 17305,
+     "date": "2026-10-10",
+     "method": "무선 ARS",
+     "title": "전국 전체 정기(정례)조사정당지지도"
+    }
+   ]
   }
  }
 }
