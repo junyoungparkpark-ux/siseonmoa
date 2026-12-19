@@ -2,6 +2,21 @@
  "schema": 1,
  "series": [
   {
+   "agency": "리서치웰",
+   "client": "뉴데일리",
+   "method": "무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD)",
+   "population": "전국 만 18세 이상",
+   "trend": [
+    [
+     "2026-12-11",
+     "12.9~10",
+     33.6,
+     62.3,
+     "https://www.newdaily.co.kr/site/data/html/2026/12/11/2026121150087.html"
+    ]
+   ]
+  },
+  {
    "agency": "미디어토마토",
    "client": "뉴스토마토",
    "method": "무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD)",
@@ -371,6 +386,21 @@
      31,
      61,
      "https://www.kmib.co.kr/article/20261218500106"
+    ]
+   ]
+  },
+  {
+   "agency": "한국사회여론연구소(KSOI)",
+   "client": "한국사회여론연구소 자체조사",
+   "method": "무선 전화 자동응답(ARS) 100% · 휴대전화 가상번호",
+   "population": "전국 만 18세 이상",
+   "trend": [
+    [
+     "2026-12-09",
+     "12.7~8",
+     37.7,
+     58.8,
+     "https://www.ksoi.org/83/?bmode=view&idx=176904608&q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&t=board"
     ]
    ]
   },
@@ -1132,6 +1162,122 @@
   },
   "nbs": {
    "release": "17399",
+   "checked": "2026-12-19",
+   "matches": []
+  },
+  "researchwell-newdaily-ars": {
+   "release": "17401",
+   "checked": "2026-12-19",
+   "matches": [
+    {
+     "register": 19645,
+     "number": 17381,
+     "date": "2026-11-27",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 국회의원선거 대통령선거"
+    },
+    {
+     "register": 19614,
+     "number": 17354,
+     "date": "2026-11-13",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 국회의원선거 대통령선거"
+    },
+    {
+     "register": 19592,
+     "number": 17334,
+     "date": "2026-10-29",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 국회의원선거 대통령선거"
+    },
+    {
+     "register": 19570,
+     "number": 17314,
+     "date": "2026-10-16",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 국회의원선거 대통령선거"
+    },
+    {
+     "register": 19535,
+     "number": 17282,
+     "date": "2026-09-23",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 국회의원선거 대통령선거"
+    },
+    {
+     "register": 19509,
+     "number": 17265,
+     "date": "2026-09-11",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 국회의원선거 대통령선거"
+    },
+    {
+     "register": 19487,
+     "number": 17244,
+     "date": "2026-08-28",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 정당지지도 대통령선거"
+    },
+    {
+     "register": 19467,
+     "number": 17225,
+     "date": "2026-08-13",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 정당지지도 대통령선거"
+    },
+    {
+     "register": 19439,
+     "number": 17199,
+     "date": "2026-07-31",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 정당지지도 대통령선거"
+    },
+    {
+     "register": 19416,
+     "number": 17178,
+     "date": "2026-07-15",
+     "method": "무선 ARS",
+     "title": "전국 전체 정기(정례)조사정당지지도대통령선거"
+    },
+    {
+     "register": 19389,
+     "number": 17154,
+     "date": "2026-07-02",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 정당지지도"
+    },
+    {
+     "register": 19353,
+     "number": 17126,
+     "date": "2026-06-11",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 정당지지도"
+    },
+    {
+     "register": 18918,
+     "number": 16703,
+     "date": "2026-05-21",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 정당지지도"
+    },
+    {
+     "register": 18569,
+     "number": 16386,
+     "date": "2026-05-07",
+     "method": "무선 ARS",
+     "title": "전국 정당지지도 정기(정례)조사"
+    },
+    {
+     "register": 18364,
+     "number": 16199,
+     "date": "2026-04-23",
+     "method": "무선 ARS",
+     "title": "전국 정당지지도 정기(정례)조사 국회의원선거"
+    }
+   ]
+  },
+  "ksoi-ars": {
+   "release": "17397",
    "checked": "2026-12-19",
    "matches": []
   }
