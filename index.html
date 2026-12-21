@@ -4610,6 +4610,16 @@ function pollDataValid(raw){
   const rounded=q.roundedPercentages===true&&q.reviewStatus==='reviewed'&&totals.every(Number.isInteger)
   if(Math.abs(totals.reduce((a,b)=>a+b,0)-100)>(rounded?1:.31)||q.breakdownURL&&!url(q.breakdownURL))return false
   if(!validGroup(q.districts,q.districtLabels,7,q.sample)||!validGroup(q.ages,q.ageLabels,6,q.sample)||!Array.isArray(q.questions)||!q.questions.every(question))return false
+  if(q.relatedSurveys!==undefined){
+   const related=q.relatedSurveys
+   if(!Array.isArray(related)||related.length>10||new Set(related.map(s=>s?.regNo)).size!==related.length)return false
+   if(!related.every(s=>s&&s.agency===q.agency&&s.client===q.client&&s.release===q.release&&
+    dt(s.from)&&dt(s.to)&&s.from<=s.to&&s.to<=s.release&&s.from<=q.to&&s.to>=q.from&&
+    txt(s.method)&&txt(s.population)&&s.population.startsWith('전국')&&pct(s.rate)&&pct(s.margin)&&
+    [s.sample,s.regNo,s.register].every(n=>Number.isSafeInteger(n)&&n>0)&&s.regNo!==q.regNo&&s.register!==q.register&&
+    s.reviewStatus==='reviewed'&&dt(s.reviewedOn)&&s.reviewedOn>=s.release&&
+    Array.isArray(s.questions)&&s.questions.length>0&&s.questions.every(question)))return false
+  }
   return q.reviewStatus!=='reviewed'||(dt(q.reviewedOn)&&q.reviewedOn>=q.release)
  })
 }
@@ -4932,15 +4942,23 @@ function pollTable(p,age=false){
   return '<div class="pollCols"><strong>'+esc(labels[i])+'</strong><span>'+(n==null?'—':n+'명')+'</span><b>'+pct(yes)+'</b><b>'+pct(no)+'</b><span class="pairBar" aria-hidden="true">'+bars+'</span></div>'
  }).join('')+'</div>'+(incomplete&&!partial?'<p class="pNote">‘—’는 공개 자료에서 아직 확인되지 않은 항목입니다.</p>':'')+'<p class="pNote">'+note+' 전국 표본오차를 지역·연령별 수치에 그대로 적용할 수 없습니다.</p>'+(sources?'<div class="pollLinks">'+sources+'</div>':'')
 }
-function pollTopics(p){
- if(!p.questions.length){
-  const other=pollList().find(q=>q.questions.length)
-  return '<p class="pNote">확인된 추가 문항이 없습니다.</p>'+(other?btn('agencyIn:'+other.id,esc(other.agency)+' 현안 보기 · '+md(other.release),'pText'):'')
- }
+function questionList(p){
  return '<div class="pollQuestions">'+p.questions.map(([q,url,answers,story,note],i)=>{
   const bars=answers.map(([lab,val])=>'<div class="questionBar"><span>'+esc(lab)+'</span><i><i style="width:'+val+'%"></i></i><b>'+pct(val)+'</b></div>').join('')
   return '<details '+(i===0?'open':'')+'><summary>'+esc(q)+icon('next',16)+'</summary>'+bars+(note?'<p class="pNote">'+esc(note)+'</p>':'')+'<div class="pollLinks">'+link(url,'문항 보도 ↗')+(story?btn('surveyStory:'+story,'사건 연표 보기 '+icon('next',14),'pText'):'')+'</div></details>'
  }).join('')+'</div><p class="pNote">질문은 요약문이며 반올림으로 응답 합계가 100%와 다를 수 있습니다.</p>'
+}
+function pollTopics(p){
+ const related=p.relatedSurveys||[]
+ if(!p.questions.length&&!related.length){
+  const other=pollList().find(q=>q.questions.length||q.relatedSurveys?.length)
+  return '<p class="pNote">확인된 추가 문항이 없습니다.</p>'+(other?btn('agencyIn:'+other.id,esc(other.agency)+' 현안 보기 · '+md(other.release),'pText'):'')
+ }
+ const own=p.questions.length?questionList(p):''
+ return own+related.map(s=>'<section class="linkedSurvey"><p class="detailMeta"><strong>별도 조사 · '+s.sample.toLocaleString('ko-KR')+'명</strong><br>'+esc(byPoll(s))+'</p>'+
+  '<p class="pNote">대통령 평가 조사('+p.sample.toLocaleString('ko-KR')+'명)와 표본이 다릅니다.</p>'+
+  questionList(s)+'<div class="pollLinks">'+link(pollRegistration(s),'여심위 제'+s.regNo+'호 · 질문지와 결과표 ↗')+'</div>'+
+  '<p class="pNote">'+esc(s.population)+' · '+esc(s.method)+'<br>응답률 '+pct(s.rate)+' · 표본오차 95% 신뢰수준 ±'+s.margin+'%p</p></section>').join('')
 }
 function pollHistory(p){
  const series=trendRows(p)
@@ -4963,9 +4981,10 @@ function showPoll(tab='region',focus=''){
  const segments=[['region','지역별'],['issues','현안·정당'],['age','연령별'],['history','지지율 추이']]
  const menu='<div class="surveyTabs" role="group" aria-label="여론조사 상세">'+segments.map(([key,name])=>btn('pollTab:'+key,name,key===tab?'picked':'').replace('<button ','<button aria-pressed="'+(key===tab)+'" ')).join('')+'</div>'
  const content=tab==='history'?pollHistory(p):tab==='issues'?pollTopics(p):pollTable(p,tab==='age')
- const top='<div class="surveyTop">'+pollSelect(p,true)+'<small>'+p.release.replaceAll('-','.')+' 발표</small></div>'+pollNumber(p)+'<p class="detailMeta">'+esc(byPoll(p))+' · '+p.sample.toLocaleString('ko-KR')+'명'+pollRef(p)+'</p>'
+ const separateOnly=tab==='issues'&&!p.questions.length&&p.relatedSurveys?.length
+ const top='<div class="surveyTop">'+pollSelect(p,true)+'<small>'+p.release.replaceAll('-','.')+' 발표</small></div>'+(separateOnly?'':pollNumber(p)+'<p class="detailMeta">'+esc(byPoll(p))+' · '+p.sample.toLocaleString('ko-KR')+'명'+pollRef(p)+'</p>')
  const related=pollPosts().length?btn('todayPoll','오늘 수집한 관련 보도 '+pollPosts().length+'건 '+icon('next',14),'pNews'):''
- modal('대통령 국정 지지율',top+menu+'<div class="surveyContent">'+content+'</div>'+pollSources(p)+related,'surveyModal')
+ modal(separateOnly?'현안·정당':'대통령 국정 지지율',top+menu+'<div class="surveyContent">'+content+'</div>'+(separateOnly?'':pollSources(p))+related,'surveyModal')
  if(focus)dialog.querySelector?.('[data-act="'+focus+'"]')?.focus({preventScroll:true})
 }
 function showPollNews(){
