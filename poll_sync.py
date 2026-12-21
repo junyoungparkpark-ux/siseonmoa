@@ -48,7 +48,7 @@ class Page(HTMLParser):
             self.hide = True
         if tag == 'meta':
             attr = dict(attrs)
-            if attr.get('property', attr.get('name','')).lower() in {
+            if (attr.get('property') or attr.get('name') or '').lower() in {
                     'article:published_time','datepublished','pubdate','publishdate','og:article:published_time'}:
                 self.published.append(attr.get('content',''))
         if not self.hide:
@@ -248,7 +248,7 @@ MEDIA = {'www.yna.co.kr','www.newsis.com','www.news1.kr','www.kmib.co.kr',
 def matches_report(article, old, info, levels):
     day = info['scheduled'].date()
     # Match dates in article metadata, not the site-wide current date.
-    if not any(s.startswith(day.isoformat()) for s in article.published):
+    if not any(s and s.startswith(day.isoformat()) for s in article.published):
         return False
     if info['start'][:7] != info['end'][:7] or day.isoformat()[:7] != info['end'][:7]:
         return False
@@ -307,37 +307,178 @@ def valid_levels(levels):
             and abs(sum(levels)-100) <= (1 if all(type(v) is int for v in levels) else .300001))
 
 
+
+
+def parse_numbers(line):
+    line = re.sub(r'(?<=\d),(?=\d{3}\b)', '', line)
+    if re.search(r'(^|\s)[–—-](\s|$)|[<>≤≥]|-\d', line):
+        return []
+    return [float(v) if '.' in v else int(v) for v in re.findall(r'\d+(?:\.\d+)?',line)]
+
+
+def unpack(series, nums, count):
+    if not nums or nums[0] != count:
+        return None
+    if series in ('kir-newscj-ars','every') and len(nums)==9:
+        n,w,y,b,a,c,d,e,u = nums
+    elif series == 'jowon' and len(nums)==10:
+        n,a,c,d,e,u,y,b,u2,w = nums
+        if u != u2:
+            return None
+    elif series in ('mediatomato-newstomato-ars','researchwell-newdaily-ars') and len(nums)==9:
+        n,w,a,c,d,e,u,y,b = nums
+    elif series in ('flower-ars','flower-cati') and len(nums)==9:
+        n,a,c,d,e,y,b,u,w = nums
+    elif series == 'fair' and len(nums)==9:
+        n,w,y,b,u,a,c,d,e = nums
+    elif series == 'gallup' and len(nums)==7:
+        n,w,y,b,u,left,right = nums
+        if valid_levels((y,b,u)) and abs(left+right-u)<=1:
+            return (y,b,u),None
+        return None
+    else:
+        return None
+    if not all(0 <= v <= 100 for v in (a,c,d,e)) or not valid_levels((y,b,u)) or abs(a+c-y)>.11001 or abs(d+e-b)>.11001:
+        return None
+    return (y,b,u),(a,c,d,e,u)
+
+
+def extract_groups(lines, series, groups):
+    out = {}
+    for kind, entries in groups.items():
+        rows = []
+        for label, count in entries:
+            pattern = re.sub(r'[^가-힣0-9]', '', label)
+            matches = set()
+            for line in lines:
+                pieces = re.split(r'\s+(?=\(?\d[\d,]*\)?\s)',line.strip(),maxsplit=1)
+                if len(pieces)!=2 or not re.sub(r'[^가-힣0-9]', '',pieces[0]).endswith(pattern):
+                    continue
+                got = unpack(series,parse_numbers(pieces[1]),count)
+                if got:
+                    matches.add(got[0][:2])
+            rows.append([label,count, *next(iter(matches))] if len(matches)==1 else [label,count])
+        out[kind] = rows
+    return out
+
+
+def read_table(series, table, sample, groups):
+    matches = {}
+    for sheet in table.split('\f'):
+        lines = [line.strip() for line in sheet.splitlines() if line.strip()]
+        for i,line in enumerate(lines):
+            match = re.search(r'(?:전\s*체|합\s*계)\s*▣?\s*[(]?([\d,]+)',line)
+            if not match or match[1].replace(',','') != str(sample):
+                continue
+            header = re.sub(r'\s+', '', ''.join(lines[max(i-14,0):i]))
+            if not re.search(r'대통령(?:의|이|에대한)?(?:국정|직무)|국정(?:수행|운영)(?:에대한)?평가',header):
+                continue
+            if not ('잘하' in header or '잘함' in header) or not ('모르' in header or '모름' in header):
+                continue
+            if '조사' not in header or '가중' not in header:
+                continue
+            if series == 'gallup' and not ('의견' in header and '유보' in header):
+                continue
+            if series.startswith('flower-') and 'ⓐ+ⓑⓒ+ⓓ' not in header:
+                continue
+            text = line[match.start(1):]
+            result = unpack(series, parse_numbers(text), sample)
+            if result:
+                matches[result] = lines[i+1:]
+    if len(matches) != 1:
+        raise ValueError('ambiguous or unsupported national table')
+    (levels, detail), rows = next(iter(matches.items()))
+    return levels, detail, extract_groups(rows,series,groups)
+
+
+def sync_record(row, page, info, table, polls, now, old):
+    levels, detail, groups = read_table(old['id'], table, info['sample'], sample_groups(page,info['sample']))
+    same = info['regNo'] == old['regNo']
+    url = detail_url(row[0])
+    questions = []
+    if detail:
+        options = ['매우 잘함','잘하는 편','잘못하는 편','매우 잘못함','모름·무응답']
+        questions.append(['대통령 국정수행 평가 세부 응답', url, [list(x) for x in zip(options,detail)]])
+    if same:
+        if (info['register'] != old['register'] or info['sample'] != old['sample'] or
+                info['start'] != old['from'] or info['end'] != old['to'] or
+                info['scheduled'].date().isoformat() != old['release'] or
+                any(old[k] != info[k] for k in ['rate','margin']) or
+                list(levels) != [*old['trend'][-1][2:4],old['unsure']]):
+            raise ValueError('review required: published data differs')
+        if questions and not any(re.search('대통령.*(직무|국정).*세부', q[0]) for q in old['questions']):
+            old['questions'].extend(questions)
+            old['reviewedOn'] = now.date().isoformat()
+            polls['revision'] += 1
+            return 'verified details added'
+        return 'verified current record'
+    source = coverage(old,info,levels)
+    if not source:
+        raise ValueError('awaiting matching publication')
+    publish(polls,old,info,now,levels,source,groups,questions)
+    return 'new wave verified'
+
+
 def main():
+    import os
+    import subprocess
     now = dt.datetime.now(KST)
     polls = json.loads(POLL_FILE.read_text())
-    print("Restricted:", restricted(now))
-    for row in scan(now, 14):
-        old = next((r for r in polls['records'] if r['regNo']==int(row[1])), None)
-        if not old:
+    revision = polls['revision']
+    trigger = os.environ.get('TRIGGER','')
+    audit = not trigger or trigger == '35 18 * * *'
+    quick = trigger.startswith('5,')
+    days = 14 if audit else 3 if quick else 7
+    rows = list(scan(now, days))
+    print('National registrations:', len(rows), 'window:', days)
+    known = {str(p['regNo']) for p in polls['records']}
+    path = Path('poll-review.json')
+    previous = json.loads(path.read_text()) if path.exists() else {}
+    queue = {} if audit else previous.copy()
+    jobs = []
+    for row in rows:
+        key, num = row[:2]
+        if not audit and num in known:
             continue
-        url = detail_url(row[0])
+        if quick and previous.get(num,{}).get('register') == int(key):
+            continue  # the hourly pass rechecks pending releases and corrections
+        jobs.append(row)
+    if not jobs:
+        print('No changes.')
+        return
+    if restricted(now):
+        raise RuntimeError('Check recent disclosure restrictions before publication')
+    checked = 0
+    for row in jobs:
+        key, num = row[:2]
+        url = detail_url(key)
+        status = 'check-source'
         try:
             page = Page(get(url).decode())
             info = metadata(row, page)
-            print('Schema',old['id'],row[4],bool(series_for(row,page,polls)),clear_for_release(info,page,now),list(sample_groups(page,info['sample'])))
-            if not clear_for_release(info,page,now):
-                continue
-            pdf = result_pdf(page,url)
-            hit = False
-            for sheet in pdf.split('\f'):
-                lines = [' '.join(l.split()) for l in sheet.splitlines() if l.strip()]
-                for i,l in enumerate(lines):
-                    numbers = re.findall(r'\d+(?:\.\d+)?',l.replace(',',''))
-                    if len(numbers)>3 and str(old['sample']) in numbers and all(n in list(map(float,numbers)) for n in old['trend'][-1][2:4]):
-                        print('Layout',(' / '.join(lines[max(0,i-6):i]))[-200:],l[:100],lines[i+1:i+2][0][:80] if i+1<len(lines) else '')
-                        hit = True
-                        break
-                if hit:
-                    break
-            if not hit:
-                print('No match', [l.strip()[:80] for l in pdf.splitlines() if str(old['sample']) in l.replace(',','') and len(re.findall(r'\d+',l))>=6][:2])
-        except (OSError,ValueError) as exc:
-            print('Hold',row[1],type(exc).__name__,str(exc)[:40])
+            checked += 1
+            old = series_for(row, page, polls)
+            if not old:
+                status = 'separate-or-other'
+            elif info['regNo'] < old['regNo']:
+                status = 'older'
+            elif not clear_for_release(info, page, now):
+                status = 'check-release'
+            else:
+                table = result_pdf(page,url)
+                status = sync_record(row,page,info,table,polls,now,old)
+        except (ValueError, OSError, subprocess.SubprocessError) as exc:
+            print('Hold', num, type(exc).__name__, str(exc)[:60])
+        print(num, status)
+        queue[num] = {'register':int(key),'registered':row[7],'status':status}
+    if not checked:
+        raise RuntimeError('Registry details unavailable')
+    if polls['revision'] != revision:
+        polls['revision'] = revision + 1
+        POLL_FILE.write_text(json.dumps(polls,ensure_ascii=False,indent=2)+'\n')
+        print('New revision:', polls['revision'])
+    if queue != previous:
+        path.write_text(json.dumps(queue,ensure_ascii=False,sort_keys=True,indent=2)+'\n')
 
 
 if __name__ == '__main__':

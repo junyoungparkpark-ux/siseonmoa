@@ -42,3 +42,79 @@ class RegistryTests(unittest.TestCase):
                  listing(1, '전국', '2026-12-01')]
         with patch.object(sync, 'get', side_effect=pages):
             self.assertEqual([r[0] for r in sync.scan(NOW, 14)], ['2'])
+
+    def test_time_and_disclosure(self):
+        info = sync.metadata(ROW, sync.Page(DETAIL))
+        self.assertFalse(sync.clear_for_release(info, sync.Page(DETAIL), NOW))
+        ready = sync.Page(DETAIL+' 표.pdf')
+        self.assertFalse(sync.clear_for_release(info, ready, NOW-dt.timedelta(days=1)))
+        self.assertTrue(sync.clear_for_release(info, ready, NOW))
+        self.assertFalse(sync.clear_for_release(info, sync.Page(DETAIL+' 표.pdf 공표 불가'), NOW))
+
+    def test_samples_remain_independent(self):
+        old = dict(id='sample', agency='여론조사꽃', client='여론조사꽃 자체조사',
+                   method='무선 ARS 100% RDD',population='전국 만 18세 이상',
+                   regNo=17405,register=19668,to='2026-12-12',release='2026-12-14',
+                   trend=[['2026-12-14','12.11~12',40,55,'https://www.yna.co.kr/a']],
+                   reportedRates={'release':'2026-12-14'},relatedSurveys=[{'regNo':123}])
+        polls = dict(records=[old], revision=5, separatePolls=[dict(id='separate',sample=2517)])
+        info = sync.metadata(ROW, sync.Page(DETAIL))
+        self.assertIs(sync.series_for(ROW, sync.Page(DETAIL), polls), old)
+        self.assertIsNone(sync.series_for(ROW, sync.Page(DETAIL.replace('100%', '92%')), polls))
+        args = (polls,old,info,NOW,(44.3,52.1,3.6),'https://www.yna.co.kr/b',{},[])
+        sync.publish(*args)
+        updated = polls['records'][0]
+        self.assertEqual(updated['sample'],1005)
+        self.assertNotIn('relatedSurveys',updated)
+        self.assertNotIn('reportedRates',updated)
+        self.assertEqual(len(updated['trend']),2)
+        self.assertEqual(polls['revision'],6)
+        self.assertEqual(polls['separatePolls'],[dict(id='separate',sample=2517)])
+        with self.assertRaises(ValueError):
+            sync.publish(*args)
+
+    def test_coverage(self):
+        info = sync.metadata(ROW,sync.Page(DETAIL))
+        text = ('<meta property="article:published_time" content="2026-12-21T09:30:00+09:00">'
+                '여론조사꽃 18~19일 전국 성인 1,005명 대상 ARS 대통령 직무평가 긍정 40.2%, 부정 57.3%')
+        def match(body):
+            return sync.matches_report(sync.Page(body),dict(agency='여론조사꽃',client='자체조사',method='ARS'),
+                                       info,(40.2,57.3,2.5))
+        self.assertTrue(match(text))
+        for old,new in [('1,005','1,001'),('ARS','전화면접'),('57.3%', '57.3%p'),('12-21','12-22')]:
+            self.assertFalse(match(text.replace(old,new)))
+
+    def test_counts(self):
+        fields = ['등록 글번호','123','연령대별','18~29세','24','26','30대','22','20',
+                  '지역별','서울','18','11','인천·경기','28','35','조사방법']
+        page = sync.Page('<td>'.join(fields))
+        self.assertEqual(sync.sample_groups(page,46)['ages'], [('18~29세',24), ('30대',22)])
+        self.assertEqual(sync.sample_groups(page,45), {})
+
+    def test_totals(self):
+        self.assertFalse(sync.valid_levels((30.1,68.2,0.7)))
+        self.assertTrue(sync.valid_levels((30.1,68.2,1.7)))
+        self.assertFalse(sync.valid_levels((55,48,-3)))
+        self.assertFalse(sync.valid_levels((32,65)))
+
+    def test_layout(self):
+        nums = sync.parse_numbers('합계 1,001 1,001 29.1% 70.4% 17.2% 11.9% 9.6% 60.8% 0.5%')
+        self.assertEqual(sync.unpack('kir-newscj-ars',nums,1001)[0],(29.1,70.4,0.5))
+        self.assertIsNone(sync.unpack('kir-newscj-ars',nums,1000))
+        self.assertIsNone(sync.unpack('jowon',nums,1001))
+        self.assertIsNone(sync.unpack('kir-newscj-ars',nums[:-1],1001))
+        self.assertIsNone(sync.unpack('kir-newscj-ars',nums[:4]+[22.2]+nums[5:],1001))
+
+    def test_only_matching_question(self):
+        body = ('대통령 국정 평가\n조사 완료 가중값 잘하고 모름 긍정 부정\n'
+                '합계 1,001 1,001 29.1% 70.4% 17.2% 11.9% 9.6% 60.8% 0.5%\n'
+                '서울 200 199 31.0 65.0 11.0 20.0 15.0 50.0 4.0')
+        groups = {'districts':[('서울',200),('경기',801)]}
+        levels, detail, data = sync.read_table('kir-newscj-ars',body,1001,groups)
+        self.assertEqual(levels,(29.1,70.4,0.5))
+        self.assertEqual(data['districts'],[['서울',200,31.,65.],['경기',801]])
+        for text in [body.replace('대통령 국정 평가','정당 지지도'),
+                     body+'\f'+body.replace('29.1','29.2'),
+                     body.replace('1,001','1,002')]:
+            with self.assertRaises(ValueError):
+                sync.read_table('kir-newscj-ars',text,1001,groups)
