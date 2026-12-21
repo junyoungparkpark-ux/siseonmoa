@@ -3896,7 +3896,7 @@
       "breakdownURL": "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd="
     }
   ],
-  "revision": 23,
+  "revision": 24,
   "separatePolls": [
     {
       "from": "2026-12-14",
@@ -3938,7 +3938,36 @@
       "unsure": 1.8,
       "districts": [],
       "ages": [],
-      "questions": [],
+      "questions": [
+        [
+          "이재명 대통령 국정수행 평가 · 세부 응답",
+          "https://view.asiae.co.kr/article/2026121905061332215",
+          [
+            [
+              "매우 잘함",
+              19.4
+            ],
+            [
+              "잘하는 편",
+              9.9
+            ],
+            [
+              "잘못하는 편",
+              8.4
+            ],
+            [
+              "매우 잘못함",
+              60.5
+            ],
+            [
+              "잘 모름",
+              1.8
+            ]
+          ],
+          null,
+          "12월 14~18일 전국 2,517명 주간 집계입니다. 앞의 두 응답을 합한 긍정은 29.3%, 다음 두 응답을 합한 부정은 68.9%입니다."
+        ]
+      ],
       "reportedRates": {
         "release": "2026-12-21",
         "districts": {
