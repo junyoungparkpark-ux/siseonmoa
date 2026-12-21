@@ -4891,14 +4891,46 @@ function pollBanner(force=false){
  root.className='pollWrap smPoll tight'
  root.innerHTML=heading+stamp+'<div class="smPanel">'+body+'</div>'+note
 }
+// Keep partial figures separate so the sample-total check for full tables stays strict.
+function reportedGroup(p,key){
+ const rates=p.reportedRates
+ if(p[key].length||!rates||rates.release!==p.release||p.reviewStatus!=='reviewed')return null
+ const group=rates[key]
+ if(!group)return null
+ const {rows,sources}=group
+ const label=s=>typeof s==='string'&&s.trim()===s&&s.length>0&&s.length<=50&&!/[<>]/.test(s)
+ const validSource=x=>{
+  if(!Array.isArray(x)||x.length!==2||!label(x[0])||typeof x[1]!=='string')return false
+  try{const u=new URL(x[1]);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port}catch{return false}
+ }
+ if(!Array.isArray(sources)||!sources.length||sources.length>10||!sources.every(validSource))return null
+ if(!Array.isArray(rows)||!rows.length||rows.length>25)return null
+ const seen=new Set()
+ let total=0,missing=0
+ for(const r of rows){
+  if(!Array.isArray(r)||r.length!==4)return null
+  const [name,n,yes,no]=r
+  if(!label(name)||seen.has(name))return null
+  seen.add(name)
+  if(n===null)missing++
+  else if(Number.isSafeInteger(n)&&n>0)total+=n
+  else return null
+  if(yes===null&&no===null||![yes,no].every(v=>v===null||Number.isFinite(v)&&v>=0&&v<=100)||Number(yes)+Number(no)>100.2)return null
+ }
+ return missing&&total+missing<=p.sample?group:null
+}
 function pollTable(p,age=false){
- const arr=age?p.ages:p.districts
+ const key=age?'ages':'districts',partial=reportedGroup(p,key)
+ const arr=partial?partial.rows.map(r=>r.slice(1)):p[key]
+ const labels=partial?partial.rows.map(r=>r[0]):age?p.ageLabels||ageNames:p.districtLabels||districtNames
  if(!arr.length)return '<p class="pNote">이 조사에서 확인한 '+(age?'연령':'지역')+'별 자료가 아직 없습니다. '+(p.separatePresidential?link(p.agencySources[p.release],'조사기관 자료 ↗'):link(pollRegistration(p),'등록 자료 확인 ↗'))+'</p>'
  const incomplete=arr.some(x=>x.length<3||x.includes(null))
+ const sources=partial?partial.sources.map(([name,url])=>link(url,name+' ↗')).join(''):(p.breakdownURL?link(p.breakdownURL,'세부 결과 출처 ↗'):'')
+ const note=partial?'공개 자료에서 확인한 비율을 먼저 표시했습니다. ‘—’는 아직 확인되지 않은 값입니다. 그룹별 응답자 수가 적으면 오차가 클 수 있습니다.':'응답자 수는 가중치 적용 전 조사 완료 인원입니다. 비율은 가중치를 적용한 결과입니다.'
  return '<div class="pollListTable"><div class="pollCols label"><span>'+(age?'연령':'지역')+'</span><span>응답자</span><span>긍정</span><span>부정</span><span class="plotLabel">응답 분포</span></div>'+arr.map(([n,yes,no],i)=>{
   const bars=yes==null||no==null?'':'<span style="width:'+yes+'%"></span><span style="width:'+no+'%"></span>'
-  return '<div class="pollCols"><strong>'+esc((age?p.ageLabels||ageNames:p.districtLabels||districtNames)[i])+'</strong><span>'+n+'명</span><b>'+pct(yes)+'</b><b>'+pct(no)+'</b><span class="pairBar" aria-hidden="true">'+bars+'</span></div>'
- }).join('')+'</div>'+(incomplete?'<p class="pNote">‘—’는 공개 자료에서 아직 확인되지 않은 항목입니다.</p>':'')+'<p class="pNote">응답자 수는 가중치 적용 전 조사 완료 인원입니다. 비율은 가중치를 적용한 결과로, 전국 표본오차를 지역·연령별 수치에 그대로 적용할 수 없습니다.</p>'+(p.breakdownURL?'<div class="pollLinks">'+link(p.breakdownURL,'세부 결과 출처 ↗')+'</div>':'')
+  return '<div class="pollCols"><strong>'+esc(labels[i])+'</strong><span>'+(n==null?'—':n+'명')+'</span><b>'+pct(yes)+'</b><b>'+pct(no)+'</b><span class="pairBar" aria-hidden="true">'+bars+'</span></div>'
+ }).join('')+'</div>'+(incomplete&&!partial?'<p class="pNote">‘—’는 공개 자료에서 아직 확인되지 않은 항목입니다.</p>':'')+'<p class="pNote">'+note+' 전국 표본오차를 지역·연령별 수치에 그대로 적용할 수 없습니다.</p>'+(sources?'<div class="pollLinks">'+sources+'</div>':'')
 }
 function pollTopics(p){
  if(!p.questions.length){
