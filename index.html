@@ -4576,6 +4576,9 @@ let polls=[{"from":"2026-12-12","to":"2026-12-14","release":"2026-12-16","popula
 
 const officialPollURL='https://www.nesdc.go.kr/portal/bbs/B0000005/list.do?menuNo=200467'
 let pollReviewRows=[],pollDataSignature=''
+function pollRecords(raw){
+ return raw.separatePolls===undefined?raw.records:raw.records.concat(raw.separatePolls)
+}
 function pollDataValid(raw){
  if(!raw||raw.schema!==1||!Array.isArray(raw.records)||!raw.records.length||raw.records.length>100)return false
  const pct=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=100
@@ -4585,7 +4588,9 @@ function pollDataValid(raw){
  const row=x=>Array.isArray(x)&&Number.isInteger(x[0])&&x[0]>=0&&(x.length===1||(x.length===3&&x.slice(1).every(v=>v===null||pct(v))&&Number(x[1])+Number(x[2])<=100.2))
  const validGroup=(a,labels,len,n)=>Array.isArray(a)&&a.length<=25&&a.every(row)&&(!a.length||a.reduce((s,r)=>s+r[0],0)===n)&&(labels?Array.isArray(labels)&&labels.length===a.length&&labels.every(txt):!a.length||a.length===len)
  const question=x=>Array.isArray(x)&&txt(x[0])&&url(x[1])&&Array.isArray(x[2])&&x[2].length>=2&&x[2].every(z=>Array.isArray(z)&&txt(z[0])&&pct(z[1]))&&(x[3]==null||['han','court'].includes(x[3]))&&(x[4]==null||txt(x[4]))
- return new Set(raw.records.map(q=>q?.id)).size===raw.records.length&&raw.records.every(q=>{
+ if(raw.separatePolls!==undefined&&(!Array.isArray(raw.separatePolls)||!raw.separatePolls.every(q=>q?.separatePresidential===true)))return false
+ const records=pollRecords(raw)
+ return records.length<=100&&new Set(records.map(q=>q?.id)).size===records.length&&records.every(q=>{
   if(!q||typeof q.id!=='string'||!(/^[a-z0-9-]+$/.test(q.id))||!['existing','reviewed'].includes(q.reviewStatus)||![q.agency,q.client,q.method,q.population].every(txt))return false
   if(![q.from,q.to,q.release].every(dt)||q.from>q.to||q.to>q.release||q.release>day(Date.now()))return false
   if(!Number.isSafeInteger(q.sample)||q.sample<=0||![q.rate,q.margin,q.unsure].every(pct))return false
@@ -4612,10 +4617,11 @@ let pollRevision=1,pollChecking=false,pollLastAttempt=0,pollLastOK=0,pollCheckFa
 function acceptPollData(raw){
  if(!raw||!Number.isSafeInteger(raw.revision)||raw.revision<=pollRevision||!pollDataValid(raw))return false
  const latest=records=>records.reduce((d,q)=>q.release>d?q.release:d,'')
- if(latest(raw.records)<latest(polls))return false
+ const records=pollRecords(raw)
+ if(latest(records)<latest(polls))return false
  pollRevision=raw.revision
- const sig=JSON.stringify(raw.records);if(sig===pollDataSignature)return false
- polls=raw.records;pollDataSignature=sig;pollSignal='';return true
+ const sig=JSON.stringify(records);if(sig===pollDataSignature)return false
+ polls=records;pollDataSignature=sig;pollSignal='';return true
 }
 let pollChoice='',pollTab='region',pollDay='',pollSignal=''
 pollDataSignature=JSON.stringify(polls)
