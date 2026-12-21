@@ -1,6 +1,8 @@
 """Read national NESDC registrations. Never infer publication from registration."""
 import datetime as dt
 import json
+import os
+import subprocess
 import re
 import time
 from html.parser import HTMLParser
@@ -12,7 +14,7 @@ from poll_history import REGISTRY, RegistryRows, iso_date, normalized
 
 KST = dt.timezone(dt.timedelta(hours=9))
 POLL_FILE = Path('polls.json')
-HOSTS = {'www.nesdc.go.kr', 'www.gallup.co.kr'}
+HOSTS = {'www.nesdc.go.kr'}
 DATE = r'\d{4}-\d{2}-\d{2}'
 
 
@@ -115,7 +117,9 @@ def metadata(row, page):
     sample = int(field(r'응답완료사례수\(I\)합계([\d,]+)전체합계', s).replace(',', ''))
     rate = float(field(r'전체응답률([\d.]+)%', s))
     margin = float(field(r'표본오차95%신뢰수준에±([\d.]+)%', s))
-    if not dates or not dates[0] <= dates[-1] <= when.date().isoformat() or not sample:
+    if (not dates or any(not iso_date(d) for d in dates) or dates != sorted(dates)
+            or dates[-1] > when.date().isoformat() or sample <= 0 or not 0 < rate <= 100
+            or not 0 < margin <= 100):
         raise ValueError(f'sample/date {sample} {dates} {when}')
     return dict(register=int(key), regNo=int(num), sample=sample, rate=rate, margin=margin,
                 start=dates[0], end=dates[-1], scheduled=when)
@@ -129,7 +133,6 @@ def has_result(page):
 
 
 def result_pdf(page, referer):
-    import subprocess
     # Only the visible results attachment, never the questionnaire.
     links = []
     for i, call in page.links:
@@ -189,6 +192,8 @@ def series_for(row, page, polls):
                 and ('가상번호' in frame) == ('가상번호' in method)):
             return old
     return None
+
+
 def clear_for_release(info, page, now):
     text = page.text.split('등록글번호')[-1].split('목록')[0]
     if (info['scheduled'] > now or not has_result(page) or
@@ -214,13 +219,18 @@ def restricted(now):
 
 def coverage(old, info, levels):
     """Require independently published coverage of this exact national sample."""
-    from urllib.parse import urlsplit
     candidates = json.loads(Path('news.json').read_text())['pollCandidates']
     agency = old['agency'].split('(')[0]
     day = info['scheduled'].date()
     def rank(item):
         return agency in item['title'].replace(' ', '')
-    for item in sorted(candidates, key=rank, reverse=True)[:16]:
+    # Attachments often appear 24–48 hours later, after headlines roll off the live feed.
+    archive = Path('archive.json')
+    if archive.exists():
+        candidates += [item for item in json.loads(archive.read_text())['articles']
+                       if rank(item) or re.search('지지율|직무평가|국정수행',item['title'])]
+    attempted = set()
+    for item in sorted(candidates, key=rank, reverse=True):
         link = item['url']
         if urlsplit(link).netloc not in MEDIA or not link.startswith('https://'):
             continue
@@ -228,6 +238,11 @@ def coverage(old, info, levels):
             tzinfo=dt.timezone.utc).astimezone(KST)
         if seen.date() < day or seen.date() > day + dt.timedelta(days=1):
             continue
+        if link in attempted:
+            continue
+        if len(attempted) >= 10:
+            break
+        attempted.add(link)
         try:
             article = Page(get(link).decode('utf-8','replace'))
         except (OSError, ValueError):
@@ -248,7 +263,15 @@ MEDIA = {'www.yna.co.kr','www.newsis.com','www.news1.kr','www.kmib.co.kr',
 def matches_report(article, old, info, levels):
     day = info['scheduled'].date()
     # Match dates in article metadata, not the site-wide current date.
-    if not any(s and s.startswith(day.isoformat()) for s in article.published):
+    def released(stamp):
+        try:
+            when = dt.datetime.fromisoformat(stamp)
+        except (TypeError,ValueError):
+            return False
+        if not when.tzinfo:
+            when = when.replace(tzinfo=KST)
+        return when.astimezone(KST).date() == day and when >= info['scheduled']
+    if not any(released(s) for s in article.published):
         return False
     if info['start'][:7] != info['end'][:7] or day.isoformat()[:7] != info['end'][:7]:
         return False
@@ -370,8 +393,8 @@ def read_table(series, table, sample, groups):
             match = re.search(r'(?:전\s*체|합\s*계)\s*▣?\s*[(]?([\d,]+)',line)
             if not match or match[1].replace(',','') != str(sample):
                 continue
-            header = re.sub(r'\s+', '', ''.join(lines[max(i-14,0):i]))
-            if not re.search(r'대통령(?:의|이|에대한)?(?:국정|직무)|국정(?:수행|운영)(?:에대한)?평가',header):
+            header = re.sub(r'[\s\u200b\ufeff]+', '', ''.join(lines[max(i-14,0):i]))
+            if not re.search(r'대통령(?:의|이|에대한)?(?:국정|직무|국가운영)|국정(?:수행|운영)(?:에대한)?평가|대통령.{0,8}일을잘',header):
                 continue
             if not ('잘하' in header or '잘함' in header) or not ('모르' in header or '모름' in header):
                 continue
@@ -379,7 +402,7 @@ def read_table(series, table, sample, groups):
                 continue
             if series == 'gallup' and not ('의견' in header and '유보' in header):
                 continue
-            if series.startswith('flower-') and 'ⓐ+ⓑⓒ+ⓓ' not in header:
+            if series.startswith('flower-') and not re.search('ⓐ[+＋]ⓑⓒ[+＋]ⓓ',header):
                 continue
             text = line[match.start(1):]
             result = unpack(series, parse_numbers(text), sample)
@@ -406,7 +429,10 @@ def sync_record(row, page, info, table, polls, now, old):
                 any(old[k] != info[k] for k in ['rate','margin']) or
                 list(levels) != [*old['trend'][-1][2:4],old['unsure']]):
             raise ValueError('review required: published data differs')
-        if questions and not any(re.search('대통령.*(직무|국정).*세부', q[0]) for q in old['questions']):
+        prior = [q for q in old['questions'] if re.search('대통령.*(직무|국정).*세부', q[0])]
+        if questions and prior and prior[0][2] != questions[0][2]:
+            raise ValueError('review required: response breakdown differs')
+        if questions and not prior:
             old['questions'].extend(questions)
             old['reviewedOn'] = now.date().isoformat()
             polls['revision'] += 1
@@ -420,8 +446,6 @@ def sync_record(row, page, info, table, polls, now, old):
 
 
 def main():
-    import os
-    import subprocess
     now = dt.datetime.now(KST)
     polls = json.loads(POLL_FILE.read_text())
     revision = polls['revision']

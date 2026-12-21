@@ -81,7 +81,7 @@ class RegistryTests(unittest.TestCase):
             return sync.matches_report(sync.Page(body),dict(agency='여론조사꽃',client='자체조사',method='ARS'),
                                        info,(40.2,57.3,2.5))
         self.assertTrue(match(text))
-        for old,new in [('1,005','1,001'),('ARS','전화면접'),('57.3%', '57.3%p'),('12-21','12-22')]:
+        for old,new in [('1,005','1,001'),('ARS','전화면접'),('57.3%', '57.3%p'),('12-21','12-22'),('T09:', 'T05:')]:
             self.assertFalse(match(text.replace(old,new)))
 
     def test_counts(self):
@@ -118,3 +118,28 @@ class RegistryTests(unittest.TestCase):
                      body.replace('1,001','1,002')]:
             with self.assertRaises(ValueError):
                 sync.read_table('kir-newscj-ars',text,1001,groups)
+
+    def test_replay(self):
+        from copy import deepcopy
+        polls = dict(revision=1,separatePolls=[dict(id='separate',sample=2517)])
+        old = dict(id='flower-ars',agency='여론조사꽃',client='여론조사꽃 자체조사',
+                   method='무선 ARS 100% RDD',population='전국 만 18세 이상')
+        old.update(regNo=17405, register=19668, release='2026-12-14', to='2026-12-12',
+                   trend=[['2026-12-14','12.11~12',40,55,'https://www.yna.co.kr/a']])
+        polls['records'] = [old]
+        before = deepcopy(polls)
+        page = sync.Page(DETAIL+'결과.pdf')
+        info = sync.metadata(ROW, page)
+        table = ('대통령 국정수행 평가\n조사 완료 가중값 모름 잘하고\nⓐ ⓑ ⓒ ⓓ ⓐ+ ⓑ ⓒ+ ⓓ\n'
+                 '전체 (1005) 20.0 10.0 20.5 47.5 30.0 68.0 2.0 (1005)')
+        args = ROW,page,info,table,polls,NOW
+        with patch.object(sync,'coverage',return_value=None):
+            with self.assertRaises(ValueError):
+                sync.sync_record(*args,old)
+        self.assertEqual(polls,before)
+        with patch.object(sync,'coverage',return_value='https://www.yna.co.kr/b'):
+            self.assertEqual(sync.sync_record(*args,old),'new wave verified')
+        self.assertEqual(sync.sync_record(*args,polls['records'][0]),'verified current record')
+        self.assertEqual(polls['revision'],before['revision']+1)
+        self.assertEqual(polls['separatePolls'],before['separatePolls'])
+        self.assertEqual(len(polls['records'][0]['questions']),1)
