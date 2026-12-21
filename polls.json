@@ -3896,7 +3896,7 @@
       "breakdownURL": "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd="
     }
   ],
-  "revision": 22,
+  "revision": 23,
   "separatePolls": [
     {
       "from": "2026-12-14",
@@ -4053,7 +4053,67 @@
             ]
           ]
         }
-      }
+      },
+      "relatedSurveys": [
+        {
+          "agency": "리얼미터",
+          "client": "아시아경제",
+          "release": "2026-12-21",
+          "from": "2026-12-17",
+          "to": "2026-12-18",
+          "population": "전국 만 18세 이상",
+          "sample": 1000,
+          "method": "무선전화 RDD 자동응답(ARS) 100%",
+          "rate": 3.8,
+          "margin": 3.1,
+          "register": 19682,
+          "regNo": 17416,
+          "reviewStatus": "reviewed",
+          "reviewedOn": "2026-12-22",
+          "questions": [
+            [
+              "정당 지지도",
+              "https://view.asiae.co.kr/article/2026121905061332215",
+              [
+                [
+                  "더불어민주당",
+                  31.3
+                ],
+                [
+                  "국민의힘",
+                  44.7
+                ],
+                [
+                  "조국혁신당",
+                  5.1
+                ],
+                [
+                  "진보당",
+                  1.1
+                ],
+                [
+                  "개혁신당",
+                  2.4
+                ],
+                [
+                  "기타 정당",
+                  2.7
+                ],
+                [
+                  "지지 정당 없음",
+                  11.6
+                ],
+                [
+                  "잘 모름",
+                  1.1
+                ]
+              ],
+              null,
+              "지지하거나 조금이라도 더 호감이 가는 정당을 물었습니다. 무당층 12.7%는 ‘지지 정당 없음’과 ‘잘 모름’을 합친 수치입니다."
+            ]
+          ]
+        }
+      ]
     }
   ]
 }
