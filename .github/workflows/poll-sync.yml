@@ -13,7 +13,7 @@ jobs:
   verify:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
         with:
@@ -21,4 +21,9 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest -v test_poll_sync
       - run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
-      - run: python3 poll_sync.py
+      - name: Check registered surveys and validate changes
+        env:
+          TRIGGER: ${{ github.event.schedule }}
+        run: |
+          python3 -u poll_sync.py
+          python3 collect.py --self-test
