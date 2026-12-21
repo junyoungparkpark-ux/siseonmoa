@@ -3753,7 +3753,7 @@ function catalogue(){
 }
 function pollReviewPanel(){
  const rows=pollReviewRows.length?pollReviewRows:pollPosts(),latest=pollList()[0]?.release||'—'
- return '<h3>여론조사 갱신 점검</h3><p>최근 발표일 '+esc(latest)+'<br>조사 파일 확인 '+(pollLastOK?formatTime(pollLastOK):'확인 중')+(pollCheckFailed?' · 연결 지연으로 기존 결과를 표시합니다.':'')+'</p><p>뉴스와 별도로 조사 결과를 확인합니다. 등록 정보와 발표 자료가 일치하는 전국 조사부터 반영하며, 확인이 늦어지는 항목은 비워 둡니다.</p><p>'+link(officialPollURL,'중앙선거여론조사심의위원회 등록 현황 ↗')+'</p><details><summary>검토할 관련 기사 '+rows.length+'건 (최대 15건 표시)</summary>'+rows.slice(0,15).map(a=>'<p><small>'+esc(sources[a.src].name+' · '+when(a))+'</small><br>'+link(a.url,a.title)+'</p>').join('')+'</details>'
+ return '<h3>여론조사 갱신 점검</h3><p>최근 발표일 '+esc(latest)+'<br>조사 파일 확인 '+(pollLastOK?formatTime(pollLastOK):'확인 중')+(pollCheckFailed?' · 연결 지연으로 기존 결과를 표시합니다.':'')+'</p><p>뉴스와 별도로 조사 결과를 확인합니다. 전국 조사는 여심위 등록 자료와 발표 원문을 대조합니다. 대통령 평가를 별도 표본으로 집계한 경우 조사기관 자료와 의뢰 매체의 발표를 함께 확인합니다.</p><p>'+link(officialPollURL,'중앙선거여론조사심의위원회 등록 현황 ↗')+'</p><details><summary>검토할 관련 기사 '+rows.length+'건 (최대 15건 표시)</summary>'+rows.slice(0,15).map(a=>'<p><small>'+esc(sources[a.src].name+' · '+when(a))+'</small><br>'+link(a.url,a.title)+'</p>').join('')+'</details>'
 }
 function coverageAudit(monitor){
  const gal=monitor.gal,galInfo=gal?'<p class="countHelp">추가 GDELT 기사 목록(GAL) · '+(gal.status==='ok'?'응답 '+Number(gal.feedItems||0)+'건 / 대상 매체 후보 '+Number(gal.matched||0)+'건 / 새 보도 '+Number(gal.newReports||0)+'건':'조회 실패 · '+esc(gal.error||gal.status))+' · '+esc(formatTime(gal.checkedAt))+'</p>':''
@@ -4588,8 +4588,19 @@ function pollDataValid(raw){
  return new Set(raw.records.map(q=>q?.id)).size===raw.records.length&&raw.records.every(q=>{
   if(!q||typeof q.id!=='string'||!(/^[a-z0-9-]+$/.test(q.id))||!['existing','reviewed'].includes(q.reviewStatus)||![q.agency,q.client,q.method,q.population].every(txt))return false
   if(![q.from,q.to,q.release].every(dt)||q.from>q.to||q.to>q.release||q.release>day(Date.now()))return false
-  if(![q.sample,q.register,q.regNo].every(n=>Number.isSafeInteger(n)&&n>0)||![q.rate,q.margin,q.unsure].every(pct))return false
+  if(!Number.isSafeInteger(q.sample)||q.sample<=0||![q.rate,q.margin,q.unsure].every(pct))return false
+  if(q.separatePresidential===true){
+   if(q.register!==null||q.regNo!==null||q.reviewStatus!=='reviewed'||!q.population.startsWith('전국'))return false
+   if(!q.agencySources||typeof q.agencySources!=='object'||Array.isArray(q.agencySources))return false
+  }else if(q.separatePresidential!==undefined||q.agencySources!==undefined||![q.register,q.regNo].every(n=>Number.isSafeInteger(n)&&n>0))return false
   if(!Array.isArray(q.trend)||!q.trend.length||q.trend.at(-1)?.[0]!==q.release||!q.trend.every((x,i)=>Array.isArray(x)&&dt(x[0])&&(!i||q.trend[i-1][0]<x[0])&&txt(x[1])&&pct(x[2])&&pct(x[3])&&x[2]+x[3]<=100.2&&url(x[4])))return false
+  if(q.separatePresidential){
+   if(q.trend.length>16||Object.keys(q.agencySources).length!==q.trend.length)return false
+   if(!q.trend.every(([date,,,,clientURL])=>{
+    const source=q.agencySources[date]
+    return url(source)&&new URL(source).href.split('#')[0]!==new URL(clientURL).href.split('#')[0]
+   }))return false
+  }
   const totals=[...q.trend.at(-1).slice(2,4),q.unsure]
   const rounded=q.roundedPercentages===true&&q.reviewStatus==='reviewed'&&totals.every(Number.isInteger)
   if(Math.abs(totals.reduce((a,b)=>a+b,0)-100)>(rounded?1:.31)||q.breakdownURL&&!url(q.breakdownURL))return false
@@ -4663,7 +4674,9 @@ document.addEventListener('change',e=>{
 })
 const pollRegistration=p=>'https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?nttId='+p.register+'&menuNo=200467'
 const byPoll=p=>p.agency+' · '+p.client+' 의뢰 · '+periodText(p)+' 조사 · '+(p.method.includes('ARS')&&p.method.includes('100%')&&!p.method.includes('유선')?'무선 ARS':p.method)
-const pollRef=p=>'<span class="pRef">자세한 내용은 '+link(pollRegistration(p),'중앙선거여론조사심의위원회 참조 ↗')+'</span>'
+const pollRef=p=>p.separatePresidential
+ ?'<span class="pRef">대통령 평가 별도 표본 · '+link(p.agencySources[p.release],p.agency+' 제공 자료 ↗')+'</span>'
+ :'<span class="pRef">자세한 내용은 '+link(pollRegistration(p),'중앙선거여론조사심의위원회 참조 ↗')+'</span>'
 let trendArchive={series:[],registrations:{}}, trendRange='3', trendFetchAt=0
 const pollSeriesKey=p=>JSON.stringify([p.agency,p.client,p.method,p.population])
 function reviewedSeries(p){
@@ -4737,7 +4750,8 @@ function historyRowsTable(p,range=trendRange){
  const rows=trendRows(p,range)
  const header='<thead><tr><th scope="col">발표일</th><th scope="col">조사 기간</th><th scope="col">긍정</th><th scope="col">부정</th><th scope="col">출처</th></tr></thead>'
  return '<table class="trendTable">'+header+'<tbody>'+[...rows].reverse().map(([date,period,yes,no,url])=>
-  '<tr><th scope="row">'+esc(date.replaceAll('-','.'))+'</th><td>'+esc(period)+'</td><td>'+pct(yes)+'</td><td>'+pct(no)+'</td><td>'+link(url,'원문 ↗')+'</td></tr>'
+  '<tr><th scope="row">'+esc(date.replaceAll('-','.'))+'</th><td>'+esc(period)+'</td><td>'+pct(yes)+'</td><td>'+pct(no)+'</td><td>'+link(url,p.separatePresidential?'의뢰사 ↗':'원문 ↗')+
+   (p.separatePresidential&&p.agencySources[date]?'<br>'+link(p.agencySources[date],'조사기관 ↗'):'')+'</td></tr>'
  ).join('')+'</tbody></table>'
 }
 const trendOptions=[['3','최근 3개월'],['all','전체 기간']]
@@ -4750,6 +4764,7 @@ function trendSummary(series){
  return esc((first===last?last:first+' ~ '+last).replaceAll('-','.'))+' · '+series.length+'회'
 }
 function registryHistory(p){
+ if(p.separatePresidential)return ''
  const tracked=trendArchive.registrations[p.id]
  const entries=tracked?.release===String(p.regNo)&&Array.isArray(tracked.matches)?tracked.matches:[]
  const official=officialPollURL+'&searchCnd=1&searchWrd='+encodeURIComponent(p.agency)
@@ -4872,7 +4887,7 @@ function pollBanner(force=false){
 }
 function pollTable(p,age=false){
  const arr=age?p.ages:p.districts
- if(!arr.length)return '<p class="pNote">이 조사에서 확인한 '+(age?'연령':'지역')+'별 자료가 아직 없습니다. '+link(pollRegistration(p),'등록 자료 확인 ↗')+'</p>'
+ if(!arr.length)return '<p class="pNote">이 조사에서 확인한 '+(age?'연령':'지역')+'별 자료가 아직 없습니다. '+(p.separatePresidential?link(p.agencySources[p.release],'조사기관 자료 ↗'):link(pollRegistration(p),'등록 자료 확인 ↗'))+'</p>'
  const incomplete=arr.some(x=>x.length<3||x.includes(null))
  return '<div class="pollListTable"><div class="pollCols label"><span>'+(age?'연령':'지역')+'</span><span>응답자</span><span>긍정</span><span>부정</span><span class="plotLabel">응답 분포</span></div>'+arr.map(([n,yes,no],i)=>{
   const bars=yes==null||no==null?'':'<span style="width:'+yes+'%"></span><span style="width:'+no+'%"></span>'
@@ -4895,7 +4910,13 @@ function pollHistory(p){
  return trendControls()+description+pollTrend(p)+historyRowsTable(p)+registryHistory(p)
 }
 function pollSources(p){
- return '<details class="pollMethods"><summary>조사 개요와 출처 '+icon('next',15)+'</summary><p>'+esc(p.client)+' 의뢰 · '+esc(p.agency)+' 조사<br>'+p.release.replaceAll('-','.')+' 발표 · '+periodText(p)+' 조사<br>'+esc(p.population)+' '+p.sample.toLocaleString('ko-KR')+'명 · '+esc(p.method)+'<br>응답률 '+pct(p.rate)+' · 전국 표본오차 95% 신뢰수준 ±'+Number(p.margin).toFixed(1)+'%p</p><div class="pollLinks">'+link(p.trend.at(-1)[4],'결과 보도 ↗')+link(pollRegistration(p),'중앙선거여론조사심의위원회 제'+p.regNo+'호 ↗')+'</div><p>응답 비율은 반올림으로 합계가 100%와 다를 수 있습니다. 자세한 사항은 중앙선거여론조사심의위원회 홈페이지를 참조하세요. 등록 자료는 중앙여심위의 사전 검증을 뜻하지 않습니다. 조사기관과 의뢰처, 조사 기간, 표본 수를 발표 자료와 대조한 결과입니다.</p></details>'
+ const sources=p.separatePresidential
+  ?link(p.trend.at(-1)[4],p.client+' 발표 원문 ↗')+link(p.agencySources[p.release],p.agency+' 제공 자료 ↗')
+  :link(p.trend.at(-1)[4],'결과 보도 ↗')+link(pollRegistration(p),'중앙선거여론조사심의위원회 제'+p.regNo+'호 ↗')
+ const note=p.separatePresidential
+  ?'대통령 직무 평가를 별도 표본으로 집계한 조사입니다. 조사기관 제공 자료와 의뢰 매체 발표를 대조했습니다.'
+  :'자세한 사항은 중앙선거여론조사심의위원회 홈페이지를 참조하세요. 등록 자료는 중앙여심위의 사전 검증을 뜻하지 않습니다. 조사기관과 의뢰처, 조사 기간, 표본 수를 발표 자료와 대조한 결과입니다.'
+ return '<details class="pollMethods"><summary>조사 개요와 출처 '+icon('next',15)+'</summary><p>'+esc(p.client)+' 의뢰 · '+esc(p.agency)+' 조사<br>'+p.release.replaceAll('-','.')+' 발표 · '+periodText(p)+' 조사<br>'+esc(p.population)+' '+p.sample.toLocaleString('ko-KR')+'명 · '+esc(p.method)+'<br>응답률 '+pct(p.rate)+' · 전국 표본오차 95% 신뢰수준 ±'+Number(p.margin).toFixed(1)+'%p</p><div class="pollLinks">'+sources+'</div><p>응답 비율은 반올림으로 합계가 100%와 다를 수 있습니다. '+note+'</p></details>'
 }
 function showPoll(tab='region',focus=''){
  const p=activePoll()
