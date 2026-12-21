@@ -106,13 +106,20 @@ def metadata(row, page):
     dates = re.findall(DATE, field('조사일시(.*?)조사일수', s))
     release = field(r'최초공표[·ㆍ∙]보도지정일시(' + DATE + r'\d{1,2}시\d{1,2}분)', s)
     when = dt.datetime.strptime(release[:10]+' '+release[10:], '%Y-%m-%d %H시%M분').replace(tzinfo=KST)
-    sample = int(field(r'응답완료사례수\(I\)합계([\d,]+)', s).replace(',', ''))
+    sample = int(field(r'응답완료사례수\(I\)합계([\d,]+)전체합계', s).replace(',', ''))
     rate = float(field(r'전체응답률([\d.]+)%', s))
     margin = float(field(r'표본오차95%신뢰수준에±([\d.]+)%', s))
     if not dates or not dates[0] <= dates[-1] <= when.date().isoformat() or not sample:
         raise ValueError(f'sample/date {sample} {dates} {when}')
     return dict(register=int(key), regNo=int(num), sample=sample, rate=rate, margin=margin,
                 start=dates[0], end=dates[-1], scheduled=when)
+
+
+def has_result(page):
+    if '결과분석자료' not in page.text:
+        return False
+    result = page.text.split('결과분석자료', 1)[1].split('붙임자료')[0]
+    return bool(re.search(r'\.(pdf|xlsx?|hwp)\b', result, re.I) or '.pdf' in result.lower())
 
 
 def main():
@@ -122,27 +129,19 @@ def main():
     checked = 0
     for row in rows[:6]:
         try:
-            page = Page(get(detail_url(row[0])).decode())
-            if row in rows[:5]:
-                print(row[1], re.findall(r'조사일시.{0,95}|사례수\(I\)합계.{0,18}|글번호.{0,28}',page.text))
-                print('Attachments', [re.sub(r'\d{6,}', 'ID', v)[:120] for i,v in page.links if '결과분석자료' in re.sub(r'\s+', '', ''.join(page.parts[max(0,i-10):i]))])
+            body = get(detail_url(row[0])).decode()
+            page = Page(body)
             info = metadata(row, page)
             checked += 1
-            print(row[1], info['sample'], info['scheduled'], 'result pdf:',
-                  '.pdf' in page.text.split('결과분석자료')[-1].lower())
-            if checked < 5:
-                print('Result link patterns:', [re.split(r'[?(]', v)[0][:70] for i, v in page.links
-                      if '결과분석자료' in re.sub(r'\s+', '', ''.join(page.parts[max(0,i-6):i]))])
+            print(row[1], info['sample'], info['scheduled'], 'result:', has_result(page))
+            if row == rows[0]:
+                print('Sample layout:', page.text.split('조사완료사례수(명)')[-1][:235])
+            if has_result(page) and checked <= 4:
+                print('Viewer interface:', [s.strip()[:125] for s in body.splitlines()
+                      if re.search(r'function view\(|[.]do[?\x22\x27]|[.]js[?\x22\x27]', s)
+                      and re.search('(?i)file|image|atch|view\\(|viewer|download|pdf',s)][:12])
         except (ValueError, OSError) as error:
             print('Hold', row[1], str(error)[:65])
-    try:
-        g = Page(get('https://www.gallup.co.kr/gallupdb/report.asp').decode('cp949','replace'))
-        print('Reports', [v[:80] for i,v in g.links if 'reportcontent' in v.lower() or '1677' in v][:5])
-        g = Page(get('https://www.gallup.co.kr/gallupdb/reportContent.asp?seqNo=1677').decode('cp949','replace'))
-        print('Report fields',re.findall('조사기간.{0,35}|조사일시.{0,35}|직무수행평가.{0,60}|의견유보.{0,20}',g.text)[:6])
-        print('Tables', [v[:120] for i,v in g.links if '.pdf' in v.lower()][:4])
-    except OSError as error:
-        print(type(error).__name__)
     if not checked:
         raise RuntimeError('No matching registry details')
 

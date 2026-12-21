@@ -19,4 +19,5 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+      - run: python3 -m unittest -v test_poll_sync
       - run: python3 poll_sync.py
