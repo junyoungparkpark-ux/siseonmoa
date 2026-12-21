@@ -3896,14 +3896,14 @@
       "breakdownURL": "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd="
     }
   ],
-  "revision": 21,
+  "revision": 22,
   "separatePolls": [
     {
       "from": "2026-12-14",
       "to": "2026-12-18",
       "release": "2026-12-21",
       "population": "전국 만 18세 이상 유권자",
-      "reviewedOn": "2026-12-21",
+      "reviewedOn": "2026-12-22",
       "reviewStatus": "reviewed",
       "id": "realmeter-asiae-weekly-ars",
       "agency": "리얼미터",
@@ -3938,7 +3938,122 @@
       "unsure": 1.8,
       "districts": [],
       "ages": [],
-      "questions": []
+      "questions": [],
+      "reportedRates": {
+        "release": "2026-12-21",
+        "districts": {
+          "rows": [
+            [
+              "서울",
+              null,
+              24.9,
+              71.9
+            ],
+            [
+              "인천·경기",
+              null,
+              28.1,
+              70.2
+            ],
+            [
+              "대전·세종·충청",
+              null,
+              28,
+              71.6
+            ],
+            [
+              "광주·전남·전북",
+              null,
+              44.6,
+              54.8
+            ],
+            [
+              "대구·경북",
+              null,
+              23.2,
+              74.6
+            ],
+            [
+              "부산·울산·경남",
+              null,
+              32.4,
+              65.4
+            ],
+            [
+              "강원",
+              null,
+              23.4,
+              null
+            ],
+            [
+              "제주",
+              null,
+              45.6,
+              null
+            ]
+          ],
+          "sources": [
+            [
+              "미디어트리뷴",
+              "https://www.mediatribune.co.kr/news/articleView.html?idxno=38796"
+            ],
+            [
+              "아이뉴스24",
+              "https://ibiz.inews24.com/view/9990232"
+            ]
+          ]
+        },
+        "ages": {
+          "rows": [
+            [
+              "18~29세",
+              null,
+              21.9,
+              77.1
+            ],
+            [
+              "30대",
+              null,
+              18.3,
+              78.7
+            ],
+            [
+              "40대",
+              null,
+              34.9,
+              64
+            ],
+            [
+              "50대",
+              null,
+              37.5,
+              60.8
+            ],
+            [
+              "60대",
+              null,
+              30.3,
+              68.7
+            ],
+            [
+              "70세 이상",
+              null,
+              29.5,
+              67.2
+            ]
+          ],
+          "sources": [
+            [
+              "미디어트리뷴",
+              "https://www.mediatribune.co.kr/news/articleView.html?idxno=38796"
+            ],
+            [
+              "세계일보",
+              "https://web.segye.com/newsView/20261221515180"
+            ]
+          ]
+        }
+      }
     }
   ]
 }
