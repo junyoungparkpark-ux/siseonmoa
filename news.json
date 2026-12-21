@@ -9158,7 +9158,7 @@
  "monitor": {
   "gal": {
    "status": "ok",
-   "checkedAt": 1797867354764,
+   "checkedAt": 1797867400708,
    "feedItems": 6382,
    "matched": 0,
    "newReports": 0,
@@ -12655,7 +12655,7 @@
     "mbn.co.kr": {}
    }
   },
-  "checkedAt": 1797867354707,
+  "checkedAt": 1797867400647,
   "doc": {
    "asiae.co.kr": {
     "attemptAt": 1797327006845,
@@ -12888,13 +12888,9 @@
     "retained": 0
    },
    "donga.com": {
-    "candidates": 33,
-    "rejected": {
-     "excluded": 4,
-     "topic": 12,
-     "path": 1
-    },
-    "duplicates": 1,
+    "candidates": 0,
+    "rejected": {},
+    "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 197
    },
@@ -12906,21 +12902,15 @@
     "retained": 0
    },
    "ohmynews.com": {
-    "candidates": 56,
-    "rejected": {
-     "topic": 24,
-     "path": 13
-    },
-    "duplicates": 5,
+    "candidates": 0,
+    "rejected": {},
+    "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 70
    },
    "hani.co.kr": {
-    "candidates": 69,
-    "rejected": {
-     "path": 15,
-     "excluded": 1
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 210
@@ -12940,10 +12930,8 @@
     "retained": 0
    },
    "kbs.co.kr": {
-    "candidates": 10,
-    "rejected": {
-     "topic": 10
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 0
@@ -12970,10 +12958,8 @@
     "retained": 0
    },
    "ichannela.com": {
-    "candidates": 28,
-    "rejected": {
-     "topic": 13
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 45
@@ -13000,11 +12986,8 @@
     "retained": 0
    },
    "biz.chosun.com": {
-    "candidates": 25,
-    "rejected": {
-     "path": 11,
-     "topic": 3
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 127
@@ -13031,26 +13014,22 @@
     "retained": 0
    },
    "hankookilbo.com": {
-    "candidates": 27,
-    "rejected": {
-     "topic": 10
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 84
    },
    "seoul.co.kr": {
-    "candidates": 1,
+    "candidates": 0,
     "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 3
    },
    "pressian.com": {
-    "candidates": 15,
-    "rejected": {
-     "topic": 3
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 31
@@ -13077,20 +13056,15 @@
     "retained": 0
    },
    "kmib.co.kr": {
-    "candidates": 75,
-    "rejected": {
-     "topic": 40
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 146
    },
    "edaily.co.kr": {
-    "candidates": 132,
-    "rejected": {
-     "topic": 63,
-     "excluded": 1
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 315
@@ -13110,11 +13084,8 @@
     "retained": 0
    },
    "fnnews.com": {
-    "candidates": 56,
-    "rejected": {
-     "topic": 18,
-     "excluded": 1
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 281
@@ -13127,11 +13098,8 @@
     "retained": 0
    },
    "heraldcorp.com": {
-    "candidates": 75,
-    "rejected": {
-     "topic": 32,
-     "excluded": 1
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 257
@@ -13278,7 +13246,7 @@
    },
    {
     "date": "2026-12-22",
-    "checkedAt": 1797867354707,
+    "checkedAt": 1797867400647,
     "retained": 1776,
     "outlets": 13,
     "counts": {
