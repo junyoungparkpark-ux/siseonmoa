@@ -1,0 +1,22 @@
+name: Verify national polls
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['poll_sync.py', 'test_poll_sync.py', '.github/workflows/poll-sync.yml']
+permissions:
+  contents: read
+concurrency:
+  group: verify-national-polls
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          persist-credentials: false
+      - run: python3 poll_sync.py
