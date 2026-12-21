@@ -110,7 +110,7 @@ def metadata(row, page):
     rate = float(field(r'전체응답률([\d.]+)%', s))
     margin = float(field(r'표본오차95%신뢰수준에±([\d.]+)%', s))
     if not dates or not dates[0] <= dates[-1] <= when.date().isoformat() or not sample:
-        raise ValueError('sample or date')
+        raise ValueError(f'sample/date {sample} {dates} {when}')
     return dict(register=int(key), regNo=int(num), sample=sample, rate=rate, margin=margin,
                 start=dates[0], end=dates[-1], scheduled=when)
 
@@ -123,6 +123,9 @@ def main():
     for row in rows[:6]:
         try:
             page = Page(get(detail_url(row[0])).decode())
+            if row in rows[:5]:
+                print(row[1], re.findall(r'조사일시.{0,95}|사례수\(I\)합계.{0,18}|글번호.{0,28}',page.text))
+                print('Attachments', [re.sub(r'\d{6,}', 'ID', v)[:120] for i,v in page.links if '결과분석자료' in re.sub(r'\s+', '', ''.join(page.parts[max(0,i-10):i]))])
             info = metadata(row, page)
             checked += 1
             print(row[1], info['sample'], info['scheduled'], 'result pdf:',
@@ -132,6 +135,14 @@ def main():
                       if '결과분석자료' in re.sub(r'\s+', '', ''.join(page.parts[max(0,i-6):i]))])
         except (ValueError, OSError) as error:
             print('Hold', row[1], str(error)[:65])
+    try:
+        g = Page(get('https://www.gallup.co.kr/gallupdb/report.asp').decode('cp949','replace'))
+        print('Reports', [v[:80] for i,v in g.links if 'reportcontent' in v.lower() or '1677' in v][:5])
+        g = Page(get('https://www.gallup.co.kr/gallupdb/reportContent.asp?seqNo=1677').decode('cp949','replace'))
+        print('Report fields',re.findall('조사기간.{0,35}|조사일시.{0,35}|직무수행평가.{0,60}|의견유보.{0,20}',g.text)[:6])
+        print('Tables', [v[:120] for i,v in g.links if '.pdf' in v.lower()][:4])
+    except OSError as error:
+        print(type(error).__name__)
     if not checked:
         raise RuntimeError('No matching registry details')
 
