@@ -256,7 +256,7 @@
   "20261221T030000Z"
  ],
  "source": "The GDELT Project https://www.gdeltproject.org/",
- "updatedAt": 1797822985476,
+ "updatedAt": 1797823002332,
  "articles": [
   {
    "title": "“커피 때문이 아니다”…심장 두근대는 진짜 이유",
@@ -6837,10 +6837,10 @@
  "monitor": {
   "gal": {
    "status": "ok",
-   "checkedAt": 1797822985527,
+   "checkedAt": 1797823002404,
    "feedItems": 2577,
    "matched": 30,
-   "newReports": 10,
+   "newReports": 0,
    "sources": {
     "hani.co.kr": {
      "raw": 8,
@@ -9749,7 +9749,7 @@
     "mbn.co.kr": {}
    }
   },
-  "checkedAt": 1797822985476,
+  "checkedAt": 1797823002332,
   "doc": {
    "asiae.co.kr": {
     "attemptAt": 1797327006845,
@@ -9968,7 +9968,7 @@
     "retained": 0
    },
    "donga.com": {
-    "candidates": 17,
+    "candidates": 8,
     "rejected": {
      "topic": 1
     },
@@ -9991,7 +9991,7 @@
     "retained": 36
    },
    "hani.co.kr": {
-    "candidates": 14,
+    "candidates": 0,
     "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -10019,7 +10019,7 @@
     "retained": 9
    },
    "chosun.com": {
-    "candidates": 1,
+    "candidates": 0,
     "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -10068,10 +10068,8 @@
     "retained": 0
    },
    "biz.chosun.com": {
-    "candidates": 21,
-    "rejected": {
-     "path": 8
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 97
@@ -10098,10 +10096,8 @@
     "retained": 0
    },
    "hankookilbo.com": {
-    "candidates": 12,
-    "rejected": {
-     "topic": 5
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 70
@@ -10149,10 +10145,8 @@
     "retained": 92
    },
    "edaily.co.kr": {
-    "candidates": 55,
-    "rejected": {
-     "topic": 35
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 206
@@ -10172,10 +10166,8 @@
     "retained": 0
    },
    "fnnews.com": {
-    "candidates": 42,
-    "rejected": {
-     "topic": 9
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 217
@@ -10188,11 +10180,10 @@
     "retained": 0
    },
    "heraldcorp.com": {
-    "candidates": 53,
+    "candidates": 7,
     "rejected": {
-     "topic": 22,
-     "path": 2,
-     "excluded": 2
+     "topic": 2,
+     "path": 2
     },
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -10339,7 +10330,7 @@
    },
    {
     "date": "2026-12-21",
-    "checkedAt": 1797822985476,
+    "checkedAt": 1797823002332,
     "retained": 1315,
     "outlets": 14,
     "counts": {
