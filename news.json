@@ -78,7 +78,6 @@
   }
  ],
  "intervals": [
-  "20261219T154500Z",
   "20261219T160000Z",
   "20261219T161500Z",
   "20261219T163000Z",
@@ -9143,22 +9142,12 @@
    "title": "트럼프 \"무역적자 해소\" 압박…李대통령 \"핵잠 협의 가속\" 당부",
    "url": "https://www.pressian.com/pages/articles/2026121920425852120",
    "seendate": "20261219T160000Z"
-  },
-  {
-   "title": "국힘, 대구 국토대장정·서울 시민문화제…탄핵반대 주말 여론전(종합)",
-   "url": "https://www.fnnews.com/news/202612192141402331",
-   "seendate": "20261219T154500Z"
-  },
-  {
-   "title": "국힘, 헌재 앞 토요시민문화제 \"대법원장 탄핵 기각해야\"",
-   "url": "https://www.fnnews.com/news/202612192202549756",
-   "seendate": "20261219T154500Z"
   }
  ],
  "monitor": {
   "gal": {
    "status": "ok",
-   "checkedAt": 1797867773174,
+   "checkedAt": 1797867916624,
    "feedItems": 6382,
    "matched": 0,
    "newReports": 0,
@@ -9181,14 +9170,6 @@
      "validMetadata": 3,
      "excluded_topic": 2,
      "acceptedReport": 1
-    }
-   },
-   "20261219T154500Z": {
-    "fnnews.com": {
-     "raw": 2,
-     "koreanTitle": 2,
-     "validMetadata": 2,
-     "acceptedReport": 2
     }
    },
    "20261219T164500Z": {
@@ -12500,7 +12481,7 @@
    }
   },
   "gkgAudit": {
-   "intervals": 192,
+   "intervals": 191,
    "sources": {
     "khan.co.kr": {},
     "sbs.co.kr": {},
@@ -12634,11 +12615,11 @@
     },
     "yonhapnewstv.co.kr": {},
     "fnnews.com": {
-     "raw": 409,
-     "koreanTitle": 409,
-     "validMetadata": 409,
-     "acceptedReport": 281,
+     "raw": 407,
+     "koreanTitle": 407,
+     "validMetadata": 407,
      "excluded_topic": 124,
+     "acceptedReport": 279,
      "acceptedEditorial": 3,
      "excluded_excluded": 1
     },
@@ -12655,7 +12636,7 @@
     "mbn.co.kr": {}
    }
   },
-  "checkedAt": 1797867773083,
+  "checkedAt": 1797867916546,
   "doc": {
    "asiae.co.kr": {
     "attemptAt": 1797327006845,
@@ -13088,7 +13069,7 @@
     "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
-    "retained": 281
+    "retained": 279
    },
    "asiae.co.kr": {
     "candidates": 0,
@@ -13246,8 +13227,8 @@
    },
    {
     "date": "2026-12-22",
-    "checkedAt": 1797867773083,
-    "retained": 1776,
+    "checkedAt": 1797867916546,
+    "retained": 1774,
     "outlets": 13,
     "counts": {
      "kmib.co.kr": 146,
@@ -13258,7 +13239,7 @@
      "hani.co.kr": 210,
      "ohmynews.com": 70,
      "hankookilbo.com": 84,
-     "fnnews.com": 281,
+     "fnnews.com": 279,
      "donga.com": 197,
      "ichannela.com": 45,
      "seoul.co.kr": 3,
@@ -13266,7 +13247,7 @@
     }
    }
   ],
-  "archiveIntervals": 192,
+  "archiveIntervals": 191,
   "archiveErrors": [],
   "ranking": {
    "warmed": true,
@@ -13585,6 +13566,11 @@
    "title": "민주당 직격 조국 \"조희대 탄핵 의결해놓고 위축... 발 빼면 비겁해\"",
    "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003295844&PAGE_CD=N0002&CMPT_CD=M0112",
    "seendate": "20261220T040000Z"
+  },
+  {
+   "title": "국힘, 헌재 앞 토요시민문화제 \"대법원장 탄핵 기각해야\"",
+   "url": "https://www.fnnews.com/news/202612192202549756",
+   "seendate": "20261219T154500Z"
   },
   {
    "title": "외신 \"트럼프, 주한미군 철수로 무역 압박\"… 북미 정상회담엔 \"北 응할지 의문\"",
@@ -19865,7 +19851,7 @@
     "breakdownURL": "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd="
    }
   ],
-  "revision": 23,
+  "revision": 24,
   "separatePolls": [
    {
     "from": "2026-12-14",
@@ -19907,7 +19893,36 @@
     "unsure": 1.8,
     "districts": [],
     "ages": [],
-    "questions": [],
+    "questions": [
+     [
+      "이재명 대통령 국정수행 평가 · 세부 응답",
+      "https://view.asiae.co.kr/article/2026121905061332215",
+      [
+       [
+        "매우 잘함",
+        19.4
+       ],
+       [
+        "잘하는 편",
+        9.9
+       ],
+       [
+        "잘못하는 편",
+        8.4
+       ],
+       [
+        "매우 잘못함",
+        60.5
+       ],
+       [
+        "잘 모름",
+        1.8
+       ]
+      ],
+      null,
+      "12월 14~18일 전국 2,517명 주간 집계입니다. 앞의 두 응답을 합한 긍정은 29.3%, 다음 두 응답을 합한 부정은 68.9%입니다."
+     ]
+    ],
     "reportedRates": {
      "release": "2026-12-21",
      "districts": {
