@@ -16,13 +16,13 @@ HOSTS = {'www.nesdc.go.kr', 'www.gallup.co.kr'}
 DATE = r'\d{4}-\d{2}-\d{2}'
 
 
-def get(url):
+def get(url, referer=None):
     def trusted(u):
         return urlsplit(u).scheme == 'https' and urlsplit(u).netloc in HOSTS
     if not trusted(url):
         raise ValueError('origin')
     time.sleep(1)
-    with urlopen(Request(url, headers={'User-Agent': 'SiseonMoa/1.0 (public poll verification)'}),
+    with urlopen(Request(url, headers={**({"Referer": referer} if referer else {}), 'User-Agent': 'SiseonMoa/1.0 (public poll verification)'}),
                  timeout=15) as response:
         if not trusted(response.url):
             raise ValueError('redirect')
@@ -122,26 +122,51 @@ def has_result(page):
     return bool(re.search(r'\.(pdf|xlsx?|hwp)\b', result, re.I) or '.pdf' in result.lower())
 
 
+def result_pdf(page, referer):
+    import subprocess
+    # Only the visible results attachment, never the questionnaire.
+    links = []
+    for i, call in page.links:
+        before = re.sub(r'\s+', '', ''.join(page.parts[:i]))
+        if '결과분석자료' not in before or not call.startswith('javascript:view('):
+            continue
+        args = re.findall(r"'([%A-Za-z0-9_+=/.-]+)'", call)
+        if len(args) == 4 and args[2] == 'B0000005':
+            links.append('https://www.nesdc.go.kr/portal/cmm/fms/FileDown.do?' +
+                         '&'.join(k+'='+v for k, v in zip(('atchFileId','fileSn','bbsId','bbsKey'), args)))
+    if len(links) != 1:
+        raise ValueError(f'result links: {len(links)}')
+    data = get(links[0], referer)
+    if not data.startswith(b'%PDF-'):
+        raise ValueError('non-PDF attachment')
+    return subprocess.run(['pdftotext','-layout','-f','1','-l','90','-','-'],input=data,
+                          capture_output=True, timeout=25, check=True).stdout.decode()
+
+
 def main():
     now = dt.datetime.now(KST)
     rows = list(scan(now, 14))
     print('National registrations:', len(rows))
     checked = 0
-    for row in rows[:6]:
+    for row in rows[:16]:
         try:
-            body = get(detail_url(row[0])).decode()
-            page = Page(body)
+            url = detail_url(row[0])
+            page = Page(get(url).decode())
             info = metadata(row, page)
             checked += 1
-            print(row[1], info['sample'], info['scheduled'], 'result:', has_result(page))
-            if row == rows[0]:
-                print('Sample layout:', page.text.split('조사완료사례수(명)')[-1][:235])
-            if has_result(page) and checked <= 4:
-                print('Viewer interface:', [s.strip()[:125] for s in body.splitlines()
-                      if re.search(r'function view\(|[.]do[?\x22\x27]|[.]js[?\x22\x27]', s)
-                      and re.search('(?i)file|image|atch|view\\(|viewer|download|pdf',s)][:12])
+            print(row[1], info['sample'], 'result:', has_result(page), flush=True)
+            if not has_result(page) or info['scheduled'] > now:
+                continue
+            table = result_pdf(page, url)
+            print('PDF chars:',len(table))
+            for sheet in table.split('\f'):
+                if re.search('대통령|국정수행|국정 수행', sheet) and re.search('잘함|잘하고|긍정',sheet):
+                    lines = [l.strip() for l in sheet.splitlines() if l.strip()]
+                    print('Header', [l[:115] for l in lines if re.search('긍정|잘함|잘하고|부정|모름|유보',l)][:3])
+                    print('Total', [l[:150] for l in lines if re.search(r'전\s*체|합\s*계|전\s*국',l) and len(re.findall(r'\d+',l))>=4][:1])
+                    break
         except (ValueError, OSError) as error:
-            print('Hold', row[1], str(error)[:65])
+            print('Hold', row[1], type(error).__name__, str(error)[:45])
     if not checked:
         raise RuntimeError('No matching registry details')
 
