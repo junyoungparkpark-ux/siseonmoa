@@ -57,6 +57,14 @@ jobs:
                   assert colors==['rgb(223, 220, 205)','rgb(29, 26, 23)','rgb(223, 220, 205)']
               assert js('return !document.querySelector("#hero").hidden && document.querySelector("#hero").innerText.includes("오늘의 주요 뉴스")')
               assert js('return !!document.querySelector("#editionDate").dateTime && !!document.querySelector(".front-lead-heading") && document.querySelector(".front-cta")?.children.length===2')
+              def close_before_navigation():
+                  js('dialog.close()')
+                  for _ in range(40):
+                      if js('return !dialog.open && !returningFromDialog && !history.state?.overlay'):
+                          return
+                      time.sleep(.05)
+                  raise AssertionError('Dialog navigation did not settle')
+
               def check_polls():
                   if 'id="pollBanner"' not in html:
                       return
@@ -93,21 +101,21 @@ jobs:
                               js('dialog.querySelectorAll(".pollQuestions details").forEach(x=>x.open=true)')
                               assert js('return dialog.scrollWidth<=dialog.clientWidth+1')
                               assert js('return dialog.querySelector(".pollMethods a, .linkedSurvey .pollLinks a").href.startsWith("https://")')
-                  js('dialog.close()')
+                  close_before_navigation()
                   print('Published poll card, regions, age, trend and issues passed at',js('return innerWidth'),flush=True)
               js('location.hash="install"')
               for _ in range(40):
                   time.sleep(.25)
                   if js('return dialog.open && dialog.querySelector(".toPhone img")?.naturalWidth===410'): break
               assert js('return dialog.open && dialog.querySelector(".toPhone img")?.offsetWidth===123 && dialog.querySelector(".toPhone img").naturalWidth===410 && dialog.clientWidth+1>=dialog.scrollWidth')
-              js('dialog.close()')
+              close_before_navigation()
               print('Install deep link and phone QR passed',flush=True)
               print("Poll feed revision:",js("return typeof pollRevision=='number'?[pollRevision,pollLastOK,activePoll().release,activePoll().agency]:'legacy'"),flush=True)
               assert js('return [...document.querySelectorAll("#primarySections button")].map(b=>b.innerText).join("|")==="뉴스|여론조사|패널별 의견|주식|부동산"')
               check_polls()
               js('document.querySelector("#frontLead .front-cta button:last-child").click()')
               assert js('return dialog.open && dialog.querySelector(".issuePane:not([hidden])").dataset.issuePane==="coverage"')
-              js('dialog.close()')
+              close_before_navigation()
               js('document.querySelector("#primarySections [data-act=polls]").click()')
               assert js('return page==="polls" && !document.querySelector("#pollBanner").hidden && document.querySelector("#newsSections").hidden')
               check_polls()
@@ -168,6 +176,9 @@ jobs:
               assert js('const nav=document.querySelector("header nav"); return nav.scrollWidth<=nav.clientWidth+1 || getComputedStyle(nav).overflowX==="auto"')
               check_polls()
               post(session+'/url',{'url':url+'#compare'})
+              for _ in range(40):
+                  if js('return page==="compare" && !!document.querySelector("#main .eventRow")'): break
+                  time.sleep(.05)
               assert js('return page==="compare" && !!document.querySelector("#main .eventRow")')
               js('document.querySelector("#main .eventRow").click()')
               assert js('return dialog.open && dialog.querySelectorAll(".mobiletabs button").length>=2')
@@ -200,7 +211,8 @@ jobs:
               print('Install manifest, scope and service worker passed',flush=True)
               js('document.querySelector("#actions .appGet").click()')
               assert js('return dialog.open && dialog.querySelectorAll(".alertOpt").length===2 && dialog.clientWidth+1>=dialog.scrollWidth')
-              js('dialog.close();document.querySelector("#moaDock [data-act=dockNews]").click()')
+              close_before_navigation()
+              js('document.querySelector("#moaDock [data-act=dockNews]").click()')
               assert js('return page==="all" && document.querySelector("#moaDock").offsetWidth>300')
               js('document.querySelector("#moaDock [data-act=stocks]").click()')
               assert js('return page==="stocks" && !!document.querySelector(".usQuotes")')
