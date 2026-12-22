@@ -2,7 +2,7 @@ name: Verify national polls
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: ["Update Siseonmoa news"]
+    workflows: ["Update Siseonmoa news", "Maintain poll trends", "Media Cloud core outlet coverage"]
     types: [completed]
     branches: [main]
   schedule:

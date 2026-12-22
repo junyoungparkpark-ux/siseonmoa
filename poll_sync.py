@@ -562,6 +562,18 @@ def read_table(series, table, sample, groups):
             if result:
                 matches[result] = lines[i+1:]
     if len(matches) != 1:
+        if os.environ.get('GITHUB_EVENT_NAME') == 'push' and series in (
+                'zerotoone-kpinews-ars', 'researchwell-newdaily-ars'):
+            # Inspect only the structure of public cross-tabs on collector updates.
+            for index, sheet in enumerate(table.split('\f')[:35]):
+                lines = [' '.join(line.split()) for line in sheet.splitlines() if line.strip()]
+                if not lines:
+                    continue
+                heading = ''.join(lines[:12]).replace(' ', '')
+                if '국정' in heading or '대통령' in heading or '잘하' in heading:
+                    print('Layout', series, index, repr(' / '.join(lines[:17])[:550]))
+                elif index < 15:
+                    print('Columns', series, index, repr(' / '.join(lines[:5])[:125]))
         raise ValueError('ambiguous or unsupported national table')
     (levels, detail), rows = next(iter(matches.items()))
     return levels, detail, extract_groups(rows,series,groups)
