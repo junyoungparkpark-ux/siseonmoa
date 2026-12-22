@@ -1,0 +1,58 @@
+name: Verify market closes
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [market_sync.py, test_market_sync.py, .github/workflows/market-sync.yml]
+  schedule:
+    # UTC. Retry after Asia, Europe and US closes, including DST periods.
+    - cron: '57 6-10,15-18,20-23 * * 1-5'
+    - cron: '27 0,1 * * 2-6'
+permissions:
+  contents: write
+concurrency:
+  group: market-closes
+  cancel-in-progress: false
+jobs:
+  prices:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: main
+      - run: python3 -m unittest -v test_market_sync
+      - name: Check both providers on deployment
+        if: github.event_name == 'push'
+        run: python3 -u market_sync.py --check
+      - name: Refresh settled markets
+        if: github.event_name != 'push'
+        run: python3 -u market_sync.py
+      - name: Publish verified changes only
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git add -- markets.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update verified market closes'
+          gh auth setup-git
+          git fetch origin main
+          if ! git diff --quiet HEAD^ origin/main -- markets.json; then
+            echo "::warning::Concurrent market update, retry on next run"
+            exit 0
+          fi
+          git rebase origin/main
+          git push origin HEAD:main
+      - name: Flag pending markets after publishing successful updates
+        if: github.event_name != 'push'
+        run: |
+          if test -s .market-pending; then
+            echo "::error::Unverified quotes will be retried at the next scheduled check"
+            exit 1
+          fi
