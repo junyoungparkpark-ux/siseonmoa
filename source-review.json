@@ -1,0 +1,132 @@
+{
+  "broadcasts": [
+    {
+      "day": "2026-12-21",
+      "url": "https://ichannela.com/news/detail/000000565464.do",
+      "listed": true,
+      "speakers": [
+        "강찬호",
+        "김경율",
+        "여선웅"
+      ],
+      "fingerprint": "6989eca5656a813ae3fc3dc3",
+      "check": "listed"
+    },
+    {
+      "day": "2026-12-21",
+      "url": "https://imnews.imbc.com/replay/2026/nw1400/article/10002080_36974.html",
+      "listed": true,
+      "speakers": [
+        "정광재",
+        "한민수"
+      ],
+      "fingerprint": "02aceb057e019f307aab0333",
+      "check": "listed"
+    },
+    {
+      "day": "2026-12-20",
+      "url": "https://m.ytn.co.kr/news_view.php?key=202612202249564679&s_mcd=0101",
+      "listed": true,
+      "speakers": [
+        "김동원",
+        "최창렬"
+      ],
+      "fingerprint": "f5a248d9af73caa13ee505c4",
+      "check": "listed"
+    },
+    {
+      "day": "2026-12-20",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8743458",
+      "listed": true,
+      "check": "inspect"
+    },
+    {
+      "day": "2026-12-21",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8744237",
+      "listed": true,
+      "speakers": [
+        "이건태",
+        "최은석"
+      ],
+      "fingerprint": "c493f2239ad585562d60a2d4",
+      "check": "listed"
+    },
+    {
+      "day": "2026-12-21",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8744256",
+      "listed": false,
+      "check": "inspect"
+    },
+    {
+      "day": "2026-12-19",
+      "url": "https://www.ytn.co.kr/_ln/0101_202612191245206155",
+      "listed": true,
+      "speakers": [
+        "김기흥",
+        "이동학"
+      ],
+      "fingerprint": "3e6615e4829b4809fca3000c",
+      "check": "listed"
+    },
+    {
+      "day": "2026-12-19",
+      "url": "https://www.ytn.co.kr/_ln/0101_202612191642002954",
+      "listed": true,
+      "speakers": [
+        "강성필",
+        "이준우"
+      ],
+      "fingerprint": "eef0809ff0222d3d3d839eaa",
+      "check": "listed"
+    },
+    {
+      "day": "2026-12-19",
+      "url": "https://www.ytn.co.kr/_ln/0101_202612192318454570",
+      "listed": true,
+      "speakers": [
+        "김진욱",
+        "정광재"
+      ],
+      "fingerprint": "cf60a1f9db14e126690f4928",
+      "check": "listed"
+    },
+    {
+      "day": "2026-12-20",
+      "url": "https://www.ytn.co.kr/_ln/0101_202612201219528536",
+      "listed": true,
+      "speakers": [
+        "조기연",
+        "최진녕"
+      ],
+      "fingerprint": "c58d8a75e1e66f9cab298ae5",
+      "check": "listed"
+    },
+    {
+      "day": "2026-12-20",
+      "url": "https://www.ytn.co.kr/_ln/0101_202612201611025599",
+      "listed": true,
+      "speakers": [
+        "원영섭",
+        "장윤미"
+      ],
+      "fingerprint": "9a8866c6b6d3b19bdc0cfdc9",
+      "check": "listed"
+    }
+  ],
+  "missing": [
+    [
+      "2026-12-22",
+      "find_mbc",
+      "ValueError"
+    ],
+    [
+      "2026-12-22",
+      "find_kbs",
+      "ValueError"
+    ]
+  ],
+  "seoul": {
+    "check": "official-review",
+    "error": "ValueError"
+  }
+}
