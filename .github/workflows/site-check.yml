@@ -60,6 +60,21 @@ jobs:
               def check_polls():
                   if 'id="pollBanner"' not in html:
                       return
+                  if js('return page==="polls"'):
+                      assert js('return pollView==="latest" && !document.querySelector("#pollBanner .smRow, #pollBanner .smPast")')
+                      expected, shown = js('''
+                          const today = day(Date.now())
+                          return [
+                              pollList().filter(p=>p.release===today).map(p=>p.id).sort(),
+                              [...document.querySelectorAll("#pollBanner .pollBody")].map(b=>b.dataset.act.split(":")[1]).sort()
+                          ]
+                      ''')
+                      assert expected == shown, (expected, shown)
+                      if not expected:
+                          assert js('return document.querySelector("#pollBanner .smEmpty")?.offsetHeight>0 && document.querySelector("#pollBanner .smStamp").innerText.includes("0건")')
+                          print('No releases today, empty state verified at', js('return innerWidth'), flush=True)
+                          return
+                      assert js('return !!document.querySelector("#pollBanner .smFeatures") && !document.querySelector("#pollBanner .smEmpty")')
                   assert js('return document.querySelector("#pollBanner .pollBody").offsetHeight>0')
                   js('document.querySelector("#pollBanner .pollBody").click()')
                   assert js('return dialog.open && dialog.querySelectorAll(".pollListTable strong").length===(reportedGroup(activePoll(),"districts")?.rows||activePoll().districts).length')
@@ -190,7 +205,7 @@ jobs:
               js('document.querySelector("#moaDock [data-act=stocks]").click()')
               assert js('return page==="stocks" && !!document.querySelector(".usQuotes")')
               js('document.querySelector("#moaDock [data-act=polls]").click()')
-              assert js('return page==="polls" && !!document.querySelector("#pollBanner .smFeatures")')
+              assert js('return page==="polls" && !document.querySelector("#pollBanner").hidden')
               check_polls()
               js('document.querySelector("#moaDock [data-act=panels]").click()')
               assert js('return page==="panels" && !!document.querySelector("#panelIndex .talks details")')
