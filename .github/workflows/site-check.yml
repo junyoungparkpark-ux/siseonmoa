@@ -204,7 +204,7 @@ jobs:
               try:
                   post(session+'/url',{'url':url+'&offline=1#saved'})
                   time.sleep(.5)
-                  assert js('return page==="stocks" && !!document.querySelector(".usQuotes") && !document.querySelector("#offlineNotice").hidden')
+                  assert js('return page==="saved" && !document.querySelector("#offlineNotice").hidden')
                   print('Offline launch and saved news passed',flush=True)
               finally:
                   cdp('Network.emulateNetworkConditions',{'offline':False,'latency':0,'downloadThroughput':-1,'uploadThroughput':-1})
