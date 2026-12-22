@@ -879,8 +879,8 @@ dialog>.between:first-child .ib{background:var(--soft);height:33px;width:33px;bo
 
 /* Poll releases and agency index */
 .smPoll{--smRule:1px solid var(--bd)}
-.smTitle,.smFeatureTitle,.smStamp,.smNumbers,.smLinks,.smNote,.smPast summary,.smRate,.smOther{display:flex;align-items:center}
-.smTitle,.smFeatureTitle,.smNumbers,.smNote,.smPast summary{justify-content:space-between;gap:12px}
+.smTitle,.smFeatureTitle,.smStamp,.smNumbers,.smLinks,.smNote,.smRate,.smOther{display:flex;align-items:center}
+.smTitle,.smFeatureTitle,.smNumbers,.smNote{justify-content:space-between;gap:12px}
 .smTitle h2{margin:0;color:var(--fg);font-size:1.24rem;line-height:1.35;font-weight:710;letter-spacing:-.04em}
 .smSwitch{display:flex;flex:none;border-radius:12px;background:var(--soft);padding:3px}
 .smSwitch button{height:35px;min-width:82px;border-radius:10px;font-size:.88rem;color:var(--muted);font-weight:570;transition:background .16s,color .16s}
@@ -908,11 +908,7 @@ dialog>.between:first-child .ib{background:var(--soft);height:33px;width:33px;bo
 .smLinks{gap:18px;margin-top:8px}
 .smLinks button,.smRelated{font-size:.84rem;font-weight:610;color:var(--p);min-height:34px;gap:3px}
 .smLinks button:first-child{color:var(--muted)}
-.smPast{border-top:var(--smRule)}
-.smPast summary{cursor:pointer;font-size:.87rem;font-weight:590;color:var(--muted);list-style:none;min-height:46px}
-.smPast summary::-webkit-details-marker{display:none}
-.smPast summary svg{transform:rotate(90deg)}
-.smPast[open] summary svg{transform:rotate(-90deg)}
+.smEmpty{padding:26px 12px;margin:0 0 16px;text-align:center;color:var(--muted);background:var(--soft);border-radius:12px;line-height:1.65;word-break:keep-all}
 .smGrid{display:grid;grid-template-columns:minmax(0,1fr) 12% 11% 11% 12% 16% 15px;align-items:center;gap:10px;text-align:right;line-height:1.4;width:100%;font-size:.95rem}
 .smGrid>:first-child{text-align:left}
 .smGrid>.smCurve{text-align:center}
@@ -928,7 +924,7 @@ dialog>.between:first-child .ib{background:var(--soft);height:33px;width:33px;bo
 .smNote a{color:var(--muted);white-space:nowrap;margin-left:3px}
 .smRelated{min-height:30px;font-size:.8rem}
 .smPoll :is(button,summary,a):focus-visible{outline:2px solid var(--p);outline-offset:2px}
-@media(hover:hover){.smMain:hover .smName,.smPast summary:hover,.smLinks button:hover{color:var(--p);text-decoration:underline;text-underline-offset:4px}.smRow:hover{background:var(--tint)}}
+@media(hover:hover){.smMain:hover .smName,.smLinks button:hover{color:var(--p);text-decoration:underline;text-underline-offset:4px}.smRow:hover{background:var(--tint)}}
 @media(prefers-reduced-motion:no-preference){.smPanel{animation:settle .23s var(--ease) both}}
 @media(max-width:900px){
  .smFeatures{margin-inline:-18px}.smFeature{padding-inline:18px}
@@ -4875,11 +4871,10 @@ function pollBanner(force=false){
  const posts=pollPosts().length
  const flag=[today,page,pollView,posts,cat,pollRevision].join('|')
  if(!force&&pollSignal===flag&&root.innerHTML)return
- const expanded=root.querySelector?.('.smPast')?.open
  pollSignal=flag
- const latest=list[0].release,now=list.filter(p=>p.release===latest).sort(agencyOrder),older=list.filter(p=>p.release!==latest)
  if(page==='home'){
-  const metrics=now.map(p=>{
+  const latest=list[0].release,recent=list.filter(p=>p.release===latest).sort(agencyOrder)
+  const metrics=recent.map(p=>{
    const [, ,yes,no]=p.trend.at(-1)
    return btn('pollDetail:'+p.id,'<span class="front-poll-agency">'+esc(p.agency)+'</span>'+
     '<b class="front-poll-rate">'+pct(yes)+' <small class="front-poll-label">긍정</small></b><span class="front-poll-label">'+esc(periodText(p)+' 조사')+'<br>'+esc(pollModeName(p)+' · '+p.sample.toLocaleString('ko-KR')+'명')+'</span>',
@@ -4887,19 +4882,22 @@ function pollBanner(force=false){
   }).join('')
   root.className='pollWrap smPoll'
   root.innerHTML='<div class="smTitle"><h2>대통령 국정 지지율</h2>'+btn('polls','전체 조사 '+icon('next',13),'front-text-action')+
-   '</div><p class="front-poll-meta">'+esc(md(latest))+' 발표 · '+now.length+'건</p>'+
+   '</div><p class="front-poll-meta">'+esc(md(latest))+' 발표 · '+recent.length+'건</p>'+
    '<div class="front-poll-grid">'+metrics+'</div>'
   return
  }
  const agencies=pollView==='agencies'
  const tabs=[['latest','최신 발표'],['agencies','기관별 목록']].map(([key,label])=>btn('pollView:'+key,label).replace('<button ','<button aria-pressed="'+(pollView===key)+'" ')).join('')
  const heading='<div class="smTitle"><h2>대통령 국정 지지율</h2><div class="smSwitch" role="group" aria-label="여론조사 보기 방식">'+tabs+'</div></div>'
- const sub=agencies?new Set(list.map(p=>p.agency)).size+'개 기관 · 가나다순':(latest===today?'오늘 발표':'최근 발표')+' · '+latest.replaceAll('-','.')+' · '+now.length+'건'
- const stamp='<div class="smStamp">'+(latest===today&&!agencies?'<i></i>':'')+sub+'</div>'
- const past=older.length?'<details class="smPast"'+(expanded?' open':'')+'><summary>이전 발표 '+older.length+'건 '+icon('next',14)+'</summary>'+pollRows(older)+'</details>':''
- const body=agencies?pollRows(list.slice().sort(agencyOrder)):'<div class="smFeatures">'+now.map(pollFeature).join('')+'</div>'+past
+ const releasedToday=list.filter(p=>p.release===today).sort(agencyOrder)
+ const sub=agencies?new Set(list.map(p=>p.agency)).size+'개 기관 · 가나다순':'오늘 발표 · '+today.replaceAll('-','.')+' · '+releasedToday.length+'건'
+ const stamp='<div class="smStamp">'+(!agencies&&releasedToday.length?'<i></i>':'')+sub+'</div>'
+ const body=agencies?pollRows(list.slice().sort(agencyOrder))
+  :releasedToday.length?'<div class="smFeatures">'+releasedToday.map(pollFeature).join('')+'</div>'
+  :'<p class="smEmpty">오늘 발표된 여론조사는 아직 등록되지 않았어요.<br>이전 조사는 ‘기관별 목록’에서 볼 수 있어요.</p>'
  const related=posts?btn('todayPoll','관련 보도 '+posts+'건 '+icon('next',13),'smRelated'):''
- const note='<div class="smNote"><span>같은 기관·의뢰처·방식의 직전 발표 대비 · '+link(officialPollURL,'중앙여심위 ↗')+'</span>'+related+'</div>'
+ const comparison=agencies||releasedToday.length?'같은 기관·의뢰처·방식의 직전 발표 대비 · ':''
+ const note='<div class="smNote"><span>'+comparison+link(officialPollURL,'중앙여심위 ↗')+'</span>'+related+'</div>'
  root.className='pollWrap smPoll tight'
  root.innerHTML=heading+stamp+'<div class="smPanel">'+body+'</div>'+note
 }
