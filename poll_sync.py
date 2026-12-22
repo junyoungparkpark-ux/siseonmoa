@@ -445,6 +445,22 @@ def sync_record(row, page, info, table, polls, now, old):
     return 'new wave verified'
 
 
+def describe_layout(table, sample):
+    """On a manual/check run, show public header tokens and aggregate figures only."""
+    for sheet in table.split('\f'):
+        lines = [' '.join(s.split()) for s in sheet.splitlines() if s.strip()]
+        for i, s in enumerate(lines):
+            if not re.search(r'전\s*체|합\s*계',s) or str(sample) not in s.replace(',',''):
+                continue
+            hdr = ' '.join(lines[max(0,i-10):i])
+            tokens = re.findall(r'국정|대통령|정당|지지|탄핵|법관|개정|조사|가중|[ⓐ-ⓩ①-⑳+＋]|잘|못|모름|모르|긍정|부정|무응답|찬성|반대|없다|없음|[가-힣]{1,6}당',hdr)
+            print('Layout',tokens[-45:], 'total', re.sub(r'[^전 체합계▣()0-9%.,-]','',s)[:155])
+            if '대통령' in tokens or '국정' in tokens:
+                for sub in lines[i+1:i+22]:
+                    print('Group', re.sub(r'[^가-힣 0-9(),.%~-]','',sub)[:140])
+            break
+
+
 def main():
     now = dt.datetime.now(KST)
     polls = json.loads(POLL_FILE.read_text())
@@ -490,6 +506,8 @@ def main():
                 status = 'check-release'
             else:
                 table = result_pdf(page,url)
+                if not trigger and old["id"].startswith("flower-") and info["regNo"] >= old["regNo"]:
+                    describe_layout(table, info["sample"])
                 status = sync_record(row,page,info,table,polls,now,old)
         except (ValueError, OSError, subprocess.SubprocessError) as exc:
             print('Hold', num, type(exc).__name__, str(exc)[:60])
