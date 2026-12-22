@@ -287,7 +287,7 @@
   "20261222T013000Z"
  ],
  "source": "The GDELT Project https://www.gdeltproject.org/",
- "updatedAt": 1797903586184,
+ "updatedAt": 1797903852842,
  "articles": [
   {
    "title": "고령화 가속에 비대면진료 제도화, 지방 의료 AI 시장 주목",
@@ -10458,10 +10458,10 @@
  "monitor": {
   "gal": {
    "status": "ok",
-   "checkedAt": 1797903586235,
+   "checkedAt": 1797903852911,
    "feedItems": 3506,
    "matched": 52,
-   "newReports": 29,
+   "newReports": 0,
    "sources": {
     "donga.com": {
      "raw": 2,
@@ -14238,7 +14238,7 @@
     "mbn.co.kr": {}
    }
   },
-  "checkedAt": 1797903586184,
+  "checkedAt": 1797903852842,
   "doc": {
    "asiae.co.kr": {
     "attemptAt": 1797327006845,
@@ -14478,10 +14478,9 @@
     "retained": 0
    },
    "donga.com": {
-    "candidates": 22,
+    "candidates": 2,
     "rejected": {
-     "path": 7,
-     "topic": 4
+     "path": 1
     },
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -14495,12 +14494,9 @@
     "retained": 0
    },
    "ohmynews.com": {
-    "candidates": 10,
-    "rejected": {
-     "topic": 2,
-     "path": 4
-    },
-    "duplicates": 1,
+    "candidates": 0,
+    "rejected": {},
+    "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 81
    },
@@ -14535,7 +14531,7 @@
     "retained": 0
    },
    "chosun.com": {
-    "candidates": 2,
+    "candidates": 0,
     "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -14612,10 +14608,8 @@
     "retained": 0
    },
    "hankookilbo.com": {
-    "candidates": 5,
-    "rejected": {
-     "topic": 2
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 94
@@ -14663,10 +14657,10 @@
     "retained": 158
    },
    "edaily.co.kr": {
-    "candidates": 72,
+    "candidates": 12,
     "rejected": {
      "path": 1,
-     "topic": 31
+     "topic": 2
     },
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -14687,10 +14681,8 @@
     "retained": 0
    },
    "fnnews.com": {
-    "candidates": 52,
-    "rejected": {
-     "topic": 21
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 272
@@ -14703,9 +14695,9 @@
     "retained": 0
    },
    "heraldcorp.com": {
-    "candidates": 51,
+    "candidates": 12,
     "rejected": {
-     "topic": 27
+     "topic": 7
     },
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -14853,7 +14845,7 @@
    },
    {
     "date": "2026-12-22",
-    "checkedAt": 1797903586184,
+    "checkedAt": 1797903852842,
     "retained": 2033,
     "outlets": 13,
     "counts": {
