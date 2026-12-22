@@ -62,7 +62,7 @@ jobs:
                       return
                   assert js('return document.querySelector("#pollBanner .pollBody").offsetHeight>0')
                   js('document.querySelector("#pollBanner .pollBody").click()')
-                  assert js('return dialog.open && dialog.querySelectorAll(".pollListTable strong").length===activePoll().districts.length')
+                  assert js('return dialog.open && dialog.querySelectorAll(".pollListTable strong").length===(reportedGroup(activePoll(),"districts")?.rows||activePoll().districts).length')
                   for key in js('return pollList().map(p=>p.id)'):
                       if js('return !!dialog.querySelector("[data-poll-select]")'):
                           js('const s=dialog.querySelector("[data-poll-select]");s.value='+json.dumps(key)+';s.dispatchEvent(new Event("change",{bubbles:true}))')
