@@ -4890,9 +4890,9 @@ function pollBanner(force=false){
  const tabs=[['latest','최신 발표'],['agencies','기관별 목록']].map(([key,label])=>btn('pollView:'+key,label).replace('<button ','<button aria-pressed="'+(pollView===key)+'" ')).join('')
  const heading='<div class="smTitle"><h2>대통령 국정 지지율</h2><div class="smSwitch" role="group" aria-label="여론조사 보기 방식">'+tabs+'</div></div>'
  const releasedToday=list.filter(p=>p.release===today).sort(agencyOrder)
- const sub=agencies?new Set(list.map(p=>p.agency)).size+'개 기관 · 가나다순':'오늘 발표 · '+today.replaceAll('-','.')+' · '+releasedToday.length+'건'
+ const sub=agencies?new Set(list.map(p=>p.agency)).size+'개 기관 · 최신 발표순':'오늘 발표 · '+today.replaceAll('-','.')+' · '+releasedToday.length+'건'
  const stamp='<div class="smStamp">'+(!agencies&&releasedToday.length?'<i></i>':'')+sub+'</div>'
- const body=agencies?pollRows(list.slice().sort(agencyOrder))
+ const body=agencies?pollRows(list)
   :releasedToday.length?'<div class="smFeatures">'+releasedToday.map(pollFeature).join('')+'</div>'
   :'<p class="smEmpty">오늘 발표된 여론조사는 아직 등록되지 않았어요.<br>이전 조사는 ‘기관별 목록’에서 볼 수 있어요.</p>'
  const related=posts?btn('todayPoll','관련 보도 '+posts+'건 '+icon('next',13),'smRelated'):''
