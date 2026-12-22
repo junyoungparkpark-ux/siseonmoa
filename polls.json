@@ -4044,7 +4044,7 @@
       "breakdownURL": "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd="
     }
   ],
-  "revision": 26,
+  "revision": 27,
   "separatePolls": [
     {
       "from": "2026-12-14",
@@ -4160,13 +4160,13 @@
               "강원",
               null,
               23.4,
-              null
+              74.3
             ],
             [
               "제주",
               null,
               45.6,
-              null
+              54.4
             ]
           ],
           "sources": [
@@ -4177,6 +4177,10 @@
             [
               "아이뉴스24",
               "https://ibiz.inews24.com/view/9990232"
+            ],
+            [
+              "채널A 정치시그널",
+              "https://ichannela.com/news/detail/amp/000000565464.do"
             ]
           ]
         },
