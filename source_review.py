@@ -13,7 +13,7 @@ from urllib.request import Request, urlopen
 
 KST=dt.timezone(dt.timedelta(hours=9))
 OUTPUT=Path('source-review.json')
-WEEKLY='https://stock-tracker.co.kr/macro/housing'
+WEEKLY='https://www.stock-tracker.co.kr/macro/housing'
 KBS='https://news.kbs.co.kr'
 MBC='https://imnews.imbc.com'
 
