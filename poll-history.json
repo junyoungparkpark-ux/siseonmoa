@@ -200,6 +200,13 @@
      36.3,
      62.6,
      "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19668&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd="
+    ],
+    [
+     "2026-12-21",
+     "12.18~19",
+     31.2,
+     68.0,
+     "https://www.mindlenews.com/news/articleView.html?idxno=23758"
     ]
    ]
   },
@@ -243,6 +250,13 @@
      41.6,
      57.9,
      "https://www.ulsansaram.com/news/view.php?no=648"
+    ],
+    [
+     "2026-12-21",
+     "12.18~19",
+     36.8,
+     62.7,
+     "https://admin.businesspost.co.kr/BP?command=mobile_view&num=454932"
     ]
    ]
   },
@@ -1061,14 +1075,28 @@
    ]
   },
   "flower-cati": {
-   "release": "17404",
+   "release": "17417",
    "checked": "2026-12-22",
    "matches": [
+    {
+     "register": 19684,
+     "number": 17418,
+     "date": "2026-12-19",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 정당지지도"
+    },
     {
      "register": 19668,
      "number": 17405,
      "date": "2026-12-12",
      "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 정당지지도"
+    },
+    {
+     "register": 19667,
+     "number": 17404,
+     "date": "2026-12-12",
+     "method": "무선전화면접",
      "title": "전국 정기(정례)조사 정당지지도"
     },
     {
@@ -1312,9 +1340,23 @@
    "matches": []
   },
   "flower-ars": {
-   "release": "17405",
+   "release": "17418",
    "checked": "2026-12-22",
    "matches": [
+    {
+     "register": 19683,
+     "number": 17417,
+     "date": "2026-12-19",
+     "method": "무선전화면접",
+     "title": "전국 정기(정례)조사 정당지지도"
+    },
+    {
+     "register": 19668,
+     "number": 17405,
+     "date": "2026-12-12",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 정당지지도"
+    },
     {
      "register": 19667,
      "number": 17404,
