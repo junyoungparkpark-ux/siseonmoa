@@ -264,7 +264,8 @@ MEDIA = {'www.businesspost.co.kr','m.businesspost.co.kr','www.wikitree.co.kr',
          'www.edaily.co.kr','www.chosun.com','biz.chosun.com','www.khan.co.kr',
          'www.ytn.co.kr','www.pressian.com','www.seoul.co.kr','www.sedaily.com',
          'www.ohmynews.com','www.munhwa.com','www.segye.com','www.hankyung.com',
-         'imnews.imbc.com','news.kbs.co.kr','biz.heraldcorp.com'}
+         'imnews.imbc.com','news.kbs.co.kr','biz.heraldcorp.com',
+         'www.newdaily.co.kr', 'kpinews.kr', 'www.kpinews.kr'}
 
 
 # National results can appear before the public cross-tabs. Only accept an
@@ -497,6 +498,10 @@ def unpack(series, nums, count):
         return None
     if series in ('kir-newscj-ars','every') and len(nums)==9:
         n,w,y,b,a,c,d,e,u = nums
+    elif series == 'zerotoone-kpinews-ars' and len(nums)==7:
+        # Only the five individual responses are printed in the KPI table.
+        n,w,a,c,d,e,u = nums
+        y,b = round(a+c, 1), round(d+e, 1)
     elif series == 'jowon' and len(nums)==10:
         n,a,c,d,e,u,y,b,u2,w = nums
         if u != u2:
@@ -538,7 +543,62 @@ def extract_groups(lines, series, groups):
     return out
 
 
+def read_numbered_table(series, table, sample, groups):
+    """Bind the numbered presidential question to its own cross-tab(s)."""
+    kpi = series == 'zerotoone-kpinews-ars'
+    title = '국정운영평가' if kpi else '국정운영지지도'
+    question = r'Q(\d+)\.' if kpi else r'문(\d+)\)'
+    topic = r'대통령의?국정운영' if kpi else r'대통령의?직무수행'
+    pages = [[line.strip() for line in sheet.splitlines() if line.strip()]
+             for sheet in table.split('\f')]
+    numbers = set()
+    for page in pages:
+        heading = re.sub(r'\s+', '', ''.join(page[:3]))
+        found = re.search(title + question + '.{0,35}?' + topic, heading)
+        if found:
+            numbers.add(found[1])
+    if len(numbers) != 1:
+        raise ValueError('missing or ambiguous presidential question')
+    number = numbers.pop()
+    label = (rf'■?표{number}\.{title}' if kpi else rf'【표{number}-([12])】{title}')
+    row = r'\[전\s*체\]' if kpi else r'전\s*체'
+    sections = {}
+    for page in pages:
+        if not page:
+            continue
+        found = re.fullmatch(label, re.sub(r'\s+', '', page[0]))
+        if not found:
+            continue
+        section = '1' if kpi else found[1]
+        totals = [(i, m[1]) for i, line in enumerate(page)
+                  if (m := re.fullmatch(row + r'\s+(.+)', line))]
+        if section in sections or len(totals) != 1:
+            raise ValueError('duplicate or missing national row')
+        i, text = totals[0]
+        header = re.sub(r'\s+', '', ''.join(page[1:i]))
+        markers = (('조사완료가중값적용', '매우잘하고잘하는잘못하는', '잘못하고잘모르겠다')
+                   if kpi else ('조사가중값','긍정부정','잘하고편이다모르겠','(1)+(2)(3)+(4)'))
+        if not all(m in header for m in markers):
+            raise ValueError('unexpected response columns')
+        if not re.fullmatch(r'\([\d,]+\)\s+\([\d,]+\)' +
+                            r'(?:\s+\d{1,3}(?:\.\d)?){%d}' % (5 if kpi else 7), text):
+            raise ValueError('unexpected national row')
+        nums = parse_numbers(text)
+        result = unpack(series, nums, sample)
+        if not result or nums[1] != sample:
+            raise ValueError('invalid percentages or sample')
+        sections[section] = result, page[i+1:]
+    if set(sections) != ({'1'} if kpi else {'1','2'}):
+        raise ValueError('missing national cross-tab')
+    (levels, detail), rows = sections['1']
+    if not kpi and sections['2'][0] != (levels, detail):
+        raise ValueError('conflicting national cross-tabs')
+    return levels, detail, extract_groups(rows, series, groups)
+
+
 def read_table(series, table, sample, groups):
+    if series in ('zerotoone-kpinews-ars','researchwell-newdaily-ars'):
+        return read_numbered_table(series, table, sample, groups)
     matches = {}
     for sheet in table.split('\f'):
         lines = [line.strip() for line in sheet.splitlines() if line.strip()]
@@ -562,18 +622,6 @@ def read_table(series, table, sample, groups):
             if result:
                 matches[result] = lines[i+1:]
     if len(matches) != 1:
-        if os.environ.get('GITHUB_EVENT_NAME') == 'push' and series in (
-                'zerotoone-kpinews-ars', 'researchwell-newdaily-ars'):
-            # Inspect only the structure of public cross-tabs on collector updates.
-            for index, sheet in enumerate(table.split('\f')[:35]):
-                lines = [' '.join(line.split()) for line in sheet.splitlines() if line.strip()]
-                if not lines:
-                    continue
-                heading = ''.join(lines[:12]).replace(' ', '')
-                if '국정' in heading or '대통령' in heading or '잘하' in heading:
-                    print('Layout', series, index, repr(' / '.join(lines[:17])[:550]))
-                elif index < 15:
-                    print('Columns', series, index, repr(' / '.join(lines[:5])[:125]))
         raise ValueError('ambiguous or unsupported national table')
     (levels, detail), rows = next(iter(matches.items()))
     return levels, detail, extract_groups(rows,series,groups)
@@ -650,6 +698,8 @@ def sync_record(row, page, info, table, polls, now, old):
     if detail:
         options = ['매우 잘함','잘하는 편','잘못하는 편','매우 잘못함','모름·무응답']
         questions.append(['대통령 국정수행 평가 세부 응답', url, [list(x) for x in zip(options,detail)]])
+    if old['id'] in ('zerotoone-kpinews-ars', 'researchwell-newdaily-ars') and questions:
+        questions[0][2][-1][0] = '잘 모르겠다'
     if flower and old['id']=='flower-ars' and questions:
         questions[0][2][-1][0] = '잘 모름'
     if same:
@@ -697,6 +747,19 @@ def sync_record(row, page, info, table, polls, now, old):
     return 'new wave verified'
 
 
+def followup_delay(scheduled, status, now):
+    """Bridge gaps between cron runs near release and delayed table availability."""
+    if status not in ('check-release', 'check-source', 'national-only'):
+        return None
+    windows = (24, 48) if status == 'national-only' else (0, 24, 48)
+    for hours in windows:
+        seconds = (scheduled + dt.timedelta(hours=hours) - now).total_seconds()
+        if -3600 < seconds <= 900:
+            # Wake at the release boundary or at most five minutes later.
+            return min(300, max(15, int(seconds) + 5)) if seconds > 0 else 300
+    return None
+
+
 def main():
     now = dt.datetime.now(KST)
     polls = json.loads(POLL_FILE.read_text())
@@ -708,6 +771,8 @@ def main():
     rows = list(scan(now, days))
     print('National registrations:', len(rows), 'window:', days)
     known = {str(p['regNo']) for p in polls['records']}
+    known.update(str(q['regNo']) for p in polls.get('separatePolls', [])
+                 for q in p.get('relatedSurveys', []) if q.get('regNo'))
     path = Path('poll-review.json')
     previous = json.loads(path.read_text()) if path.exists() else {}
     queue = {} if audit else previous.copy()
@@ -718,7 +783,7 @@ def main():
         if not audit and num in known and not pending:
             continue
         if (quick and previous.get(num,{}).get('register') == int(key)
-                and not pending):
+                and previous[num].get('status') in ('older', 'separate-or-other') and not pending):
             continue  # Pending publications remain eligible on every pass.
         jobs.append(row)
     if not jobs:
@@ -727,17 +792,24 @@ def main():
     if restricted(now):
         raise RuntimeError('Check recent disclosure restrictions before publication')
     checked = 0
+    checks = []
     for row in jobs:
         key, num = row[:2]
         url = detail_url(key)
         status = 'check-source'
+        info = None
         try:
             page = Page(get(url).decode())
             info = metadata(row, page)
             checked += 1
             old = series_for(row, page, polls)
             if not old:
-                status = 'separate-or-other'
+                # A new sponsor or mixed-mode sample belongs in exception review.
+                # Keep checking for the official attachment until it appears.
+                if num not in known and (not public_registration(info, page, now) or not has_result(page)):
+                    status = 'check-release'
+                else:
+                    status = 'separate-or-other'
             elif info['regNo'] < old['regNo']:
                 status = 'older'
             elif not public_registration(info, page, now):
@@ -757,6 +829,8 @@ def main():
                 status = sync_record(row,page,info,table,polls,now,old)
         except (ValueError, OSError, subprocess.SubprocessError) as exc:
             print('Hold', num, type(exc).__name__, str(exc)[:60])
+        if info:
+            checks.append((info['scheduled'], status))
         print(num, status)
         queue[num] = {'register':int(key),'registered':row[7],'status':status}
     if not checked:
@@ -768,6 +842,14 @@ def main():
     if queue != previous:
         path.write_text(json.dumps(queue,ensure_ascii=False,sort_keys=True,indent=2)+'\n')
 
+    # Never postpone publication of newly verified results for another survey.
+    if polls['revision'] == revision:
+        finished = dt.datetime.now(KST)
+        delays = (followup_delay(when, status, finished) for when, status in checks)
+        return min((d for d in delays if d is not None), default=None)
+
 
 if __name__ == '__main__':
-    main()
+    delay = main()
+    if delay and os.environ.get('POLL_RETRY_FILE'):
+        Path(os.environ['POLL_RETRY_FILE']).write_text(str(delay))

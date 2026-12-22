@@ -259,3 +259,50 @@ class RegistryTests(unittest.TestCase):
             with patch.object(sync,'get',side_effect=mismatch):
                 with self.assertRaisesRegex(ValueError,'conflicting published totals'):
                     sync.early_result(old,info,NOW)
+
+    def test_pending_publication_windows(self):
+        delta = dt.timedelta
+        retry = sync.followup_delay
+        self.assertEqual(retry(NOW + delta(seconds=70), 'check-release', NOW), 75)
+        self.assertEqual(retry(NOW + delta(minutes=15), 'check-release', NOW), 300)
+        self.assertEqual(retry(NOW - delta(minutes=12), 'check-source', NOW), 300)
+        self.assertIsNone(retry(NOW - delta(hours=2), 'check-source', NOW))
+        self.assertIsNone(retry(NOW + delta(hours=1), 'check-release', NOW))
+        self.assertIsNone(retry(NOW, 'national-only', NOW))
+        for h in (24, 48):
+            self.assertEqual(retry(NOW - delta(hours=h), 'national-only', NOW), 300)
+        for status in ('verified current record', 'separate-or-other', 'older'):
+            self.assertIsNone(retry(NOW, status, NOW))
+
+    def test_kpi_numbered_question(self):
+        series = 'zerotoone-kpinews-ars'
+        table = ('국정운영 평가\nQ2. 대통령의 국정운영에 대해\n\f'
+                 '■ 표2. 국정운영 평가\n매우\n조사완료 가중값 적용 매우 잘하고 잘하는 잘못하는\n'
+                 '구분 잘못하고 잘 모르겠다\n사례수 (명) 사례수 (명) 있다 편이다 편이다 있다\n'
+                 '[전체] (1,004) (1,004) 16.0 11.3 17.0 54.1 1.6\n'
+                 '30대 (148) (152) 8.0 5.6 22.5 63.3 0.6')
+        unrelated = table.split('\f')[1].replace('표2. 국정운영 평가', '표3. 대법원장 직무 수행 평가')
+        got = sync.read_table(series,table+'\f'+unrelated,1004,{'ages':[('30대',148)]})
+        self.assertEqual(got, ((27.3,71.1,1.6),(16.,11.3,17.,54.1,1.6),{'ages':[['30대',148,13.6,85.8]]}))
+        for invalid in (table.replace('Q2.', 'Q3.'), table.replace('대통령', '대법원장'),
+                        table.replace('54.1', '59.1'),table.replace('1,004', '1,003'),
+                        table.replace('잘하는 잘못하는','잘못하는 잘하는'),table+'\f'+table):
+            with self.assertRaises(ValueError):
+                sync.read_table(series,invalid,1004,{})
+
+    def test_researchwell_requires_consistent_cross_tabs(self):
+        series = 'researchwell-newdaily-ars'
+        title = '2 국정 운영 지지도\n문2) 대통령의 직무 수행에 대해\f'
+        a = ('【표2-1】 국정 운영 지지도\n조사 가중값 잘못하 매우\n매우 잘하는 잘 긍정 부정\n'
+             '완료 적용 는 잘못하\n잘하고 편이다 모르겠 평가 평가\n사례수 사례수 편이다 고\n'
+             '있다(1) (2) 다 (1)+(2) (3)+(4)\n(명) (명) (3) 있다(4)\n'
+             '전 체 (1000) (1000) 20.3 13.3 9.0 53.3 4.1 33.6 62.3')
+        b = a.replace('2-1','2-2')
+        got = sync.read_table(series,title+a+'\f'+b,1000,{})
+        self.assertEqual(got[:2], ((33.6,62.3,4.1),(20.3,13.3,9.,53.3,4.1)))
+        for invalid in (a+'\f'+b, title+a, title+a+'\f'+a,
+                        title+a+'\f'+b.replace('20.3','20.4').replace('13.3','13.2'),
+                        title+a+'\f'+b.replace('62.3','63.3'),
+                        title+a+'\f'+b.replace('긍정 부정','부정 긍정')):
+            with self.assertRaises(ValueError):
+                sync.read_table(series,invalid,1000,{})

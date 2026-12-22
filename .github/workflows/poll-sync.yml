@@ -15,11 +15,11 @@ on:
     paths: ['poll_sync.py', 'test_poll_sync.py', '.github/workflows/poll-sync.yml']
 permissions:
   contents: write
-concurrency:
-  group: verify-national-polls
-  cancel-in-progress: false
 jobs:
   verify:
+    concurrency:
+      group: verify-national-polls
+      cancel-in-progress: false
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name != 'workflow_run' ||
@@ -27,7 +27,7 @@ jobs:
         github.event.workflow_run.event == 'schedule' &&
         github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
         with:
@@ -40,7 +40,26 @@ jobs:
         env:
           TRIGGER: ${{ github.event_name == 'workflow_run' && 'news' || github.event.schedule }}
         run: |
-          python3 -u poll_sync.py
+          set -eu
+          export POLL_RETRY_FILE="$RUNNER_TEMP/next-poll-check"
+          start=$SECONDS
+          for attempt in 1 2 3 4; do
+            rm -f "$POLL_RETRY_FILE"
+            python3 -u poll_sync.py
+            # Only follow scheduled checks near an actual publication boundary.
+            if [[ -z "$TRIGGER" || ! -s "$POLL_RETRY_FILE" || $attempt == 4 ]]; then break; fi
+            delay=$(cat "$POLL_RETRY_FILE")
+            [[ "$delay" =~ ^[0-9]{1,3}$ ]] && (( delay >= 15 && delay <= 300 )) || exit 1
+            (( SECONDS - start + delay <= 900 )) || break
+            echo "Waiting ${delay}s for a pending release before rechecking"
+            sleep "$delay"
+            git fetch --quiet origin main
+            # Do not reprocess data or code replaced during the wait.
+            if ! git diff --quiet HEAD FETCH_HEAD -- polls.json poll-review.json poll_sync.py poll_history.py; then break; fi
+            git restore --source=FETCH_HEAD -- news.json archive.json
+            export TRIGGER=news
+          done
+          git restore -- news.json archive.json
           python3 collect.py --self-test
       - name: Publish only verified changes
         env:
