@@ -1,0 +1,44 @@
+name: Check transcript links and Seoul housing data
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [source_review.py, .github/workflows/source-review.yml]
+  schedule:
+    # 15:49, 18:49 and 21:49 KST, ahead of editorial review.
+    - cron: '49 6,9,12 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: source-review
+  cancel-in-progress: false
+jobs:
+  review:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: main
+      - name: Find official sources without storing transcript text
+        run: python3 -u source_review.py
+      - name: Save only review metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git add -- source-review.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh official broadcast links and housing checks'
+          gh auth setup-git
+          git fetch origin main
+          if ! git diff --quiet HEAD^ origin/main -- source-review.json; then
+            echo "::warning::Concurrent source check, retry on next run"
+            exit 0
+          fi
+          git rebase origin/main
+          git push origin HEAD:main
