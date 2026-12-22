@@ -441,7 +441,7 @@
       "to": "2026-12-17",
       "release": "2026-12-17",
       "population": "전국 만 18세 이상",
-      "reviewedOn": "2026-12-18",
+      "reviewedOn": "2026-12-22",
       "reviewStatus": "reviewed",
       "id": "zerotoone-kpinews-ars",
       "agency": "제로투원파트너스",
@@ -603,6 +603,32 @@
             [
               "모름",
               0.8
+            ]
+          ]
+        ],
+        [
+          "대통령 국정수행 평가 세부 응답",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19679&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "매우 잘함",
+              16.0
+            ],
+            [
+              "잘하는 편",
+              11.3
+            ],
+            [
+              "잘못하는 편",
+              17.0
+            ],
+            [
+              "매우 잘못함",
+              54.1
+            ],
+            [
+              "잘 모르겠다",
+              1.6
             ]
           ]
         ]
@@ -2976,7 +3002,7 @@
       "to": "2026-12-10",
       "release": "2026-12-11",
       "population": "전국 만 18세 이상",
-      "reviewedOn": "2026-12-21",
+      "reviewedOn": "2026-12-22",
       "reviewStatus": "reviewed",
       "id": "researchwell-newdaily-ars",
       "agency": "리서치웰",
@@ -3300,6 +3326,32 @@
             [
               "잘 모름",
               24.6
+            ]
+          ]
+        ],
+        [
+          "대통령 국정수행 평가 세부 응답",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19664&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "매우 잘함",
+              20.3
+            ],
+            [
+              "잘하는 편",
+              13.3
+            ],
+            [
+              "잘못하는 편",
+              9.0
+            ],
+            [
+              "매우 잘못함",
+              53.3
+            ],
+            [
+              "잘 모르겠다",
+              4.1
             ]
           ]
         ]
@@ -4044,7 +4096,7 @@
       "breakdownURL": "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd="
     }
   ],
-  "revision": 27,
+  "revision": 28,
   "separatePolls": [
     {
       "from": "2026-12-14",
