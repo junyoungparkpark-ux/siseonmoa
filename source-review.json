@@ -4,13 +4,7 @@
       "day": "2026-12-21",
       "url": "https://ichannela.com/news/detail/000000565464.do",
       "listed": true,
-      "speakers": [
-        "강찬호",
-        "김경율",
-        "여선웅"
-      ],
-      "fingerprint": "6989eca5656a813ae3fc3dc3",
-      "check": "listed"
+      "check": "unavailable"
     },
     {
       "day": "2026-12-21",
@@ -65,7 +59,7 @@
         "김기흥",
         "이동학"
       ],
-      "fingerprint": "3e6615e4829b4809fca3000c",
+      "fingerprint": "b94fea9fdc3414300e0b4975",
       "check": "listed"
     },
     {
@@ -76,7 +70,7 @@
         "강성필",
         "이준우"
       ],
-      "fingerprint": "eef0809ff0222d3d3d839eaa",
+      "fingerprint": "5ce94e321c7a6fb3bc97e214",
       "check": "listed"
     },
     {
@@ -87,7 +81,7 @@
         "김진욱",
         "정광재"
       ],
-      "fingerprint": "cf60a1f9db14e126690f4928",
+      "fingerprint": "d8c7aa270b0b4d5240691239",
       "check": "listed"
     },
     {
@@ -98,7 +92,7 @@
         "조기연",
         "최진녕"
       ],
-      "fingerprint": "c58d8a75e1e66f9cab298ae5",
+      "fingerprint": "382614ddf9749489ad549840",
       "check": "listed"
     },
     {
@@ -109,7 +103,7 @@
         "원영섭",
         "장윤미"
       ],
-      "fingerprint": "9a8866c6b6d3b19bdc0cfdc9",
+      "fingerprint": "aa824618f5d34a0dad19e82a",
       "check": "listed"
     }
   ],
@@ -126,7 +120,40 @@
     ]
   ],
   "seoul": {
-    "check": "official-review",
-    "error": "ValueError"
+    "date": "2026-12-14",
+    "rate": -0.1,
+    "previous": -0.05,
+    "districts": {
+      "종로구": 0.07,
+      "중구": -0.04,
+      "용산구": -0.08,
+      "성동구": -0.07,
+      "광진구": -0.04,
+      "동대문구": 0.02,
+      "중랑구": 0.06,
+      "성북구": 0.04,
+      "강북구": 0.03,
+      "도봉구": 0.08,
+      "노원구": 0.09,
+      "은평구": 0.01,
+      "서대문구": 0.04,
+      "마포구": -0.06,
+      "양천구": 0.01,
+      "강서구": 0.02,
+      "구로구": 0.08,
+      "금천구": 0.02,
+      "영등포구": 0.0,
+      "동작구": -0.08,
+      "관악구": 0.07,
+      "서초구": -0.27,
+      "강남구": -0.45,
+      "송파구": -0.76,
+      "강동구": -0.13
+    },
+    "sources": [
+      "https://www.stock-tracker.co.kr/macro/housing",
+      "https://dnpq.net/2026-12-14-apartment-prices/"
+    ],
+    "check": "matches"
   }
 }
