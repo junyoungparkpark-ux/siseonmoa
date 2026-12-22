@@ -414,14 +414,79 @@ def read_table(series, table, sample, groups):
     return levels, detail, extract_groups(rows,series,groups)
 
 
+def flower_sections(table, sample, question, columns):
+    """Some Flower PDFs omit the title font in text mode. Require both cross-tabs."""
+    pages = {}
+    for sheet in table.split('\f'):
+        lines = [s.strip() for s in sheet.splitlines() if s.strip()]
+        for i, line in enumerate(lines):
+            if not re.match(r'^전\s*체\s*\([\d,]+\)', line):
+                continue
+            header = re.sub(r'\s+', '', ''.join(lines[:i]))
+            label = re.search(rf'{question}\.\(([12])\)',header)
+            if not label or 'Base=전체조사' not in header or not all(t in header for t in columns):
+                continue
+            numbers = parse_numbers(line)
+            if not numbers or numbers[0] != sample or numbers[-1] != sample or label[1] in pages:
+                raise ValueError('unexpected Flower table')
+            pages[label[1]] = numbers, lines[i+1:]
+    if set(pages) != {'1','2'} or pages['1'][0] != pages['2'][0]:
+        raise ValueError('unconfirmed Flower totals')
+    return pages['1']
+
+
+def flower_approval(series, table, sample, groups, info):
+    cols = ['매우잘매우잘','잘하는잘하고가중값','잘하고못하는잘못하고못하고',
+            '모름','사례수','ⓐⓑⓒⓓⓐ+ⓑⓒ+ⓓ']
+    nums, lines = flower_sections(table, sample, 2, cols)
+    parsed = unpack(series, nums, sample)
+    # Check the date-labelled trend row independently of the two total rows.
+    span = '~'.join(info[k][5:].replace('-','/') for k in ('start','end'))
+    matches = []
+    for page in table.split('\f'):
+        compact = re.sub(r'\s+', '', page)
+        if '2.(3)' not in compact or '잘하고' not in compact or 'ⓐ+ⓑⓒ+ⓓ' not in compact:
+            continue
+        for row in page.splitlines():
+            match = re.search(r'\d+차\s*\('+re.escape(span)+r'\)\s*(.*)', row)
+            if match:
+                matches.append(parse_numbers(match[1]))
+    if not parsed or matches != [nums[:-1]]:
+        raise ValueError('Flower trend mismatch')
+    return parsed[0], parsed[1], extract_groups(lines,series,groups)
+
+
+def flower_party(table, sample, url, series):
+    # Reject changes in column order. An unrecognized party table stays for review.
+    unknown = '잘 모름' if series=='flower-ars' else '모름·무응답'
+    try:
+        nums, _ = flower_sections(table, sample, 1, [
+            '그외지지가중값','조사더불어국민의조국개혁'+('잘' if series=='flower-ars' else '모름'),
+            '진보당다른정당적용','완료민주당힘혁신당신당','정당없음','모름'])
+    except ValueError:
+        return []
+    answers = nums[1:-1]
+    labels = ['더불어민주당','국민의힘','조국혁신당','진보당','개혁신당','그 외 다른 정당','지지 정당 없음',unknown]
+    if len(answers)!=8 or min(answers)<0 or max(answers)>100 or abs(sum(answers)-100)>.30001:
+        return []
+    return [['정당 지지도',url,[[k,v] for k,v in zip(labels,answers)]]]
+
+
 def sync_record(row, page, info, table, polls, now, old):
-    levels, detail, groups = read_table(old['id'], table, info['sample'], sample_groups(page,info['sample']))
+    counts = sample_groups(page,info['sample'])
+    flower = old['id'] in ('flower-ars','flower-cati')
+    if flower and 'Base=전체' in re.sub(r'\s+', '', table):
+        levels, detail, groups = flower_approval(old['id'], table, info['sample'], counts, info)
+    else:
+        levels, detail, groups = read_table(old['id'], table, info['sample'], counts)
     same = info['regNo'] == old['regNo']
     url = detail_url(row[0])
     questions = []
     if detail:
         options = ['매우 잘함','잘하는 편','잘못하는 편','매우 잘못함','모름·무응답']
         questions.append(['대통령 국정수행 평가 세부 응답', url, [list(x) for x in zip(options,detail)]])
+    if flower and old['id']=='flower-ars' and questions:
+        questions[0][2][-1][0] = '잘 모름'
     if same:
         if (info['register'] != old['register'] or info['sample'] != old['sample'] or
                 info['start'] != old['from'] or info['end'] != old['to'] or
@@ -430,7 +495,7 @@ def sync_record(row, page, info, table, polls, now, old):
                 list(levels) != [*old['trend'][-1][2:4],old['unsure']]):
             raise ValueError('review required: published data differs')
         prior = [q for q in old['questions'] if re.search('대통령.*(직무|국정).*세부', q[0])]
-        if questions and prior and prior[0][2] != questions[0][2]:
+        if questions and prior and ([x[1] for x in prior[0][2]] != list(detail) if flower else prior[0][2] != questions[0][2]):
             raise ValueError('review required: response breakdown differs')
         if questions and not prior:
             old['questions'].extend(questions)
@@ -438,27 +503,13 @@ def sync_record(row, page, info, table, polls, now, old):
             polls['revision'] += 1
             return 'verified details added'
         return 'verified current record'
+    if flower:
+        questions.extend(flower_party(table, info['sample'], url, old['id']))
     source = coverage(old,info,levels)
     if not source:
         raise ValueError('awaiting matching publication')
     publish(polls,old,info,now,levels,source,groups,questions)
     return 'new wave verified'
-
-
-def describe_layout(table, sample):
-    """On a manual/check run, show public header tokens and aggregate figures only."""
-    for sheet in table.split('\f'):
-        lines = [' '.join(s.split()) for s in sheet.splitlines() if s.strip()]
-        for i, s in enumerate(lines):
-            if not re.search(r'전\s*체|합\s*계',s) or str(sample) not in s.replace(',',''):
-                continue
-            hdr = ' '.join(lines[max(0,i-10):i])
-            tokens = re.findall(r'국정|대통령|정당|지지|탄핵|법관|개정|조사|가중|[ⓐ-ⓩ①-⑳+＋]|잘|못|모름|모르|긍정|부정|무응답|찬성|반대|없다|없음|[가-힣]{1,6}당',hdr)
-            print('Layout',tokens[-45:], 'total', re.sub(r'[^전 체합계▣()0-9%.,-]','',s)[:155])
-            if '대통령' in tokens or '국정' in tokens:
-                for sub in lines[i+1:i+22]:
-                    print('Group', re.sub(r'[^가-힣 0-9(),.%~-]','',sub)[:140])
-            break
 
 
 def main():
@@ -480,7 +531,8 @@ def main():
         key, num = row[:2]
         if not audit and num in known:
             continue
-        if quick and previous.get(num,{}).get('register') == int(key):
+        if (quick and previous.get(num,{}).get('register') == int(key)
+                and previous[num].get('status') not in ('check-release','check-source')):
             continue  # the hourly pass rechecks pending releases and corrections
         jobs.append(row)
     if not jobs:
@@ -506,8 +558,6 @@ def main():
                 status = 'check-release'
             else:
                 table = result_pdf(page,url)
-                if not trigger and old["id"].startswith("flower-") and info["regNo"] >= old["regNo"]:
-                    describe_layout(table, info["sample"])
                 status = sync_record(row,page,info,table,polls,now,old)
         except (ValueError, OSError, subprocess.SubprocessError) as exc:
             print('Hold', num, type(exc).__name__, str(exc)[:60])

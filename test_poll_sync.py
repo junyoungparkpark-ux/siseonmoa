@@ -143,3 +143,22 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(polls['revision'],before['revision']+1)
         self.assertEqual(polls['separatePolls'],before['separatePolls'])
         self.assertEqual(len(polls['records'][0]['questions']),1)
+
+    def test_flower_missing_title_font(self):
+        header = ('매우 잘 매우 잘 잘하는 잘하고 가중값 Base=전체 조사 잘하고 못하는 잘 못하고 못하고 '
+                  '모름 사례수 ⓐ ⓑ ⓒ ⓓ ⓐ+ ⓑ ⓒ+ ⓓ\n')
+        row = '(1005) 21.3 9.9 9.4 58.6 31.2 68.0 0.8'
+        sheet = header+'전체 '+row+' (1005)\n'
+        data = ('2. (1)\n'+sheet+'서울 (189) 21.4 8.0 10.4 59.7 29.4 70.1 0.5 (186)\f'
+                '2. (2)\n'+sheet+'\f2. (3)\n'+header+'182차(12/18~12/19) '+row)
+        def parse(body):
+            return sync.flower_approval('flower-ars',body,1005,{'districts':[('서울',189)]},
+                                        dict(start='2026-12-18',end='2026-12-19'))
+        levels, _, g = parse(data)
+        self.assertEqual(levels,(31.2,68.,.8))
+        self.assertEqual(g['districts'],[['서울',189,29.4,70.1]])
+        for edited in [data.replace('31.2','31.1',1),data.replace('12/19','12/18'),
+                       data.replace('잘하고','찬성'),data.replace('2. (2)','4. (2)'),
+                       data.replace('1005','1006'),data.split('\f')[0]]:
+            with self.assertRaises(ValueError):
+                parse(edited)
