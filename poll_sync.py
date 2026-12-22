@@ -1,5 +1,7 @@
 """Read national NESDC registrations. Never infer publication from registration."""
 import datetime as dt
+from functools import lru_cache
+from html import unescape
 import json
 import os
 import subprocess
@@ -194,14 +196,18 @@ def series_for(row, page, polls):
     return None
 
 
-def clear_for_release(info, page, now):
+def public_registration(info, page, now):
     text = page.text.split('등록글번호')[-1].split('목록')[0]
-    if (info['scheduled'] > now or not has_result(page) or
+    if (info['scheduled'] > now or
             re.search(r'공표.{0,4}(?:금지|불가|제한)|위법결정|등록취소|공표중지', text)):
         return False
     if '정당자체' in text or not re.search(r'조사대상전국.{0,15}18세이상',text):
         return False
     return True
+
+
+def clear_for_release(info, page, now):
+    return public_registration(info, page, now) and has_result(page)
 
 
 def restricted(now):
@@ -252,12 +258,159 @@ def coverage(old, info, levels):
     return None
 
 
-MEDIA = {'www.yna.co.kr','www.newsis.com','www.news1.kr','www.kmib.co.kr',
+MEDIA = {'www.businesspost.co.kr','m.businesspost.co.kr','www.wikitree.co.kr',
+         'www.yna.co.kr','www.newsis.com','www.news1.kr','www.kmib.co.kr',
          'www.donga.com','www.hani.co.kr','www.hankookilbo.com','www.fnnews.com',
          'www.edaily.co.kr','www.chosun.com','biz.chosun.com','www.khan.co.kr',
          'www.ytn.co.kr','www.pressian.com','www.seoul.co.kr','www.sedaily.com',
          'www.ohmynews.com','www.munhwa.com','www.segye.com','www.hankyung.com',
          'imnews.imbc.com','news.kbs.co.kr','biz.heraldcorp.com'}
+
+
+# National results can appear before the public cross-tabs. Only accept an
+# explicitly dated report for the registered sample, with all three responses.
+def released_on(article, info, now):
+    scheduled = info['scheduled']
+    for stamp in article.published:
+        try:
+            when = dt.datetime.fromisoformat(stamp)
+        except (TypeError, ValueError):
+            continue
+        if not when.tzinfo:
+            when = when.replace(tzinfo=KST)
+        if scheduled <= when <= now and when.astimezone(KST).date() == scheduled.date():
+            return True
+    return False
+
+
+def report_levels(article, old, info, now):
+    if not released_on(article, info, now):
+        return None
+    day = info['scheduled'].date()
+    if info['start'][:7] != info['end'][:7] or info['end'][:7] != day.isoformat()[:7]:
+        return None
+    s = re.sub(r'(?<=\d),(?=\d{3}명)', '', article.text)
+    s = re.sub(r"""['"‘’“”]""", '', s)
+    agency = normalized(old['agency'].split('(')[0])
+    if agency not in normalized(s[:1500]) or ('자체' not in old['client'] and
+            normalized(old['client']) not in normalized(s[:1500])):
+        return None
+    start, end = int(info['start'][8:]), int(info['end'][8:])
+    span = rf'(?<!\d){start}(?:일)?(?:부터|과|,|[~∼·ㆍ-])(?:같은달)?{end}일'
+    sample = rf'전국.{{0,24}}?(?<!\d){info["sample"]}명'
+    interview = r'전화면접|CATI|전화조사원|전화인터뷰'
+    auto = r'자동응답|ARS'
+    mode, other = (auto, interview) if 'ARS' in old['method'] else (interview, auto)
+    if not re.search(mode, s, re.I):
+        return None
+    # When CATI and ARS share one story, bind both the sample and the
+    # approval paragraph to the same named method.
+    mixed = re.search(other, s, re.I)
+    if mixed and old['id'] not in ('flower-cati', 'flower-ars'):
+        return None
+    if mixed:
+        blocks = re.split(r'(?=전화면접조사|ARS조사|자동응답조사)', s, flags=re.I)
+        blocks = [b for b in blocks if re.match(mode, b, re.I) and not re.search(other, b, re.I)]
+        if not any(re.search(span + '.{0,15}' + sample, b[:150]) or
+                   ('같은기간' in b[:45] and re.search(sample, b[:100]) and
+                    re.search(span + r'.{0,15}전국.{0,25}\d+명.{0,90}' +
+                              r'(?:ARS|자동응답|전화면접)조사.{0,20}같은기간' + sample, s, re.I))
+                   for b in blocks):
+            return None
+    else:
+        if not re.search(span + '.{0,35}' + sample, s):
+            return None
+        blocks = [s]
+    if len(set(re.findall(r'전국.{0,24}?(?<!\d)(\d{3,5})명', s))) > (2 if mixed else 1):
+        return None
+    number = r'(\d{1,2}(?:\.\d+)?|100)%(?![pP포])'
+    results = set()
+    for block in blocks:
+        for hit in re.finditer(r'대통령(?:의)?(?:국정(?:운영|수행)?|직무|지지율)', block):
+            part = block[hit.start():hit.end()+240]
+            before = block[max(0,hit.start()-35):hit.start()]
+            if re.search(r'지역별|연령별|세대별|지지층|중도층|지난주|직전조사|지난조사|기존조사', before.split('.')[-1]):
+                continue
+            if re.search(r'정당지지|지역별|연령별|세대별|지지층', part[:45]):
+                continue
+            match = re.match(
+                r'대통령[^%]{0,24}?(?:긍정(?:평가|률)?|지지율)(?:는|은|가|이|:)?' + number +
+                r'.{0,70}?부정(?:평가|률)?(?:는|은|가|이|:)?(?:\d+(?:\.\d+)?%에서)?' + number +
+                r'.{0,48}?(?:잘모름|모름(?:[·/](?:무응답|유보))?|의견유보|무응답)(?:는|은|가|이|:)?' +
+                number, part)
+            if not match or re.search(r'정당지지|지역별|연령별|지지층|직전조사\(|긍정[^%]{0,20}%에서', match[0]):
+                continue
+            levels = tuple(float(x) if '.' in x else int(x) for x in match.groups())
+            if valid_levels(levels) and abs(sum(levels)-100) <= .300001:
+                results.add(levels)
+    return next(iter(results)) if len(results) == 1 else None
+
+
+@lru_cache(maxsize=1)
+def extra_links():
+    """Supplement the regular news feed, which can miss niche polling reports."""
+    links = []
+    try:
+        feed = get('https://www.businesspost.co.kr/rss/Article.xml').decode()
+        for item in re.findall(r'<item\b.*?</item>', feed, re.S):
+            if re.search('여론조사|국정수행|긍정평가|지지율|한국갤럽', item):
+                link = re.search(r'<link>\s*(?:<!\[CDATA\[)?(https://[^<\]]+)', item)
+                if link:
+                    links.append(unescape(link[1].strip()))
+    except (OSError, ValueError) as exc:
+        print('Poll RSS unavailable:', type(exc).__name__)
+    try:
+        politics = get('https://www.wikitree.co.kr/categories/4').decode()
+        for path, title in re.findall(r'<a\b[^>]*href=["\'](?:https://www.wikitree.co.kr)?(/articles/\d+)["\'][^>]*>(.*?)</a>', politics, re.S):
+            if re.search('여론조사|지지율|대통령|긍정평가|국정평가|김어준|조사결과|%', title):
+                links.append('https://www.wikitree.co.kr' + path)
+    except (OSError, ValueError) as exc:
+        print('Politics index unavailable:', type(exc).__name__)
+    links = tuple(dict.fromkeys(links))[:12]
+    if not links:
+        print('No supplementary poll links in public feeds')
+    return links
+
+
+@lru_cache(maxsize=24)
+def report_page(link):
+    try:
+        article = Page(get(link).decode('utf-8','replace'))
+    except (OSError, ValueError):
+        return None
+    if not article.published:
+        host = urlsplit(link).netloc
+        if host == 'www.wikitree.co.kr':
+            stamp = re.search(r'작성일\s*(\d{4}-\d\d-\d\d\s+\d\d:\d\d)', ' '.join(article.parts))
+        elif host.endswith('.businesspost.co.kr'):
+            stamp = re.search(r'(\d{4}-\d\d-\d\d\s+\d\d:\d\d:\d\d)', ' '.join(article.parts[:50]))
+        else:
+            stamp = None
+        if stamp:
+            article.published.append(stamp[1])
+    return article
+
+
+def early_result(old, info, now):
+    if now - info['scheduled'] > dt.timedelta(hours=48):
+        return None
+    day = info['scheduled'].date()
+    candidates = json.loads(Path('news.json').read_text())['pollCandidates']
+    links = [a['url'] for a in candidates if a['seendate'][:8] in {
+        day.strftime('%Y%m%d'), (day-dt.timedelta(days=1)).strftime('%Y%m%d')}
+        and old['agency'].split('(')[0] in a['title'].replace(' ', '')]
+    matches = {}
+    for link in dict.fromkeys(links[:6] + list(extra_links())):
+        if not link.startswith('https://') or urlsplit(link).netloc not in MEDIA:
+            continue
+        article = report_page(link)
+        if article:
+            levels = report_levels(article, old, info, now)
+            if levels:
+                matches.setdefault(levels, link)
+    if len(matches) > 1:
+        raise ValueError('conflicting published totals')
+    return next(iter(matches.items()), None)
 
 
 def matches_report(article, old, info, levels):
@@ -497,8 +650,24 @@ def sync_record(row, page, info, table, polls, now, old):
         prior = [q for q in old['questions'] if re.search('대통령.*(직무|국정).*세부', q[0])]
         if questions and prior and ([x[1] for x in prior[0][2]] != list(detail) if flower else prior[0][2] != questions[0][2]):
             raise ValueError('review required: response breakdown differs')
-        if questions and not prior:
-            old['questions'].extend(questions)
+        if flower:
+            questions.extend(flower_party(table, info['sample'], url, old['id']))
+        updates = {}
+        for key, labels in [('ages','ageLabels'),('districts','districtLabels')]:
+            rows = groups.get(key, [])
+            if rows and all(len(r)==4 for r in rows) and not old.get(key):
+                updates[key] = [list(r[1:]) for r in rows]
+                updates[labels] = [r[0] for r in rows]
+        additions = []
+        for q in questions:
+            if '대통령' in q[0] and prior:
+                continue
+            if not any(existing[0] == q[0] for existing in old['questions']):
+                additions.append(q)
+        if updates or additions:
+            old.update(updates)
+            if additions:
+                old['questions'].extend(additions)
             old['reviewedOn'] = now.date().isoformat()
             polls['revision'] += 1
             return 'verified details added'
@@ -506,6 +675,10 @@ def sync_record(row, page, info, table, polls, now, old):
     if flower:
         questions.extend(flower_party(table, info['sample'], url, old['id']))
     source = coverage(old,info,levels)
+    if not source:
+        early = early_result(old, info, now)
+        if early and early[0] == levels:
+            source = early[1]
     if not source:
         raise ValueError('awaiting matching publication')
     publish(polls,old,info,now,levels,source,groups,questions)
@@ -518,8 +691,8 @@ def main():
     revision = polls['revision']
     trigger = os.environ.get('TRIGGER','')
     audit = not trigger or trigger == '35 18 * * *'
-    quick = trigger.startswith('5,')
-    days = 14 if audit else 3 if quick else 7
+    quick = trigger.startswith('5,') or trigger == 'news'
+    days = 14 if audit else 5 if quick else 7
     rows = list(scan(now, days))
     print('National registrations:', len(rows), 'window:', days)
     known = {str(p['regNo']) for p in polls['records']}
@@ -529,11 +702,12 @@ def main():
     jobs = []
     for row in rows:
         key, num = row[:2]
-        if not audit and num in known:
+        pending = previous.get(num,{}).get('status') in ('check-release','check-source','national-only')
+        if not audit and num in known and not pending:
             continue
         if (quick and previous.get(num,{}).get('register') == int(key)
-                and previous[num].get('status') not in ('check-release','check-source')):
-            continue  # the hourly pass rechecks pending releases and corrections
+                and not pending):
+            continue  # Pending publications remain eligible on every pass.
         jobs.append(row)
     if not jobs:
         print('No changes.')
@@ -554,8 +728,18 @@ def main():
                 status = 'separate-or-other'
             elif info['regNo'] < old['regNo']:
                 status = 'older'
-            elif not clear_for_release(info, page, now):
+            elif not public_registration(info, page, now):
                 status = 'check-release'
+            elif not has_result(page):
+                status = 'check-release'
+                if info['regNo'] == old['regNo']:
+                    status = 'national-only'
+                else:
+                    early = early_result(old, info, now)
+                    if early:
+                        levels, source = early
+                        publish(polls, old, info, now, levels, source, {}, [])
+                        status = 'national-only'
             else:
                 table = result_pdf(page,url)
                 status = sync_record(row,page,info,table,polls,now,old)

@@ -1,6 +1,10 @@
 name: Verify national polls
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Update Siseonmoa news"]
+    types: [completed]
+    branches: [main]
   schedule:
     # Every ten minutes 06:00–19:59 KST. Overnight checks at 21:35, 00:35, 03:35.
     - cron: '5,15,25,45,55 0-10,21-23 * * *'
@@ -16,7 +20,12 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'schedule' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -29,7 +38,7 @@ jobs:
       - run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
       - name: Check registered surveys and validate changes
         env:
-          TRIGGER: ${{ github.event.schedule }}
+          TRIGGER: ${{ github.event_name == 'workflow_run' && 'news' || github.event.schedule }}
         run: |
           python3 -u poll_sync.py
           python3 collect.py --self-test

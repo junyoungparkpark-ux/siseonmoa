@@ -133,7 +133,7 @@ class RegistryTests(unittest.TestCase):
         table = ('대통령 국정수행 평가\n조사 완료 가중값 모름 잘하고\nⓐ ⓑ ⓒ ⓓ ⓐ+ ⓑ ⓒ+ ⓓ\n'
                  '전체 (1005) 20.0 10.0 20.5 47.5 30.0 68.0 2.0 (1005)')
         args = ROW,page,info,table,polls,NOW
-        with patch.object(sync,'coverage',return_value=None):
+        with patch.object(sync,'coverage',return_value=None), patch.object(sync,'early_result',return_value=None):
             with self.assertRaises(ValueError):
                 sync.sync_record(*args,old)
         self.assertEqual(polls,before)
@@ -162,3 +162,100 @@ class RegistryTests(unittest.TestCase):
                        data.replace('1005','1006'),data.split('\f')[0]]:
             with self.assertRaises(ValueError):
                 parse(edited)
+
+
+    def test_before_attachment(self):
+        info = sync.metadata(ROW, sync.Page(DETAIL))
+        old = dict(id='flower-ars', agency='여론조사꽃',client='여론조사꽃 자체조사', method='ARS')
+        self.assertTrue(sync.public_registration(info, sync.Page(DETAIL), NOW))
+        self.assertFalse(sync.public_registration(info, sync.Page(DETAIL+' 공표 불가'), NOW))
+        self.assertFalse(sync.public_registration(info, sync.Page(DETAIL), NOW-dt.timedelta(days=1)))
+        text = ('<meta property="article:published_time" content="2026-12-21T10:30:00+09:00">'
+                '여론조사꽃 전화면접조사에서 대통령 국정평가 긍정 36.8%, 부정 62.7%, 모름 0.5%. '
+                'ARS 조사 이 대통령 국정운영 긍정평가는 31.2%로 하락, 부정평가는 62.6%에서 68.0%로 상승. 모름·유보는 0.8%. '
+                '전화면접조사 18, 19일 전국 만 18세 이상 남녀 1,001명. ARS 조사 같은 기간 전국 성인 1,005명.')
+        def read(s, record=old, meta=info):
+            return sync.report_levels(sync.Page(s),record,meta,NOW)
+        self.assertEqual(read(text), (31.2,68,.8))
+        self.assertEqual(read(text,dict(old,id='flower-cati',method='전화면접'),dict(info,sample=1001)),(36.8,62.7,.5))
+        for src, dst in [('1,005','1100'),('0.8%',''),('0.8%','8%'),('12-21','12-22'),
+                         ('T10:', 'T05:'),('18, 19일','16, 17일'),('31.2%', '31.2%p'),
+                         ('여론조사꽃','다른기관'), ('ARS 조사 같은 기간', '같은 기간')]:
+            self.assertIsNone(read(text.replace(src,dst)), src)
+        single = text.split('전화면접조사')[0] + ' 대통령 지지율 31.2%, 부정 68%, 모름 0.8%. 18일과 19일 전국 성인 1005명 무선 ARS'
+        self.assertEqual(read(single), (31.2,68,.8))
+        self.assertIsNone(read(single.replace('ARS','전화면접')))
+        self.assertIsNone(read(single.replace('지지율','정당지지도')))
+
+    def test_same_day_then_pdf(self):
+        from pathlib import Path
+        import json
+        import tempfile
+        from contextlib import chdir
+        old = dict(id='flower-ars',agency='여론조사꽃',client='여론조사꽃 자체조사',
+                   method='무선 ARS 100% RDD',population='전국 만 18세 이상',
+                   regNo=17405,register=19668,to='2026-12-12',release='2026-12-14',
+                   trend=[['2026-12-14','12.11~12',40,55,'https://www.yna.co.kr/a']])
+        table = ('대통령 국정수행 평가\n조사 완료 가중값 모름 잘하고\nⓐ ⓑ ⓒ ⓓ ⓐ+ ⓑ ⓒ+ ⓓ\n'
+                 '전체 (1005) 21.3 9.9 9.4 58.6 31.2 68.0 0.8 (1005)\n'
+                 '서울 (1005) 21.3 9.9 9.4 58.6 31.2 68.0 0.8 (1005)')
+        class Clock(dt.datetime):
+            @classmethod
+            def now(cls,tz=None):
+                return NOW.replace(day=21,hour=12)
+        with tempfile.TemporaryDirectory() as temp, chdir(temp), \
+             patch.object(sync.dt,'datetime',Clock), patch.object(sync,'scan',return_value=[ROW]), \
+             patch.object(sync,'restricted',return_value=False),patch.object(sync,'get') as fetch, \
+             patch.object(sync,'early_result',return_value=((31.2,68.,.8),'https://www.yna.co.kr/b')) as early, \
+             patch.object(sync,'sample_groups',return_value={'districts':[('서울',1005)]}), \
+             patch.object(sync,'result_pdf',return_value=table) as pdf, \
+             patch.dict(sync.os.environ,TRIGGER='5,15'):
+            sync.POLL_FILE.write_text(json.dumps(dict(revision=1,records=[old])))
+            fetch.return_value = DETAIL.encode()
+            sync.main()
+            sync.main()
+            early.assert_called_once()
+            pdf.assert_not_called()
+            self.assertEqual(json.loads(sync.POLL_FILE.read_text())['revision'],2)
+            self.assertEqual(json.loads(Path('poll-review.json').read_text())['17418']['status'],'national-only')
+            fetch.return_value = (DETAIL+' 결과.pdf').encode()
+            pdf.return_value = table.replace('31.2','31.1')
+            sync.main()
+            self.assertEqual(json.loads(sync.POLL_FILE.read_text())['revision'],2)
+            pdf.return_value = table
+            sync.main()
+            sync.main()
+            result = json.loads(sync.POLL_FILE.read_text())
+            self.assertEqual(result['revision'],3)
+            self.assertEqual(len(result['records'][0]['trend']),2)
+            self.assertEqual(result['records'][0]['districts'],[[1005,31.2,68.]])
+            self.assertEqual(len(result['records'][0]['questions']),1)
+
+    def test_discover_and_match_public_reports(self):
+        info = sync.metadata(ROW, sync.Page(DETAIL))
+        old = dict(id='flower-ars', agency='여론조사꽃', client='여론조사꽃 자체조사', method='ARS')
+        feed = '<item><title>여론조사꽃</title><link>https://www.businesspost.co.kr/BP?x=1&amp;y=2</link></item>'
+        section = '<a href="/articles/1234"><span>대통령 지지율</span></a>'
+        report = '여론조사꽃 18~19일 전국 성인 1005명 ARS 대통령 국정평가 긍정 31.2%, 부정 68%, 모름 0.8%.'
+        def public(url):
+            if url.endswith('.xml'):
+                return feed.encode()
+            if 'categories' in url:
+                return section.encode()
+            if 'wikitree' in url:
+                return ('작성일 2026-12-21 11:34 ' + report).encode()
+            return ('2026-12-21 10:30:00 ' + report).encode()
+        self.addCleanup(sync.extra_links.cache_clear)
+        self.addCleanup(sync.report_page.cache_clear)
+        with patch.object(sync, 'get', side_effect=public), \
+             patch.object(sync.Path, 'read_text', return_value='{"pollCandidates":[]}'):
+            self.assertEqual(len(sync.extra_links()), 2)
+            self.assertIn('x=1&y=2',sync.extra_links()[0])
+            self.assertEqual(sync.early_result(old,info,NOW)[0], (31.2,68,.8))
+            sync.report_page.cache_clear()
+            def mismatch(url):
+                body = public(url)
+                return body.replace(b'31.2%',b'27.2%').replace(b'68%',b'72%') if 'wikitree' in url else body
+            with patch.object(sync,'get',side_effect=mismatch):
+                with self.assertRaisesRegex(ValueError,'conflicting published totals'):
+                    sync.early_result(old,info,NOW)
