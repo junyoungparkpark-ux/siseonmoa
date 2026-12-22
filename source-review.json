@@ -7,6 +7,18 @@
       "check": "unavailable"
     },
     {
+      "day": "2026-12-22",
+      "url": "https://ichannela.com/news/detail/000000565628.do",
+      "listed": false,
+      "check": "unavailable"
+    },
+    {
+      "day": "2026-12-22",
+      "url": "https://ichannela.com/news/detail/000000565636.do",
+      "listed": true,
+      "check": "unavailable"
+    },
+    {
       "day": "2026-12-21",
       "url": "https://imnews.imbc.com/replay/2026/nw1400/article/10002080_36974.html",
       "listed": true,
@@ -18,6 +30,28 @@
       "check": "listed"
     },
     {
+      "day": "2026-12-22",
+      "url": "https://imnews.imbc.com/replay/2026/nw1400/article/10002368_36974.html",
+      "listed": true,
+      "speakers": [
+        "김상일",
+        "장성철"
+      ],
+      "fingerprint": "444e98d47ae08ada5390903b",
+      "check": "listed"
+    },
+    {
+      "day": "2026-12-20",
+      "url": "https://m.ytn.co.kr/news_view.php?key=202612201007089244&s_mcd=0101",
+      "listed": true,
+      "speakers": [
+        "김광석",
+        "문성묵"
+      ],
+      "fingerprint": "883fb79444ecb4bfaee9d3ac",
+      "check": "listed"
+    },
+    {
       "day": "2026-12-20",
       "url": "https://m.ytn.co.kr/news_view.php?key=202612202249564679&s_mcd=0101",
       "listed": true,
@@ -25,31 +59,49 @@
         "김동원",
         "최창렬"
       ],
-      "fingerprint": "f5a248d9af73caa13ee505c4",
+      "fingerprint": "094fe7611328919188ddfca8",
       "check": "listed"
     },
     {
       "day": "2026-12-20",
       "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8743458",
       "listed": true,
-      "check": "inspect"
+      "check": "unavailable"
     },
     {
       "day": "2026-12-21",
       "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8744237",
       "listed": true,
-      "speakers": [
-        "이건태",
-        "최은석"
-      ],
-      "fingerprint": "c493f2239ad585562d60a2d4",
-      "check": "listed"
+      "check": "unavailable"
     },
     {
       "day": "2026-12-21",
       "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8744256",
       "listed": false,
-      "check": "inspect"
+      "check": "unavailable"
+    },
+    {
+      "day": "2026-12-22",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8745337",
+      "listed": true,
+      "check": "unavailable"
+    },
+    {
+      "day": "2026-12-22",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8745352",
+      "listed": false,
+      "check": "unavailable"
+    },
+    {
+      "day": "2026-12-19",
+      "url": "https://www.ytn.co.kr/_ln/0101_202612191033099383",
+      "listed": true,
+      "speakers": [
+        "이정환",
+        "조한범"
+      ],
+      "fingerprint": "24ab4077b54594ed3dd79aff",
+      "check": "listed"
     },
     {
       "day": "2026-12-19",
@@ -59,7 +111,7 @@
         "김기흥",
         "이동학"
       ],
-      "fingerprint": "b94fea9fdc3414300e0b4975",
+      "fingerprint": "aea21408f37ef01966842294",
       "check": "listed"
     },
     {
@@ -70,7 +122,7 @@
         "강성필",
         "이준우"
       ],
-      "fingerprint": "5ce94e321c7a6fb3bc97e214",
+      "fingerprint": "9f9779535ce49cd1350e445e",
       "check": "listed"
     },
     {
@@ -81,7 +133,7 @@
         "김진욱",
         "정광재"
       ],
-      "fingerprint": "d8c7aa270b0b4d5240691239",
+      "fingerprint": "63a60ba0ab16a7ba3108e0ab",
       "check": "listed"
     },
     {
@@ -92,7 +144,7 @@
         "조기연",
         "최진녕"
       ],
-      "fingerprint": "382614ddf9749489ad549840",
+      "fingerprint": "43b88220cfaee14c2e4f95e3",
       "check": "listed"
     },
     {
@@ -103,22 +155,11 @@
         "원영섭",
         "장윤미"
       ],
-      "fingerprint": "aa824618f5d34a0dad19e82a",
+      "fingerprint": "a2581c1cad80e8f7ba052663",
       "check": "listed"
     }
   ],
-  "missing": [
-    [
-      "2026-12-22",
-      "find_mbc",
-      "ValueError"
-    ],
-    [
-      "2026-12-22",
-      "find_kbs",
-      "ValueError"
-    ]
-  ],
+  "missing": [],
   "seoul": {
     "date": "2026-12-14",
     "rate": -0.1,
