@@ -1,9 +1,9 @@
 name: Update Siseonmoa news
 on:
   workflow_dispatch:
-  # Restore the schedule and leave room for the quarter-hour source updates.
+  # Run every 30 minutes to keep news fresh while avoiding Actions cron throttling and excessive git history growth.
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '7,37 * * * *'
   push:
     branches: [main]
     paths: ['collect.py', '.github/workflows/news.yml', 'index.html', 'polls.json', 'refresh.json', 'app-feed.cjs']
