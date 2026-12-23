@@ -282,7 +282,7 @@
   "20261223T063000Z"
  ],
  "source": "The GDELT Project https://www.gdeltproject.org/",
- "updatedAt": 1798007811795,
+ "updatedAt": 1798007910335,
  "articles": [
   {
    "title": "부산신항·녹산산단 중심으로 성장하는 서부산…산업 거점 배후 주거지 주목",
@@ -12788,10 +12788,10 @@
  "monitor": {
   "gal": {
    "status": "ok",
-   "checkedAt": 1798007811902,
+   "checkedAt": 1798007910468,
    "feedItems": 4049,
    "matched": 48,
-   "newReports": 16,
+   "newReports": 0,
    "sources": {
     "edaily.co.kr": {
      "raw": 15,
@@ -17305,7 +17305,7 @@
     "mbn.co.kr": {}
    }
   },
-  "checkedAt": 1798007811795,
+  "checkedAt": 1798007910335,
   "doc": {
    "asiae.co.kr": {
     "attemptAt": 1797986922910,
@@ -17566,11 +17566,9 @@
     "retained": 0
    },
    "donga.com": {
-    "candidates": 43,
-    "rejected": {
-     "topic": 10
-    },
-    "duplicates": 3,
+    "candidates": 0,
+    "rejected": {},
+    "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 265
    },
@@ -17582,21 +17580,15 @@
     "retained": 0
    },
    "ohmynews.com": {
-    "candidates": 85,
-    "rejected": {
-     "path": 19,
-     "topic": 37
-    },
-    "duplicates": 7,
+    "candidates": 0,
+    "rejected": {},
+    "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 125
    },
    "hani.co.kr": {
-    "candidates": 62,
-    "rejected": {
-     "path": 8,
-     "excluded": 1
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 297
@@ -17616,16 +17608,14 @@
     "retained": 0
    },
    "kbs.co.kr": {
-    "candidates": 1,
-    "rejected": {
-     "topic": 1
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 7
    },
    "chosun.com": {
-    "candidates": 2,
+    "candidates": 0,
     "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -17646,10 +17636,8 @@
     "retained": 0
    },
    "ichannela.com": {
-    "candidates": 12,
-    "rejected": {
-     "topic": 3
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 63
@@ -17676,11 +17664,8 @@
     "retained": 0
    },
    "biz.chosun.com": {
-    "candidates": 85,
-    "rejected": {
-     "path": 28,
-     "topic": 8
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 181
@@ -17707,28 +17692,22 @@
     "retained": 0
    },
    "hankookilbo.com": {
-    "candidates": 29,
-    "rejected": {
-     "topic": 11
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 116
    },
    "seoul.co.kr": {
-    "candidates": 2,
-    "rejected": {
-     "path": 1
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 19
    },
    "pressian.com": {
-    "candidates": 11,
-    "rejected": {
-     "topic": 7
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 36
@@ -17755,22 +17734,19 @@
     "retained": 0
    },
    "kmib.co.kr": {
-    "candidates": 63,
-    "rejected": {
-     "topic": 33
-    },
+    "candidates": 0,
+    "rejected": {},
     "duplicates": 0,
     "capacityExcluded": 0,
     "retained": 181
    },
    "edaily.co.kr": {
-    "candidates": 221,
+    "candidates": 15,
     "rejected": {
-     "topic": 112,
-     "excluded": 1
+     "topic": 11
     },
     "duplicates": 0,
-    "capacityExcluded": 13,
+    "capacityExcluded": 0,
     "retained": 497
    },
    "mt.co.kr": {
@@ -17788,9 +17764,9 @@
     "retained": 0
    },
    "fnnews.com": {
-    "candidates": 100,
+    "candidates": 17,
     "rejected": {
-     "topic": 39
+     "topic": 7
     },
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -17804,9 +17780,9 @@
     "retained": 0
    },
    "heraldcorp.com": {
-    "candidates": 178,
+    "candidates": 10,
     "rejected": {
-     "topic": 86
+     "topic": 8
     },
     "duplicates": 0,
     "capacityExcluded": 0,
@@ -17955,7 +17931,7 @@
    },
    {
     "date": "2026-12-23",
-    "checkedAt": 1798007811795,
+    "checkedAt": 1798007910335,
     "retained": 2500,
     "outlets": 14,
     "counts": {
