@@ -50,7 +50,7 @@ def combine(snapshots, previous):
     for record in previous.get('series', []):
         add(record)
     for snapshot in snapshots:
-        for record in snapshot.get('records', []):
+        for record in snapshot.get('records', []) + snapshot.get('separatePolls', []):
             if record.get('reviewStatus') in {'existing', 'reviewed'}:
                 add(record)
     output = []
