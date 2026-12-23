@@ -1,33 +1,49 @@
 {
   "us": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "indices": [
       [
         "다우존스",
-        49799.83,
-        0.45
+        49781.23,
+        -0.04
       ],
       [
         "나스닥 종합",
-        25017.28,
-        0.52
+        24745.98,
+        -1.08
       ],
       [
         "S&P 500",
-        7349.16,
-        0.66
+        7318.07,
+        -0.42
       ]
     ],
-    "headline": "뉴욕증시 동반 상승, S&P 500·나스닥 나흘째 올라",
-    "brief": "알파벳이 2.7%, 메타가 1.4% 오르며 S&P 500 통신서비스 업종이 1.95% 상승했다. 일부 반도체주의 약세에도 나스닥 종합지수는 25,000선을 회복했다.",
+    "headline": "뉴욕증시 동반 하락, S&P 500 -0.42%",
+    "brief": "전 거래일 대비 다우존스 -0.04% · 나스닥 종합 -1.08% · S&P 500 -0.42%. 나스닥 종합지수는 24,745.98로 마감했다.",
     "sources": [
       [
-        "AP",
-        "https://apnews.com/article/716b4025c51d5d07e58a6dbe9dd2dd18"
+        "네이버 증권 다우존스",
+        "https://m.stock.naver.com/worldstock/index/.DJI/total"
       ],
       [
-        "로이터 · StreetInsider",
-        "https://www.streetinsider.com/Reuters/Wall%2BSt%2Bcloses%2Bhigher%2Bfor%2Bfourth%2Bstraight%2Bday%2Bas%2BAlphabet%2C%2BMeta%2Bclimb/27498252.html"
+        "Yahoo Finance 다우존스",
+        "https://finance.yahoo.com/quote/%5EDJI/history/"
+      ],
+      [
+        "네이버 증권 나스닥 종합",
+        "https://m.stock.naver.com/worldstock/index/.IXIC/total"
+      ],
+      [
+        "Yahoo Finance 나스닥 종합",
+        "https://finance.yahoo.com/quote/%5EIXIC/history/"
+      ],
+      [
+        "네이버 증권 S&P 500",
+        "https://m.stock.naver.com/worldstock/index/.INX/total"
+      ],
+      [
+        "Yahoo Finance S&P 500",
+        "https://finance.yahoo.com/quote/%5EGSPC/history/"
       ]
     ]
   },
