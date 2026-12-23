@@ -41,3 +41,18 @@ class MarketTest(unittest.TestCase):
         m.apply(data,updates|{'코스피':('2026-12-17',99.,0.)})
         self.assertEqual(json.dumps(data),snap)
         self.assertEqual(json.dumps(data['housing']),saved)
+
+    def test_expected_close_day(self):
+        from zoneinfo import ZoneInfo
+        berlin = ZoneInfo('Europe/Berlin')
+        # Before Wednesday close (02:57 local), Tuesday close is still expected so a missed DAX close retries.
+        wed_early = datetime(2026, 12, 23, 2, 57, tzinfo=berlin)
+        self.assertEqual(m.expected_close_day(wed_early, 1730).isoformat(), '2026-12-22')
+        # After Wednesday close + 20m (17:50 local), Wednesday close is expected.
+        wed_after = datetime(2026, 12, 23, 17, 50, tzinfo=berlin)
+        self.assertEqual(m.expected_close_day(wed_after, 1730).isoformat(), '2026-12-23')
+        # On Sunday or Monday morning, Friday close is expected.
+        sun = datetime(2026, 12, 27, 10, 0, tzinfo=berlin)
+        mon_early = datetime(2026, 12, 28, 9, 0, tzinfo=berlin)
+        self.assertEqual(m.expected_close_day(sun, 1730).isoformat(), '2026-12-25')
+        self.assertEqual(m.expected_close_day(mon_early, 1730).isoformat(), '2026-12-25')

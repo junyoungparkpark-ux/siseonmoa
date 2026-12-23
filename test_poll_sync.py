@@ -133,16 +133,19 @@ class RegistryTests(unittest.TestCase):
         table = ('대통령 국정수행 평가\n조사 완료 가중값 모름 잘하고\nⓐ ⓑ ⓒ ⓓ ⓐ+ ⓑ ⓒ+ ⓓ\n'
                  '전체 (1005) 20.0 10.0 20.5 47.5 30.0 68.0 2.0 (1005)')
         args = ROW,page,info,table,polls,NOW
+        # Official NESDC PDF alone suffices once public, past scheduled release, and verified.
         with patch.object(sync,'coverage',return_value=None), patch.object(sync,'early_result',return_value=None):
-            with self.assertRaises(ValueError):
-                sync.sync_record(*args,old)
-        self.assertEqual(polls,before)
-        with patch.object(sync,'coverage',return_value='https://www.yna.co.kr/b'):
             self.assertEqual(sync.sync_record(*args,old),'new wave verified')
+        self.assertEqual(polls['records'][0]['trend'][-1][4], sync.detail_url(ROW[0]))
         self.assertEqual(sync.sync_record(*args,polls['records'][0]),'verified current record')
         self.assertEqual(polls['revision'],before['revision']+1)
         self.assertEqual(polls['separatePolls'],before['separatePolls'])
         self.assertEqual(len(polls['records'][0]['questions']),1)
+        # When media coverage is also available, prefer the article URL as the trend source.
+        polls2 = deepcopy(before)
+        with patch.object(sync,'coverage',return_value='https://www.yna.co.kr/b'):
+            self.assertEqual(sync.sync_record(ROW,page,info,table,polls2,NOW,polls2['records'][0]),'new wave verified')
+        self.assertEqual(polls2['records'][0]['trend'][-1][4], 'https://www.yna.co.kr/b')
 
     def test_flower_missing_title_font(self):
         header = ('매우 잘 매우 잘 잘하는 잘하고 가중값 Base=전체 조사 잘하고 못하는 잘 못하고 못하고 '
@@ -327,3 +330,45 @@ class KsoiTests(unittest.TestCase):
         for bad in [table,table+'\f'+table.replace('1011','1010'),table+'\f'+table.replace('3.5 100','3.8 100'),table+'\f'+table.replace('28.1','28.2')]:
             with self.assertRaises(ValueError):
                 sync.read_ksoi_table(bad,1011,{})
+
+
+class CrossMonthAndSeriesTests(unittest.TestCase):
+    def test_cross_month_and_year_reports(self):
+        old = dict(id='mediatomato-newstomato-ars', agency='미디어토마토', client='뉴스토마토',
+                   method='무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD)')
+        info = dict(start='2026-12-30', end='2027-01-01', sample=1004,
+                    scheduled=dt.datetime(2027, 1, 2, 6, 0, tzinfo=sync.KST))
+        now = dt.datetime(2027, 1, 2, 12, 0, tzinfo=sync.KST)
+        body = ('<meta property="article:published_time" content="2027-01-02T09:00:00+09:00">'
+                '뉴스토마토 의뢰 미디어토마토 12월 30일~1월 1일 전국 성인 1,004명 ARS '
+                '대통령 국정수행 긍정평가 32.5%, 부정평가 63.1%, 잘 모름 4.4%')
+        self.assertEqual(sync.report_levels(sync.Page(body), old, info, now), (32.5, 63.1, 4.4))
+        self.assertTrue(sync.matches_report(sync.Page(body), old, info, (32.5, 63.1, 4.4)))
+        # Same-month survey released in the next month (Dec 29-30 -> Jan 2)
+        info2 = dict(start='2026-12-29', end='2026-12-30', sample=1004,
+                     scheduled=dt.datetime(2027, 1, 2, 6, 0, tzinfo=sync.KST))
+        body2 = body.replace('12월 30일~1월 1일', '29~30일')
+        self.assertEqual(sync.report_levels(sync.Page(body2), old, info2, now), (32.5, 63.1, 4.4))
+        self.assertTrue(sync.matches_report(sync.Page(body2), old, info2, (32.5, 63.1, 4.4)))
+
+    def test_nbs_and_hangil_mixed_series_match(self):
+        nbs = dict(id='nbs', agency='전국지표조사(NBS)',
+                   client='한국리서치·케이스탯리서치·코리아리서치인터내셔널·엠브레인퍼블릭 공동 자체조사',
+                   method='통신 3사 휴대전화 가상번호 무작위 추출 · 무선 전화면접 100%')
+        hangil_poly = dict(id='hangil-kna25-polynews-mixed-ars', agency='한길리서치',
+                           client='KNA25·폴리뉴스', method='무선 ARS 95.3% · 유선 ARS 4.7% (RDD)')
+        hangil_kuki = dict(id='hangil', agency='한길리서치',
+                           client='쿠키뉴스', method='무선 ARS 97.8% · 유선 전화면접 2.2% (RDD)')
+        polls = {'records': [nbs, hangil_poly, hangil_kuki]}
+        nbs_row = ('19662', '17399', '(주)한국리서치',
+                   '(주)한국리서치/케이스탯리서치/(주)코리아리서치인터내셔널/(주)엠브레인퍼블릭',
+                   '무선전화면접', '무선전화번호가상번호')
+        self.assertIs(sync.series_for(nbs_row, sync.Page('조사방법 1 무선전화면접 100 %'), polls), nbs)
+        poly_row = ('19686', '17420', '한길리서치', 'KNA25/폴리뉴스', '무선 ARS', '무선전화번호 RDD')
+        poly_page = sync.Page('조사방법 1 무선 ARS 95.3 % ... 조사방법 2 유선 ARS 4.7 %')
+        self.assertIs(sync.series_for(poly_row, poly_page, polls), hangil_poly)
+        kuki_row = ('19674', '17410', '한길리서치', '쿠키뉴스', '무선 ARS', '무선전화번호 RDD')
+        kuki_page = sync.Page('조사방법 1 무선 ARS 97.8 % ... 조사방법 2 유선 전화면접 2.2 %')
+        self.assertIs(sync.series_for(kuki_row, kuki_page, polls), hangil_kuki)
+        # Wrong secondary method must not match.
+        self.assertIsNone(sync.series_for(kuki_row, poly_page, polls))

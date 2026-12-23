@@ -527,7 +527,7 @@ def archive(base):
         completed.add(mark)
 
 
-POLL_SIGNAL = re.compile(r"여론조사|리얼미터|한국갤럽|에브리리서치|여론조사공정|전국지표조사|지지율|지지도|국정\s*수행평가")
+POLL_SIGNAL = re.compile(r"여론조사|리얼미터|한국갤럽|에브리리서치|여론조사공정|전국지표조사|여론조사꽃|미디어토마토|코리아정보리서치|조원씨앤아이|한길리서치|리서치웰|제로투원|KSOI|한국사회여론연구소|NBS|지지율|지지도|국정\s*(?:수행|운영)\s*평가|직무\s*수행")
 def poll_data():
     raw = json.loads(Path("polls.json").read_text(encoding="utf-8"))
     assert raw["schema"] == 1 and isinstance(raw["records"], list) and 0 < len(raw["records"]) <= 100

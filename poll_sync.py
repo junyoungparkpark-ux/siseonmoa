@@ -189,19 +189,40 @@ def series_for(row, page, polls):
                '한국사회여론연구소':'한국사회여론연구소(ksoi)',
                '케이에스오아이(한국사회여론연구소)':'한국사회여론연구소(ksoi)'}
     org = aliases.get(org, org)
+    nbs_orgs = ('한국리서치', '케이스탯리서치', '코리아리서치', '엠브레인퍼블릭')
     def own(s):
-        base = s.removesuffix('자체조사')
+        base = re.sub(r'[·ㆍ∙/]+', '/', s).removesuffix('자체조사')
         return aliases.get(base, base).removesuffix('(ksoi)')
-    if mode not in ('무선ars','무선전화면접') or '조사방법1'+mode+'100%' not in page.text.casefold():
-        return None
+    text = page.text.casefold()
+    # NBS is a four-agency joint CATI survey whose lead registrant rotates across the four firms.
+    if (any(name in org for name in nbs_orgs)
+            and all(name in client for name in nbs_orgs)
+            and mode == '무선전화면접'
+            and '조사방법1무선전화면접100%' in text
+            and '가상번호' in frame):
+        return next((old for old in polls['records'] if old.get('id') == 'nbs'), None)
+    mixed_match = re.search(r'조사방법1(무선ars|무선전화면접)([\d.]+)%.*?조사방법2(유선ars|유선전화면접)([\d.]+)%', text)
     for old in polls['records']:
         if aliases.get(normalized(old['agency']), normalized(old['agency'])) != org or own(normalized(old['client'])) != own(client):
             continue
         method = normalized(old['method'])
-        if (('ars' in mode) == ('ars' in method) and '100%' in method
-                and ('rdd' in frame) == ('rdd' in method)
-                and ('가상번호' in frame) == ('가상번호' in method)):
-            return old
+        if '100%' in method:
+            if mode not in ('무선ars','무선전화면접') or '조사방법1'+mode+'100%' not in text:
+                continue
+            if (('ars' in mode) == ('ars' in method)
+                    and ('rdd' in frame) == ('rdd' in method)
+                    and ('가상번호' in frame) == ('가상번호' in method)):
+                return old
+        elif mixed_match:
+            m1, p1, m2, p2 = mixed_match.groups()
+            if abs(float(p1) + float(p2) - 100.0) > 0.25:
+                continue
+            want_m1 = '무선ars' if '무선ars' in method else '무선전화면접' if '무선전화면접' in method else ''
+            want_m2 = '유선ars' if '유선ars' in method else '유선전화면접' if '유선전화면접' in method else ''
+            if (m1 == want_m1 and m2 == want_m2
+                    and ('rdd' in frame) == ('rdd' in method)
+                    and ('가상번호' in frame) == ('가상번호' in method)):
+                return old
     return None
 
 
@@ -280,7 +301,25 @@ MEDIA = {'www.businesspost.co.kr','m.businesspost.co.kr','www.wikitree.co.kr',
          'www.ohmynews.com','www.munhwa.com','www.segye.com','www.hankyung.com',
          'imnews.imbc.com','news.kbs.co.kr','biz.heraldcorp.com',
          'www.newdaily.co.kr', 'kpinews.kr', 'www.kpinews.kr',
-         'www.polinews.co.kr', 'polinews.co.kr', 'www5.ajunews.com', 'weekly.khan.co.kr'}
+         'www.polinews.co.kr', 'polinews.co.kr', 'www5.ajunews.com', 'weekly.khan.co.kr',
+         'www.newstomato.com', 'm.newstomato.com', 'www.everynews.co.kr',
+         'www.pennmike.com', 'www.straightnews.co.kr', 'www.newscj.com',
+         'www.kukinews.com', 'm.kukinews.com', 'www.mindlenews.com',
+         'view.asiae.co.kr', 'www.asiae.co.kr', 'www.newspim.com',
+         'www.mt.co.kr', 'www.mk.co.kr', 'www.nocutnews.co.kr',
+         'www.joongang.co.kr', 'news.jtbc.co.kr', 'news.sbs.co.kr'}
+
+
+def date_span_pattern(start_iso, end_iso):
+    s = dt.date.fromisoformat(start_iso)
+    e = dt.date.fromisoformat(end_iso)
+    if s == e:
+        return rf'(?<!\d)(?:{s.month}월)?0?{s.day}일'
+    if s.month == e.month:
+        return (rf'(?:(?<!\d){s.day}(?:일)?(?:부터|과|,|[~∼·ㆍ-])(?:같은달)?{e.day}일'
+                rf'|(?<!\d){s.month}\.0?{s.day}[~∼-](?:{e.month}\.)?0?{e.day}(?!\d))')
+    return (rf'(?:(?<!\d)(?:{s.month}월)?0?{s.day}일?(?:부터|과|,|[~∼·ㆍ-])(?:{e.month}월|다음달|익월)0?{e.day}일'
+            rf'|(?<!\d){s.month}\.0?{s.day}[~∼-]{e.month}\.0?{e.day}(?!\d))')
 
 
 # National results can appear before the public cross-tabs. Only accept an
@@ -302,16 +341,12 @@ def released_on(article, info, now):
 def report_levels(article, old, info, now):
     if not released_on(article, info, now):
         return None
-    day = info['scheduled'].date()
-    if info['start'][:7] != info['end'][:7] or info['end'][:7] != day.isoformat()[:7]:
-        return None
     s = re.sub(r'(?<=\d),(?=\d{3}명)', '', article.text)
     s = re.sub(r"""['"‘’“”]""", '', s)
     if not agency_title_match(old, s[:1500]) or ('자체' not in old['client'] and
             normalized(old['client']) not in normalized(s[:1500])):
         return None
-    start, end = int(info['start'][8:]), int(info['end'][8:])
-    span = rf'(?<!\d){start}(?:일)?(?:부터|과|,|[~∼·ㆍ-])(?:같은달)?{end}일'
+    span = date_span_pattern(info['start'], info['end'])
     sample = rf'전국.{{0,24}}?(?<!\d){info["sample"]}명'
     interview = r'전화면접|CATI|전화조사원|전화인터뷰'
     auto = r'자동응답|ARS'
@@ -441,10 +476,7 @@ def matches_report(article, old, info, levels):
         return when.astimezone(KST).date() == day and when >= info['scheduled']
     if not any(released(s) for s in article.published):
         return False
-    if info['start'][:7] != info['end'][:7] or day.isoformat()[:7] != info['end'][:7]:
-        return False
-    start, end = int(info['start'][8:]), int(info['end'][8:])
-    dates = rf'(?<!\d){start}(?:일)?(?:부터|[~∼~·ㆍ-])(?:같은달)?{end}일'
+    dates = date_span_pattern(info['start'], info['end'])
     sample = r'전국.{0,28}?(?<!\d)' + str(info['sample']) + r'명'
     def pct(number):
         return r'(?<![.\d])'+re.escape(f'{number:g}')+r'(?:\.0)?%(?![pP포])'
@@ -693,10 +725,9 @@ def ksoi_primary(info, now, groups):
     base = 'https://ksoi.org/83'
     listing = get(base).decode('utf-8','replace')
     start, end = (dt.date.fromisoformat(info[k]) for k in ('start','end'))
-    if start.year != end.year:
-        return None
-    span = (re.escape(start.strftime('%y.%m.%d')) + r'\s*[. ]?[-~–]\s*(?:'
-            + re.escape(end.strftime('%y.')) + r')?' + re.escape(end.strftime('%m.%d')))
+    end_year = r'(?:' + re.escape(end.strftime('%y.')) + r')' + ('' if start.year != end.year else '?')
+    span = (re.escape(start.strftime('%y.%m.%d')) + r'\s*[. ]?[-~–]\s*'
+            + end_year + re.escape(end.strftime('%m.%d')))
     links = set()
     for href, body in re.findall(r'<a\b[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', listing, re.S):
         label = unescape(re.sub(r'<[^>]+>', '', body))
@@ -896,7 +927,8 @@ def sync_record(row, page, info, table, polls, now, old):
         if early and early[0] == levels:
             source = early[1]
     if not source:
-        raise ValueError('awaiting matching publication')
+        # Official NESDC result PDF is already public, past scheduled release, and verified.
+        source = url
     publish(polls,old,info,now,levels,source,groups,questions)
     return 'new wave verified'
 
@@ -920,7 +952,7 @@ def main():
     revision = polls['revision']
     trigger = os.environ.get('TRIGGER','')
     audit = not trigger or trigger == '35 18 * * *'
-    quick = trigger.startswith('5,') or trigger == 'news'
+    quick = trigger.startswith(('5,', '5 ')) or trigger == 'news'
     days = 14 if audit else 5 if quick else 7
     rows = list(scan(now, days))
     print('National registrations:', len(rows), 'window:', days)

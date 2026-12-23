@@ -104,6 +104,18 @@ def apply(data, verified):
             row[1:] = [price,rate,day,result_link(name)]
 
 
+def expected_close_day(local, close):
+    """Return the most recent weekday whose confirmed close should already be available."""
+    scheduled = local.replace(hour=close // 100, minute=close % 100, second=0, microsecond=0)
+    day = local.date()
+    if local.weekday() < 5 and local >= scheduled + timedelta(minutes=20):
+        return day
+    day -= timedelta(days=1)
+    while day.weekday() >= 5:
+        day -= timedelta(days=1)
+    return day
+
+
 def main():
     data = json.loads(FILE.read_text())
     before=json.dumps(data)
@@ -114,10 +126,9 @@ def main():
     pending=[]
     for name,(_,_,zone,close) in MARKETS.items():
         local=now.astimezone(ZoneInfo(zone))
-        scheduled=local.replace(hour=close//100,minute=close%100,second=0,microsecond=0)
-        # During regular collection, only fetch markets due for an update.
-        if '--check' not in sys.argv and (local.weekday()>=5 or local<scheduled+timedelta(minutes=20)
-              or dates[name]>=local.date().isoformat()):
+        expected=expected_close_day(local, close).isoformat()
+        # During regular collection, fetch any market behind its most recent expected close.
+        if '--check' not in sys.argv and dates[name]>=expected:
             continue
         try:
             nav,meta=feeds(name)
@@ -125,7 +136,7 @@ def main():
             print('verified',name,verified[name])
         except (OSError,ValueError,TypeError,KeyError,IndexError,ArithmeticError) as err:
             print('hold',name,type(err).__name__,str(err)[:85])
-            if local.weekday()<5 and local>=scheduled+timedelta(minutes=20) and dates[name]<local.date().isoformat():
+            if dates[name]<expected:
                 pending.append(name)
         time.sleep(.45)
     apply(data,verified)

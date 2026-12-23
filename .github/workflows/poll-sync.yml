@@ -6,9 +6,9 @@ on:
     types: [completed]
     branches: [main]
   schedule:
-    # Every ten minutes 06:00–19:59 KST. Overnight checks at 21:35, 00:35, 03:35.
-    - cron: '5,15,25,45,55 0-10,21-23 * * *'
-    - cron: '35 0-10,12,15,21-23 * * *'
+    # Twice hourly (05 and 35) 06:00–20:59 KST to avoid Actions cron throttling. Overnight at 21:35, 00:35, 03:35.
+    - cron: '5 0-11,21-23 * * *'
+    - cron: '35 0-11,12,15,21-23 * * *'
     - cron: '35 18 * * *'
   push:
     branches: [main]
