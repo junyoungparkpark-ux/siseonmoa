@@ -459,6 +459,28 @@
      37.7,
      58.8,
      "https://www.ksoi.org/83/?bmode=view&idx=176904608&q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&t=board"
+    ],
+    [
+     "2026-12-23",
+     "12.21~22",
+     28.1,
+     68.4,
+     "https://ksoi.org/83/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=177179433&t=board"
+    ]
+   ]
+  },
+  {
+   "agency": "한길리서치",
+   "client": "KNA25·폴리뉴스",
+   "method": "무선 ARS 95.3% · 유선 ARS 4.7% (RDD)",
+   "population": "전국 만 18세 이상",
+   "trend": [
+    [
+     "2026-12-22",
+     "12.20~21",
+     34.1,
+     65.0,
+     "https://www.polinews.co.kr/news/articleView.html?idxno=751414"
     ]
    ]
   },
@@ -1335,7 +1357,7 @@
    ]
   },
   "ksoi-ars": {
-   "release": "17397",
+   "release": "17421",
    "checked": "2026-12-23",
    "matches": []
   },
@@ -1560,6 +1582,11 @@
      "title": "전국 정기(정례)조사 정당지지도 10월 2주차 주간집계"
     }
    ]
+  },
+  "hangil-kna25-polynews-mixed-ars": {
+   "release": "17420",
+   "checked": "2026-12-23",
+   "matches": []
   }
  }
 }
