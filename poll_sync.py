@@ -9,7 +9,7 @@ import re
 import time
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urljoin
 from urllib.request import Request, urlopen
 
 from poll_history import REGISTRY, RegistryRows, iso_date, normalized
@@ -22,7 +22,12 @@ DATE = r'\d{4}-\d{2}-\d{2}'
 
 def get(url, referer=None):
     def trusted(u):
-        return urlsplit(u).scheme == 'https' and urlsplit(u).netloc in (HOSTS | MEDIA)
+        parsed = urlsplit(u)
+        return parsed.scheme == 'https' and (
+            parsed.netloc in (HOSTS | MEDIA)
+            or (parsed.netloc in ('ksoi.org','www.ksoi.org') and parsed.path.rstrip('/') == '/83')
+            or (parsed.netloc == 'cdn.imweb.me' and re.fullmatch(
+                r'/upload/S202011108c86bad3f4936/[a-zA-Z0-9]+\.pdf', parsed.path)))
     if not trusted(url):
         raise ValueError('origin')
     time.sleep(1)
@@ -180,13 +185,17 @@ def sample_groups(page, sample):
 
 def series_for(row, page, polls):
     org, client, mode, frame = map(normalized, row[2:6])
-    org = {'한국갤럽조사연구소':'한국갤럽', '한국사회여론연구소':'한국사회여론연구소(ksoi)'}.get(org,org)
+    aliases = {'한국갤럽조사연구소':'한국갤럽',
+               '한국사회여론연구소':'한국사회여론연구소(ksoi)',
+               '케이에스오아이(한국사회여론연구소)':'한국사회여론연구소(ksoi)'}
+    org = aliases.get(org, org)
     def own(s):
-        return s.removesuffix('자체조사').removesuffix('(ksoi)')
+        base = s.removesuffix('자체조사')
+        return aliases.get(base, base).removesuffix('(ksoi)')
     if mode not in ('무선ars','무선전화면접') or '조사방법1'+mode+'100%' not in page.text.casefold():
         return None
     for old in polls['records']:
-        if normalized(old['agency']) != org or own(normalized(old['client'])) != own(client):
+        if aliases.get(normalized(old['agency']), normalized(old['agency'])) != org or own(normalized(old['client'])) != own(client):
             continue
         method = normalized(old['method'])
         if (('ars' in mode) == ('ars' in method) and '100%' in method
@@ -223,13 +232,18 @@ def restricted(now):
     return False
 
 
+def agency_title_match(old, title):
+    title = normalized(title)
+    return (normalized(old['agency'].split('(')[0]) in title
+            or (old['id'] == 'ksoi-ars' and 'ksoi' in title))
+
+
 def coverage(old, info, levels):
     """Require independently published coverage of this exact national sample."""
     candidates = json.loads(Path('news.json').read_text())['pollCandidates']
-    agency = old['agency'].split('(')[0]
     day = info['scheduled'].date()
     def rank(item):
-        return agency in item['title'].replace(' ', '')
+        return agency_title_match(old, item['title'])
     # Attachments often appear 24–48 hours later, after headlines roll off the live feed.
     archive = Path('archive.json')
     if archive.exists():
@@ -265,7 +279,8 @@ MEDIA = {'www.businesspost.co.kr','m.businesspost.co.kr','www.wikitree.co.kr',
          'www.ytn.co.kr','www.pressian.com','www.seoul.co.kr','www.sedaily.com',
          'www.ohmynews.com','www.munhwa.com','www.segye.com','www.hankyung.com',
          'imnews.imbc.com','news.kbs.co.kr','biz.heraldcorp.com',
-         'www.newdaily.co.kr', 'kpinews.kr', 'www.kpinews.kr'}
+         'www.newdaily.co.kr', 'kpinews.kr', 'www.kpinews.kr',
+         'www.polinews.co.kr', 'polinews.co.kr', 'www5.ajunews.com', 'weekly.khan.co.kr'}
 
 
 # National results can appear before the public cross-tabs. Only accept an
@@ -292,8 +307,7 @@ def report_levels(article, old, info, now):
         return None
     s = re.sub(r'(?<=\d),(?=\d{3}명)', '', article.text)
     s = re.sub(r"""['"‘’“”]""", '', s)
-    agency = normalized(old['agency'].split('(')[0])
-    if agency not in normalized(s[:1500]) or ('자체' not in old['client'] and
+    if not agency_title_match(old, s[:1500]) or ('자체' not in old['client'] and
             normalized(old['client']) not in normalized(s[:1500])):
         return None
     start, end = int(info['start'][8:]), int(info['end'][8:])
@@ -399,7 +413,7 @@ def early_result(old, info, now):
     candidates = json.loads(Path('news.json').read_text())['pollCandidates']
     links = [a['url'] for a in candidates if a['seendate'][:8] in {
         day.strftime('%Y%m%d'), (day-dt.timedelta(days=1)).strftime('%Y%m%d')}
-        and old['agency'].split('(')[0] in a['title'].replace(' ', '')]
+        and agency_title_match(old, a['title'])]
     matches = {}
     for link in dict.fromkeys(links[:6] + list(extra_links())):
         if not link.startswith('https://') or urlsplit(link).netloc not in MEDIA:
@@ -436,7 +450,7 @@ def matches_report(article, old, info, levels):
         return r'(?<![.\d])'+re.escape(f'{number:g}')+r'(?:\.0)?%(?![pP포])'
     for hit in re.finditer('대통령.{0,18}(?:직무|국정|지지율)',article.text):
         s = article.text[max(0,hit.start()-400):hit.end()+700].replace(',','')
-        if normalized(old['agency'].split('(')[0]) not in normalized(s):
+        if not agency_title_match(old, s):
             continue
         if '자체' not in old['client'] and normalized(old['client']) not in normalized(s):
             continue
@@ -512,6 +526,10 @@ def unpack(series, nums, count):
         n,a,c,d,e,y,b,u,w = nums
     elif series == 'fair' and len(nums)==9:
         n,w,y,b,u,a,c,d,e = nums
+    elif series == 'ksoi-ars' and len(nums)==11:
+        n,w,a,c,d,e,u,y,b,u2,total = nums
+        if u != u2 or total != 100:
+            return None
     elif series == 'gallup' and len(nums)==7:
         n,w,y,b,u,left,right = nums
         if valid_levels((y,b,u)) and abs(left+right-u)<=1:
@@ -596,9 +614,138 @@ def read_numbered_table(series, table, sample, groups):
     return levels, detail, extract_groups(rows, series, groups)
 
 
+def read_ksoi_table(table, sample, groups):
+    sections = []
+    for sheet in table.split('\f'):
+        lines = [line.strip() for line in sheet.splitlines() if line.strip()]
+        heading = next((i for i,line in enumerate(lines[:5])
+                        if re.fullmatch(r'【표\d+】이재명대통령국정운영평가',
+                                        re.sub(r'\s+', '', line))), None)
+        if heading is None:
+            continue
+        totals = [(i, line) for i,line in enumerate(lines)
+                  if re.match(r'^전\s*체\s+\([\d,]+\)',line)]
+        if len(totals) != 1:
+            raise ValueError('KSOI national row missing or duplicate')
+        i, line = totals[0]
+        header = re.sub(r'\s+', '', ''.join(lines[heading+1:i]))
+        if not all(marker in header for marker in ('사례수','조사','가중값','긍정','부정','잘모름','계')):
+            raise ValueError('KSOI table header changed')
+        nums = parse_numbers(line)
+        parsed = unpack('ksoi-ars', nums, sample)
+        if not parsed or nums[1] != sample:
+            raise ValueError('KSOI national sample/percentages invalid')
+        sections.append((parsed, lines[i+1:]))
+    if len(sections) != 2 or sections[0][0] != sections[1][0]:
+        raise ValueError('KSOI cross-tabs missing or disagree')
+    (levels, detail), rows = sections[0]
+    return levels, detail, extract_groups(rows,'ksoi-ars',groups)
+
+
+def ksoi_question_rows(table, sample, source):
+    # Known nationwide tables, exact heading, repeated total rows and column markers.
+    specs = {
+        '경제전망': ('향후 우리나라 경제 전망', ('좋아질것','나빠질것','긍정','부정','잘모름'), ['좋아질 것','나빠질 것','잘 모름'], 11, [7,8,9]),
+        '한반도평화전망': ('향후 한반도 평화 전망', ('좋아질것','나빠질것','긍정','부정','잘모름'), ['좋아질 것','나빠질 것','잘 모름'], 11, [7,8,9]),
+        '정당지지도': ('정당 지지도', ('더불어','국민의힘','조국','진보당','개혁신당','그외','없음','잘모름'), ['더불어민주당','국민의힘','조국혁신당','진보당','개혁신당','기타 정당','지지 정당 없음','잘 모름'], 11, list(range(2,10))),
+        '국정운영긍정평가분야': ('대통령이 직무를 가장 잘 수행하고 있다고 보는 분야', ('국민통합','경제회복','외교안보','복지노동','없음','잘모름'), ['국민통합','내란세력 척결','경제회복','외교안보','복지노동','기타','없음','잘 모름'], 11, list(range(2,10))),
+        '국정운영부정평가분야': ('대통령이 직무를 가장 잘못 수행하고 있다고 보는 분야', ('국민통합','경제회복','외교안보','복지노동','없음','잘모름'), ['국민통합','내란세력 척결','경제회복','외교안보','복지노동','기타','없음','잘 모름'], 11, list(range(2,10))),
+        '조희대대법원장탄핵심판결과전망': ('조희대 대법원장 탄핵심판 결과 전망', ('인용해','기각할것','각하할것','잘모름'), ['인용·파면','기각','각하','잘 모름'], 7, list(range(2,6))),
+        '국민배당에대한찬반': ('국민배당에 대한 찬반', ('찬성한다','반대한다','잘모름'), ['찬성','반대','잘 모름'], 6, list(range(2,5))),
+        '한국은행본점의지방이전에대한찬반': ('한국은행 본점의 지방 이전에 대한 찬반', ('찬성한다','반대한다','잘모름'), ['찬성','반대','잘 모름'], 6, list(range(2,5))),
+    }
+    found = {}
+    for sheet in table.split('\f'):
+        lines = [line.strip() for line in sheet.splitlines() if line.strip()]
+        for i,line in enumerate(lines[:5]):
+            heading = re.fullmatch(r'【표\d+】(.+)', re.sub(r'\s+', '', line))
+            if not heading or heading[1] not in specs:
+                continue
+            key = heading[1]
+            title, markers, labels, size, positions = specs[key]
+            totals = [(j,v) for j,v in enumerate(lines) if re.match(r'^전\s*체\s+\([\d,]+\)',v)]
+            if len(totals) != 1:
+                continue
+            j,v = totals[0]
+            header = re.sub(r'\s+', '', ''.join(lines[i+1:j]))
+            nums = parse_numbers(v)
+            if (not all(m in header for m in markers) or len(nums) != size
+                    or nums[:2] != [sample,sample] or nums[-1] != 100):
+                continue
+            values = tuple(nums[pos] for pos in positions)
+            if min(values)<0 or max(values)>100 or abs(sum(values)-100)>.31:
+                continue
+            found.setdefault(key, []).append(values)
+    return [[specs[k][0], source, [list(x) for x in zip(specs[k][2],v[0])]]
+            for k,v in found.items() if len(v)==2 and v[0]==v[1]]
+
+
+def try_ksoi_primary(info, now, groups):
+    try:
+        return ksoi_primary(info, now, groups)
+    except (OSError, ValueError, subprocess.SubprocessError, IndexError) as exc:
+        print('KSOI primary pending:', type(exc).__name__, str(exc)[:100])
+        return None
+
+
+def ksoi_primary(info, now, groups):
+    # A pollster's public, dated PDF need not wait for the registry's delayed copy.
+    base = 'https://ksoi.org/83'
+    listing = get(base).decode('utf-8','replace')
+    start, end = (dt.date.fromisoformat(info[k]) for k in ('start','end'))
+    if start.year != end.year:
+        return None
+    span = (re.escape(start.strftime('%y.%m.%d')) + r'\s*[. ]?[-~–]\s*(?:'
+            + re.escape(end.strftime('%y.')) + r')?' + re.escape(end.strftime('%m.%d')))
+    links = set()
+    for href, body in re.findall(r'<a\b[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', listing, re.S):
+        label = unescape(re.sub(r'<[^>]+>', '', body))
+        if '정기여론조사결과보고서' in label and re.search(span, label):
+            link = urljoin(base, unescape(href))
+            parts = urlsplit(link)
+            if parts.netloc in ('ksoi.org','www.ksoi.org') and parts.path.rstrip('/')=='/83' and 'bmode=view' in parts.query and re.search(r'(?:^|&)idx=\d+(?:&|$)',parts.query):
+                links.add(link)
+    if len(links)!=1:
+        return None
+    source = links.pop()
+    html = get(source).decode('utf-8','replace')
+    if not released_on(Page(html), info, now):
+        return None
+    # Exact report attachment, not the shorter press release or questionnaire.
+    paths = set(re.findall(r'data-msa-file-url="(S202011108c86bad3f4936/[A-Za-z0-9]+\.pdf)"[^>]*>\s*<p class="tit">[^<]*결과보고서[^<]*정기여론조사\.pdf</p>',html))
+    if len(paths)!=1:
+        return None
+    pdf = get('https://cdn.imweb.me/upload/'+paths.pop())
+    if not pdf.startswith(b'%PDF-'):
+        raise ValueError('KSOI attachment is not PDF')
+    table = subprocess.run(['pdftotext','-layout','-f','1','-l','90','-','-'], input=pdf,
+                           capture_output=True, timeout=25, check=True).stdout.decode()
+    levels, detail, dem = ksoi_primary_table(table,info,groups)
+    questions = [['대통령 국정수행 평가 세부 응답',source,[list(x) for x in zip(
+        ['매우 잘함','잘하는 편','잘못하는 편','매우 잘못함','모름·무응답'],detail)]]]
+    questions.extend(ksoi_question_rows(table,info['sample'],source))
+    return levels, source, dem, questions
+
+
+def ksoi_primary_table(table, info, groups):
+    intro = re.sub(r'\s+', '', table.split('\f')[2]).replace(',','')
+    intro = re.sub(r'(?<=\d)\.0(?=%)', '', intro)
+    start,end = (dt.date.fromisoformat(info[k]) for k in ('start','end'))
+    date = f'조사기간{start.year}년{start.month}월{start.day}일~{end.month}월{end.day}일'
+    markers = (date, f'조사대상전국만18세이상{info["sample"]}명',
+               f'응답률{info["rate"]:g}%', f'표본오차95%신뢰수준에서±{info["margin"]:g}%P',
+               '무선ARS자동응답조사(무선100%)','통신사제공무선가상번호',
+               '조사기관한국사회여론연구소(KSOI)')
+    if not all(m in intro for m in markers):
+        raise ValueError('KSOI PDF registration metadata mismatch')
+    return read_ksoi_table(table,info['sample'],groups)
+
+
 def read_table(series, table, sample, groups):
     if series in ('zerotoone-kpinews-ars','researchwell-newdaily-ars'):
         return read_numbered_table(series, table, sample, groups)
+    if series == 'ksoi-ars':
+        return read_ksoi_table(table, sample, groups)
     matches = {}
     for sheet in table.split('\f'):
         lines = [line.strip() for line in sheet.splitlines() if line.strip()]
@@ -700,6 +847,8 @@ def sync_record(row, page, info, table, polls, now, old):
         questions.append(['대통령 국정수행 평가 세부 응답', url, [list(x) for x in zip(options,detail)]])
     if old['id'] in ('zerotoone-kpinews-ars', 'researchwell-newdaily-ars') and questions:
         questions[0][2][-1][0] = '잘 모르겠다'
+    if old['id']=='ksoi-ars':
+        questions.extend(ksoi_question_rows(table,info['sample'],url))
     if flower and old['id']=='flower-ars' and questions:
         questions[0][2][-1][0] = '잘 모름'
     if same:
@@ -737,6 +886,11 @@ def sync_record(row, page, info, table, polls, now, old):
     if flower:
         questions.extend(flower_party(table, info['sample'], url, old['id']))
     source = coverage(old,info,levels)
+    if not source and old['id']=='ksoi-ars':
+        primary = try_ksoi_primary(info, now, counts)
+        if primary and primary[0] == levels:
+            source = primary[1]
+            questions.extend(q for q in primary[3] if not any(oldq[0]==q[0] for oldq in questions))
     if not source:
         early = early_result(old, info, now)
         if early and early[0] == levels:
@@ -819,7 +973,15 @@ def main():
                 if info['regNo'] == old['regNo']:
                     status = 'national-only'
                 else:
-                    early = early_result(old, info, now)
+                    primary = try_ksoi_primary(info, now, sample_groups(page,info['sample'])) if old['id']=='ksoi-ars' else None
+                    if primary:
+                        levels, source, groups, questions = primary
+                        publish(polls, old, info, now, levels, source, groups, questions)
+                        next(o for o in polls['records'] if o['id']==old['id'])['breakdownURL'] = source
+                        status = 'national-only'
+                        early = None
+                    else:
+                        early = early_result(old, info, now)
                     if early:
                         levels, source = early
                         publish(polls, old, info, now, levels, source, {}, [])

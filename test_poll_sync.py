@@ -306,3 +306,24 @@ class RegistryTests(unittest.TestCase):
                         title+a+'\f'+b.replace('긍정 부정','부정 긍정')):
             with self.assertRaises(ValueError):
                 sync.read_table(series,invalid,1000,{})
+
+
+class KsoiTests(unittest.TestCase):
+    def test_registry_aliases_and_source_separation(self):
+        name = '케이에스오아이 주식회사(한국사회여론연구소)'
+        row = ('19687','17421',name,name,'무선 ARS','무선전화번호가상번호')
+        page = sync.Page('조사방법1 무선 ARS 100%')
+        old = dict(id='ksoi-ars',agency='한국사회여론연구소(KSOI)',
+                   client='한국사회여론연구소 자체조사',method='무선 전화 자동응답(ARS) 100% · 휴대전화 가상번호')
+        self.assertIs(sync.series_for(row,page,{'records':[old]}),old)
+        self.assertIsNone(sync.series_for((*row[:3],'폴리뉴스',*row[4:]),page,{'records':[old]}))
+        self.assertIsNone(sync.series_for(row,sync.Page('조사방법1 무선 ARS 95.3%'),{'records':[old]}))
+        self.assertTrue(sync.agency_title_match(old,'[KSOI] 정기 조사'))
+
+    def test_ksoi_pdf_has_matching_national_rows(self):
+        header = '【 표 4 】 이재명 대통령 국정운영 평가\n사례수 조사 가중값 긍정 부정 잘 모름 계\n'
+        table = header + '전체 (1011) (1011) 17.3 10.9 11.1 57.2 3.5 28.1 68.4 3.5 100.0\n'
+        self.assertEqual(sync.read_ksoi_table(table+'\f'+table,1011,{})[0],(28.1,68.4,3.5))
+        for bad in [table,table+'\f'+table.replace('1011','1010'),table+'\f'+table.replace('3.5 100','3.8 100'),table+'\f'+table.replace('28.1','28.2')]:
+            with self.assertRaises(ValueError):
+                sync.read_ksoi_table(bad,1011,{})

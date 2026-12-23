@@ -3788,205 +3788,78 @@
       ]
     },
     {
-      "from": "2026-12-07",
-      "to": "2026-12-08",
-      "release": "2026-12-09",
-      "population": "전국 만 18세 이상",
-      "reviewedOn": "2026-12-20",
-      "reviewStatus": "reviewed",
       "id": "ksoi-ars",
       "agency": "한국사회여론연구소(KSOI)",
       "client": "한국사회여론연구소 자체조사",
-      "sample": 1000,
-      "rate": 5.7,
-      "register": 19660,
-      "regNo": 17397,
       "method": "무선 전화 자동응답(ARS) 100% · 휴대전화 가상번호",
+      "population": "전국 만 18세 이상",
+      "regNo": 17421,
+      "register": 19687,
+      "sample": 1011,
+      "rate": 6.3,
       "margin": 3.1,
-      "trend": [
-        [
-          "2026-12-09",
-          "12.7~8",
-          37.7,
-          58.8,
-          "https://www.ksoi.org/83/?bmode=view&idx=176904608&q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&t=board"
-        ]
-      ],
-      "unsure": 3.6,
-      "districts": [
-        [
-          206,
-          38.4,
-          58
-        ],
-        [
-          307,
-          37.3,
-          58.7
-        ],
-        [
-          109,
-          32.9,
-          62.4
-        ],
-        [
-          97,
-          66.8,
-          28.5
-        ],
-        [
-          103,
-          19.8,
-          77.1
-        ],
-        [
-          135,
-          34.1,
-          63.8
-        ],
-        [
-          43,
-          37.4,
-          62.6
-        ]
-      ],
-      "ages": [
-        [
-          177,
-          25.1,
-          64.9
-        ],
-        [
-          162,
-          28.2,
-          69.1
-        ],
-        [
-          135,
-          46.3,
-          50.5
-        ],
-        [
-          182,
-          45.2,
-          53.2
-        ],
-        [
-          181,
-          38.5,
-          61
-        ],
-        [
-          163,
-          39.1,
-          56.2
-        ]
-      ],
+      "from": "2026-12-21",
+      "to": "2026-12-22",
+      "release": "2026-12-23",
+      "unsure": 3.5,
+      "reviewStatus": "reviewed",
+      "reviewedOn": "2026-12-23",
       "questions": [
         [
-          "정당 지지도",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          "대통령 국정수행 평가 세부 응답",
+          "https://ksoi.org/83/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=177179433&t=board",
           [
             [
-              "더불어민주당",
-              32.8
-            ],
-            [
-              "국민의힘",
-              38.3
-            ],
-            [
-              "조국혁신당",
-              3.3
-            ],
-            [
-              "진보당",
-              1.6
-            ],
-            [
-              "개혁신당",
-              2.3
-            ],
-            [
-              "기타 정당",
-              2.8
-            ],
-            [
-              "지지 정당 없음",
+              "매우 잘함",
               17.3
             ],
             [
-              "잘 모름",
-              1.6
-            ]
-          ]
-        ],
-        [
-          "한준호 의원의 행정안전부 장관 임명에 대한 찬반",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
-          [
-            [
-              "찬성",
-              24.5
+              "잘하는 편",
+              10.9
             ],
             [
-              "반대",
-              53.9
+              "잘못하는 편",
+              11.1
             ],
             [
-              "잘 모름",
-              21.7
-            ]
-          ],
-          "han"
-        ],
-        [
-          "조희대 대법원장 탄핵 추진에 관한 법관들의 집단적 의견 표명",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
-          [
-            [
-              "적절하다",
-              44
+              "매우 잘못함",
+              57.2
             ],
             [
-              "적절하지 않다",
-              40.1
-            ],
-            [
-              "잘 모름",
-              15.9
-            ]
-          ]
-        ],
-        [
-          "법정 정년을 2037년까지 60세에서 65세로 단계적으로 연장하는 방안",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
-          [
-            [
-              "찬성",
-              55.3
-            ],
-            [
-              "반대",
-              30.5
-            ],
-            [
-              "잘 모름",
-              14.3
+              "모름·무응답",
+              3.5
             ]
           ]
         ],
         [
           "향후 우리나라 경제 전망",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          "https://ksoi.org/83/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=177179433&t=board",
           [
             [
               "좋아질 것",
-              35
+              29.3
             ],
             [
               "나빠질 것",
-              58.5
+              64.9
+            ],
+            [
+              "잘 모름",
+              5.8
+            ]
+          ]
+        ],
+        [
+          "향후 한반도 평화 전망",
+          "https://ksoi.org/83/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=177179433&t=board",
+          [
+            [
+              "좋아질 것",
+              28.2
+            ],
+            [
+              "나빠질 것",
+              65.3
             ],
             [
               "잘 모름",
@@ -3995,108 +3868,606 @@
           ]
         ],
         [
-          "향후 한반도 평화 전망",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          "정당 지지도",
+          "https://ksoi.org/83/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=177179433&t=board",
           [
             [
-              "좋아질 것",
-              32.6
+              "더불어민주당",
+              28.5
             ],
             [
-              "나빠질 것",
-              56
+              "국민의힘",
+              41.1
+            ],
+            [
+              "조국혁신당",
+              4.0
+            ],
+            [
+              "진보당",
+              0.8
+            ],
+            [
+              "개혁신당",
+              2.0
+            ],
+            [
+              "기타 정당",
+              3.4
+            ],
+            [
+              "지지 정당 없음",
+              19.4
             ],
             [
               "잘 모름",
-              11.4
+              0.8
             ]
           ]
         ],
         [
           "대통령이 직무를 가장 잘 수행하고 있다고 보는 분야",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          "https://ksoi.org/83/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=177179433&t=board",
           [
             [
               "국민통합",
-              2.1
+              2.3
             ],
             [
               "내란세력 척결",
-              5.9
+              6.8
             ],
             [
               "경제회복",
-              12.8
+              7.6
             ],
             [
               "외교안보",
-              13.7
+              14.8
             ],
             [
               "복지노동",
-              8.1
+              7.3
             ],
             [
               "기타",
-              7.4
+              6.3
             ],
             [
               "없음",
-              44
+              49.5
             ],
             [
               "잘 모름",
-              5.9
+              5.4
             ]
-          ],
-          null,
-          "전체 응답자 1,000명 대상."
+          ]
         ],
         [
           "대통령이 직무를 가장 잘못 수행하고 있다고 보는 분야",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          "https://ksoi.org/83/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=177179433&t=board",
           [
             [
               "국민통합",
-              15.8
+              20.8
             ],
             [
               "내란세력 척결",
-              19.9
+              16.5
             ],
             [
               "경제회복",
-              19.8
+              17.7
             ],
             [
               "외교안보",
-              11
+              10.5
             ],
             [
               "복지노동",
-              2.9
+              2.8
             ],
             [
               "기타",
-              10.7
+              9.7
             ],
             [
               "없음",
-              14.7
+              16.8
             ],
             [
               "잘 모름",
               5.2
             ]
-          ],
-          null,
-          "전체 응답자 1,000명 대상."
+          ]
+        ],
+        [
+          "조희대 대법원장 탄핵심판 결과 전망",
+          "https://ksoi.org/83/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=177179433&t=board",
+          [
+            [
+              "인용·파면",
+              26.1
+            ],
+            [
+              "기각",
+              46.5
+            ],
+            [
+              "각하",
+              17.0
+            ],
+            [
+              "잘 모름",
+              10.4
+            ]
+          ]
+        ],
+        [
+          "국민배당에 대한 찬반",
+          "https://ksoi.org/83/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=177179433&t=board",
+          [
+            [
+              "찬성",
+              32.1
+            ],
+            [
+              "반대",
+              54.6
+            ],
+            [
+              "잘 모름",
+              13.3
+            ]
+          ]
+        ],
+        [
+          "한국은행 본점의 지방 이전에 대한 찬반",
+          "https://ksoi.org/83/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=177179433&t=board",
+          [
+            [
+              "찬성",
+              39.0
+            ],
+            [
+              "반대",
+              48.3
+            ],
+            [
+              "잘 모름",
+              12.7
+            ]
+          ]
         ]
       ],
-      "breakdownURL": "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19660&pageIndex=2&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd="
+      "breakdownURL": "https://ksoi.org/83/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=177179433&t=board",
+      "trend": [
+        [
+          "2026-12-09",
+          "12.7~8",
+          37.7,
+          58.8,
+          "https://www.ksoi.org/83/?bmode=view&idx=176904608&q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&t=board"
+        ],
+        [
+          "2026-12-23",
+          "12.21~22",
+          28.1,
+          68.4,
+          "https://ksoi.org/83/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=177179433&t=board"
+        ]
+      ],
+      "ages": [
+        [
+          169,
+          18.8,
+          71.5
+        ],
+        [
+          147,
+          25.0,
+          72.8
+        ],
+        [
+          143,
+          33.2,
+          64.0
+        ],
+        [
+          182,
+          37.6,
+          61.9
+        ],
+        [
+          202,
+          28.4,
+          69.9
+        ],
+        [
+          168,
+          22.9,
+          71.8
+        ]
+      ],
+      "ageLabels": [
+        "18~29세",
+        "30대",
+        "40대",
+        "50대",
+        "60대",
+        "70세이상"
+      ],
+      "districts": [
+        [
+          212,
+          25.1,
+          71.4
+        ],
+        [
+          292,
+          27.4,
+          70.0
+        ],
+        [
+          120,
+          22.8,
+          68.6
+        ],
+        [
+          42,
+          27.2,
+          69.5
+        ],
+        [
+          90,
+          45.9,
+          51.4
+        ],
+        [
+          102,
+          27.1,
+          71.6
+        ],
+        [
+          153,
+          27.0,
+          69.4
+        ]
+      ],
+      "districtLabels": [
+        "서울",
+        "경기/인천",
+        "대전/세종/충청",
+        "강원/제주",
+        "전남광주/전북",
+        "대구/경북",
+        "부산/울산/경남"
+      ]
+    },
+    {
+      "id": "hangil-kna25-polynews-mixed-ars",
+      "agency": "한길리서치",
+      "client": "KNA25·폴리뉴스",
+      "method": "무선 ARS 95.3% · 유선 ARS 4.7% (RDD)",
+      "population": "전국 만 18세 이상",
+      "release": "2026-12-22",
+      "reviewStatus": "reviewed",
+      "reviewedOn": "2026-12-23",
+      "unsure": 0.9,
+      "trend": [
+        [
+          "2026-12-22",
+          "12.20~21",
+          34.1,
+          65.0,
+          "https://www.polinews.co.kr/news/articleView.html?idxno=751414"
+        ]
+      ],
+      "districts": [
+        [
+          225,
+          25.2,
+          73.5
+        ],
+        [
+          155,
+          34.6,
+          64.7
+        ],
+        [
+          104,
+          28.6,
+          70
+        ],
+        [
+          339,
+          35.2,
+          63.7
+        ],
+        [
+          112,
+          50.7,
+          49.3
+        ],
+        [
+          109,
+          39.9,
+          59.4
+        ],
+        [
+          49,
+          21.9,
+          78.1
+        ]
+      ],
+      "districtLabels": [
+        "서울",
+        "부산/울산/경남",
+        "대구/경북",
+        "인천/경기",
+        "호남권",
+        "충청권",
+        "강원/제주권"
+      ],
+      "ages": [
+        [
+          159,
+          33.5,
+          63.3
+        ],
+        [
+          151,
+          24.4,
+          75.6
+        ],
+        [
+          164,
+          37.6,
+          62.4
+        ],
+        [
+          215,
+          38.9,
+          59.7
+        ],
+        [
+          226,
+          34.5,
+          65
+        ],
+        [
+          178,
+          33.4,
+          65.7
+        ]
+      ],
+      "ageLabels": [
+        "18~29세",
+        "30대",
+        "40대",
+        "50대",
+        "60대",
+        "70세이상"
+      ],
+      "questions": [
+        [
+          "대통령 국정수행 평가 세부 응답",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19686&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "매우 잘함",
+              25.4
+            ],
+            [
+              "잘하는 편",
+              8.7
+            ],
+            [
+              "잘못하는 편",
+              6.5
+            ],
+            [
+              "매우 잘못함",
+              58.5
+            ],
+            [
+              "잘 모름",
+              0.9
+            ]
+          ]
+        ],
+        [
+          "정당 지지도",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19686&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "더불어민주당",
+              34.1
+            ],
+            [
+              "국민의힘",
+              29.2
+            ],
+            [
+              "조국혁신당",
+              4.8
+            ],
+            [
+              "진보당",
+              1.4
+            ],
+            [
+              "개혁신당",
+              2.9
+            ],
+            [
+              "기타 정당",
+              4.1
+            ],
+            [
+              "지지 정당 없음",
+              20.5
+            ],
+            [
+              "잘 모름",
+              3.0
+            ]
+          ]
+        ],
+        [
+          "차기 대선주자 지지도",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19686&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "강훈식",
+              10.2
+            ],
+            [
+              "김민석",
+              10.3
+            ],
+            [
+              "오세훈",
+              21.8
+            ],
+            [
+              "정청래",
+              7.6
+            ],
+            [
+              "장동혁",
+              11.5
+            ],
+            [
+              "한동훈",
+              14.5
+            ],
+            [
+              "기타",
+              5.8
+            ],
+            [
+              "없다",
+              12.1
+            ],
+            [
+              "잘 모름",
+              6.2
+            ]
+          ]
+        ],
+        [
+          "한준호 행안부 장관 거취에 대한 의견",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19686&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "사퇴해야 한다",
+              66.3
+            ],
+            [
+              "계속 수행해야 한다",
+              25.5
+            ],
+            [
+              "기타",
+              3.4
+            ],
+            [
+              "잘 모름",
+              4.8
+            ]
+          ],
+          "han"
+        ],
+        [
+          "조희대 대법원장 탄핵 추진에 대한 의견",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19686&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "찬성",
+              40.4
+            ],
+            [
+              "반대",
+              57.0
+            ],
+            [
+              "잘 모름",
+              2.6
+            ]
+          ],
+          "court"
+        ],
+        [
+          "국민배당 지급 검토가 더불어민주당 지지율에 미칠 영향",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19686&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "오를 것",
+              21.1
+            ],
+            [
+              "영향 없을 것",
+              34.9
+            ],
+            [
+              "내려갈 것",
+              35.4
+            ],
+            [
+              "잘 모름",
+              8.7
+            ]
+          ]
+        ],
+        [
+          "더불어민주당의 여당 역할 평가",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19686&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "잘함",
+              20.3
+            ],
+            [
+              "잘못함",
+              76.7
+            ],
+            [
+              "잘 모름",
+              3.0
+            ]
+          ]
+        ],
+        [
+          "국민의힘의 야당 역할 평가",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19686&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "잘함",
+              25.7
+            ],
+            [
+              "잘못함",
+              71.0
+            ],
+            [
+              "잘 모름",
+              3.3
+            ]
+          ]
+        ]
+      ],
+      "breakdownURL": "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19686&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+      "register": 19686,
+      "regNo": 17420,
+      "sample": 1093,
+      "rate": 2.7,
+      "margin": 3.0,
+      "from": "2026-12-20",
+      "to": "2026-12-21"
     }
   ],
-  "revision": 28,
+  "revision": 29,
   "separatePolls": [
     {
       "from": "2026-12-14",
