@@ -4,6 +4,7 @@ from collections import Counter, defaultdict, deque
 import html
 import io
 import json
+import os
 import re
 import time
 import urllib.request
@@ -26,7 +27,7 @@ MORE_PATHS = {
     "seoul.co.kr": "^(?:(?:www|m)\\.)?seoul\\.co\\.kr/news/(?:politics|economy|international|plan|society|education|health|science|environment)/[a-z0-9_/-]*\\d{4}/\\d{2}/\\d{2}/\\d{8,}/?$",
     "pressian.com": "^(?:(?:www|m)\\.)?pressian\\.com/pages/articles/\\d{12,}/?$",
     "nocutnews.co.kr": "^(?:(?:www|m)\\.)?nocutnews\\.co\\.kr/news/\\d{6,}/?$",
-    "segye.com": "^(?:(?:www|m)\\.)?segye\\.com/newsView/\\d{10,}/?$",
+    "segye.com": "^(?:(?:www|m|web)\\.)?segye\\.com/newsView/\\d{10,}/?$",
     "munhwa.com": "^(?:(?:www|m)\\.)?munhwa\\.com/article/\\d{6,}/?$",
     "kmib.co.kr": "^(?:(?:www|m|news)\\.)?kmib\\.co\\.kr/article/(?:\\d{6,}/?$|view\\.asp\\?.*?arcid=\\d+)",
     "edaily.co.kr": "^(?:(?:www|m)\\.)?edaily\\.co\\.kr/(?:News/Read|news/read)\\?.*?newsId=\\d+",
@@ -45,7 +46,12 @@ candidates = Counter()
 rejected = defaultdict(Counter)
 run_errors = []
 # Keep only article paths supported by the site. Recheck in the browser.
-ARTICLE = re.compile("^(?:www\\.|m\\.)?hani\\.co\\.kr/arti/(?:politics|economy|international|society|area|education|health|science|environment)/[^/]+/\\d+\\.html|^imnews\\.imbc\\.com/(?:news|replay)/\\d{4}/[^/]+/article/\\d+_\\d+\\.html|^news\\.jtbc\\.co\\.kr/article/NB\\d+|^news\\.kbs\\.co\\.kr/news/(?:pc/|mobile/)?view/view\\.do\\?.*?ncd=\\d+|^(?:www\\.)?chosun\\.com/(?:politics|economy|international|national|education|health|science|environment|tech)/[^/]+/\\d{4}/\\d{2}/\\d{2}/[A-Z0-9]+/?|^(?:www\\.|m\\.)?joongang\\.co\\.kr/article/\\d+|^news\\.tvchosun\\.com/site/data/html_dir/\\d{4}/\\d{2}/\\d{2}/\\d+\\.html|^(?:www\\.)?ichannela\\.com/news/detail/(?:amp/)?\\d+\\.do|^(?:www\\.|m\\.)?ytn\\.co\\.kr/_ln/\\d{4}_\\d+|^(?:(?:www|mobile|m|nwww)\\.)?newsis\\.com/view/(?:\\?id=)?NISX\\d+_\\d+|^(?:www\\.|m\\.)?news1\\.kr/(?:politics|economy|finance|realestate|world|industry|local|it-science|society|education|health|science|environment)/[^/]+/\\d+|^(?:www\\.|m\\.)?khan\\.co\\.kr/(?:article/|[^?]+/article/)\\d+|^news\\.sbs\\.co\\.kr/news/endPage\\.do\\?.*?news_id=N\\d+|^(?:www\\.|m\\.)?donga\\.com/(?:[a-z]+/)?news/.*?article/.+|^(?:www\\.|m\\.)?yna\\.co\\.kr/view/[A-Z]+\\d+|^(?:www\\.|m\\.)?ohmynews\\.com/NWS_Web/(?:View/at_pg|Mobile/at_pg)\\.aspx\\?.*?CNTN_CD=A\\d+", re.I)
+ARTICLE = re.compile("^(?:www\\.|m\\.)?hani\\.co\\.kr/arti/(?:politics|economy|international|society|area|education|health|science|environment)/[^/]+/\\d+\\.html|^imnews\\.imbc\\.com/(?:news|replay)/\\d{4}/[^/]+/article/\\d+_\\d+\\.html|^news\\.jtbc\\.co\\.kr/article/NB\\d+|^news\\.kbs\\.co\\.kr/news/(?:pc/|mobile/)?view/view\\.do\\?.*?ncd=\\d+|^(?:www\\.)?chosun\\.com/(?:politics|economy|international|national|education|health|science|environment|tech)/[a-zA-Z0-9_/-]*\\d{4}/\\d{2}/\\d{2}/[A-Z0-9]+/?|^(?:www\\.|m\\.)?joongang\\.co\\.kr/article/\\d+|^news\\.tvchosun\\.com/site/data/html_dir/\\d{4}/\\d{2}/\\d{2}/\\d+\\.html|^(?:www\\.)?ichannela\\.com/news/detail/(?:amp/)?\\d+\\.do|^(?:www\\.|m\\.)?ytn\\.co\\.kr/_ln/\\d{4}_\\d+|^(?:(?:www|mobile|m|nwww)\\.)?newsis\\.com/view/(?:\\?id=)?NISX\\d+_\\d+|^(?:www\\.|m\\.)?news1\\.kr/(?:politics|economy|finance|realestate|world|industry|local|it-science|society|education|health|science|environment)/[^/]+/\\d+|^(?:www\\.|m\\.)?khan\\.co\\.kr/(?:article/|[^?]+/article/)\\d+|^news\\.sbs\\.co\\.kr/news/endPage\\.do\\?.*?news_id=N\\d+|^(?:www\\.|m\\.)?donga\\.com/(?:[a-z]+/)?news/.*?article/.+|^(?:www\\.|m\\.)?yna\\.co\\.kr/view/[A-Z]+\\d+|^(?:www\\.|m\\.)?ohmynews\\.com/NWS_Web/(?:View/at_pg|Mobile/at_pg)\\.aspx\\?.*?CNTN_CD=A\\d+", re.I)
+CORE_DOMAINS = frozenset({
+    "chosun.com", "joongang.co.kr", "donga.com", "hani.co.kr", "khan.co.kr", "hankookilbo.com",
+    "kbs.co.kr", "imbc.com", "sbs.co.kr", "jtbc.co.kr", "ytn.co.kr", "tvchosun.com", "ichannela.com",
+    "yna.co.kr", "newsis.com", "news1.kr", "mk.co.kr", "hankyung.com",
+})
 EXCLUDE = re.compile("연예|드라마|프로야구|축구|월드컵|KBO|올림픽|야구|스포츠|감독상|가수 |팬미팅|개봉|음원|[가-힣]배우 |예능|로또|날씨|[부인]고\\]|인사\\]|오피니언|사설\\]|칼럼\\]", re.I)
 TOPIC = re.compile("국방|전작권|군사|안보|합참|북한|김정은|조선인민군|한미동맹|방위비|미사일|비핵화|징병|병무청|휴전|계엄군|해군|육군|공군|한미연합|군축|전쟁|핵실험|방산|외교|정상회의|정상회담|양자회담|대사관|국빈|외무|한미일|한중일|한일관계|국제정세|안보리|주한미|유엔|유럽연합|G20|G7|NATO|APEC|아세안|순방|국교|중동 정세|우크라이나|금리|주식|금 매입|물가|부동산|금융|증시|주가|경제|은행|코스피|코스닥|환율|원화|예산|추경|재정|세제|세금|관세|수출|수입액|무역|가계부채|고용률|실업률|주택|아파트|전세|월세|대출|산업|기업|반도체|채권|증권|투자|GDP|소비자|물가지수|최저임금|유가 |경기침체|통화정책|연준|공정위|기재부|한은|국채|재경부|금감원|배당금|세수|코인|경상수지|자영업|생산지수|제조업|국회|행안장관|임명|청문보고서|대통령|임명안|여당|야당|여야|국민의힘|국힘|민주당|개혁신당|조국혁신당|정당법|총선|대선|지방선거|선관위|탄핵|청문|개헌|법안|의원|당대표|원내대표|장관|총리|청와대|헌재|헌법재판|국정|국무회의|본회의|의결|국감|특검|공천|지지율|국정조사|대법원장|선거법|비상계엄|시행령|거부권|필리버스터|여소야대|정책위|세액공제|집값|자산운용|연말정산|세법|정년 연장|금값|양도세")
 SECTION = re.compile("/(?:politics|political|econo|economy|business|finance|realestate|industry|diplomacy|defense|national-defense|northkorea|north-korea)/", re.I)
@@ -164,7 +170,8 @@ def source_domain(url):
 
 def canonical_url(u):
     query = urllib.parse.urlencode([(k, v) for k, v in urllib.parse.parse_qsl(u.query, keep_blank_values=True) if not TRACKING.match(k)])
-    return urllib.parse.urlunsplit(("https", u.netloc.lower(), u.path, query, ""))
+    host = (u.hostname or u.netloc).lower()
+    return urllib.parse.urlunsplit(("https", host, u.path, query, ""))
 
 def title_key(title):
     t = PUBLISHER_SUFFIX.sub("", title)
@@ -225,7 +232,8 @@ def add(title, url, stamp, live=True):
     try:
         u = urllib.parse.urlsplit(url)
         host = u.hostname or ""
-        if u.scheme not in ("http", "https") or u.username or u.password or u.port or not any(host == d or host.endswith("."+d) for d in DOMAINS):
+        std_port = u.port in (None, 80, 443)
+        if u.scheme not in ("http", "https") or u.username or u.password or not std_port or not any(host == d or host.endswith("."+d) for d in DOMAINS):
             return
     except ValueError:
         if live:
@@ -340,6 +348,91 @@ def doc():
                 print("DOC rate limited until", doc_backoff["until"], flush=True)
                 break
         print("DOC", domain, state, flush=True)
+
+
+# Official Naver News Search API (title, original link and pubDate metadata only).
+NAVER_API = "https://openapi.naver.com/v1/search/news.json"
+NAVER_QUERIES = (
+    # Core topics
+    "대통령", "국회", "정부", "여야", "여론조사", "법원", "검찰",
+    "경제", "부동산", "증시", "금리", "반도체", "외교", "국방", "북한",
+    # Core outlets (ensure balanced coverage across major broadcasters, dailies, and wires)
+    "연합뉴스", "KBS", "MBC", "SBS", "JTBC", "YTN",
+    "조선일보", "중앙일보", "동아일보", "한겨레", "경향신문", "한국일보",
+    "TV조선", "채널A", "뉴시스", "뉴스1", "매일경제", "한국경제",
+)
+naver_state = {"status": "not_checked", "checkedAt": int(NOW.timestamp() * 1000)}
+
+def naver_clean_title(raw):
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", "", raw or "")).split())
+
+def naver_records(payload, now, allowed=CORE_DOMAINS):
+    out = []
+    for item in payload.get("items", []):
+        if not isinstance(item, dict):
+            continue
+        url = (item.get("originallink") or "").strip()
+        if not url or source_domain(url) not in allowed:
+            continue
+        at = rss_date(item.get("pubDate"))
+        if not at or not now - dt.timedelta(hours=48) <= at <= now + dt.timedelta(minutes=10):
+            continue
+        title = naver_clean_title(item.get("title", ""))
+        if title:
+            out.append((title, url, at.strftime(STAMP)))
+    return out
+
+def collect_naver():
+    global naver_state
+    cid = os.environ.get("NAVER_CLIENT_ID", "").strip()
+    csec = os.environ.get("NAVER_CLIENT_SECRET", "").strip()
+    checked = int(time.time() * 1000)
+    if not cid or not csec:
+        naver_state = {"status": "awaiting_key", "checkedAt": checked}
+        print("Naver News API: awaiting NAVER_CLIENT_ID / NAVER_CLIENT_SECRET", flush=True)
+        return 0
+    before = set(rows)
+    fetched = 0
+    matched = 0
+    errors = 0
+    headers = {
+        "X-Naver-Client-Id": cid,
+        "X-Naver-Client-Secret": csec,
+        "User-Agent": "Siseonmoa/1.0 (+https://github.com/junyoungparkpark-ux/siseonmoa)",
+    }
+    for query in NAVER_QUERIES:
+        if time.monotonic() - started > 160:
+            break
+        params = urllib.parse.urlencode({"query": query, "display": 100, "start": 1, "sort": "date"})
+        try:
+            req = urllib.request.Request(NAVER_API + "?" + params, headers=headers)
+            with urllib.request.urlopen(req, timeout=15) as res:
+                payload = json.loads(res.read(2_000_000).decode("utf-8", "replace"))
+            fetched += len(payload.get("items", []))
+            recs = naver_records(payload, NOW)
+            matched += len(recs)
+            for title, url, mark in recs:
+                add(title, url, mark)
+        except Exception as err:
+            errors += 1
+            code = getattr(err, "code", None)
+            print("Naver API error", query, ("HTTP " + str(code)) if code else type(err).__name__, flush=True)
+            if code in (401, 403, 429):
+                naver_state = {"status": "error", "checkedAt": checked, "error": f"HTTP {code}", "fetched": fetched, "matched": matched}
+                return 0
+        time.sleep(0.12)
+    added = len(set(rows) - before)
+    naver_state = {
+        "status": "ok" if fetched > 0 else "error",
+        "checkedAt": checked,
+        "queries": len(NAVER_QUERIES),
+        "fetched": fetched,
+        "matched": matched,
+        "newReports": added,
+        "errors": errors,
+    }
+    print("Naver News API:", naver_state, flush=True)
+    return added
 
 
 # Additional official GDELT metadata path. Never scrape the linked publishers.
@@ -622,12 +715,21 @@ def self_test():
     feed = '<rss xmlns:ht="https://trends.google.com/trending/rss"><channel><item><title>금리</title><pubDate>'+email.utils.format_datetime(NOW)+'</pubDate><ht:approx_traffic>1,000+</ht:approx_traffic><ht:news_item><ht:news_item_title>금리 동결</ht:news_item_title></ht:news_item></item></channel></rss>'
     sample_trends = search_feed(feed.encode())
     assert sample_trends[0][1]==1000 and sample_trends[0][3]==["금리 동결"]
+    assert naver_clean_title("<b>대통령</b> &quot;국정&quot; 점검") == '대통령 "국정" 점검'
+    naver_sample = {"items": [
+        {"title": "<b>MBC</b> 뉴스", "originallink": "https://imnews.imbc.com/news/2026/politics/article/10001_36974.html", "pubDate": email.utils.format_datetime(NOW)},
+        {"title": "기타 매체", "originallink": "https://www.edaily.co.kr/News/Read?newsId=123456", "pubDate": email.utils.format_datetime(NOW)},
+    ]}
+    parsed_naver = naver_records(naver_sample, NOW)
+    assert len(parsed_naver) == 1 and parsed_naver[0][0] == "MBC 뉴스"
     print("Collector self-tests passed.")
 
 if "--self-test" in sys.argv:
     self_test()
     raise SystemExit(0)
 
+# Collect major Korean outlets via official Naver News Search API when configured.
+naver_added = collect_naver()
 # Try the independent metadata feed first; its failure must not stop the main collection.
 supplement_gal()
 # Reserve time for individual queries, then fill missing GKG intervals.
@@ -648,6 +750,12 @@ opinion_unique = dedup(editorials.values())
 opinions = balanced(opinion_unique, 250)
 if not rows:
     raise SystemExit("No regular reports. Keeping previous news.json.")
+# When Naver API is active and supplies broad core-outlet coverage, keep only core major outlets.
+core_rows = {u: a for u, a in rows.items() if source_domain(u) in CORE_DOMAINS}
+core_outlets = {source_domain(u) for u in core_rows}
+if naver_state.get("status") == "ok" and len(core_rows) >= 200 and len(core_outlets) >= 10:
+    print("Core-outlet focus active:", len(core_rows), "reports across", len(core_outlets), "major outlets", flush=True)
+    rows = core_rows
 unique = dedup(rows.values())
 items = balanced(unique, 2500)
 raw_counts = Counter(source_domain(a["url"]) for a in rows.values())
@@ -662,7 +770,7 @@ for slot in audit_slots.values():
     for domain,stats in slot.items():
         if domain in audit_summary:
             audit_summary[domain].update(stats)
-monitor = {"gal": gal_state, "gkgAuditSlots": audit_slots, "gkgAudit": {"intervals":len(audit_slots), "sources":{d:dict(v) for d,v in audit_summary.items()}}, "checkedAt": int(NOW.timestamp()*1000), "doc": doc_status, "docBackoff": doc_backoff, "sources": report, "daily": [history[d] for d in sorted(history)[-7:]], "archiveIntervals": len(completed), "archiveErrors": run_errors}
+monitor = {"naver": naver_state, "gal": gal_state, "gkgAuditSlots": audit_slots, "gkgAudit": {"intervals":len(audit_slots), "sources":{d:dict(v) for d,v in audit_summary.items()}}, "checkedAt": int(NOW.timestamp()*1000), "doc": doc_status, "docBackoff": doc_backoff, "sources": report, "daily": [history[d] for d in sorted(history)[-7:]], "archiveIntervals": len(completed), "archiveErrors": run_errors}
 # Failed attempts do not pretend to be a new successful collection.
 updated = int(NOW.timestamp()*1000) if current or len(completed) > old_count else previous.get("updatedAt", int(NOW.timestamp()*1000))
 print(len(current), "received;", len(items), "retained;", len(kept_counts), "outlets", flush=True)
