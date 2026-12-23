@@ -952,9 +952,11 @@ def sync_related_survey(row, page, info, table, polls, now, parent, rel):
     day = info['scheduled'].date().isoformat()
     same = info['regNo'] == rel.get('regNo')
     if same:
+        rel_day = rel.get('release')
+        day_diff = abs((dt.date.fromisoformat(day) - dt.date.fromisoformat(rel_day)).days) if iso_date(rel_day) else 99
         if (info['register'] != rel.get('register') or info['sample'] != rel.get('sample')
                 or info['start'] != rel.get('from') or info['end'] != rel.get('to')
-                or day != rel.get('release')
+                or day_diff > 1
                 or any(rel.get(k) != info[k] for k in ('rate', 'margin'))):
             raise ValueError('review required: related survey metadata differs')
         prior = [q for q in rel.get('questions', []) if q[0] == '정당 지지도']
