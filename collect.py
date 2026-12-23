@@ -48,9 +48,9 @@ run_errors = []
 # Keep only article paths supported by the site. Recheck in the browser.
 ARTICLE = re.compile("^(?:www\\.|m\\.)?hani\\.co\\.kr/arti/(?:politics|economy|international|society|area|education|health|science|environment)/[^/]+/\\d+\\.html|^imnews\\.imbc\\.com/(?:news|replay)/\\d{4}/[^/]+/article/\\d+_\\d+\\.html|^news\\.jtbc\\.co\\.kr/article/NB\\d+|^news\\.kbs\\.co\\.kr/news/(?:pc/|mobile/)?view/view\\.do\\?.*?ncd=\\d+|^(?:www\\.)?chosun\\.com/(?:politics|economy|international|national|education|health|science|environment|tech)/[a-zA-Z0-9_/-]*\\d{4}/\\d{2}/\\d{2}/[A-Z0-9]+/?|^(?:www\\.|m\\.)?joongang\\.co\\.kr/article/\\d+|^news\\.tvchosun\\.com/site/data/html_dir/\\d{4}/\\d{2}/\\d{2}/\\d+\\.html|^(?:www\\.)?ichannela\\.com/news/detail/(?:amp/)?\\d+\\.do|^(?:www\\.|m\\.)?ytn\\.co\\.kr/_ln/\\d{4}_\\d+|^(?:(?:www|mobile|m|nwww)\\.)?newsis\\.com/view/(?:\\?id=)?NISX\\d+_\\d+|^(?:www\\.|m\\.)?news1\\.kr/(?:politics|economy|finance|realestate|world|industry|local|it-science|society|education|health|science|environment)/[^/]+/\\d+|^(?:www\\.|m\\.)?khan\\.co\\.kr/(?:article/|[^?]+/article/)\\d+|^news\\.sbs\\.co\\.kr/news/endPage\\.do\\?.*?news_id=N\\d+|^(?:www\\.|m\\.)?donga\\.com/(?:[a-z]+/)?news/.*?article/.+|^(?:www\\.|m\\.)?yna\\.co\\.kr/view/[A-Z]+\\d+|^(?:www\\.|m\\.)?ohmynews\\.com/NWS_Web/(?:View/at_pg|Mobile/at_pg)\\.aspx\\?.*?CNTN_CD=A\\d+", re.I)
 CORE_DOMAINS = frozenset({
-    "chosun.com", "joongang.co.kr", "donga.com", "hani.co.kr", "khan.co.kr", "hankookilbo.com",
+    "chosun.com", "joongang.co.kr", "donga.com", "hani.co.kr", "khan.co.kr", "hankookilbo.com", "kmib.co.kr",
     "kbs.co.kr", "imbc.com", "sbs.co.kr", "jtbc.co.kr", "ytn.co.kr", "tvchosun.com", "ichannela.com",
-    "yna.co.kr", "newsis.com", "news1.kr", "mk.co.kr", "hankyung.com",
+    "yna.co.kr",
 })
 EXCLUDE = re.compile("연예|드라마|프로야구|축구|월드컵|KBO|올림픽|야구|스포츠|감독상|가수 |팬미팅|개봉|음원|[가-힣]배우 |예능|로또|날씨|[부인]고\\]|인사\\]|오피니언|사설\\]|칼럼\\]", re.I)
 TOPIC = re.compile("국방|전작권|군사|안보|합참|북한|김정은|조선인민군|한미동맹|방위비|미사일|비핵화|징병|병무청|휴전|계엄군|해군|육군|공군|한미연합|군축|전쟁|핵실험|방산|외교|정상회의|정상회담|양자회담|대사관|국빈|외무|한미일|한중일|한일관계|국제정세|안보리|주한미|유엔|유럽연합|G20|G7|NATO|APEC|아세안|순방|국교|중동 정세|우크라이나|금리|주식|금 매입|물가|부동산|금융|증시|주가|경제|은행|코스피|코스닥|환율|원화|예산|추경|재정|세제|세금|관세|수출|수입액|무역|가계부채|고용률|실업률|주택|아파트|전세|월세|대출|산업|기업|반도체|채권|증권|투자|GDP|소비자|물가지수|최저임금|유가 |경기침체|통화정책|연준|공정위|기재부|한은|국채|재경부|금감원|배당금|세수|코인|경상수지|자영업|생산지수|제조업|국회|행안장관|임명|청문보고서|대통령|임명안|여당|야당|여야|국민의힘|국힘|민주당|개혁신당|조국혁신당|정당법|총선|대선|지방선거|선관위|탄핵|청문|개헌|법안|의원|당대표|원내대표|장관|총리|청와대|헌재|헌법재판|국정|국무회의|본회의|의결|국감|특검|공천|지지율|국정조사|대법원장|선거법|비상계엄|시행령|거부권|필리버스터|여소야대|정책위|세액공제|집값|자산운용|연말정산|세법|정년 연장|금값|양도세")
@@ -356,10 +356,9 @@ NAVER_QUERIES = (
     # Core topics
     "대통령", "국회", "정부", "여야", "여론조사", "법원", "검찰",
     "경제", "부동산", "증시", "금리", "반도체", "외교", "국방", "북한",
-    # Core outlets (ensure balanced coverage across major broadcasters, dailies, and wires)
-    "연합뉴스", "KBS", "MBC", "SBS", "JTBC", "YTN",
-    "조선일보", "중앙일보", "동아일보", "한겨레", "경향신문", "한국일보",
-    "TV조선", "채널A", "뉴시스", "뉴스1", "매일경제", "한국경제",
+    # Core outlets (15 selected major dailies, broadcasters, and wire)
+    "연합뉴스", "KBS", "MBC", "SBS", "JTBC", "YTN", "TV조선", "채널A",
+    "조선일보", "중앙일보", "동아일보", "한겨레", "경향신문", "한국일보", "국민일보",
 )
 naver_state = {"status": "not_checked", "checkedAt": int(NOW.timestamp() * 1000)}
 
