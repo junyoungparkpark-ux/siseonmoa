@@ -536,7 +536,7 @@ def parse_numbers(line):
     line = re.sub(r'(?<=\d),(?=\d{3}\b)', '', line)
     if re.search(r'(^|\s)[–—-](\s|$)|[<>≤≥]|-\d', line):
         return []
-    return [float(v) if '.' in v else int(v) for v in re.findall(r'\d+(?:\.\d+)?',line)]
+    return [float(v) if '.' in v else int(v) for v in re.findall(r'\d+(?:\.\d+)?|\.\d+', line)]
 
 
 def unpack(series, nums, count):
@@ -544,6 +544,17 @@ def unpack(series, nums, count):
         return None
     if series in ('kir-newscj-ars','every') and len(nums)==9:
         n,w,y,b,a,c,d,e,u = nums
+    elif series in ('hangil','hangil-kna25-polynews-mixed-ars') and len(nums)==9:
+        n,w,a,c,y,b,d,e,u = nums
+    elif series == 'nbs' and len(nums)==10:
+        n,w,a,c,d,e,u,y,b,total = nums
+        if total != 100 or not all(type(v) is int for v in (a,c,d,e,u,y,b)):
+            return None
+        if (not all(0 <= v <= 100 for v in (a,c,d,e))
+                or not valid_levels((y,b,u))
+                or abs(a+c-y) > 1 or abs(d+e-b) > 1):
+            return None
+        return (y,b,u),(a,c,d,e,u)
     elif series == 'zerotoone-kpinews-ars' and len(nums)==7:
         # Only the five individual responses are printed in the KPI table.
         n,w,a,c,d,e,u = nums
@@ -574,16 +585,31 @@ def unpack(series, nums, count):
     return (y,b,u),(a,c,d,e,u)
 
 
+AGE_ALIASES = {
+    '1829세': ('1829세', '1820대', '1829'),
+    '30대': ('30대', '3039세', '3039'),
+    '40대': ('40대', '4049세', '4049'),
+    '50대': ('50대', '5059세', '5059'),
+    '60대': ('60대', '6069세', '6069'),
+    '70세이상': ('70세이상', '70대이상', '70'),
+}
+
+
 def extract_groups(lines, series, groups):
     out = {}
     for kind, entries in groups.items():
         rows = []
         for label, count in entries:
             pattern = re.sub(r'[^가-힣0-9]', '', label)
+            aliases = AGE_ALIASES.get(pattern, (pattern,)) if kind == 'ages' else (pattern,)
             matches = set()
             for line in lines:
                 pieces = re.split(r'\s+(?=\(?\d[\d,]*\)?\s)',line.strip(),maxsplit=1)
-                if len(pieces)!=2 or not re.sub(r'[^가-힣0-9]', '',pieces[0]).endswith(pattern):
+                if len(pieces)!=2:
+                    continue
+                head = re.sub(r'[^가-힣0-9]', '', pieces[0])
+                if not any((head.endswith(a) and (len(head) == len(a) or not head[-len(a)-1].isdigit()))
+                           if a.isdigit() else head.endswith(a) for a in aliases):
                     continue
                 got = unpack(series,parse_numbers(pieces[1]),count)
                 if got:
@@ -772,11 +798,342 @@ def ksoi_primary_table(table, info, groups):
     return read_ksoi_table(table,info['sample'],groups)
 
 
+def read_hangil_table(series, table, sample, groups):
+    matches = []
+    for sheet in table.split('\f'):
+        lines = [line.strip() for line in sheet.splitlines() if line.strip()]
+        compact = re.sub(r'\s+', '', '\n'.join(lines[:16]))
+        if not re.search(r'문\d+\).*대통령.*(?:국정|직무)', compact):
+            continue
+        totals = [(i, line) for i, line in enumerate(lines)
+                  if re.match(r'^전\s*체\s+[\d,]+\s+[\d,]+\s+', line)]
+        if len(totals) != 1:
+            continue
+        i, line = totals[0]
+        header = re.sub(r'[\s\ufffd\u200b\ufeff]+', '', ''.join(lines[:i]))
+        if not all(m in header for m in ('조사', '완료', '가중값', '잘하고', '잘못하고', '잘모름', '①+②', '③+④')):
+            continue
+        nums = parse_numbers(line)
+        parsed = unpack(series, nums, sample)
+        if not parsed or nums[1] != sample:
+            raise ValueError('Hangil national sample/percentages invalid')
+        matches.append((parsed, lines[i+1:]))
+    if len(matches) != 1:
+        raise ValueError('Hangil presidential table missing or ambiguous')
+    (levels, detail), rows = matches[0]
+    return levels, detail, extract_groups(rows, series, groups)
+
+
+def hangil_party(table, sample, url):
+    labels = ['더불어민주당','국민의힘','조국혁신당','진보당','개혁신당','기타 정당','지지 정당 없음','잘 모름']
+    markers = ('지지하시는당','더불어','국민의힘','조국','진보당','개혁신당','기타','없다','잘모름')
+    found = []
+    for sheet in table.split('\f'):
+        lines = [line.strip() for line in sheet.splitlines() if line.strip()]
+        totals = [(i, line) for i, line in enumerate(lines)
+                  if re.match(r'^전\s*체\s+[\d,]+\s+[\d,]+\s+', line)]
+        if len(totals) != 1:
+            continue
+        i, line = totals[0]
+        header = re.sub(r'[\s\ufffd\u200b\ufeff]+', '', ''.join(lines[:i]))
+        if not all(m in header for m in markers):
+            continue
+        nums = parse_numbers(line)
+        if len(nums) == 10 and nums[:2] == [sample, sample]:
+            vals = nums[2:]
+            if min(vals) >= 0 and max(vals) <= 100 and abs(sum(vals) - 100) <= 0.31:
+                found.append(vals)
+    if len(found) != 1:
+        return []
+    return [['정당 지지도', url, [[k, v] for k, v in zip(labels, found[0])]]]
+
+
+def read_nbs_table(table, sample, groups):
+    matches = []
+    sample_pat = r'\((?:' + re.escape(f'{sample:,}') + '|' + str(sample) + r')\)'
+    for sheet in table.split('\f'):
+        lines = [line.strip() for line in sheet.splitlines() if line.strip()]
+        totals = [(i, line) for i, line in enumerate(lines)
+                  if '전체' in re.sub(r'\s+', '', line) and re.search(sample_pat, line)]
+        if len(totals) != 1:
+            continue
+        i, line = totals[0]
+        header = re.sub(r'[\s\ufffd\u200b\ufeff]+', '', ''.join(lines[:i]))
+        if not all(m in header for m in ('국정운영평가', '대통령', '잘하고', '잘못하고', '조사', '가중값', '모름')):
+            continue
+        if any(bad in header for bad in ('주요정책과제', '신뢰도', '신뢰하십니까')):
+            continue
+        nums = parse_numbers(line)
+        parsed = unpack('nbs', nums, sample)
+        if not parsed or nums[1] != sample:
+            raise ValueError('NBS national sample/percentages invalid')
+        matches.append((parsed, lines[i+1:]))
+    if len(matches) != 1:
+        raise ValueError('NBS presidential table missing or ambiguous')
+    (levels, detail), rows = matches[0]
+    return levels, detail, extract_groups(rows, 'nbs', groups)
+
+
+def nbs_party(table, sample, url):
+    labels = ['더불어민주당','국민의힘','조국혁신당','개혁신당','진보당','기타 정당','지지 정당 없음','모름·무응답']
+    markers = ('정당지지도','더불어','국민의힘','조국혁신당','개혁신당','진보당','없다','모름')
+    sample_pat = r'\((?:' + re.escape(f'{sample:,}') + '|' + str(sample) + r')\)'
+    found = []
+    for sheet in table.split('\f'):
+        lines = [line.strip() for line in sheet.splitlines() if line.strip()]
+        totals = [(i, line) for i, line in enumerate(lines)
+                  if '전체' in re.sub(r'\s+', '', line) and re.search(sample_pat, line)]
+        if len(totals) != 1:
+            continue
+        i, line = totals[0]
+        header = re.sub(r'[\s\ufffd\u200b\ufeff]+', '', ''.join(lines[:i]))
+        if not all(m in header for m in markers):
+            continue
+        nums = parse_numbers(line)
+        if (len(nums) == 11 and nums[:2] == [sample, sample] and nums[-1] == 100
+                and all(type(v) is int for v in nums[2:10])):
+            vals = nums[2:10]
+            if min(vals) >= 0 and max(vals) <= 100 and abs(sum(vals) - 100) <= 2:
+                found.append(vals)
+    if len(found) != 1:
+        return []
+    return [['정당 지지도', url, [[k, v] for k, v in zip(labels, found[0])]]]
+
+
+def read_realmeter_party(table, sample):
+    labels = ['더불어민주당','국민의힘','조국혁신당','진보당','개혁신당','기타 정당','지지 정당 없음','잘 모름']
+    markers = ('정당지지도','더불어','국민의힘','조국','진보당','개혁신당','기타','없음','모름','무당층')
+    sample_pat = r'\((?:' + re.escape(f'{sample:,}') + '|' + str(sample) + r')\)'
+    found = []
+    for sheet in table.split('\f'):
+        lines = [line.strip() for line in sheet.splitlines() if line.strip()]
+        totals = [(i, line) for i, line in enumerate(lines)
+                  if '전체' in re.sub(r'\s+', '', line) and re.search(sample_pat, line)]
+        if len(totals) != 1:
+            continue
+        i, line = totals[0]
+        header = re.sub(r'[\s\ufffd\u200b\ufeff]+', '', ''.join(lines[:i]))
+        if not all(m in header for m in markers):
+            continue
+        nums = parse_numbers(line)
+        if len(nums) == 11 and nums[:2] == [sample, sample]:
+            vals, nonparty = nums[2:10], nums[10]
+            if (min(vals) >= 0 and max(vals) <= 100
+                    and abs(sum(vals) - 100) <= 0.31
+                    and abs(vals[6] + vals[7] - nonparty) <= 0.11001):
+                found.append(([[k, v] for k, v in zip(labels, vals)], nonparty))
+    if len(found) != 1:
+        raise ValueError('Realmeter party table missing or ambiguous')
+    return found[0]
+
+
+def related_series_for(row, page, polls):
+    org, client, mode, frame = map(normalized, row[2:6])
+    text = page.text.casefold()
+    if mode not in ('무선ars', '무선전화면접') or '조사방법1' + mode + '100%' not in text:
+        return None, None
+    for parent in polls.get('separatePolls', []):
+        for rel in parent.get('relatedSurveys', []):
+            if normalized(rel['agency']) != org or normalized(rel['client']) != client:
+                continue
+            method = normalized(rel['method'])
+            if (('ars' in mode) == ('ars' in method) and '100%' in method
+                    and ('rdd' in frame) == ('rdd' in method)
+                    and ('가상번호' in frame) == ('가상번호' in method)):
+                return parent, rel
+    return None, None
+
+
+def sync_related_survey(row, page, info, table, polls, now, parent, rel):
+    if parent.get('id') != 'realmeter-asiae-weekly-ars':
+        raise ValueError('unsupported related survey')
+    party_rows, nonparty = read_realmeter_party(table, info['sample'])
+    url = detail_url(row[0])
+    day = info['scheduled'].date().isoformat()
+    same = info['regNo'] == rel.get('regNo')
+    if same:
+        if (info['register'] != rel.get('register') or info['sample'] != rel.get('sample')
+                or info['start'] != rel.get('from') or info['end'] != rel.get('to')
+                or day != rel.get('release')
+                or any(rel.get(k) != info[k] for k in ('rate', 'margin'))):
+            raise ValueError('review required: related survey metadata differs')
+        prior = [q for q in rel.get('questions', []) if q[0] == '정당 지지도']
+        if prior and prior[0][2] != party_rows:
+            raise ValueError('review required: related party totals differ')
+        return 'verified current record'
+    if (day <= rel['release'] or info['scheduled'] > now or info['end'] <= rel['to']
+            or not info['start'] <= info['end'] <= day or info['regNo'] <= rel['regNo']):
+        raise ValueError('not a new related wave')
+    for p in polls['records'] + polls.get('separatePolls', []):
+        for item in [p, *p.get('relatedSurveys', [])]:
+            if item.get('regNo') == info['regNo'] or item.get('register') == info['register']:
+                raise ValueError('registration already in use')
+    note = (f'지지하거나 조금이라도 더 호감이 가는 정당을 물었습니다. '
+            f'무당층 {nonparty:g}%는 ‘지지 정당 없음’과 ‘잘 모름’을 합친 수치입니다.')
+    rel.update({
+        'release': day, 'from': info['start'], 'to': info['end'],
+        'sample': info['sample'], 'rate': info['rate'], 'margin': info['margin'],
+        'register': info['register'], 'regNo': info['regNo'],
+        'reviewStatus': 'reviewed', 'reviewedOn': now.date().isoformat(),
+        'questions': [['정당 지지도', url, party_rows, None, note]],
+    })
+    polls['revision'] += 1
+    return 'new wave verified'
+
+
+def parse_realmeter_weekly_article(article, parent, now):
+    when = None
+    for stamp in article.published:
+        try:
+            parsed = dt.datetime.fromisoformat(stamp)
+        except (TypeError, ValueError):
+            continue
+        if not parsed.tzinfo:
+            parsed = parsed.replace(tzinfo=KST)
+        if parsed <= now:
+            when = parsed.astimezone(KST)
+            break
+    if not when:
+        return None
+    day = when.date()
+    if day.isoformat() <= parent['release']:
+        return None
+    s = re.sub(r'(?<=\d),(?=\d{3}명)', '', article.text)
+    s = re.sub(r"""['"‘’“”]""", '', s)
+    if '리얼미터' not in s[:1800] or '아시아경제' not in s or not re.search(r'자동응답|ARS', s, re.I):
+        return None
+    samples = {int(m) for m in re.findall(r'전국.{0,30}?(?<!\d)(\d{4})명', s) if 2000 <= int(m) <= 3500}
+    if len(samples) != 1:
+        return None
+    sample = samples.pop()
+    rate_m = re.search(r'응답률.{0,12}?(\d{1,2}(?:\.\d+)?)%', s)
+    margin_m = re.search(r'±(\d(?:\.\d+)?)%', s)
+    if not rate_m or not margin_m:
+        return None
+    rate, margin = float(rate_m[1]), float(margin_m[1])
+    if not (0 < rate <= 30 and 1.5 <= margin <= 2.5):
+        return None
+    span_hits = set()
+    for m in re.finditer(r'(?:(\d{1,2})월)?(\d{1,2})일?(?:부터|[~∼-])(?:(\d{1,2})월)?(\d{1,2})일', s):
+        m1, d1, m2, d2 = m.groups()
+        end_month = int(m2) if m2 else (int(m1) if m1 else day.month)
+        start_month = int(m1) if m1 else end_month
+        end_year = day.year - (1 if end_month > day.month else 0)
+        start_year = end_year - (1 if start_month > end_month else 0)
+        try:
+            sd = dt.date(start_year, start_month, int(d1))
+            ed = dt.date(end_year, end_month, int(d2))
+        except ValueError:
+            continue
+        if 3 <= (ed - sd).days <= 6 and parent['to'] < ed.isoformat() < day.isoformat():
+            span_hits.add((sd.isoformat(), ed.isoformat()))
+    if len(span_hits) != 1:
+        return None
+    start_iso, end_iso = span_hits.pop()
+    number = r'(\d{1,2}(?:\.\d+)?|100)%(?![pP포])'
+    results = set()
+    for hit in re.finditer(r'대통령(?:의)?(?:국정(?:운영|수행)?|직무|지지율)', s):
+        part = s[hit.start():hit.end()+260]
+        before = s[max(0, hit.start()-35):hit.start()]
+        if re.search(r'지역별|연령별|세대별|지지층|중도층|지난주|직전조사|지난조사', before.split('.')[-1]):
+            continue
+        if re.search(r'정당지지|지역별|연령별|세대별|지지층', part[:45]):
+            continue
+        match = re.match(
+            r'대통령[^%]{0,28}?(?:긍정(?:평가|률)?|지지율)(?:는|은|가|이|:)?' + number +
+            r'.{0,70}?부정(?:평가|률)?(?:는|은|가|이|:)?(?:\d+(?:\.\d+)?%에서)?' + number +
+            r'.{0,48}?(?:잘모름|모름(?:[·/](?:무응답|유보))?|의견유보|무응답)(?:는|은|가|이|:)?' + number, part)
+        if not match or re.search(r'정당지지|지역별|연령별|지지층|직전조사\(', match[0]):
+            continue
+        levels = tuple(float(x) if '.' in x else int(x) for x in match.groups())
+        if valid_levels(levels) and abs(sum(levels) - 100) <= .300001:
+            results.add(levels)
+    if len(results) != 1:
+        return None
+    levels = results.pop()
+    detail = None
+    dmatch = re.search(
+        r'매우잘함.{0,12}?' + number + r'.{0,24}?잘하는편.{0,12}?' + number +
+        r'.{0,40}?잘못하는편.{0,12}?' + number + r'.{0,24}?매우잘못함.{0,12}?' + number, s)
+    if dmatch:
+        a, c, d, e = (float(x) if '.' in x else int(x) for x in dmatch.groups())
+        if abs(a + c - levels[0]) <= 0.11001 and abs(d + e - levels[1]) <= 0.11001:
+            detail = (a, c, d, e, levels[2])
+    return dict(release=day.isoformat(), start=start_iso, end=end_iso, sample=sample,
+                rate=rate, margin=margin, levels=levels, detail=detail)
+
+
+def sync_separate_weekly(polls, now):
+    parent = next((p for p in polls.get('separatePolls', []) if p.get('id') == 'realmeter-asiae-weekly-ars'), None)
+    if not parent or not Path('news.json').exists():
+        return False
+    candidates = list(json.loads(Path('news.json').read_text()).get('pollCandidates', []))
+    archive = Path('archive.json')
+    if archive.exists():
+        candidates += [a for a in json.loads(archive.read_text()).get('articles', []) if '리얼미터' in a.get('title', '')]
+    links = [a['url'] for a in candidates if '리얼미터' in a.get('title', '')]
+    links += [u for u in extra_links() if u not in links]
+    by_key = {}
+    attempted = set()
+    for link in links:
+        host = urlsplit(link).netloc
+        if not link.startswith('https://') or host not in MEDIA or link in attempted:
+            continue
+        if len(attempted) >= 12:
+            break
+        attempted.add(link)
+        article = report_page(link)
+        if not article:
+            continue
+        parsed = parse_realmeter_weekly_article(article, parent, now)
+        if not parsed:
+            continue
+        key = (parsed['release'], parsed['start'], parsed['end'], parsed['sample'], parsed['levels'])
+        by_key.setdefault(key, []).append((host, link, parsed))
+    if len(by_key) != 1:
+        return False
+    entries = next(iter(by_key.values()))
+    hosts = {h for h, _, _ in entries}
+    asiae = [link for h, link, _ in entries if h.endswith('asiae.co.kr')]
+    if not asiae and len(hosts) < 2:
+        return False
+    source = asiae[0] if asiae else entries[0][1]
+    agency_src = next((link for h, link, _ in entries if not h.endswith('asiae.co.kr')), source)
+    chosen = next((p for _, _, p in entries if p.get('detail')), entries[0][2])
+    yes, no, unknown = chosen['levels']
+    day, start_iso, end_iso = chosen['release'], chosen['start'], chosen['end']
+    label = start_iso[5:].replace('-', '.') + '~' + (
+        end_iso[8:] if start_iso[:7] == end_iso[:7] else end_iso[5:].replace('-', '.'))
+    questions = []
+    if chosen.get('detail'):
+        options = ['매우 잘함', '잘하는 편', '잘못하는 편', '매우 잘못함', '잘 모름']
+        note = (f'{int(start_iso[5:7])}월 {int(start_iso[8:])}~{int(end_iso[8:])}일 전국 {chosen["sample"]:,}명 '
+                f'주간 집계입니다. 앞의 두 응답을 합한 긍정은 {yes:g}%, 다음 두 응답을 합한 부정은 {no:g}%입니다.')
+        questions.append(['이재명 대통령 국정수행 평가 · 세부 응답', source,
+                          [list(x) for x in zip(options, chosen['detail'])], None, note])
+    parent.update({
+        'from': start_iso, 'to': end_iso, 'release': day,
+        'sample': chosen['sample'], 'rate': chosen['rate'], 'margin': chosen['margin'],
+        'unsure': unknown, 'reviewStatus': 'reviewed', 'reviewedOn': now.date().isoformat(),
+        'districts': [], 'ages': [], 'questions': questions,
+        'trend': parent['trend'][-15:] + [[day, label, yes, no, source]],
+    })
+    parent.pop('reportedRates', None)
+    parent.setdefault('agencySources', {})[day] = agency_src
+    polls['revision'] += 1
+    print('Realmeter weekly verified:', day, chosen['levels'])
+    return True
+
+
 def read_table(series, table, sample, groups):
     if series in ('zerotoone-kpinews-ars','researchwell-newdaily-ars'):
         return read_numbered_table(series, table, sample, groups)
     if series == 'ksoi-ars':
         return read_ksoi_table(table, sample, groups)
+    if series in ('hangil', 'hangil-kna25-polynews-mixed-ars'):
+        return read_hangil_table(series, table, sample, groups)
+    if series == 'nbs':
+        return read_nbs_table(table, sample, groups)
     matches = {}
     for sheet in table.split('\f'):
         lines = [line.strip() for line in sheet.splitlines() if line.strip()]
@@ -878,6 +1235,12 @@ def sync_record(row, page, info, table, polls, now, old):
         questions.append(['대통령 국정수행 평가 세부 응답', url, [list(x) for x in zip(options,detail)]])
     if old['id'] in ('zerotoone-kpinews-ars', 'researchwell-newdaily-ars') and questions:
         questions[0][2][-1][0] = '잘 모르겠다'
+    if old['id'] in ('hangil', 'hangil-kna25-polynews-mixed-ars'):
+        if questions:
+            questions[0][2][-1][0] = '잘 모름'
+        questions.extend(hangil_party(table, info['sample'], url))
+    if old['id'] == 'nbs':
+        questions.extend(nbs_party(table, info['sample'], url))
     if old['id']=='ksoi-ars':
         questions.extend(ksoi_question_rows(table,info['sample'],url))
     if flower and old['id']=='flower-ars' and questions:
@@ -990,9 +1353,16 @@ def main():
             checked += 1
             old = series_for(row, page, polls)
             if not old:
-                # A new sponsor or mixed-mode sample belongs in exception review.
-                # Keep checking for the official attachment until it appears.
-                if num not in known and (not public_registration(info, page, now) or not has_result(page)):
+                parent, rel = related_series_for(row, page, polls)
+                if parent and rel:
+                    if info['regNo'] < rel['regNo']:
+                        status = 'older'
+                    elif not public_registration(info, page, now) or not has_result(page):
+                        status = 'check-release'
+                    else:
+                        table = result_pdf(page, url)
+                        status = sync_related_survey(row, page, info, table, polls, now, parent, rel)
+                elif num not in known and (not public_registration(info, page, now) or not has_result(page)):
                     status = 'check-release'
                 else:
                     status = 'separate-or-other'
@@ -1029,6 +1399,10 @@ def main():
         queue[num] = {'register':int(key),'registered':row[7],'status':status}
     if not checked:
         raise RuntimeError('Registry details unavailable')
+    try:
+        sync_separate_weekly(polls, now)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print('Realmeter weekly pending:', type(exc).__name__, str(exc)[:60])
     if polls['revision'] != revision:
         polls['revision'] = revision + 1
         POLL_FILE.write_text(json.dumps(polls,ensure_ascii=False,indent=2)+'\n')

@@ -372,3 +372,82 @@ class CrossMonthAndSeriesTests(unittest.TestCase):
         self.assertIs(sync.series_for(kuki_row, kuki_page, polls), hangil_kuki)
         # Wrong secondary method must not match.
         self.assertIsNone(sync.series_for(kuki_row, poly_page, polls))
+
+
+class HangilNbsRealmeterTests(unittest.TestCase):
+    def test_hangil_table_and_leading_dot_decimals(self):
+        table = (
+            '문1) 선생님은 이재명 대통령의 국정수행에 대해 어떻게 평가하십니까?\n'
+            '합계 ① 아주 ② 다소 ①+② ③+④ ③ 다소 ④ 아주 ⑤\n'
+            '조사 가중값 잘하고 잘하고 잘 함 잘 못함 잘못하고 잘못하고 잘모름\n'
+            '완료 적용 % % % % % % %\n'
+            '전체 1,093 1,093 25.4 8.7 34.1 65.0 6.5 58.5 .9\n'
+            '18-20대 159 157 27.7 5.9 33.5 63.3 5.6 57.7 3.2\n'
+            '서울 225 203 20.8 4.4 25.2 73.5 7.2 66.4 1.3\n'
+            '\f문2) 선생님께서 지지하시는 당은 다음 중 어느 당입니까?\n'
+            '합계 ① 더불어 ② 국민의힘 ③ 조국 ④ 진보당 ⑤ 개혁신당 ⑥ 기타 ⑦ 지지 정당이 없다 ⑧ 잘모름\n'
+            '전체 1,093 1,093 34.1 29.2 4.8 1.4 2.9 4.1 20.5 3.0\n'
+        )
+        groups = {'ages': [('18~29세', 159)], 'districts': [('서울', 225)]}
+        levels, detail, dem = sync.read_table('hangil-kna25-polynews-mixed-ars', table, 1093, groups)
+        self.assertEqual(levels, (34.1, 65.0, 0.9))
+        self.assertEqual(detail, (25.4, 8.7, 6.5, 58.5, 0.9))
+        self.assertEqual(dem['ages'], [['18~29세', 159, 33.5, 63.3]])
+        self.assertEqual(dem['districts'], [['서울', 225, 25.2, 73.5]])
+        party = sync.hangil_party(table, 1093, 'https://www.nesdc.go.kr/a')
+        self.assertEqual(len(party), 1)
+        self.assertEqual(party[0][2][0], ['더불어민주당', 34.1])
+
+    def test_nbs_table_ignores_policy_and_trust_pages(self):
+        approval = (
+            '[표 1] 국정운영 평가\n'
+            '[문 1] 선생님께서는 이재명 대통령이 일을 잘하고 있다고 생각하십니까? 잘못하고 있다고 생각하십니까?\n'
+            '전체 조사완료 가중값 ① 매우 ② 잘하는 ③ 잘못하는 ④ 매우 모름/무응답 ①+② ③+④ 계\n'
+            '▣ 전체 ▣ (1,001) (1,001) 19 24 19 28 9 43 48 100\n'
+            '연령 18-29 (145) (144) 4 20 29 23 23 24 53 100 세\n'
+            '거주지역 서울 (187) (186) 13 27 14 36 9 40 51 100\n'
+        )
+        policy = approval.replace('[표 1] 국정운영 평가', '[표 4-1] 주요 정책 과제 평가 - 대북 정책')
+        party_page = (
+            '[표 3] 정당지지도\n'
+            '더불어민주당 국민의힘 조국혁신당 개혁신당 진보당 기타 지지하는 정당이 없다 모름/무응답 계\n'
+            '▣ 전체 ▣ (1,001) (1,001) 35 26 3 2 1 1 32 1 100\n'
+        )
+        groups = {'ages': [('18~29세', 145)], 'districts': [('서울', 187)]}
+        levels, detail, dem = sync.read_table('nbs', approval + '\f' + policy + '\f' + party_page, 1001, groups)
+        self.assertEqual(levels, (43, 48, 9))
+        self.assertEqual(detail, (19, 24, 19, 28, 9))
+        self.assertEqual(dem['ages'], [['18~29세', 145, 24, 53]])
+        self.assertEqual(dem['districts'], [['서울', 187, 40, 51]])
+        party = sync.nbs_party(approval + '\f' + party_page, 1001, 'https://www.nesdc.go.kr/b')
+        self.assertEqual(len(party), 1)
+        self.assertEqual(party[0][2][0], ['더불어민주당', 35])
+
+    def test_realmeter_party_pdf_and_weekly_article(self):
+        table = (
+            '제2장 조사 결과\n'
+            '◈\ufffd 정당\ufffd 지지도\n'
+            '더불어민주당 국민의힘 조국혁신당 진보당 개혁신당 기타정당 없음 잘 모름 무당층\n'
+            '◈ 전체 ◈ (1000)(1000) 31.3 44.7 5.1 1.1 2.4 2.7 11.6 1.1 12.7\n'
+        )
+        party_rows, nonparty = sync.read_realmeter_party(table, 1000)
+        self.assertEqual(nonparty, 12.7)
+        self.assertEqual(party_rows[0], ['더불어민주당', 31.3])
+        self.assertEqual(party_rows[1], ['국민의힘', 44.7])
+        parent = dict(id='realmeter-asiae-weekly-ars', agency='리얼미터', client='아시아경제',
+                      release='2026-12-21', to='2026-12-18', trend=[])
+        body = (
+            '<meta property="article:published_time" content="2026-12-28T08:00:00+09:00">'
+            '리얼미터가 아시아경제 의뢰로 12월 21~25일 전국 만 18세 이상 유권자 2,508명을 대상으로 '
+            '무선(100%) 자동응답(ARS) 방식으로 조사한 결과(응답률 3.4%, 표본오차 ±2.0%p) '
+            '대통령 국정수행 긍정평가는 30.5%, 부정평가는 67.5%, 잘 모름은 2.0%였다. '
+            '매우 잘함 20.1%, 잘하는 편 10.4%, 잘못하는 편 9.0%, 매우 잘못함 58.5%.'
+        )
+        parsed = sync.parse_realmeter_weekly_article(
+            sync.Page(body), parent, dt.datetime(2026, 12, 28, 10, 0, tzinfo=sync.KST))
+        self.assertIsNotNone(parsed)
+        self.assertEqual(parsed['start'], '2026-12-21')
+        self.assertEqual(parsed['end'], '2026-12-25')
+        self.assertEqual(parsed['sample'], 2508)
+        self.assertEqual(parsed['levels'], (30.5, 67.5, 2.0))
+        self.assertEqual(parsed['detail'], (20.1, 10.4, 9.0, 58.5, 2.0))
