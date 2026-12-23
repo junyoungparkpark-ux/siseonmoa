@@ -350,87 +350,247 @@ def doc():
         print("DOC", domain, state, flush=True)
 
 
-# Official Naver News Search API (title, original link and pubDate metadata only).
-NAVER_API = "https://openapi.naver.com/v1/search/news.json"
-NAVER_QUERIES = (
-    # Core topics
-    "대통령", "국회", "정부", "여야", "여론조사", "법원", "검찰",
-    "경제", "부동산", "증시", "금리", "반도체", "외교", "국방", "북한",
-    # Core outlets (15 selected major dailies, broadcasters, and wire)
-    "연합뉴스", "KBS", "MBC", "SBS", "JTBC", "YTN", "TV조선", "채널A",
-    "조선일보", "중앙일보", "동아일보", "한겨레", "경향신문", "한국일보", "국민일보",
+# Public RSS / news sitemap / JSON feeds for the 15 selected core Korean outlets.
+# Only title, original article link and publication timestamp metadata are kept.
+CORE_RSS_FEEDS = (
+    # 조선일보
+    "https://www.chosun.com/arc/outboundfeeds/rss/?outputType=xml",
+    "https://www.chosun.com/arc/outboundfeeds/rss/category/politics/?outputType=xml",
+    "https://www.chosun.com/arc/outboundfeeds/rss/category/economy/?outputType=xml",
+    "https://www.chosun.com/arc/outboundfeeds/rss/category/national/?outputType=xml",
+    "https://www.chosun.com/arc/outboundfeeds/rss/category/international/?outputType=xml",
+    # 동아일보
+    "https://rss.donga.com/total.xml",
+    "https://rss.donga.com/politics.xml",
+    "https://rss.donga.com/economy.xml",
+    "https://rss.donga.com/national.xml",
+    "https://rss.donga.com/international.xml",
+    # 한겨레
+    "https://www.hani.co.kr/rss/",
+    "https://www.hani.co.kr/rss/politics/",
+    "https://www.hani.co.kr/rss/economy/",
+    "https://www.hani.co.kr/rss/society/",
+    "https://www.hani.co.kr/rss/international/",
+    # 경향신문
+    "https://www.khan.co.kr/rss/rssdata/total_news.xml",
+    "https://www.khan.co.kr/rss/rssdata/politic_news.xml",
+    "https://www.khan.co.kr/rss/rssdata/economy_news.xml",
+    "https://www.khan.co.kr/rss/rssdata/society_news.xml",
+    "https://www.khan.co.kr/rss/rssdata/kh_world.xml",
+    # 국민일보
+    "https://www.kmib.co.kr/rss/data/kmibPolRss.xml",
+    "https://www.kmib.co.kr/rss/data/kmibEcoRss.xml",
+    "https://www.kmib.co.kr/rss/data/kmibSocRss.xml",
+    "https://www.kmib.co.kr/rss/data/kmibIntRss.xml",
+    # SBS
+    "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=01&plink=RSSREADER",
+    "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=02&plink=RSSREADER",
+    "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=03&plink=RSSREADER",
+    "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=07&plink=RSSREADER",
+    # JTBC
+    "https://news-ex.jtbc.co.kr/v1/get/rss/issue",
+    "https://news-ex.jtbc.co.kr/v1/get/rss/section/10",
+    "https://news-ex.jtbc.co.kr/v1/get/rss/section/20",
+    "https://news-ex.jtbc.co.kr/v1/get/rss/section/30",
+    "https://news-ex.jtbc.co.kr/v1/get/rss/section/40",
+    # TV조선
+    "https://news.tvchosun.com/site/data/rss/rss.xml",
+    # 연합뉴스
+    "https://www.yna.co.kr/rss/news.xml",
+    "https://www.yna.co.kr/rss/politics.xml",
+    "https://www.yna.co.kr/rss/economy.xml",
+    "https://www.yna.co.kr/rss/society.xml",
+    "https://www.yna.co.kr/rss/international.xml",
+    "https://www.yna.co.kr/rss/northkorea.xml",
 )
-naver_state = {"status": "not_checked", "checkedAt": int(NOW.timestamp() * 1000)}
+CORE_SITEMAPS = (
+    # 중앙일보 최신 기사 구글 뉴스 사이트맵
+    "https://www.joongang.co.kr/sitemap/latest-articles",
+)
+KST_TZ = dt.timezone(dt.timedelta(hours=9))
+core_feed_state = {"status": "not_checked", "checkedAt": int(NOW.timestamp() * 1000)}
 
-def naver_clean_title(raw):
-    return " ".join(html.unescape(re.sub(r"<[^>]+>", "", raw or "")).split())
+def feed_download(url, limit=5_000_000):
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (compatible; Siseonmoa/1.0; +https://github.com/junyoungparkpark-ux/siseonmoa)"
+    })
+    with urllib.request.urlopen(req, timeout=12) as res:
+        data = res.read(limit + 1)
+        if len(data) > limit:
+            raise ValueError("Oversize feed")
+        return data
 
-def naver_records(payload, now, allowed=CORE_DOMAINS):
+def parse_xml_safe(blob):
+    if b"<!DOCTYPE" in blob.upper() or b"<!ENTITY" in blob.upper():
+        raise ValueError("Unexpected XML declaration")
+    try:
+        return ET.fromstring(blob)
+    except ET.ParseError:
+        cleaned = re.sub(rb"[\x00-\x08\x0b\x0c\x0e-\x1f]", b"", blob)
+        return ET.fromstring(cleaned)
+
+def rss_item_records(blob, now, allowed=CORE_DOMAINS):
+    root = parse_xml_safe(blob)
+    channel = root.find("channel")
+    fallback = rss_date(channel.findtext("lastBuildDate") or channel.findtext("pubDate")) if channel is not None else None
     out = []
-    for item in payload.get("items", []):
-        if not isinstance(item, dict):
-            continue
-        url = (item.get("originallink") or "").strip()
+    for item in root.findall(".//item"):
+        url = html.unescape((item.findtext("link") or "").strip())
         if not url or source_domain(url) not in allowed:
             continue
-        at = rss_date(item.get("pubDate"))
+        title = " ".join(html.unescape(re.sub(r"<[^>]+>", "", item.findtext("title") or "")).split())
+        if not title:
+            continue
+        raw_date = (item.findtext("pubDate")
+                    or item.findtext("{http://purl.org/dc/elements/1.1/}date")
+                    or item.findtext("updated"))
+        at = rss_date(raw_date) or fallback or now
+        if not now - dt.timedelta(hours=48) <= at <= now + dt.timedelta(minutes=10):
+            continue
+        out.append((title, url, at.strftime(STAMP)))
+    return out
+
+def sitemap_news_records(blob, now, allowed=CORE_DOMAINS):
+    root = parse_xml_safe(blob)
+    out = []
+    for node in root.findall(".//{*}url"):
+        url = (node.findtext("{*}loc") or "").strip()
+        if not url or source_domain(url) not in allowed:
+            continue
+        news = node.find("{*}news")
+        title_raw = (news.findtext("{*}title") if news is not None else None) or ""
+        title = " ".join(html.unescape(re.sub(r"<[^>]+>", "", title_raw)).split())
+        if not title:
+            continue
+        raw_date = (news.findtext("{*}publication_date") if news is not None else None) or node.findtext("{*}lastmod")
+        at = rss_date(raw_date)
         if not at or not now - dt.timedelta(hours=48) <= at <= now + dt.timedelta(minutes=10):
             continue
-        title = naver_clean_title(item.get("title", ""))
-        if title:
+        out.append((title, url, at.strftime(STAMP)))
+    return out
+
+def kbs_api_records(now):
+    out = []
+    kst_now = now.astimezone(KST_TZ)
+    for offset in (0, 1):
+        d = (kst_now.date() - dt.timedelta(days=offset)).strftime("%Y%m%d")
+        q = urllib.parse.urlencode({
+            "currentPageNo": 1, "rowsPerPage": 120, "exceptPhotoYn": "Y",
+            "datetimeBegin": d + "000000", "datetimeEnd": d + "235959",
+            "orderBy": "broadDate_desc",
+        })
+        payload = json.loads(feed_download("https://news.kbs.co.kr/api/getNewsList?" + q, 4_000_000).decode("utf-8", "replace"))
+        for r in payload.get("data") or []:
+            code = str(r.get("newsCode") or "").strip()
+            title = " ".join(html.unescape(r.get("newsTitle") or "").split())
+            stamp_raw = (r.get("serviceTime") or r.get("regDate") or "").strip()
+            if not re.fullmatch(r"\d+", code) or not title or not stamp_raw:
+                continue
+            try:
+                at = dt.datetime.strptime(stamp_raw[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=KST_TZ).astimezone(dt.timezone.utc)
+            except ValueError:
+                continue
+            if not now - dt.timedelta(hours=48) <= at <= now + dt.timedelta(minutes=10):
+                continue
+            out.append((title, "https://news.kbs.co.kr/news/pc/view/view.do?ncd=" + code, at.strftime(STAMP)))
+    return out
+
+def mbc_section_records(now):
+    out = []
+    year = now.astimezone(KST_TZ).year
+    seen = set()
+    for sec in ("politics", "economy", "society", "world"):
+        try:
+            body = feed_download(f"https://imnews.imbc.com/news/{year}/{sec}/", 2_000_000).decode("utf-8", "replace")
+        except Exception:
+            continue
+        for href, inner in re.findall(r'(?is)<a[^>]+href="([^"]*/article/\d+_\d+\.html)"[^>]*>(.*?)</a>', body):
+            url = urllib.parse.urljoin("https://imnews.imbc.com", href.strip())
+            if url in seen or source_domain(url) != "imbc.com":
+                continue
+            tit = re.search(r'(?is)<span[^>]*class="[^"]*tit[^"]*"[^>]*>(.*?)</span>', inner)
+            raw_title = tit.group(1) if tit else re.sub(r'(?is)<span[^>]*class="[^"]*(?:sub|desc|writer)[^"]*"[^>]*>.*?</span>', " ", inner)
+            title = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", raw_title)).split())
+            if not 6 <= len(title) <= 140:
+                continue
+            seen.add(url)
+            out.append((title, url, now.strftime(STAMP)))
+    return out
+
+def ytn_section_records(now):
+    out = []
+    seen = set()
+    for mcd in ("0101", "0102", "0103", "0104"):
+        try:
+            body = feed_download(f"https://www.ytn.co.kr/news/list.php?mcd={mcd}", 2_000_000).decode("utf-8", "replace")
+        except Exception:
+            continue
+        for href, ts, inner in re.findall(r'(?is)<a[^>]+href="([^"]*_ln/\d{4}_(\d{14})\d*[^"]*)"[^>]*>(.*?)</a>', body):
+            url = urllib.parse.urljoin("https://www.ytn.co.kr", href.strip())
+            title = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", inner)).split())
+            if not title or url in seen or source_domain(url) != "ytn.co.kr":
+                continue
+            try:
+                at = dt.datetime.strptime(ts, "%Y%m%d%H%M%S").replace(tzinfo=KST_TZ).astimezone(dt.timezone.utc)
+            except ValueError:
+                continue
+            if not now - dt.timedelta(hours=48) <= at <= now + dt.timedelta(minutes=10):
+                continue
+            seen.add(url)
             out.append((title, url, at.strftime(STAMP)))
     return out
 
-def collect_naver():
-    global naver_state
-    cid = os.environ.get("NAVER_CLIENT_ID", "").strip()
-    csec = os.environ.get("NAVER_CLIENT_SECRET", "").strip()
+def collect_core_feeds():
+    global core_feed_state
     checked = int(time.time() * 1000)
-    if not cid or not csec:
-        naver_state = {"status": "awaiting_key", "checkedAt": checked}
-        print("Naver News API: awaiting NAVER_CLIENT_ID / NAVER_CLIENT_SECRET", flush=True)
-        return 0
     before = set(rows)
-    fetched = 0
-    matched = 0
+    ok_feeds = 0
     errors = 0
-    headers = {
-        "X-Naver-Client-Id": cid,
-        "X-Naver-Client-Secret": csec,
-        "User-Agent": "Siseonmoa/1.0 (+https://github.com/junyoungparkpark-ux/siseonmoa)",
-    }
-    for query in NAVER_QUERIES:
-        if time.monotonic() - started > 160:
+    matched = 0
+    for url in CORE_RSS_FEEDS:
+        if time.monotonic() - started > 150:
             break
-        params = urllib.parse.urlencode({"query": query, "display": 100, "start": 1, "sort": "date"})
         try:
-            req = urllib.request.Request(NAVER_API + "?" + params, headers=headers)
-            with urllib.request.urlopen(req, timeout=15) as res:
-                payload = json.loads(res.read(2_000_000).decode("utf-8", "replace"))
-            fetched += len(payload.get("items", []))
-            recs = naver_records(payload, NOW)
+            recs = rss_item_records(feed_download(url), NOW)
+            ok_feeds += 1
             matched += len(recs)
-            for title, url, mark in recs:
-                add(title, url, mark)
+            for title, link, mark in recs:
+                add(title, link, mark)
         except Exception as err:
             errors += 1
-            code = getattr(err, "code", None)
-            print("Naver API error", query, ("HTTP " + str(code)) if code else type(err).__name__, flush=True)
-            if code in (401, 403, 429):
-                naver_state = {"status": "error", "checkedAt": checked, "error": f"HTTP {code}", "fetched": fetched, "matched": matched}
-                return 0
-        time.sleep(0.12)
+            print("RSS error", source_domain(url) or url[:40], type(err).__name__, getattr(err, "code", ""), flush=True)
+        time.sleep(0.1)
+    for url in CORE_SITEMAPS:
+        try:
+            recs = sitemap_news_records(feed_download(url), NOW)
+            ok_feeds += 1
+            matched += len(recs)
+            for title, link, mark in recs:
+                add(title, link, mark)
+        except Exception as err:
+            errors += 1
+            print("Sitemap error", source_domain(url), type(err).__name__, getattr(err, "code", ""), flush=True)
+    for name, loader in (("kbs", kbs_api_records), ("mbc", mbc_section_records), ("ytn", ytn_section_records)):
+        try:
+            recs = loader(NOW)
+            if recs:
+                ok_feeds += 1
+                matched += len(recs)
+                for title, link, mark in recs:
+                    add(title, link, mark)
+        except Exception as err:
+            errors += 1
+            print("Feed error", name, type(err).__name__, getattr(err, "code", ""), flush=True)
     added = len(set(rows) - before)
-    naver_state = {
-        "status": "ok" if fetched > 0 else "error",
+    core_feed_state = {
+        "status": "ok" if ok_feeds > 0 else "error",
         "checkedAt": checked,
-        "queries": len(NAVER_QUERIES),
-        "fetched": fetched,
+        "okFeeds": ok_feeds,
+        "errors": errors,
         "matched": matched,
         "newReports": added,
-        "errors": errors,
     }
-    print("Naver News API:", naver_state, flush=True)
+    print("Core feeds:", core_feed_state, flush=True)
     return added
 
 
@@ -714,21 +874,23 @@ def self_test():
     feed = '<rss xmlns:ht="https://trends.google.com/trending/rss"><channel><item><title>금리</title><pubDate>'+email.utils.format_datetime(NOW)+'</pubDate><ht:approx_traffic>1,000+</ht:approx_traffic><ht:news_item><ht:news_item_title>금리 동결</ht:news_item_title></ht:news_item></item></channel></rss>'
     sample_trends = search_feed(feed.encode())
     assert sample_trends[0][1]==1000 and sample_trends[0][3]==["금리 동결"]
-    assert naver_clean_title("<b>대통령</b> &quot;국정&quot; 점검") == '대통령 "국정" 점검'
-    naver_sample = {"items": [
-        {"title": "<b>MBC</b> 뉴스", "originallink": "https://imnews.imbc.com/news/2026/politics/article/10001_36974.html", "pubDate": email.utils.format_datetime(NOW)},
-        {"title": "기타 매체", "originallink": "https://www.edaily.co.kr/News/Read?newsId=123456", "pubDate": email.utils.format_datetime(NOW)},
-    ]}
-    parsed_naver = naver_records(naver_sample, NOW)
-    assert len(parsed_naver) == 1 and parsed_naver[0][0] == "MBC 뉴스"
+    rss_sample = ('<rss><channel><item><title>연합 속보</title><link> https://www.yna.co.kr/view/AKR20261223123400001 </link><pubDate>'
+                  + email.utils.format_datetime(NOW) + '</pubDate></item><item><title>제외</title><link>https://www.edaily.co.kr/News/Read?newsId=1</link></item></channel></rss>').encode()
+    parsed_rss = rss_item_records(rss_sample, NOW)
+    assert len(parsed_rss) == 1 and parsed_rss[0][0] == "연합 속보"
+    sm_sample = ('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">'
+                 '<url><loc>https://www.joongang.co.kr/article/25490268</loc><news:news><news:publication_date>'
+                 + NOW.isoformat() + '</news:publication_date><news:title>중앙 단독</news:title></news:news></url></urlset>').encode()
+    parsed_sm = sitemap_news_records(sm_sample, NOW)
+    assert len(parsed_sm) == 1 and parsed_sm[0][0] == "중앙 단독"
     print("Collector self-tests passed.")
 
 if "--self-test" in sys.argv:
     self_test()
     raise SystemExit(0)
 
-# Collect major Korean outlets via official Naver News Search API when configured.
-naver_added = collect_naver()
+# Collect the 15 core Korean outlets directly from their public RSS/sitemap/listing feeds.
+collect_core_feeds()
 # Try the independent metadata feed first; its failure must not stop the main collection.
 supplement_gal()
 # Reserve time for individual queries, then fill missing GKG intervals.
@@ -749,12 +911,15 @@ opinion_unique = dedup(editorials.values())
 opinions = balanced(opinion_unique, 250)
 if not rows:
     raise SystemExit("No regular reports. Keeping previous news.json.")
-# When Naver API is active and supplies broad core-outlet coverage, keep only core major outlets.
+# When core public feeds supply broad coverage, focus live news on the 15 selected major outlets.
 core_rows = {u: a for u, a in rows.items() if source_domain(u) in CORE_DOMAINS}
 core_outlets = {source_domain(u) for u in core_rows}
-if naver_state.get("status") == "ok" and len(core_rows) >= 200 and len(core_outlets) >= 10:
+if core_feed_state.get("status") == "ok" and len(core_rows) >= 200 and len(core_outlets) >= 10:
     print("Core-outlet focus active:", len(core_rows), "reports across", len(core_outlets), "major outlets", flush=True)
     rows = core_rows
+    core_eds = [e for e in opinions if source_domain(e["url"]) in CORE_DOMAINS]
+    if core_eds:
+        opinions = core_eds
 unique = dedup(rows.values())
 items = balanced(unique, 2500)
 raw_counts = Counter(source_domain(a["url"]) for a in rows.values())
@@ -769,7 +934,7 @@ for slot in audit_slots.values():
     for domain,stats in slot.items():
         if domain in audit_summary:
             audit_summary[domain].update(stats)
-monitor = {"naver": naver_state, "gal": gal_state, "gkgAuditSlots": audit_slots, "gkgAudit": {"intervals":len(audit_slots), "sources":{d:dict(v) for d,v in audit_summary.items()}}, "checkedAt": int(NOW.timestamp()*1000), "doc": doc_status, "docBackoff": doc_backoff, "sources": report, "daily": [history[d] for d in sorted(history)[-7:]], "archiveIntervals": len(completed), "archiveErrors": run_errors}
+monitor = {"coreFeeds": core_feed_state, "gal": gal_state, "gkgAuditSlots": audit_slots, "gkgAudit": {"intervals":len(audit_slots), "sources":{d:dict(v) for d,v in audit_summary.items()}}, "checkedAt": int(NOW.timestamp()*1000), "doc": doc_status, "docBackoff": doc_backoff, "sources": report, "daily": [history[d] for d in sorted(history)[-7:]], "archiveIntervals": len(completed), "archiveErrors": run_errors}
 # Failed attempts do not pretend to be a new successful collection.
 updated = int(NOW.timestamp()*1000) if current or len(completed) > old_count else previous.get("updatedAt", int(NOW.timestamp()*1000))
 print(len(current), "received;", len(items), "retained;", len(kept_counts), "outlets", flush=True)

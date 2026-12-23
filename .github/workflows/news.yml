@@ -28,9 +28,6 @@ jobs:
           python3 -m py_compile collect.py
           python3 collect.py --self-test
       - name: Collect news metadata
-        env:
-          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
-          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
         run: python3 collect.py
       - name: Update the public app notification index
         run: |
