@@ -15,17 +15,18 @@ jobs:
   archive:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
           persist-credentials: false
+      - run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
       - name: Rebuild and validate reviewed history
         run: |
           python3 poll_history.py --self-test
-          python3 poll_history.py
+          python3 -u poll_history.py
       - name: Publish history and official registration links
         env:
           GH_TOKEN: ${{ github.token }}

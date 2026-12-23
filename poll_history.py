@@ -93,41 +93,151 @@ class RegistryRows(HTMLParser):
             self.url = None
 
 
+NBS_ORGS = ('한국리서치', '케이스탯리서치', '코리아리서치', '엠브레인퍼블릭')
+AGENCY_ALIASES = {
+    '한국갤럽조사연구소': '한국갤럽',
+    '한국사회여론연구소': '한국사회여론연구소(ksoi)',
+    '케이에스오아이(한국사회여론연구소)': '한국사회여론연구소(ksoi)',
+}
+
+
 def normalized(label):
     return re.sub(r'\(주\)|㈜|주식회사|\s+', '', label).casefold()
 
 
-def registry_rows(agency, pages=2):
+def clean_client(label):
+    return re.sub(r'[·ㆍ∙/]+', '/', normalized(label))
+
+
+def agency_search_terms(poll):
+    pid = poll.get('id', '')
+    if pid == 'gallup':
+        return ['한국갤럽조사연구소']
+    if pid == 'ksoi-ars':
+        return ['한국사회여론연구소', '케이에스오아이']
+    if pid == 'nbs':
+        return ['한국리서치', '케이스탯리서치', '코리아리서치인터내셔널', '엠브레인퍼블릭']
+    return [poll['agency']]
+
+
+def registry_rows(agency, pages=4):
     rows = []
+    seen_ids = set()
     for page in range(1, pages + 1):
         params = {'menuNo': 200467, 'searchCnd': 1, 'searchWrd': agency, 'pageIndex': page}
-        with urlopen(REGISTRY + 'list.do?' + urlencode(params), timeout=9) as response:
+        with urlopen(REGISTRY + 'list.do?' + urlencode(params), timeout=12) as response:
             body = response.read(400_000).decode('utf-8', 'replace')
         parser = RegistryRows()
         parser.feed(body)
         if not parser.rows:
             break
-        rows.extend(parser.rows)
+        fresh = [r for r in parser.rows if r[0] not in seen_ids]
+        if not fresh:
+            break
+        seen_ids.update(r[0] for r in fresh)
+        rows.extend(fresh)
     return rows
 
 
 def matched_registrations(rows, poll):
-    # Registration names can differ only in company markers and spacing.
-    agency, client = normalized(poll['agency']), normalized(poll['client'])
-    if client in {agency, agency + '자체조사', '자체조사'}:
-        clients = {agency, agency + '자체조사', '자체조사'}
+    # Registration names can differ in company markers, aliases, and spacing.
+    pid = poll.get('id', '')
+    raw_agency = normalized(poll['agency'])
+    agency = AGENCY_ALIASES.get(raw_agency, raw_agency)
+    client = clean_client(poll['client'])
+    base_agency = agency.removesuffix('(ksoi)')
+    if client in {agency, base_agency, agency + '자체조사', base_agency + '자체조사', '자체조사'}:
+        clients = {agency, base_agency, agency + '자체조사', base_agency + '자체조사', '자체조사'}
     else:
         clients = {client}
+    poll_method = normalized(poll.get('method', ''))
+    want_ars = 'ars' in poll_method
+    want_cati = '전화면접' in poll_method or 'cati' in poll_method
     seen, output = set(), []
     for link_id, number, org, commissioner, method, sampling, title, day, region in rows:
-        if (normalized(org) != agency or normalized(commissioner) not in clients or region != '전국'
-                or not number.isdigit() or not iso_date(day) or day > poll['release'] or number in seen
-                or number == str(poll.get('regNo'))):
+        if (region != '전국' or not number.isdigit() or not iso_date(day)
+                or day > poll['release'] or number in seen or number == str(poll.get('regNo'))):
+            continue
+        org_norm = AGENCY_ALIASES.get(normalized(org), normalized(org))
+        comm_norm = AGENCY_ALIASES.get(clean_client(commissioner), clean_client(commissioner))
+        comm_base = comm_norm.removesuffix('자체조사').removesuffix('(ksoi)')
+        if pid == 'nbs':
+            if not (any(k in org_norm for k in NBS_ORGS) and all(k in comm_norm for k in NBS_ORGS)):
+                continue
+        else:
+            if org_norm != agency:
+                continue
+            if comm_norm not in clients and comm_base not in clients:
+                continue
+        m_norm = normalized(method)
+        if want_ars and not want_cati and 'ars' not in m_norm:
+            continue
+        if want_cati and not want_ars and '전화면접' not in m_norm:
             continue
         seen.add(number)
         output.append({'register': int(link_id), 'number': int(number), 'date': day,
-                       'method': method, 'title': title})
+                       'method': method, 'title': title,
+                       '_row': (link_id, number, org, commissioner, method, sampling, title, day, region)})
     return sorted(output, key=lambda item: item['date'], reverse=True)
+
+
+def backfill_recent_trends(current, series, registrations, raw_rows_by_id, days=95, max_checks=60):
+    """Verify official NESDC result PDFs from the last ~3 months and append missing trend rows."""
+    import poll_sync as sync
+
+    now = dt.datetime.now(sync.KST)
+    cutoff = (now.date() - dt.timedelta(days=days)).isoformat()
+    by_key = {series_key(entry): entry for entry in series}
+    checked = 0
+    added = 0
+    for poll in current['records']:
+        key = series_key(poll)
+        entry = by_key.get(key)
+        if not entry:
+            continue
+        existing_dates = [dt.date.fromisoformat(r[0]) for r in entry['trend']]
+        matches = raw_rows_by_id.get(poll['id'], [])
+        for item in matches:
+            if checked >= max_checks or item['date'] < cutoff:
+                break
+            reg_date = dt.date.fromisoformat(item['date'])
+            # Skip registrations already covered by an existing verified release on/shortly after reg_date.
+            if any(0 <= (d - reg_date).days <= 4 for d in existing_dates):
+                continue
+            checked += 1
+            row = item['_row']
+            url = sync.detail_url(row[0])
+            try:
+                page = sync.Page(sync.get(url).decode())
+                info = sync.metadata(row, page)
+                matched = sync.series_for(row, page, current)
+                if not matched or matched['id'] != poll['id']:
+                    continue
+                if not sync.public_registration(info, page, now) or not sync.has_result(page):
+                    continue
+                day = info['scheduled'].date().isoformat()
+                if day > poll['release'] or any(r[0] == day for r in entry['trend']):
+                    continue
+                table = sync.result_pdf(page, url)
+                flower = poll['id'] in ('flower-ars', 'flower-cati')
+                if flower and 'Base=전체' in re.sub(r'\s+', '', table):
+                    levels, _, _ = sync.flower_approval(poll['id'], table, info['sample'], {}, info)
+                else:
+                    levels, _, _ = sync.read_table(poll['id'], table, info['sample'], {})
+                if not sync.valid_levels(levels):
+                    continue
+                label = info['start'][5:].replace('-', '.') + '~' + (
+                    info['end'][8:] if info['start'][:7] == info['end'][:7] else info['end'][5:].replace('-', '.'))
+                new_row = [day, label, levels[0], levels[1], url]
+                if row_ok(new_row):
+                    entry['trend'].append(new_row)
+                    entry['trend'].sort(key=lambda r: r[0])
+                    existing_dates.append(dt.date.fromisoformat(day))
+                    added += 1
+                    print('Backfilled', poll['id'], info['regNo'], day, levels[:2], flush=True)
+            except (ValueError, OSError, subprocess.SubprocessError) as exc:
+                print('Skip backfill', poll['id'], item['number'], type(exc).__name__, str(exc)[:60], flush=True)
+    print(f'3-month PDF backfill checked={checked} added={added}', flush=True)
 
 
 def git_snapshots():
@@ -139,30 +249,34 @@ def git_snapshots():
             yield json.loads(result.stdout)
 
 
-def build(history=True, lookup=True):
+def build(history=True, lookup=True, backfill=True):
     current = json.loads(Path('polls.json').read_text())
     previous = json.loads(ARCHIVE.read_text()) if ARCHIVE.exists() else {}
     snapshots = list(git_snapshots()) if history else []
     series = combine([*snapshots, current], previous)
     registrations = dict(previous.get('registrations', {}))
+    raw_rows_by_id = {}
     if lookup:
         fetched = {}
         today = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
         for poll in current['records']:
             key = poll['id']
-            old = registrations.get(key, {})
             registered = str(poll.get('regNo'))
-            if old.get('release') == registered and old.get('checked') == today:
-                continue
             try:
-                agency = poll['agency']
-                if agency not in fetched:
-                    fetched[agency] = registry_rows(agency)
-                matches = matched_registrations(fetched[agency], poll)
+                rows = []
+                for term in agency_search_terms(poll):
+                    if term not in fetched:
+                        fetched[term] = registry_rows(term)
+                    rows.extend(fetched[term])
+                matches = matched_registrations(rows, poll)
             except (OSError, ValueError) as error:
                 print(f"{poll['agency']}: registry lookup unavailable ({type(error).__name__})")
             else:
-                registrations[key] = {'release': registered, 'checked': today, 'matches': matches}
+                raw_rows_by_id[key] = matches
+                public_matches = [{k: v for k, v in m.items() if k != '_row'} for m in matches]
+                registrations[key] = {'release': registered, 'checked': today, 'matches': public_matches}
+        if backfill and raw_rows_by_id:
+            backfill_recent_trends(current, series, registrations, raw_rows_by_id)
     output = {'schema': 1, 'series': series, 'registrations': registrations}
     ARCHIVE.write_text(json.dumps(output, ensure_ascii=False, indent=1) + '\n')
 
@@ -182,6 +296,13 @@ def self_test():
                         ['21', '(주)A', 'B', 'ARS', 'RDD', '정례', '2026-06-01', '전국']) + '</a>')
     matches = matched_registrations(parser.rows, {**sample, 'release': '2026-06-11', 'regNo': 23})
     assert len(matches) == 1 and matches[0]['register'] == 22
+    # Alias and NBS 4-agency joint matching
+    gallup_row = [('99', '17300', '한국갤럽조사연구소', '한국갤럽조사연구소', '무선전화면접', '가상번호', '정례', '2026-11-01', '전국')]
+    gallup_poll = {'id': 'gallup', 'agency': '한국갤럽', 'client': '한국갤럽 자체 조사', 'method': '무선전화면접 100%', 'release': '2026-12-18', 'regNo': 17414}
+    assert len(matched_registrations(gallup_row, gallup_poll)) == 1
+    nbs_row = [('88', '17350', '(주)엠브레인퍼블릭', '(주)한국리서치/케이스탯리서치/(주)코리아리서치인터내셔널/(주)엠브레인퍼블릭', '무선전화면접', '가상번호', '정례', '2026-11-20', '전국')]
+    nbs_poll = {'id': 'nbs', 'agency': '전국지표조사(NBS)', 'client': '한국리서치·케이스탯리서치·코리아리서치인터내셔널·엠브레인퍼블릭 공동 자체조사', 'method': '무선 전화면접 100%', 'release': '2026-12-10', 'regNo': 17399}
+    assert len(matched_registrations(nbs_row, nbs_poll)) == 1
     print('Trend history, method isolation, persistence and registration parsing passed')
 
 
@@ -190,8 +311,9 @@ if __name__ == '__main__':
     cli.add_argument('--self-test', action='store_true')
     cli.add_argument('--no-git', action='store_true')
     cli.add_argument('--no-lookup', action='store_true')
+    cli.add_argument('--no-backfill', action='store_true')
     options = cli.parse_args()
     if options.self_test:
         self_test()
     else:
-        build(history=not options.no_git, lookup=not options.no_lookup)
+        build(history=not options.no_git, lookup=not options.no_lookup, backfill=not options.no_backfill)
