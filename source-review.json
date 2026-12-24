@@ -4,19 +4,19 @@
       "day": "2026-12-21",
       "url": "https://ichannela.com/news/detail/000000565464.do",
       "listed": true,
-      "check": "unavailable"
-    },
-    {
-      "day": "2026-12-22",
-      "url": "https://ichannela.com/news/detail/000000565628.do",
-      "listed": false,
-      "check": "unavailable"
+      "speakers": [
+        "강찬호",
+        "김경율",
+        "여선웅"
+      ],
+      "fingerprint": "93f89694bf5aea469408ac99",
+      "check": "listed"
     },
     {
       "day": "2026-12-22",
       "url": "https://ichannela.com/news/detail/000000565636.do",
       "listed": true,
-      "check": "unavailable"
+      "check": "inspect"
     },
     {
       "day": "2026-12-21",
@@ -52,90 +52,83 @@
       "check": "new"
     },
     {
-      "day": "2026-12-20",
-      "url": "https://m.ytn.co.kr/news_view.php?key=202612201007089244&s_mcd=0101",
-      "listed": true,
+      "day": "2026-12-24",
+      "url": "https://imnews.imbc.com/replay/2026/nw1400/article/10002972_36974.html",
+      "listed": false,
       "speakers": [
-        "김광석",
-        "문성묵"
+        "김현정",
+        "윤희석"
       ],
-      "fingerprint": "46d27cfd466c4dfd6d317d65",
-      "check": "listed"
-    },
-    {
-      "day": "2026-12-20",
-      "url": "https://m.ytn.co.kr/news_view.php?key=202612202249564679&s_mcd=0101",
-      "listed": true,
-      "speakers": [
-        "김동원",
-        "최창렬"
-      ],
-      "fingerprint": "8e71005ed0c209c82ec69348",
-      "check": "listed"
-    },
-    {
-      "day": "2026-12-20",
-      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8743458",
-      "listed": true,
-      "check": "unavailable"
+      "fingerprint": "dad0f56a2a08827d72e27d91",
+      "check": "new"
     },
     {
       "day": "2026-12-21",
       "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8744237",
       "listed": true,
-      "check": "unavailable"
+      "speakers": [
+        "이건태",
+        "최은석"
+      ],
+      "fingerprint": "c493f2239ad585562d60a2d4",
+      "check": "listed"
     },
     {
       "day": "2026-12-21",
       "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8744256",
       "listed": false,
-      "check": "unavailable"
+      "check": "inspect"
     },
     {
       "day": "2026-12-22",
       "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8745337",
       "listed": true,
-      "check": "unavailable"
+      "speakers": [
+        "장윤미",
+        "정광재"
+      ],
+      "fingerprint": "044755ef0a74daf4f52ad494",
+      "check": "listed"
     },
     {
       "day": "2026-12-22",
       "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8745352",
       "listed": false,
-      "check": "unavailable"
+      "check": "inspect"
     },
     {
       "day": "2026-12-23",
       "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8746456",
       "listed": false,
-      "check": "unavailable"
+      "speakers": [
+        "이용우",
+        "정성국"
+      ],
+      "fingerprint": "e379c2ada8227b00335720b4",
+      "check": "new"
     },
     {
       "day": "2026-12-23",
       "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8746466",
       "listed": false,
-      "check": "unavailable"
+      "check": "inspect"
     },
     {
-      "day": "2026-12-20",
-      "url": "https://www.ytn.co.kr/_ln/0101_202612201219528536",
-      "listed": true,
+      "day": "2026-12-24",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8747531",
+      "listed": false,
       "speakers": [
-        "조기연",
-        "최진녕"
+        "이동학",
+        "이민찬"
       ],
-      "fingerprint": "8accdf6160071ed5632a05e9",
-      "check": "listed"
+      "fingerprint": "85c8575f0709b898ac739ca2",
+      "check": "new"
     },
     {
-      "day": "2026-12-20",
-      "url": "https://www.ytn.co.kr/_ln/0101_202612201611025599",
-      "listed": true,
-      "speakers": [
-        "원영섭",
-        "장윤미"
-      ],
-      "fingerprint": "44ded451f9cdf3e357cbbaa1",
-      "check": "listed"
+      "day": "2026-12-24",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8747542",
+      "listed": false,
+      "check": "inspect"
     }
   ],
   "missing": [],
