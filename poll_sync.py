@@ -971,6 +971,7 @@ def nbs_primary_zip_table(zip_bytes, sample, groups, source_url):
                 options = ['매우 잘함', '잘하는 편', '잘못하는 편', '매우 잘못함', '모름·무응답']
                 questions.append(['대통령 국정수행 평가 세부 응답', source_url, [list(x) for x in zip(options, detail)]])
             questions.extend(nbs_party(table, sample, source_url))
+            questions.extend(nbs_issues(table, sample, source_url))
             found.append((levels, dem, questions))
     if len(found) != 1:
         raise ValueError(f'NBS zip cross-tab matches: {len(found)}')
@@ -1011,6 +1012,7 @@ def nbs_primary_pdf_from_board(edition, info, groups, source_url):
         rf'href=["\'](http://nbsurvey\.kr/files\?vid=\d+)["\'][^>]*title=["\'][^"\']*제\s*{edition}호',
         board)))
     if len(vids) != 1:
+        print(f'NBS files board vid count={len(vids)} for edition {edition}')
         return None
     post_url = vids[0]
     post_html = get(post_url, 'http://nbsurvey.kr/files').decode('utf-8', 'replace')
@@ -1018,6 +1020,7 @@ def nbs_primary_pdf_from_board(edition, info, groups, source_url):
     nonce = re.search(r'mb_options\["nonce"\]\s*=\s*"([^"]+)"', post_html)
     fcall = re.search(r"sendBoardFileData\((\d+),\s*'([^']+\.zip)'\)", post_html)
     if not (bname and nonce and fcall):
+        print('NBS files post missing download params:', bool(bname), bool(nonce), bool(fcall))
         return None
     payload = (
         f'action=mb_board&mode=file&board_action=file_download'
@@ -1027,6 +1030,7 @@ def nbs_primary_pdf_from_board(edition, info, groups, source_url):
     res = json.loads(get('http://nbsurvey.kr/wp-admin/admin-ajax.php', post_url, data=payload).decode('utf-8', 'replace'))
     fpath = res.get('data', {}).get('file_path') if res.get('state') == 'success' else None
     if not fpath:
+        print('NBS ajax file_path missing:', res.get('state'), res.get('message'))
         return None
     zip_bytes = get(f'http://nbsurvey.kr/?mb_ext=file&path={fpath}&type=download', post_url)
     return nbs_primary_zip_table(zip_bytes, info['sample'], groups, source_url)
@@ -1054,8 +1058,9 @@ def nbs_primary(info, now, row, groups):
                 bundle = nbs_primary_pdf_from_board(ed_match[1], info, groups, source_url)
                 if bundle and bundle[0] == levels:
                     return levels, source_url, bundle[1], bundle[2]
-            except (OSError, ValueError, subprocess.SubprocessError, zipfile.BadZipFile, KeyError):
-                pass
+                print('NBS PDF bundle mismatch or empty:', bundle[0] if bundle else None, levels)
+            except (OSError, ValueError, subprocess.SubprocessError, zipfile.BadZipFile, KeyError) as exc:
+                print('NBS PDF bundle error:', type(exc).__name__, str(exc)[:120])
         return levels, source_url, {}, []
     return None
 
@@ -1138,7 +1143,7 @@ def read_nbs_table(table, sample, groups):
 
 def nbs_party(table, sample, url):
     labels = ['더불어민주당','국민의힘','조국혁신당','개혁신당','진보당','기타 정당','지지 정당 없음','모름·무응답']
-    markers = ('정당지지도','더불어','국민의힘','조국혁신당','개혁신당','진보당','없다','모름')
+    markers = ('정당지지도','더불어','국민의힘','조국','개혁신당','진보당','정당이없','모름')
     sample_pat = r'\((?:' + re.escape(f'{sample:,}') + '|' + str(sample) + r')\)'
     found = []
     for sheet in table.split('\f'):
@@ -1160,6 +1165,39 @@ def nbs_party(table, sample, url):
     if len(found) != 1:
         return []
     return [['정당 지지도', url, [[k, v] for k, v in zip(labels, found[0])]]]
+
+
+def nbs_issues(table, sample, url):
+    sample_pat = r'\((?:' + re.escape(f'{sample:,}') + '|' + str(sample) + r')\)'
+    out = []
+    seen = set()
+    for sheet in table.split('\f'):
+        lines = [line.strip() for line in sheet.splitlines() if line.strip()]
+        totals = [(i, line) for i, line in enumerate(lines)
+                  if '전체' in re.sub(r'\s+', '', line) and re.search(sample_pat, line)]
+        if len(totals) != 1:
+            continue
+        i, line = totals[0]
+        header = re.sub(r'[\s\ufffd\u200b\ufeff]+', '', ''.join(lines[:i]))
+        nums = parse_numbers(line)
+        if not nums or nums[:2] != [sample, sample] or nums[-1] != 100:
+            continue
+        if ('국정방향성평가' not in seen and '국정방향성평가' in header
+                and '올바른' in header and '잘못된' in header and len(nums) == 10
+                and all(type(v) is int for v in nums[2:9])):
+            vals = [nums[7], nums[8], nums[6]]
+            if abs(sum(vals) - 100) <= 2:
+                seen.add('국정방향성평가')
+                out.append(['국정 방향성 평가', url, [['올바른 방향', vals[0]], ['잘못된 방향', vals[1]], ['모름·무응답', vals[2]]]])
+        elif ('대법원장탄핵' not in seen and '대법원장탄핵' in header
+              and '인용' in header and '기각' in header and len(nums) == 6
+              and all(type(v) is int for v in nums[2:5])):
+            vals = nums[2:5]
+            if abs(sum(vals) - 100) <= 2:
+                seen.add('대법원장탄핵')
+                out.append(['조희대 대법원장 탄핵에 대한 의견', url,
+                            [['인용·파면', vals[0]], ['기각·복귀', vals[1]], ['모름·무응답', vals[2]]], 'court'])
+    return out
 
 
 def read_realmeter_party(table, sample):
@@ -1508,6 +1546,7 @@ def sync_record(row, page, info, table, polls, now, old):
         questions.extend(hangil_party(table, info['sample'], url))
     if old['id'] == 'nbs':
         questions.extend(nbs_party(table, info['sample'], url))
+        questions.extend(nbs_issues(table, info['sample'], url))
     if old['id']=='ksoi-ars':
         questions.extend(ksoi_question_rows(table,info['sample'],url))
     if flower and old['id']=='flower-ars' and questions:
