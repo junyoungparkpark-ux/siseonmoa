@@ -1863,7 +1863,7 @@ function applyProvisional(enabled){
  for(const s of Object.values(sources))s.v=s.tentative&&!enabled?4:s.baseView
 }
 const outletURL=id=>sources[id].home||({kh:'https://www.khan.co.kr/',sb:'https://news.sbs.co.kr/',da:'https://www.donga.com/news/',yn:'https://www.yna.co.kr/',oh:'https://www.ohmynews.com/'})[id]
-const period=15*60*1000, refreshPeriod=60*1000, manualPeriod=5000
+const period=30*60*1000, stalePeriod=6*60*60*1000, refreshPeriod=60*1000, manualPeriod=5000
 const day=t=>new Date(+t+32400000).toISOString().slice(0,10)
 const clock=t=>new Date(+t+32400000).toISOString().slice(11,16)
 const stamp=a=>Date.parse(a.date+'T'+(a.time||'00:00')+':00+09:00')
@@ -3704,7 +3704,7 @@ async function collect(){
   try{
    const value=await snapshot(url+'?v='+Math.floor(Date.now()/60000))
    if(!backup||newsHeartbeat(value)>newsHeartbeat(backup)||(newsHeartbeat(value)===newsHeartbeat(backup)&&value.at>backup.at))backup=value
-   if(Date.now()-newsHeartbeat(value)<period*3)break
+   if(Date.now()-newsHeartbeat(value)<period*2)break
   }catch(e){lastError=e}
  }
  if(backup)return backup
@@ -6406,11 +6406,11 @@ async function loadNews(manual=false,recheck=false){
   if(changedSnapshot||!cache.status)cache.status=syncMessage+' 수집 시각 '+formatTime(at)
   else syncMessage=cache.status
   const checked=newsHeartbeat({at,monitor})
-  if(Date.now()-checked>=3*period){
+  if(Date.now()-checked>=stalePeriod){
    cache.issue='수집 지연';syncWarn=true
    const since=Math.floor((Date.now()-checked)/60000)
    cache.error=syncMessage='뉴스 서버 점검이 '+(since<60?since+'분':Math.floor(since/60)+'시간 '+since%60+'분')+' 늦어졌어요. 마지막 점검은 '+formatTime(checked)+'입니다. 기존 기사를 유지하고 1분마다 다시 확인합니다.'
-  }else if(Date.now()-at>=3*period){
+  }else if(Date.now()-at>=stalePeriod){
    cache.status=syncMessage='서버 점검 정상 · 새 기사 목록 없음 · 마지막 수집 '+formatTime(at)
   }
  }catch(e){

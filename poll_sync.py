@@ -255,8 +255,18 @@ def restricted(now):
 
 def agency_title_match(old, title):
     title = normalized(title)
+    oid = old.get('id')
     return (normalized(old['agency'].split('(')[0]) in title
-            or (old['id'] == 'ksoi-ars' and 'ksoi' in title))
+            or (oid == 'ksoi-ars' and 'ksoi' in title)
+            or (oid == 'gallup' and '갤럽' in title)
+            or (oid == 'nbs' and any(k in title for k in ('nbs', '엠브레인퍼블릭', '케이스탯리서치'))))
+
+
+def client_title_match(old, title):
+    if '자체' in old['client']:
+        return False
+    title = normalized(title)
+    return any(normalized(part) in title for part in re.split(r'[·ㆍ∙/]+', old['client']) if part.strip())
 
 
 def coverage(old, info, levels):
@@ -264,7 +274,7 @@ def coverage(old, info, levels):
     candidates = json.loads(Path('news.json').read_text())['pollCandidates']
     day = info['scheduled'].date()
     def rank(item):
-        return agency_title_match(old, item['title'])
+        return agency_title_match(old, item['title']) or client_title_match(old, item['title'])
     # Attachments often appear 24–48 hours later, after headlines roll off the live feed.
     archive = Path('archive.json')
     if archive.exists():
@@ -303,11 +313,11 @@ MEDIA = {'www.businesspost.co.kr','m.businesspost.co.kr','www.wikitree.co.kr',
          'www.newdaily.co.kr', 'kpinews.kr', 'www.kpinews.kr',
          'www.polinews.co.kr', 'polinews.co.kr', 'www5.ajunews.com', 'weekly.khan.co.kr',
          'www.newstomato.com', 'm.newstomato.com', 'www.everynews.co.kr',
-         'www.pennmike.com', 'www.straightnews.co.kr', 'www.newscj.com',
+         'www.pennmike.com', 'www.straightnews.co.kr', 'www.newscj.com', 'cdn.newscj.com',
          'www.kukinews.com', 'm.kukinews.com', 'www.mindlenews.com',
          'view.asiae.co.kr', 'www.asiae.co.kr', 'www.newspim.com',
          'www.mt.co.kr', 'www.mk.co.kr', 'www.nocutnews.co.kr',
-         'www.joongang.co.kr', 'news.jtbc.co.kr', 'news.sbs.co.kr'}
+         'www.joongang.co.kr', 'news.jtbc.co.kr', 'news.sbs.co.kr', 'rss.donga.com'}
 
 
 def date_span_pattern(start_iso, end_iso):
@@ -342,12 +352,13 @@ def report_levels(article, old, info, now):
     if not released_on(article, info, now):
         return None
     s = re.sub(r'(?<=\d),(?=\d{3}명)', '', article.text)
+    s = re.sub(r'(?<!\d)([1-9])천(\d{1,3})?명', lambda m: f'{int(m[1])*1000+int(m[2] or 0)}명', s)
     s = re.sub(r"""['"‘’“”]""", '', s)
-    if not agency_title_match(old, s[:1500]) or ('자체' not in old['client'] and
-            normalized(old['client']) not in normalized(s[:1500])):
+    if not agency_title_match(old, s[:2500]) or ('자체' not in old['client'] and
+            not client_title_match(old, s[:2500])):
         return None
     span = date_span_pattern(info['start'], info['end'])
-    sample = rf'전국.{{0,24}}?(?<!\d){info["sample"]}명'
+    sample = rf'(?:전국.{{0,24}}?|(?:만18세이상)?유권자)(?<!\d){info["sample"]}명'
     interview = r'전화면접|CATI|전화조사원|전화인터뷰'
     auto = r'자동응답|ARS'
     mode, other = (auto, interview) if 'ARS' in old['method'] else (interview, auto)
@@ -356,7 +367,7 @@ def report_levels(article, old, info, now):
     # When CATI and ARS share one story, bind both the sample and the
     # approval paragraph to the same named method.
     mixed = re.search(other, s, re.I)
-    if mixed and old['id'] not in ('flower-cati', 'flower-ars'):
+    if mixed and old.get('id') not in ('flower-cati', 'flower-ars'):
         return None
     if mixed:
         blocks = re.split(r'(?=전화면접조사|ARS조사|자동응답조사)', s, flags=re.I)
@@ -374,55 +385,93 @@ def report_levels(article, old, info, now):
     if len(set(re.findall(r'전국.{0,24}?(?<!\d)(\d{3,5})명', s))) > (2 if mixed else 1):
         return None
     number = r'(\d{1,2}(?:\.\d+)?|100)%(?![pP포])'
+    delta = r'(?:(?:직전조사|지난주|2주전)[^%]{0,18}?\d+(?:\.\d+)?%(?:포인트|p|P)?(?:하락한|상승한|오른|내린|떨어진|줄어든|늘어난))'
+    pos_pre = r'(?:(?:매우잘함|아주잘함)\d+(?:\.\d+)?%[,·]?(?:잘하는편|다소잘함)\d+(?:\.\d+)?%를?합한|' + delta + r')?'
+    neg_pre = r'(?:\d+(?:\.\d+)?%에서|(?:잘못하는편|다소잘못함)\d+(?:\.\d+)?%[,·]?(?:매우잘못함|아주잘못함)\d+(?:\.\d+)?%를?합한|' + delta + r')?'
     results = set()
     for block in blocks:
-        for hit in re.finditer(r'대통령(?:의)?(?:국정(?:운영|수행)?|직무|지지율)', block):
-            part = block[hit.start():hit.end()+240]
+        for hit in re.finditer(r'대통령(?:의|이)?(?:국정(?:운영|수행)?|직무|지지율)', block):
+            part = block[hit.start():hit.end()+360]
             before = block[max(0,hit.start()-35):hit.start()]
-            if re.search(r'지역별|연령별|세대별|지지층|중도층|지난주|직전조사|지난조사|기존조사', before.split('.')[-1]):
+            if re.search(r'지역별|연령별|연령대별|세대별|지지층|중도층|지난주|직전조사|지난조사|기존조사', before.split('.')[-1]):
                 continue
-            if re.search(r'정당지지|지역별|연령별|세대별|지지층', part[:45]):
+            if re.search(r'정당지지|지역별|연령별|연령대별|세대별|지지층', part[:45]):
                 continue
             match = re.match(
-                r'대통령[^%]{0,24}?(?:긍정(?:평가|률)?|지지율)(?:는|은|가|이|:)?' + number +
-                r'.{0,70}?부정(?:평가|률)?(?:는|은|가|이|:)?(?:\d+(?:\.\d+)?%에서)?' + number +
-                r'.{0,48}?(?:잘모름|모름(?:[·/](?:무응답|유보))?|의견유보|무응답)(?:는|은|가|이|:)?' +
+                r'대통령[^%]{0,30}?(?:긍정(?:평가|률)?|지지율|잘하고있다는(?:응답|평가)?)(?:는|은|가|이|:)?' +
+                pos_pre + number +
+                r'.{0,120}?(?:부정(?:평가|률)?|잘못하고있다는(?:응답|평가)?|잘하지못하고있다는(?:응답|평가)?)(?:는|은|가|이|:)?' +
+                neg_pre + number +
+                r'.{0,110}?(?:잘모름|모름(?:[·/](?:무응답|유보))?|의견유보|무응답)(?:비율)?(?:는|은|가|이|:)?' +
                 number, part)
-            if not match or re.search(r'정당지지|지역별|연령별|지지층|직전조사\(|긍정[^%]{0,20}%에서', match[0]):
+            if not match or re.search(r'정당지지|지역별|연령별|연령대별|성별로는|세대별|지지층|직전조사\(|긍정[^%]{0,20}%에서', match[0]):
                 continue
             levels = tuple(float(x) if '.' in x else int(x) for x in match.groups())
-            if valid_levels(levels) and abs(sum(levels)-100) <= .300001:
+            if valid_levels(levels):
                 results.add(levels)
     return next(iter(results)) if len(results) == 1 else None
+
+
+POLL_FEEDS = (
+    'https://www.businesspost.co.kr/rss/Article.xml',
+    'https://cdn.newscj.com/rss/gns_S1N9.xml',
+    'https://www.khan.co.kr/rss/rssdata/politic_news.xml',
+    'https://www.kmib.co.kr/rss/data/kmibPolRss.xml',
+    'https://www.yna.co.kr/rss/politics.xml',
+    'https://www.straightnews.co.kr/rss/allArticle.xml',
+    'https://www.everynews.co.kr/rss/allArticle.xml',
+    'https://www.polinews.co.kr/rss/allArticle.xml',
+    'https://www.pennmike.com/rss/allArticle.xml',
+)
+POLL_TITLE = re.compile(
+    r'여론조사|국정수행|국정운영|긍정평가|지지율|지지도|한국갤럽|NBS|전국지표|KSOI|리얼미터|여론조사꽃|코리아정보|조원씨앤아이|한길리서치|미디어토마토|에브리리서치|리서치웰|제로투원',
+    re.I,
+)
+_EXTRA_TITLES = {}
 
 
 @lru_cache(maxsize=1)
 def extra_links():
     """Supplement the regular news feed, which can miss niche polling reports."""
     links = []
-    try:
-        feed = get('https://www.businesspost.co.kr/rss/Article.xml').decode()
-        for item in re.findall(r'<item\b.*?</item>', feed, re.S):
-            if re.search('여론조사|국정수행|긍정평가|지지율|한국갤럽', item):
+    _EXTRA_TITLES.clear()
+    for feed_url in POLL_FEEDS:
+        try:
+            feed = get(feed_url).decode('utf-8', 'replace')
+            found = 0
+            for item in re.findall(r'<item\b.*?</item>', feed, re.S):
+                title_m = re.search(r'<title>\s*(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?\s*</title>', item, re.S)
+                title = unescape(title_m[1].strip()) if title_m else ''
+                if not POLL_TITLE.search(title):
+                    continue
                 link = re.search(r'<link>\s*(?:<!\[CDATA\[)?(https://[^<\]]+)', item)
                 if link:
-                    links.append(unescape(link[1].strip()))
-    except (OSError, ValueError) as exc:
-        print('Poll RSS unavailable:', type(exc).__name__)
+                    url = unescape(link[1].strip())
+                    if 'utm_source=' in url:
+                        url = url.split('?', 1)[0].rstrip('/')
+                    links.append(url)
+                    _EXTRA_TITLES.setdefault(url, title)
+                    found += 1
+                    if found >= 4:
+                        break
+        except (OSError, ValueError) as exc:
+            print('Poll RSS unavailable:', feed_url, type(exc).__name__)
     try:
-        politics = get('https://www.wikitree.co.kr/categories/4').decode()
+        politics = get('https://www.wikitree.co.kr/categories/4').decode('utf-8', 'replace')
         for path, title in re.findall(r'<a\b[^>]*href=["\'](?:https://www.wikitree.co.kr)?(/articles/\d+)["\'][^>]*>(.*?)</a>', politics, re.S):
             if re.search('여론조사|지지율|대통령|긍정평가|국정평가|김어준|조사결과|%', title):
-                links.append('https://www.wikitree.co.kr' + path)
+                url = 'https://www.wikitree.co.kr' + path
+                links.append(url)
+                _EXTRA_TITLES.setdefault(url, unescape(re.sub(r'<[^>]+>', '', title)))
     except (OSError, ValueError) as exc:
         print('Politics index unavailable:', type(exc).__name__)
-    links = tuple(dict.fromkeys(links))[:12]
+    links = tuple(dict.fromkeys(links))[:36]
     if not links:
         print('No supplementary poll links in public feeds')
     return links
 
 
-@lru_cache(maxsize=24)
+@lru_cache(maxsize=64)
 def report_page(link):
     try:
         article = Page(get(link).decode('utf-8','replace'))
@@ -448,9 +497,11 @@ def early_result(old, info, now):
     candidates = json.loads(Path('news.json').read_text())['pollCandidates']
     links = [a['url'] for a in candidates if a['seendate'][:8] in {
         day.strftime('%Y%m%d'), (day-dt.timedelta(days=1)).strftime('%Y%m%d')}
-        and agency_title_match(old, a['title'])]
+        and (agency_title_match(old, a['title']) or client_title_match(old, a['title']))]
+    sup = list(extra_links())
+    sup.sort(key=lambda u: agency_title_match(old, _EXTRA_TITLES.get(u, '')) or client_title_match(old, _EXTRA_TITLES.get(u, '')), reverse=True)
     matches = {}
-    for link in dict.fromkeys(links[:6] + list(extra_links())):
+    for link in dict.fromkeys(links[:6] + sup):
         if not link.startswith('https://') or urlsplit(link).netloc not in MEDIA:
             continue
         article = report_page(link)
@@ -477,19 +528,20 @@ def matches_report(article, old, info, levels):
     if not any(released(s) for s in article.published):
         return False
     dates = date_span_pattern(info['start'], info['end'])
-    sample = r'전국.{0,28}?(?<!\d)' + str(info['sample']) + r'명'
+    sample = r'(?:전국.{0,28}?|(?:만18세이상)?유권자)(?<!\d)' + str(info['sample']) + r'명'
     def pct(number):
         return r'(?<![.\d])'+re.escape(f'{number:g}')+r'(?:\.0)?%(?![pP포])'
-    for hit in re.finditer('대통령.{0,18}(?:직무|국정|지지율)',article.text):
-        s = article.text[max(0,hit.start()-400):hit.end()+700].replace(',','')
+    body = re.sub(r'(?<!\d)([1-9])천(\d{1,3})?명', lambda m: f'{int(m[1])*1000+int(m[2] or 0)}명', article.text.replace(',', ''))
+    for hit in re.finditer('대통령.{0,18}(?:직무|국정|지지율)', body):
+        s = body[max(0,hit.start()-400):hit.end()+700]
         if not agency_title_match(old, s):
             continue
-        if '자체' not in old['client'] and normalized(old['client']) not in normalized(s):
+        if '자체' not in old['client'] and not client_title_match(old, s):
             continue
         mode = r'자동응답|ARS' if 'ARS' in old['method'] else '전화면접|전화조사원|전화인터뷰'
         if (re.search(mode,s,re.I) and re.search(dates,s) and re.search(sample,s)
-                and re.search(r'(?:긍정|잘하고있|지지율).{0,40}?'+pct(levels[0]),s)
-                and re.search(r'(?:부정|잘못하고있|잘하지못).{0,40}?'+pct(levels[1]),s)):
+                and re.search(r'(?:긍정|잘하고있|지지율).{0,60}?'+pct(levels[0]),s)
+                and re.search(r'(?:부정|잘못하고있|잘하지못).{0,60}?'+pct(levels[1]),s)):
             return True
     return False
 def publish(polls, old, info, now, levels, source, groups, questions):

@@ -451,3 +451,45 @@ class HangilNbsRealmeterTests(unittest.TestCase):
         self.assertEqual(parsed['sample'], 2508)
         self.assertEqual(parsed['levels'], (30.5, 67.5, 2.0))
         self.assertEqual(parsed['detail'], (20.1, 10.4, 9.0, 58.5, 2.0))
+
+    def test_same_day_newscj_breakdown_and_nbs_rounded_reports(self):
+        now = dt.datetime(2026, 12, 24, 13, 30, tzinfo=sync.KST)
+        kir = dict(id='kir-newscj-ars', agency='코리아정보리서치', client='천지일보',
+                   method='무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD)')
+        kir_info = dict(start='2026-12-21', end='2026-12-22', sample=1001,
+                        scheduled=dt.datetime(2026, 12, 24, 1, 0, tzinfo=sync.KST))
+        kir_body = (
+            '<meta property="article:published_time" content="2026-12-24T06:00:00+09:00">'
+            '천지일보 의뢰로 코리아정보리서치가 지난 21~22일 전국 만 18세 이상 성인 남녀 1001명을 대상으로 '
+            '‘이재명 대통령 국정 수행 평가’에 대해 조사한 결과 긍정평가는 ‘매우 잘함’ 20.0%, ‘잘하는 편’ 10.9%를 '
+            '합한 30.9%로 집계됐다. 부정평가는 ‘잘못하는 편’ 8.4%, ‘매우 잘못함’ 58.7%를 합한 67.1%로 조사됐다. '
+            '모름은 1.9%로 나타났다. 이번 조사는 무선 RDD 자동응답 방식 100%로 실시됐다.'
+        )
+        self.assertEqual(sync.report_levels(sync.Page(kir_body), kir, kir_info, now), (30.9, 67.1, 1.9))
+        self.assertTrue(sync.matches_report(sync.Page(kir_body), kir, kir_info, (30.9, 67.1, 1.9)))
+
+        nbs = dict(id='nbs', agency='전국지표조사(NBS)',
+                   client='한국리서치·케이스탯리서치·코리아리서치인터내셔널·엠브레인퍼블릭 공동 자체조사',
+                   method='통신 3사 휴대전화 가상번호 무작위 추출 · 무선 전화면접 100%')
+        nbs_info = dict(start='2026-12-21', end='2026-12-23', sample=1000,
+                        scheduled=dt.datetime(2026, 12, 24, 11, 0, tzinfo=sync.KST))
+        khan_body = (
+            '<meta property="article:published_time" content="2026-12-24T11:30:00+09:00">'
+            '여론조사기관 엠브레인퍼블릭·케이스탯리서치·코리아리서치·한국리서치가 지난 21~23일 유권자 1천명을 '
+            '대상으로 진행해 이날 공개한 전국지표조사(NBS) 결과, 이 대통령의 국정 수행에 대한 긍정 평가는 36%로 '
+            '나타났다. 같은 기관이 2주 전 실시한 직전 조사보다 7%포인트 하락했다. 부정 평가는 직전 조사보다 '
+            '8%포인트 늘어난 56%로 취임 후 최고치를 경신했다. 모름·무응답은 9%로 집계됐다. '
+            '이번 조사는 휴대전화 가상번호(100%)를 이용한 전화면접으로 이뤄졌다.'
+        )
+        kmib_body = (
+            '<meta property="article:published_time" content="2026-12-24T11:41:24+09:00">'
+            '엠브레인퍼블릭·케이스탯리서치·코리아리서치·한국리서치가 지난 21~23일 전국 만 18세 이상 남녀 1000명을 '
+            '대상으로 실시한 NBS 조사 결과 이 대통령이 국정운영을 잘하고 있다는 응답은 36%로 나타났다. '
+            '직전 조사인 2주 전(43%)과 비교하면 7% 포인트 떨어졌다. 국정운영을 잘못하고 있다는 응답은 56%로 '
+            '직전 조사보다 8% 포인트 상승했다. 긍정 평가와 부정 평가 간 격차는 20% 포인트로 벌어졌다. '
+            '모름·무응답 비율은 9%로 집계됐다. 이번 조사는 휴대전화 가상번호(100%)를 이용한 전화면접조사 방식을 활용했다.'
+        )
+        self.assertEqual(sync.report_levels(sync.Page(khan_body), nbs, nbs_info, now), (36, 56, 9))
+        self.assertEqual(sync.report_levels(sync.Page(kmib_body), nbs, nbs_info, now), (36, 56, 9))
+        self.assertTrue(sync.matches_report(sync.Page(khan_body), nbs, nbs_info, (36, 56, 9)))
+        self.assertTrue(sync.matches_report(sync.Page(kmib_body), nbs, nbs_info, (36, 56, 9)))
