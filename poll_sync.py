@@ -24,9 +24,12 @@ DATE = r'\d{4}-\d{2}-\d{2}'
 def get(url, referer=None):
     def trusted(u):
         parsed = urlsplit(u)
+        if parsed.scheme == 'http' and parsed.netloc == 'nbsurvey.kr':
+            return parsed.path in ('', '/') or bool(re.fullmatch(r'/archives/\d+/?', parsed.path))
         return parsed.scheme == 'https' and (
             parsed.netloc in (HOSTS | MEDIA)
             or (parsed.netloc in ('ksoi.org','www.ksoi.org') and parsed.path.rstrip('/') == '/83')
+            or (parsed.netloc == 'www.gallup.co.kr' and parsed.path.startswith(('/gallupdb/', '/dir/GallupKoreaDaily/')))
             or (parsed.netloc == 'cdn.imweb.me' and re.fullmatch(
                 r'/upload/S202011108c86bad3f4936/[a-zA-Z0-9]+\.pdf', parsed.path)))
     if not trusted(url):
@@ -863,6 +866,127 @@ def ksoi_primary_table(table, info, groups):
     return read_ksoi_table(table,info['sample'],groups)
 
 
+def try_gallup_primary(info, now, groups):
+    try:
+        return gallup_primary(info, now, groups)
+    except (OSError, ValueError, subprocess.SubprocessError, IndexError) as exc:
+        print('Gallup primary pending:', type(exc).__name__, str(exc)[:100])
+        return None
+
+
+def gallup_primary_parse(html, info):
+    s = re.sub(r'(?<=\d),(?=\d{3}명)', '', Page(html).text)
+    s = re.sub(r'(?<=\d)\.0(?=%)', '', s)
+    start, end = (dt.date.fromisoformat(info[k]) for k in ('start', 'end'))
+    if start.year == end.year and start.month == end.month:
+        span = rf'조사기간:{start.year}년{start.month}월{start.day}일?[~∼-]{end.day}일'
+    elif start.year == end.year:
+        span = rf'조사기간:{start.year}년{start.month}월{start.day}일?[~∼-]{end.month}월{end.day}일'
+    else:
+        span = rf'조사기간:{start.year}년{start.month}월{start.day}일?[~∼-]{end.year}년{end.month}월{end.day}일'
+    markers = (f'전국만18세이상{info["sample"]}명',
+               f'응답률:{info["rate"]:g}%',
+               f'표본오차:±{info["margin"]:g}%포인트',
+               '전화조사원인터뷰(CATI)',
+               '무선전화가상번호')
+    if not re.search(span, s) or not all(m in s for m in markers):
+        raise ValueError('Gallup report registration metadata mismatch')
+    hit = re.search(
+        r'대통령직무수행평가.{0,220}?(\d{1,2})%가긍정평가했고(\d{1,2})%는부정평가했다\.(\d{1,2})%는의견을유보했다',
+        s)
+    if not hit:
+        raise ValueError('Gallup national approval sentence missing')
+    levels = tuple(int(x) for x in hit.groups())
+    if not valid_levels(levels):
+        raise ValueError('Gallup national percentages invalid')
+    return levels
+
+
+def gallup_primary(info, now, groups):
+    """Fetch Gallup Korea Daily Opinion directly from gallup.co.kr on release day."""
+    if info['scheduled'] > now:
+        return None
+    listing = get('https://www.gallup.co.kr/gallupdb/report.asp').decode('cp949', 'replace')
+    day = info['scheduled'].date().isoformat()
+    matches = [seq for seq, _title, pub in re.findall(
+        r"fn_viewContents\('(\d+)'\)[^>]*>([^<]*데일리\s*오피니언[^<]*)</a></span>\s*<span[^>]*>\s*(\d{4}/\d{2}/\d{2})",
+        listing) if pub.replace('/', '-') == day]
+    if len(matches) != 1:
+        return None
+    source = 'https://www.gallup.co.kr/gallupdb/reportContent.asp?seqNo=' + matches[0]
+    html = get(source).decode('cp949', 'replace')
+    html_levels = gallup_primary_parse(html, info)
+    pdfs = sorted(set(re.findall(
+        r'https://www\.gallup\.co\.kr/dir/GallupKoreaDaily/GallupKoreaDailyOpinion_\d+\(\d{8}\)\.pdf',
+        html)))
+    if len(pdfs) == 1:
+        try:
+            pdf = get(pdfs[0], source)
+            if pdf.startswith(b'%PDF-'):
+                table = subprocess.run(['pdftotext', '-layout', '-f', '1', '-l', '90', '-', '-'],
+                                       input=pdf, capture_output=True, timeout=25, check=True).stdout.decode()
+                pdf_levels, _detail, dem = read_table('gallup', table, info['sample'], groups)
+                if pdf_levels == html_levels:
+                    return pdf_levels, source, dem, []
+        except (OSError, ValueError, subprocess.SubprocessError):
+            pass
+    return html_levels, source, {}, []
+
+
+def try_nbs_primary(info, now, row):
+    try:
+        return nbs_primary(info, now, row)
+    except (OSError, ValueError, IndexError) as exc:
+        print('NBS primary pending:', type(exc).__name__, str(exc)[:100])
+        return None
+
+
+def nbs_primary_parse(html, info, now):
+    page = Page(html)
+    if not released_on(page, info, now):
+        return None
+    s = re.sub(r'(?<=\d),(?=\d{3}명)', '', page.text)
+    s = re.sub(r'(?<=\d)\.0(?=%)', '', s)
+    s = re.sub(r"""['"‘’“”]""", '', s)
+    start, end = (dt.date.fromisoformat(info[k]) for k in ('start', 'end'))
+    end_year = rf'(?:{end.year}년)' if start.year != end.year else rf'(?:{end.year}년)?'
+    span = rf'조사기간:{start.year}년{start.month}월{start.day}일[~∼-]{end_year}{end.month}월{end.day}일'
+    markers = ('조사지역:전국',
+               f'표본크기:{info["sample"]}명',
+               f'응답률:{info["rate"]:g}%',
+               f'표본오차:95%신뢰수준에서±{info["margin"]:g}%point',
+               '휴대전화가상번호(100%)를이용한전화면접조사')
+    if not re.search(span, s) or not all(m in s for m in markers):
+        return None
+    hit = re.search(
+        r'대통령의국정운영에대해.{0,30}?잘하고있다.{0,24}?긍정적평가는(\d{1,2})%.'
+        r'{0,30}?잘못하고있다.{0,24}?부정적평가는(\d{1,2})%.'
+        r'{0,24}?모름/무응답(\d{1,2})%',
+        s)
+    if not hit:
+        return None
+    levels = tuple(int(x) for x in hit.groups())
+    return levels if valid_levels(levels) else None
+
+
+def nbs_primary(info, now, row):
+    """Fetch official NBS report directly from nbsurvey.kr on release day."""
+    if info['scheduled'] > now:
+        return None
+    home = get('http://nbsurvey.kr/').decode('utf-8', 'replace')
+    urls = list(dict.fromkeys(
+        url for url, title in re.findall(
+            r'<a\b[^>]*href=["\'](http://nbsurvey\.kr/archives/\d+)["\'][^>]*>([^<]*전국지표조사[^<]*)</a>',
+            home)
+    ))[:3]
+    for url in urls:
+        html = get(url).decode('utf-8', 'replace')
+        levels = nbs_primary_parse(html, info, now)
+        if levels:
+            return levels, detail_url(row[0]), {}, []
+    return None
+
+
 def read_hangil_table(series, table, sample, groups):
     matches = []
     for sheet in table.split('\f'):
@@ -1355,6 +1479,10 @@ def sync_record(row, page, info, table, polls, now, old):
         if primary and primary[0] == levels:
             source = primary[1]
             questions.extend(q for q in primary[3] if not any(oldq[0]==q[0] for oldq in questions))
+    if not source and old['id']=='gallup':
+        primary = try_gallup_primary(info, now, counts)
+        if primary and primary[0] == levels:
+            source = primary[1]
     if not source:
         early = early_result(old, info, now)
         if early and early[0] == levels:
@@ -1445,11 +1573,18 @@ def main():
                 if info['regNo'] == old['regNo']:
                     status = 'national-only'
                 else:
-                    primary = try_ksoi_primary(info, now, sample_groups(page,info['sample'])) if old['id']=='ksoi-ars' else None
+                    primary = None
+                    if old['id'] == 'ksoi-ars':
+                        primary = try_ksoi_primary(info, now, sample_groups(page, info['sample']))
+                    elif old['id'] == 'gallup':
+                        primary = try_gallup_primary(info, now, sample_groups(page, info['sample']))
+                    elif old['id'] == 'nbs':
+                        primary = try_nbs_primary(info, now, row)
                     if primary:
                         levels, source, groups, questions = primary
                         publish(polls, old, info, now, levels, source, groups, questions)
-                        next(o for o in polls['records'] if o['id']==old['id'])['breakdownURL'] = source
+                        if old['id'] in ('ksoi-ars', 'gallup'):
+                            next(o for o in polls['records'] if o['id']==old['id'])['breakdownURL'] = source
                         status = 'national-only'
                         early = None
                     else:

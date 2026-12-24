@@ -493,3 +493,31 @@ class HangilNbsRealmeterTests(unittest.TestCase):
         self.assertEqual(sync.report_levels(sync.Page(kmib_body), nbs, nbs_info, now), (36, 56, 9))
         self.assertTrue(sync.matches_report(sync.Page(khan_body), nbs, nbs_info, (36, 56, 9)))
         self.assertTrue(sync.matches_report(sync.Page(kmib_body), nbs, nbs_info, (36, 56, 9)))
+
+    def test_gallup_and_nbs_official_primary_sites(self):
+        gallup_info = dict(start='2026-12-15', end='2026-12-17', sample=1004, rate=12.0, margin=3.1,
+                           scheduled=dt.datetime(2026, 12, 18, 10, 0, tzinfo=sync.KST))
+        gallup_html = (
+            '조사 개요 · 조사기간: 2026년 12월 15~17일 · 표본추출: 이동통신 3사 제공 무선전화 가상번호 무작위 추출 '
+            '· 응답방식: 전화조사원 인터뷰(CATI) · 조사대상: 전국 만 18세 이상 1,004명 '
+            '· 표본오차: ±3.1%포인트(95% 신뢰수준) · 응답률: 12.0% '
+            '대통령 직무 수행 평가: 긍정 31%, 부정 61% 한국갤럽이 15~17일 1,004명에게 물은 결과, '
+            '31%가 긍정 평가했고 61%는 부정 평가했다. 7%는 의견을 유보했다.'
+        )
+        self.assertEqual(sync.gallup_primary_parse(gallup_html, gallup_info), (31, 61, 7))
+        with self.assertRaises(ValueError):
+            sync.gallup_primary_parse(gallup_html.replace('1,004명', '1,000명'), gallup_info)
+
+        nbs_info = dict(start='2026-12-21', end='2026-12-23', sample=1000, rate=15.7, margin=3.1,
+                        scheduled=dt.datetime(2026, 12, 24, 11, 0, tzinfo=sync.KST))
+        nbs_now = dt.datetime(2026, 12, 24, 11, 5, tzinfo=sync.KST)
+        nbs_html = (
+            '<meta property="article:published_time" content="2026-12-24T11:00:03+09:00" />'
+            '이재명 대통령의 국정운영에 대해 ‘잘하고 있다’(매우+잘함)는 긍정적 평가는 36%, '
+            '‘잘못하고 있다’(매우+못함)는 부정적 평가는 56%로 조사됨(모름/무응답 9%). '
+            '조사개요 조사지역: 전국 조사기간: 2026년 12월 21일 ~ 12월 23일(3일간) '
+            '조사방법: 국내 통신 3사가 제공하는 휴대전화 가상번호(100%)를 이용한 전화면접조사 '
+            '표본크기: 1,000명 응답률: 15.7% 표본오차: 95% 신뢰수준에서 ± 3.1% point'
+        )
+        self.assertEqual(sync.nbs_primary_parse(nbs_html, nbs_info, nbs_now), (36, 56, 9))
+        self.assertIsNone(sync.nbs_primary_parse(nbs_html.replace('15.7%', '14.0%'), nbs_info, nbs_now))
