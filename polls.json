@@ -903,8 +903,35 @@
       "release": "2026-12-24",
       "unsure": 1.9,
       "reviewStatus": "reviewed",
-      "reviewedOn": "2026-12-24",
-      "questions": [],
+      "reviewedOn": "2026-12-25",
+      "questions": [
+        [
+          "대통령 국정수행 평가 세부 응답",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19689&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "매우 잘함",
+              20.0
+            ],
+            [
+              "잘하는 편",
+              10.9
+            ],
+            [
+              "잘못하는 편",
+              8.4
+            ],
+            [
+              "매우 잘못함",
+              58.7
+            ],
+            [
+              "모름·무응답",
+              1.9
+            ]
+          ]
+        ]
+      ],
       "breakdownURL": "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19689&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
       "trend": [
         [
@@ -950,8 +977,86 @@
           "https://www.newscj.com/news/articleView.html?idxno=3459936"
         ]
       ],
-      "ages": [],
-      "districts": []
+      "ages": [
+        [
+          120,
+          27.7,
+          68.9
+        ],
+        [
+          135,
+          31.6,
+          65.3
+        ],
+        [
+          161,
+          26.9,
+          69.9
+        ],
+        [
+          217,
+          35.5,
+          64.0
+        ],
+        [
+          199,
+          34.2,
+          65.3
+        ],
+        [
+          169,
+          28.7,
+          69.9
+        ]
+      ],
+      "districts": [
+        [
+          210,
+          30.7,
+          66.4
+        ],
+        [
+          320,
+          31.0,
+          67.4
+        ],
+        [
+          134,
+          27.4,
+          70.7
+        ],
+        [
+          94,
+          17.6,
+          78.8
+        ],
+        [
+          128,
+          26.1,
+          72.7
+        ],
+        [
+          115,
+          54.3,
+          45.0
+        ]
+      ],
+      "ageLabels": [
+        "18~29세",
+        "30대",
+        "40대",
+        "50대",
+        "60대",
+        "70세이상"
+      ],
+      "districtLabels": [
+        "서울",
+        "경기/인천",
+        "부산/울산/경남",
+        "대구/경북",
+        "대전/세종/충청/강원",
+        "전남광주/전북/제주"
+      ]
     },
     {
       "from": "2026-12-12",
@@ -3784,7 +3889,7 @@
       "to": "2026-12-21"
     }
   ],
-  "revision": 32,
+  "revision": 33,
   "separatePolls": [
     {
       "from": "2026-12-14",
