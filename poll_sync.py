@@ -9,6 +9,7 @@ import re
 import time
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import urlsplit, urljoin
 from urllib.request import Request, urlopen
 
@@ -30,15 +31,27 @@ def get(url, referer=None):
                 r'/upload/S202011108c86bad3f4936/[a-zA-Z0-9]+\.pdf', parsed.path)))
     if not trusted(url):
         raise ValueError('origin')
-    time.sleep(1)
-    with urlopen(Request(url, headers={**({"Referer": referer} if referer else {}), 'User-Agent': 'SiseonMoa/1.0 (public poll verification)'}),
-                 timeout=15) as response:
-        if not trusted(response.url):
-            raise ValueError('redirect')
-        data = response.read(8_000_001)
-        if len(data) > 8_000_000:
-            raise ValueError('size')
-        return data
+    last = None
+    for attempt in range(3):
+        time.sleep(1 if attempt == 0 else 2 * attempt)
+        try:
+            with urlopen(Request(url, headers={**({"Referer": referer} if referer else {}), 'User-Agent': 'SiseonMoa/1.0 (public poll verification)'}),
+                         timeout=15) as response:
+                if not trusted(response.url):
+                    raise ValueError('redirect')
+                data = response.read(8_000_001)
+                if len(data) > 8_000_000:
+                    raise ValueError('size')
+                return data
+        except HTTPError as exc:
+            if exc.code < 500 or attempt == 2:
+                raise
+            last = exc
+        except OSError as exc:
+            if attempt == 2:
+                raise
+            last = exc
+    raise last
 
 
 class Page(HTMLParser):
@@ -1173,7 +1186,10 @@ def sync_separate_weekly(polls, now):
         'trend': parent['trend'][-15:] + [[day, label, yes, no, source]],
     })
     parent.pop('reportedRates', None)
-    parent.setdefault('agencySources', {})[day] = agency_src
+    sources = parent.setdefault('agencySources', {})
+    sources[day] = agency_src
+    keep = {row[0] for row in parent['trend']}
+    parent['agencySources'] = {k: v for k, v in sources.items() if k in keep}
     polls['revision'] += 1
     print('Realmeter weekly verified:', day, chosen['levels'])
     return True
