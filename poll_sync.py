@@ -1043,14 +1043,20 @@ def nbs_primary(info, now, row, groups):
     home = get('http://nbsurvey.kr/').decode('utf-8', 'replace')
     urls = list(dict.fromkeys(
         url for url, title in re.findall(
-            r'<a\b[^>]*href=["\'](http://nbsurvey\.kr/archives/\d+)["\'][^>]*>([^<]*전국지표조사[^<]*)</a>',
-            home)
+            r'<a\b[^>]*href=["\'](http://nbsurvey\.kr/archives/\d+)["\'][^>]*>(.*?)</a>',
+            home, re.S)
+        if '전국지표조사' in re.sub(r'<[^>]+>', '', title)
     ))[:3]
+    if not urls:
+        print('NBS primary: no archive links on home, len=', len(home))
+        return None
     source_url = detail_url(row[0])
     for url in urls:
         html = get(url).decode('utf-8', 'replace')
         levels = nbs_primary_parse(html, info, now)
         if not levels:
+            p = Page(html)
+            print('NBS primary parse miss:', url, 'pub=', p.published[:2], 'rel=', released_on(p, info, now), 'len=', len(p.text))
             continue
         ed_match = re.search(r'전국지표조사\(NBS\)\s*제\s*(\d+)\s*호', html)
         if ed_match:
@@ -1061,6 +1067,8 @@ def nbs_primary(info, now, row, groups):
                 print('NBS PDF bundle mismatch or empty:', bundle[0] if bundle else None, levels)
             except (OSError, ValueError, subprocess.SubprocessError, zipfile.BadZipFile, KeyError) as exc:
                 print('NBS PDF bundle error:', type(exc).__name__, str(exc)[:120])
+        else:
+            print('NBS primary: edition number missing in', url)
         return levels, source_url, {}, []
     return None
 
