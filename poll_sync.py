@@ -2,15 +2,17 @@
 import datetime as dt
 from functools import lru_cache
 from html import unescape
+import io
 import json
 import os
 import subprocess
 import re
 import time
+import zipfile
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.parse import urlsplit, urljoin
+from urllib.parse import quote, urlsplit, urljoin
 from urllib.request import Request, urlopen
 
 from poll_history import REGISTRY, RegistryRows, iso_date, normalized
@@ -21,11 +23,12 @@ HOSTS = {'www.nesdc.go.kr'}
 DATE = r'\d{4}-\d{2}-\d{2}'
 
 
-def get(url, referer=None):
+def get(url, referer=None, data=None):
     def trusted(u):
         parsed = urlsplit(u)
         if parsed.scheme == 'http' and parsed.netloc == 'nbsurvey.kr':
-            return parsed.path in ('', '/') or bool(re.fullmatch(r'/archives/\d+/?', parsed.path))
+            return (parsed.path in ('', '/', '/files', '/wp-admin/admin-ajax.php')
+                    or bool(re.fullmatch(r'/archives/\d+/?', parsed.path)))
         return parsed.scheme == 'https' and (
             parsed.netloc in (HOSTS | MEDIA)
             or (parsed.netloc in ('ksoi.org','www.ksoi.org') and parsed.path.rstrip('/') == '/83')
@@ -38,14 +41,18 @@ def get(url, referer=None):
     for attempt in range(4):
         time.sleep(1 if attempt == 0 else (3, 6, 10)[attempt - 1])
         try:
-            with urlopen(Request(url, headers={**({"Referer": referer} if referer else {}), 'User-Agent': 'SiseonMoa/1.0 (public poll verification)'}),
-                         timeout=20) as response:
+            headers = {'User-Agent': 'SiseonMoa/1.0 (public poll verification)'}
+            if referer:
+                headers['Referer'] = referer
+            if data is not None:
+                headers['Content-Type'] = 'application/x-www-form-urlencoded; charset=UTF-8'
+            with urlopen(Request(url, data=data, headers=headers), timeout=20) as response:
                 if not trusted(response.url):
                     raise ValueError('redirect')
-                data = response.read(8_000_001)
-                if len(data) > 8_000_000:
+                body = response.read(8_000_001)
+                if len(body) > 8_000_000:
                     raise ValueError('size')
-                return data
+                return body
         except HTTPError as exc:
             if exc.code < 500 or attempt == 3:
                 raise
@@ -935,12 +942,39 @@ def gallup_primary(info, now, groups):
     return html_levels, source, {}, []
 
 
-def try_nbs_primary(info, now, row):
+def try_nbs_primary(info, now, row, groups):
     try:
-        return nbs_primary(info, now, row)
-    except (OSError, ValueError, IndexError) as exc:
+        return nbs_primary(info, now, row, groups)
+    except (OSError, ValueError, subprocess.SubprocessError, zipfile.BadZipFile, KeyError, IndexError) as exc:
         print('NBS primary pending:', type(exc).__name__, str(exc)[:100])
         return None
+
+
+def nbs_primary_zip_table(zip_bytes, sample, groups, source_url):
+    """Extract the official NBS cross-tab PDF from the release-day zip bundle."""
+    found = []
+    with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
+        for zi in zf.infolist():
+            if not zi.filename.lower().endswith('.pdf') or zi.file_size > 8_000_000:
+                continue
+            pdf = zf.read(zi)
+            if not pdf.startswith(b'%PDF-'):
+                continue
+            try:
+                table = subprocess.run(['pdftotext', '-layout', '-f', '1', '-l', '90', '-', '-'],
+                                       input=pdf, capture_output=True, timeout=25, check=True).stdout.decode()
+                levels, detail, dem = read_nbs_table(table, sample, groups)
+            except (ValueError, subprocess.SubprocessError):
+                continue
+            questions = []
+            if detail:
+                options = ['매우 잘함', '잘하는 편', '잘못하는 편', '매우 잘못함', '모름·무응답']
+                questions.append(['대통령 국정수행 평가 세부 응답', source_url, [list(x) for x in zip(options, detail)]])
+            questions.extend(nbs_party(table, sample, source_url))
+            found.append((levels, dem, questions))
+    if len(found) != 1:
+        raise ValueError(f'NBS zip cross-tab matches: {len(found)}')
+    return found[0]
 
 
 def nbs_primary_parse(html, info, now):
@@ -971,8 +1005,35 @@ def nbs_primary_parse(html, info, now):
     return levels if valid_levels(levels) else None
 
 
-def nbs_primary(info, now, row):
-    """Fetch official NBS report directly from nbsurvey.kr on release day."""
+def nbs_primary_pdf_from_board(edition, info, groups, source_url):
+    board = get('http://nbsurvey.kr/files').decode('utf-8', 'replace')
+    vids = list(dict.fromkeys(re.findall(
+        rf'href=["\'](http://nbsurvey\.kr/files\?vid=\d+)["\'][^>]*title=["\'][^"\']*제\s*{edition}호',
+        board)))
+    if len(vids) != 1:
+        return None
+    post_url = vids[0]
+    post_html = get(post_url, 'http://nbsurvey.kr/files').decode('utf-8', 'replace')
+    bname = re.search(r'mb_options\["board_name"\]\s*=\s*"([^"]+)"', post_html)
+    nonce = re.search(r'mb_options\["nonce"\]\s*=\s*"([^"]+)"', post_html)
+    fcall = re.search(r"sendBoardFileData\((\d+),\s*'([^']+\.zip)'\)", post_html)
+    if not (bname and nonce and fcall):
+        return None
+    payload = (
+        f'action=mb_board&mode=file&board_action=file_download'
+        f'&board_name={quote(bname[1])}&file_pid={fcall[1]}'
+        f'&file_name={quote(fcall[2])}&{nonce[1]}'
+    ).encode()
+    res = json.loads(get('http://nbsurvey.kr/wp-admin/admin-ajax.php', post_url, data=payload).decode('utf-8', 'replace'))
+    fpath = res.get('data', {}).get('file_path') if res.get('state') == 'success' else None
+    if not fpath:
+        return None
+    zip_bytes = get(f'http://nbsurvey.kr/?mb_ext=file&path={fpath}&type=download', post_url)
+    return nbs_primary_zip_table(zip_bytes, info['sample'], groups, source_url)
+
+
+def nbs_primary(info, now, row, groups):
+    """Fetch official NBS report and release-day statistical table PDF from nbsurvey.kr."""
     if info['scheduled'] > now:
         return None
     home = get('http://nbsurvey.kr/').decode('utf-8', 'replace')
@@ -981,11 +1042,21 @@ def nbs_primary(info, now, row):
             r'<a\b[^>]*href=["\'](http://nbsurvey\.kr/archives/\d+)["\'][^>]*>([^<]*전국지표조사[^<]*)</a>',
             home)
     ))[:3]
+    source_url = detail_url(row[0])
     for url in urls:
         html = get(url).decode('utf-8', 'replace')
         levels = nbs_primary_parse(html, info, now)
-        if levels:
-            return levels, detail_url(row[0]), {}, []
+        if not levels:
+            continue
+        ed_match = re.search(r'전국지표조사\(NBS\)\s*제\s*(\d+)\s*호', html)
+        if ed_match:
+            try:
+                bundle = nbs_primary_pdf_from_board(ed_match[1], info, groups, source_url)
+                if bundle and bundle[0] == levels:
+                    return levels, source_url, bundle[1], bundle[2]
+            except (OSError, ValueError, subprocess.SubprocessError, zipfile.BadZipFile, KeyError):
+                pass
+        return levels, source_url, {}, []
     return None
 
 
@@ -1574,6 +1645,27 @@ def main():
                 status = 'check-release'
                 if info['regNo'] == old['regNo']:
                     status = 'national-only'
+                    if (old['id'] in ('ksoi-ars', 'gallup', 'nbs')
+                            and (not old.get('ages') or not old.get('districts') or not old.get('questions'))):
+                        counts = sample_groups(page, info['sample'])
+                        primary = (try_ksoi_primary(info, now, counts) if old['id'] == 'ksoi-ars'
+                                   else try_gallup_primary(info, now, counts) if old['id'] == 'gallup'
+                                   else try_nbs_primary(info, now, row, counts))
+                        if primary and list(primary[0]) == [*old['trend'][-1][2:4], old['unsure']]:
+                            _levels, _source, groups, questions = primary
+                            updates = {}
+                            for k, labels in [('ages', 'ageLabels'), ('districts', 'districtLabels')]:
+                                rows_g = groups.get(k, [])
+                                if rows_g and all(len(r) == 4 for r in rows_g) and not old.get(k):
+                                    updates[k] = [list(r[1:]) for r in rows_g]
+                                    updates[labels] = [r[0] for r in rows_g]
+                            additions = [q for q in questions if not any(e[0] == q[0] for e in old.get('questions', []))]
+                            if updates or additions:
+                                old.update(updates)
+                                if additions:
+                                    old.setdefault('questions', []).extend(additions)
+                                old['reviewedOn'] = now.date().isoformat()
+                                polls['revision'] += 1
                 else:
                     primary = None
                     if old['id'] == 'ksoi-ars':
@@ -1581,7 +1673,7 @@ def main():
                     elif old['id'] == 'gallup':
                         primary = try_gallup_primary(info, now, sample_groups(page, info['sample']))
                     elif old['id'] == 'nbs':
-                        primary = try_nbs_primary(info, now, row)
+                        primary = try_nbs_primary(info, now, row, sample_groups(page, info['sample']))
                     if primary:
                         levels, source, groups, questions = primary
                         publish(polls, old, info, now, levels, source, groups, questions)

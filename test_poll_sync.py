@@ -521,3 +521,31 @@ class HangilNbsRealmeterTests(unittest.TestCase):
         )
         self.assertEqual(sync.nbs_primary_parse(nbs_html, nbs_info, nbs_now), (36, 56, 9))
         self.assertIsNone(sync.nbs_primary_parse(nbs_html.replace('15.7%', '14.0%'), nbs_info, nbs_now))
+
+        import io, zipfile
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, 'w') as zf:
+            zf.writestr('questionnaire.pdf', b'%PDF-1.4\nnot-a-table')
+            zf.writestr('table.pdf', b'%PDF-1.4\nfake-table')
+        nbs_table = (
+            '[표 1] 국정운영 평가\n'
+            '[문 1] 선생님께서는 이재명 대통령이 일을 잘하고 있다고 생각하십니까? 잘못하고 있다고 생각하십니까?\n'
+            '전체 조사완료 가중값 ① 매우 ② 잘하는 ③ 잘못하는 ④ 매우 모름/무응답 ①+② ③+④ 계\n'
+            '▣ 전체 ▣ (1,000) (1,000) 15 21 19 37 9 36 56 100\n'
+            '연령 18-29 (145) (144) 4 14 25 36 21 18 61 100 세\n'
+            '거주지역 서울 (187) (186) 11 22 20 38 9 33 58 100\n'
+            '\f[표 3] 정당지지도\n'
+            '더불어민주당 국민의힘 조국혁신당 개혁신당 진보당 기타 지지하는 정당이 없다 모름/무응답 계\n'
+            '▣ 전체 ▣ (1,000) (1,000) 30 28 4 2 1 1 32 2 100\n'
+        )
+        def fake_pdftotext(cmd, input, **kw):
+            out = nbs_table.encode() if b'fake-table' in input else b'questionnaire only'
+            return type('R', (), {'stdout': out})()
+        with patch.object(sync.subprocess, 'run', side_effect=fake_pdftotext):
+            lv, dem, qs = sync.nbs_primary_zip_table(
+                buf.getvalue(), 1000, {'ages': [('18~29세', 145)], 'districts': [('서울', 187)]},
+                'https://www.nesdc.go.kr/nbs')
+        self.assertEqual(lv, (36, 56, 9))
+        self.assertEqual(dem['ages'], [['18~29세', 145, 18, 61]])
+        self.assertEqual(dem['districts'], [['서울', 187, 33, 58]])
+        self.assertEqual([q[0] for q in qs], ['대통령 국정수행 평가 세부 응답', '정당 지지도'])
