@@ -35,11 +35,11 @@ def get(url, referer=None):
     if not trusted(url):
         raise ValueError('origin')
     last = None
-    for attempt in range(3):
-        time.sleep(1 if attempt == 0 else 2 * attempt)
+    for attempt in range(4):
+        time.sleep(1 if attempt == 0 else (3, 6, 10)[attempt - 1])
         try:
             with urlopen(Request(url, headers={**({"Referer": referer} if referer else {}), 'User-Agent': 'SiseonMoa/1.0 (public poll verification)'}),
-                         timeout=15) as response:
+                         timeout=20) as response:
                 if not trusted(response.url):
                     raise ValueError('redirect')
                 data = response.read(8_000_001)
@@ -47,11 +47,11 @@ def get(url, referer=None):
                     raise ValueError('size')
                 return data
         except HTTPError as exc:
-            if exc.code < 500 or attempt == 2:
+            if exc.code < 500 or attempt == 3:
                 raise
             last = exc
         except OSError as exc:
-            if attempt == 2:
+            if attempt == 3:
                 raise
             last = exc
     raise last
@@ -434,6 +434,8 @@ POLL_FEEDS = (
     'https://www.khan.co.kr/rss/rssdata/politic_news.xml',
     'https://www.kmib.co.kr/rss/data/kmibPolRss.xml',
     'https://www.yna.co.kr/rss/politics.xml',
+    'https://www.hani.co.kr/rss/politics/',
+    'https://rss.donga.com/politics.xml',
     'https://www.straightnews.co.kr/rss/allArticle.xml',
     'https://www.everynews.co.kr/rss/allArticle.xml',
     'https://www.polinews.co.kr/rss/allArticle.xml',
@@ -1600,6 +1602,8 @@ def main():
             print('Hold', num, type(exc).__name__, str(exc)[:60])
         if info:
             checks.append((info['scheduled'], status))
+            if status in ('check-release', 'check-source') and now - info['scheduled'] > dt.timedelta(hours=30):
+                print(f'::warning::Poll {num} ({row[2]}) still {status} >30h after scheduled release {info["scheduled"].isoformat()}')
         print(num, status)
         queue[num] = {'register':int(key),'registered':row[7],'status':status}
     if not checked:

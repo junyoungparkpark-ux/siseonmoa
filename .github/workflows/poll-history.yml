@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['polls.json', 'poll_history.py', '.github/workflows/poll-history.yml']
+    paths: ['polls.json', 'poll_history.py', 'verify_site_data.mjs', '.github/workflows/poll-history.yml']
   schedule:
     - cron: '42 23 * * *'
 permissions:
@@ -27,6 +27,7 @@ jobs:
         run: |
           python3 poll_history.py --self-test
           python3 -u poll_history.py
+          node verify_site_data.mjs --polls --history
       - name: Publish history and official registration links
         env:
           GH_TOKEN: ${{ github.token }}

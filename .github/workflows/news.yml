@@ -6,7 +6,7 @@ on:
     - cron: '7,37 * * * *'
   push:
     branches: [main]
-    paths: ['collect.py', '.github/workflows/news.yml', 'index.html', 'polls.json', 'refresh.json', 'app-feed.cjs']
+    paths: ['collect.py', '.github/workflows/news.yml', 'index.html', 'polls.json', 'refresh.json', 'app-feed.cjs', 'verify_site_data.mjs']
 permissions:
   contents: write
 concurrency:
@@ -28,7 +28,9 @@ jobs:
           python3 -m py_compile collect.py
           python3 collect.py --self-test
       - name: Collect news metadata
-        run: python3 collect.py
+        run: |
+          python3 collect.py
+          node verify_site_data.mjs --news --polls
       - name: Update the public app notification index
         run: |
           if node app-feed.cjs; then

@@ -12,7 +12,7 @@ on:
     - cron: '35 18 * * *'
   push:
     branches: [main]
-    paths: ['poll_sync.py', 'test_poll_sync.py', '.github/workflows/poll-sync.yml']
+    paths: ['poll_sync.py', 'test_poll_sync.py', 'verify_site_data.mjs', '.github/workflows/poll-sync.yml']
 permissions:
   contents: write
 jobs:
@@ -61,6 +61,7 @@ jobs:
           done
           git restore -- news.json archive.json
           python3 collect.py --self-test
+          node verify_site_data.mjs --polls
       - name: Publish only verified changes
         env:
           GH_TOKEN: ${{ github.token }}
