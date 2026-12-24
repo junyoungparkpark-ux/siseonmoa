@@ -510,6 +510,13 @@
      43,
      48,
      "https://www.yna.co.kr/amp/view/AKR20261210094451001"
+    ],
+    [
+     "2026-12-24",
+     "12.21~23",
+     36,
+     56,
+     "https://www.joongang.co.kr/article/25490543"
     ]
    ]
   },
@@ -681,6 +688,13 @@
      29.1,
      70.4,
      "https://www.newscj.com/news/articleView.html?idxno=3458183"
+    ],
+    [
+     "2026-12-24",
+     "12.21~22",
+     30.9,
+     67.1,
+     "https://www.newscj.com/news/articleView.html?idxno=3459936"
     ]
    ]
   },
@@ -1074,9 +1088,16 @@
    ]
   },
   "kir-newscj-ars": {
-   "release": "17412",
+   "release": "17423",
    "checked": "2026-12-24",
    "matches": [
+    {
+     "register": 19677,
+     "number": 17412,
+     "date": "2026-12-16",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 대통령선거 정당지지도 국정현안 등"
+    },
     {
      "register": 19661,
      "number": 17398,
@@ -1907,9 +1928,16 @@
    ]
   },
   "nbs": {
-   "release": "17399",
+   "release": "17424",
    "checked": "2026-12-24",
    "matches": [
+    {
+     "register": 19662,
+     "number": 17399,
+     "date": "2026-12-10",
+     "method": "무선전화면접",
+     "title": "전국 정기(정례)조사 정당지지도 (사회 현안 등)"
+    },
     {
      "register": 19642,
      "number": 17379,
