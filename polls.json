@@ -3186,8 +3186,92 @@
       "release": "2026-12-24",
       "unsure": 9,
       "reviewStatus": "reviewed",
-      "reviewedOn": "2026-12-24",
-      "questions": [],
+      "reviewedOn": "2026-12-25",
+      "questions": [
+        [
+          "대통령 국정수행 평가 세부 응답",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19690&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "매우 잘함",
+              14
+            ],
+            [
+              "잘하는 편",
+              21
+            ],
+            [
+              "잘못하는 편",
+              17
+            ],
+            [
+              "매우 잘못함",
+              38
+            ],
+            [
+              "모름·무응답",
+              9
+            ]
+          ]
+        ],
+        [
+          "정당 지지도",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19690&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "더불어민주당",
+              30
+            ],
+            [
+              "국민의힘",
+              28
+            ],
+            [
+              "조국혁신당",
+              4
+            ],
+            [
+              "개혁신당",
+              2
+            ],
+            [
+              "진보당",
+              1
+            ],
+            [
+              "기타 정당",
+              2
+            ],
+            [
+              "지지 정당 없음",
+              33
+            ],
+            [
+              "모름·무응답",
+              1
+            ]
+          ]
+        ],
+        [
+          "조희대 대법원장 탄핵에 대한 의견",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19690&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "인용·파면",
+              31
+            ],
+            [
+              "기각·복귀",
+              56
+            ],
+            [
+              "모름·무응답",
+              14
+            ]
+          ],
+          "court"
+        ]
+      ],
       "breakdownURL": "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19690&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
       "roundedPercentages": true,
       "trend": [
@@ -3206,8 +3290,92 @@
           "https://www.joongang.co.kr/article/25490543"
         ]
       ],
-      "ages": [],
-      "districts": []
+      "ages": [
+        [
+          138,
+          18,
+          61
+        ],
+        [
+          149,
+          29,
+          61
+        ],
+        [
+          163,
+          46,
+          46
+        ],
+        [
+          192,
+          49,
+          46
+        ],
+        [
+          183,
+          33,
+          62
+        ],
+        [
+          175,
+          33,
+          60
+        ]
+      ],
+      "districts": [
+        [
+          189,
+          36,
+          53
+        ],
+        [
+          332,
+          34,
+          58
+        ],
+        [
+          106,
+          43,
+          51
+        ],
+        [
+          96,
+          59,
+          28
+        ],
+        [
+          96,
+          22,
+          74
+        ],
+        [
+          139,
+          30,
+          61
+        ],
+        [
+          42,
+          26,
+          64
+        ]
+      ],
+      "ageLabels": [
+        "18~29세",
+        "30대",
+        "40대",
+        "50대",
+        "60대",
+        "70세이상"
+      ],
+      "districtLabels": [
+        "서울",
+        "인천/경기",
+        "대전/세종/충청",
+        "전남광주/전북",
+        "대구/경북",
+        "부산/울산/경남",
+        "강원/제주"
+      ]
     },
     {
       "id": "ksoi-ars",
@@ -3889,7 +4057,7 @@
       "to": "2026-12-21"
     }
   ],
-  "revision": 33,
+  "revision": 34,
   "separatePolls": [
     {
       "from": "2026-12-14",
