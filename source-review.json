@@ -1,33 +1,10 @@
 {
   "broadcasts": [
     {
-      "day": "2026-12-21",
-      "url": "https://ichannela.com/news/detail/000000565464.do",
-      "listed": true,
-      "speakers": [
-        "강찬호",
-        "김경율",
-        "여선웅"
-      ],
-      "fingerprint": "93f89694bf5aea469408ac99",
-      "check": "listed"
-    },
-    {
       "day": "2026-12-22",
       "url": "https://ichannela.com/news/detail/000000565636.do",
       "listed": true,
-      "check": "inspect"
-    },
-    {
-      "day": "2026-12-21",
-      "url": "https://imnews.imbc.com/replay/2026/nw1400/article/10002080_36974.html",
-      "listed": true,
-      "speakers": [
-        "정광재",
-        "한민수"
-      ],
-      "fingerprint": "02aceb057e019f307aab0333",
-      "check": "listed"
+      "check": "unavailable"
     },
     {
       "day": "2026-12-22",
@@ -61,23 +38,6 @@
       ],
       "fingerprint": "dad0f56a2a08827d72e27d91",
       "check": "new"
-    },
-    {
-      "day": "2026-12-21",
-      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8744237",
-      "listed": true,
-      "speakers": [
-        "이건태",
-        "최은석"
-      ],
-      "fingerprint": "c493f2239ad585562d60a2d4",
-      "check": "listed"
-    },
-    {
-      "day": "2026-12-21",
-      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8744256",
-      "listed": false,
-      "check": "inspect"
     },
     {
       "day": "2026-12-22",
@@ -129,44 +89,33 @@
       "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8747542",
       "listed": false,
       "check": "inspect"
+    },
+    {
+      "day": "2026-12-25",
+      "url": "https://www.ytn.co.kr/_ln/0101_202612251632278442",
+      "listed": false,
+      "speakers": [
+        "이지혜",
+        "정광재"
+      ],
+      "fingerprint": "50f65b45a8cdfd50033ef6c3",
+      "check": "new"
     }
   ],
-  "missing": [],
-  "seoul": {
-    "date": "2026-12-14",
-    "rate": -0.1,
-    "previous": -0.05,
-    "districts": {
-      "종로구": 0.07,
-      "중구": -0.04,
-      "용산구": -0.08,
-      "성동구": -0.07,
-      "광진구": -0.04,
-      "동대문구": 0.02,
-      "중랑구": 0.06,
-      "성북구": 0.04,
-      "강북구": 0.03,
-      "도봉구": 0.08,
-      "노원구": 0.09,
-      "은평구": 0.01,
-      "서대문구": 0.04,
-      "마포구": -0.06,
-      "양천구": 0.01,
-      "강서구": 0.02,
-      "구로구": 0.08,
-      "금천구": 0.02,
-      "영등포구": 0.0,
-      "동작구": -0.08,
-      "관악구": 0.07,
-      "서초구": -0.27,
-      "강남구": -0.45,
-      "송파구": -0.76,
-      "강동구": -0.13
-    },
-    "sources": [
-      "https://www.stock-tracker.co.kr/macro/housing",
-      "https://dnpq.net/2026-12-14-apartment-prices/"
+  "missing": [
+    [
+      "2026-12-25",
+      "find_mbc",
+      "ValueError"
     ],
-    "check": "matches"
+    [
+      "2026-12-25",
+      "find_kbs",
+      "ValueError"
+    ]
+  ],
+  "seoul": {
+    "check": "official-review",
+    "error": "StopIteration"
   }
 }
