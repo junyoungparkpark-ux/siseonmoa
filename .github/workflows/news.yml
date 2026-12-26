@@ -4,6 +4,11 @@ on:
   # Run every 30 minutes to keep news fresh while avoiding Actions cron throttling and excessive git history growth.
   schedule:
     - cron: '7,37 * * * *'
+  # Backstop missed cron ticks. Do not subscribe to poll-sync: it already follows news.
+  workflow_run:
+    workflows: ["Verify market closes", "Maintain poll trends", "Media Cloud core outlet coverage", "Check transcript links and Seoul housing data", "Siseonmoa panel review"]
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths: ['collect.py', '.github/workflows/news.yml', 'index.html', 'polls.json', 'refresh.json', 'app-feed.cjs', 'verify_site_data.mjs']
@@ -16,22 +21,47 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 6
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.event == 'schedule' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
     steps:
       - uses: actions/checkout@v4
         with:
           # A previous job may have published a newer archive while this job waited.
           ref: main
           persist-credentials: false
+      - name: Check news age after independent scheduled runs
+        id: freshness
+        if: github.event_name == 'workflow_run'
+        run: |
+          python3 - <<'PYTHON'
+          import json, os, time
+          from pathlib import Path
+          try:
+              stamp = json.loads(Path('news.json').read_text())['updatedAt']
+          except (OSError, ValueError, KeyError, TypeError):
+              stamp = None
+          age = int(time.time()*1000) - stamp if type(stamp) is int else None
+          fresh = age is not None and 0 <= age < 3600000
+          print('News age in ms:', age, 'skip backfill:', fresh)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              print('fresh=' + str(fresh).lower(), file=output)
+          PYTHON
       - name: Test collector
+        if: steps.freshness.outputs.fresh != 'true'
         run: |
           python3 -m py_compile collect.py
           python3 collect.py --self-test
       - name: Collect news metadata
+        if: steps.freshness.outputs.fresh != 'true'
         run: |
           python3 collect.py
           node verify_site_data.mjs --news --polls
       - name: Update the public app notification index
+        if: steps.freshness.outputs.fresh != 'true'
         run: |
           if node app-feed.cjs; then
             git add -- updates.json
@@ -39,6 +69,7 @@ jobs:
             echo "::warning::Keeping previous public app notification index"
           fi
       - name: Publish news and archive metadata
+        if: steps.freshness.outputs.fresh != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
