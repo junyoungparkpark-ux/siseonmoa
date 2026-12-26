@@ -85,6 +85,7 @@ def fetch_bytes(url: str, referer: str | None = None, data: bytes | None = None)
         headers = {
             'User-Agent': 'Mozilla/5.0 (compatible; SiseonMoa/1.0; +https://junyoungparkpark-ux.github.io/siseonmoa/)',
             'Accept': '*/*',
+            'Accept-Language': 'ko-KR,ko;q=0.9',
         }
         if referer:
             headers['Referer'] = referer
@@ -533,11 +534,11 @@ def parse_khmi_bundle(bundle: dict) -> dict[str, dict[str, float]]:
             continue
         key = var
         if var == 'V006':
-            if '월세' in col and '전체' not in col:
+            if '_월세' in col or ('월세' in col and '전월세_' not in col and '전체' not in col):
                 key = 'V006_wolse'
-            elif '전세' in col and '전월세_전체' not in col:
+            elif '_전세' in col:
                 key = 'V006_jeonse'
-            elif '전체' in col:
+            elif '_전체' in col or '전체' in col:
                 key = 'V006_total'
         points = {p: float(v) for p, v in zip(periods, vals) if v is not None and re.fullmatch(r'\d{4}-\d{2}', p)}
         if points:
@@ -945,7 +946,7 @@ def sync_housing(check_only: bool = False) -> bool:
             parsed_bal = parse_reticker_weekly_balance(rt_html, survey_date)
             if parsed_bal:
                 s_bal, l_bal = parsed_bal
-                if survey_date > old_date:
+                if survey_date > old_date or abs(old_weekly['balance'][0] - s_bal) > 0.05:
                     balance = [
                         s_bal,
                         round(s_bal - old_weekly['balance'][0], 2),

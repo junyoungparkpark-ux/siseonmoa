@@ -182,6 +182,24 @@ class HousingSyncTest(unittest.TestCase):
         self.assertEqual(hs.parse_reticker_weekly_balance(rt, '2026-12-21'), (100.8, 110.6))
         self.assertIsNone(hs.parse_reticker_weekly_balance(rt, '2026-12-28'))
 
+    def test_khmi_v006_wolse_vs_jeonse_disambiguation(self):
+        periods = ['2026-10', '2026-11']
+        base_metrics = [
+            {'var': v, 'scope': 'sido', 'column': v, 'periods': periods, 'series': {'서울': [100.0, 101.0]}}
+            for v in ('V002', 'V026', 'V003', 'V007', 'V031', 'V032', 'V037')
+        ] + [
+            {'var': 'V043', 'scope': 'nation', 'column': 'V043', 'periods': periods, 'series': {'전국': [3.25, 3.25]}},
+            {'var': 'V056', 'scope': 'nation', 'column': 'V056', 'periods': periods, 'series': {'전국': [4.85, 4.98]}},
+            {'var': 'V061', 'scope': 'nation', 'column': 'V061', 'periods': periods, 'series': {'서울 권역': [122.0, 104.0]}},
+            {'var': 'V006', 'scope': 'sido', 'column': 'V006_국토부실거래_아파트전월세_월세(보증부포함)_건', 'periods': periods, 'series': {'서울': [8500, 8980]}},
+            {'var': 'V006', 'scope': 'sido', 'column': 'V006_국토부실거래_아파트전월세_전세_건', 'periods': periods, 'series': {'서울': [8200, 8158]}},
+            {'var': 'V006', 'scope': 'sido', 'column': 'V006_국토부실거래_아파트전월세_전체_건', 'periods': periods, 'series': {'서울': [16700, 17138]}},
+        ]
+        parsed = hs.parse_khmi_bundle({'metrics': base_metrics})
+        self.assertEqual(parsed['V006_wolse']['2026-11'], 8980.0)
+        self.assertEqual(parsed['V006_jeonse']['2026-11'], 8158.0)
+        self.assertEqual(parsed['V006_total']['2026-11'], 17138.0)
+
 
 if __name__ == '__main__':
     unittest.main()
