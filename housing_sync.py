@@ -7,6 +7,7 @@ from __future__ import annotations
 import datetime as dt
 from html import unescape
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -331,45 +332,21 @@ def parse_reb_weekly_pdf(text: str, survey_date: str) -> dict:
     }
 
 
-def rolling_annual(entry: dict, survey_date: str, prior_52w: float | None, prior_date: str | None) -> float:
-    """Return ~52-week cumulative change, avoiding a Jan-1 YTD reset cliff."""
-    ytd = entry.get('ytd')
-    sd = dt.date.fromisoformat(survey_date)
-    # In Nov-Dec, YTD spans 44-52 weeks of official cumulative index change.
-    if sd.month >= 11 and ytd is not None:
-        return round(float(ytd), 2)
-    if prior_52w is not None and prior_date:
-        pd = dt.date.fromisoformat(prior_date)
-        gap_weeks = round((sd - pd).days / 7)
-        if 1 <= gap_weeks <= 4:
-            recent = entry['weeks'][-gap_weeks:]
-            approx_old_weekly = (prior_52w / 52.0) * gap_weeks
-            chained = ((1.0 + prior_52w / 100.0) * (1.0 + compound_pct(recent) / 100.0)
-                       / (1.0 + approx_old_weekly / 100.0) - 1.0) * 100.0
-            return round(chained, 2)
-    return round(float(ytd or 0.0), 2)
-
-
-def build_eight_tuple(
-    sale_entry: dict,
-    lease_entry: dict,
-    survey_date: str,
-    prior_tuple: list[float] | None = None,
-    prior_date: str | None = None,
-) -> list[float]:
-    sw = sale_entry['weeks']
-    lw = lease_entry['weeks']
-    s52 = rolling_annual(sale_entry, survey_date, prior_tuple[3] if prior_tuple else None, prior_date)
-    l52 = rolling_annual(lease_entry, survey_date, prior_tuple[7] if prior_tuple else None, prior_date)
+def build_eight_tuple(sale_entry: dict, lease_entry: dict, survey_date: str) -> list[float]:
+    """Use the published calendar-year cumulative columns, never extrapolate a 52-week return."""
+    sw, lw = sale_entry['weeks'], lease_entry['weeks']
+    if sale_entry['ytd'] is None or lease_entry['ytd'] is None:
+        raise ValueError(f'Missing cumulative index at {survey_date}')
+    s_ytd, l_ytd = round(sale_entry['ytd'], 2), round(lease_entry['ytd'], 2)
     return [
         round(sw[-1], 2),
         round(sw[-2], 2),
         compound_pct(sw[-4:]),
-        s52,
+        s_ytd,
         round(lw[-1], 2),
         round(lw[-2], 2),
         compound_pct(lw[-4:]),
-        l52,
+        l_ytd,
     ]
 
 
@@ -413,7 +390,7 @@ def build_seoul_headline_and_brief(reb: dict) -> tuple[str, str]:
         top_dn = ', '.join(f'{g}({fmt_signed(v)})' for g, v in sorted_down[:3] if v < 0)
         if up_gus and sorted_up[0][1] > 0:
             top_up = ', '.join(f'{g}({fmt_signed(v)})' for g, v in sorted_up[:2] if v > 0)
-            parts.append(f'{top_dn} 등 상급지·주요 단지가 내린 반면 {top_up} 등은 올랐다.')
+            parts.append(f'{top_dn} 등은 하락했고 {top_up} 등은 올랐다.')
         else:
             parts.append(f'{top_dn} 순으로 하락 폭이 컸다.')
     elif up_gus and sorted_up[0][1] > 0:
@@ -423,7 +400,7 @@ def build_seoul_headline_and_brief(reb: dict) -> tuple[str, str]:
     summary_comment = reb['comments']['sale'].get('summary', '')
     if summary_comment:
         clean_c = summary_comment.rstrip('. ')
-        parts.append(f'한국부동산원은 “{clean_c}”고 분석했다.')
+        parts.append(f'한국부동산원은 서울 매매 동향을 “{clean_c}”으로 요약했다.')
     return headline, ' '.join(parts)
 
 
@@ -486,7 +463,8 @@ def build_tier_and_metro_analytics(reb: dict) -> tuple[list[dict], list[dict]]:
             'saleWeek': round(se['weeks'][-1], 2),
             'salePrev': round(se['weeks'][-2], 2),
             'sale4w': compound_pct(se['weeks'][-4:]),
-            'saleYtd': round(float(se['ytd'] or 0.0), 2),
+            'saleYtd': se['ytd'],
+            'leaseYtd': le['ytd'],
             'leaseWeek': round(le['weeks'][-1], 2),
             'lease4w': compound_pct(le['weeks'][-4:]),
             'weeks': [round(x, 2) for x in se['weeks']],
@@ -504,7 +482,8 @@ def build_tier_and_metro_analytics(reb: dict) -> tuple[list[dict], list[dict]]:
             'saleWeek': round(se['weeks'][-1], 2),
             'salePrev': round(se['weeks'][-2], 2),
             'sale4w': compound_pct(se['weeks'][-4:]),
-            'saleYtd': round(float(se['ytd'] or 0.0), 2),
+            'saleYtd': se['ytd'],
+            'leaseYtd': le['ytd'],
             'leaseWeek': round(le['weeks'][-1], 2),
             'lease4w': compound_pct(le['weeks'][-4:]),
             'weeks': [round(x, 2) for x in se['weeks']],
@@ -585,7 +564,12 @@ def apply_khmi_updates(data: dict, series: dict[str, dict[str, float]], reb_comm
             }
 
     # 3. Build aligned 24-month macro timeline (interest rate x transaction volume x sale/lease index)
-    months = sorted(series['V002'].keys())[-24:]
+    months = sorted(series['V002'].keys() & series['V026'].keys())[-24:]
+    if len(months) < 12 or _month_index(months[-1]) - _month_index(months[0]) != len(months) - 1:
+        raise ValueError('Insufficient consecutive price and lease months')
+    existing = housing.get('analytics', {}).get('macro', {}).get('rows', [])
+    if existing and months[-1] < existing[-1]['month']:
+        raise ValueError('Older monthly housing snapshot')
     v050 = series.get('V050', {})
     v050_sorted = sorted(v050.keys())
     loan_deltas: dict[str, float] = {}
@@ -640,6 +624,8 @@ def apply_khmi_updates(data: dict, series: dict[str, dict[str, float]], reb_comm
         for r in macro_rows
         if r['wolseShare'] is not None
     ]
+    if len(wolse_pts) < 2 or any(not 0 <= v <= 100 for _, v in wolse_pts):
+        raise ValueError('Incomplete monthly rent shares')
     w_m, w_v = wolse_pts[-1]
     w_d = round(w_v - wolse_pts[-2][1], 1) if len(wolse_pts) >= 2 else 0.0
     conv_pts = sorted(series.get('V004', {}).items())
@@ -677,7 +663,8 @@ def apply_khmi_updates(data: dict, series: dict[str, dict[str, float]], reb_comm
             'id': 'reb-supply-demand',
             'agency': '한국부동산원',
             'title': '서울 매매 · 전세 수급지수',
-            'period': housing['weekly']['date'],
+            'period': housing['weekly'].get('balanceDate', housing['weekly']['date']),
+            'comparable': housing['weekly'].get('balanceComparable', True),
             'value': round(w_bal[0], 1),
             'subValue': round(w_bal[2], 1),
             'unit': '',
@@ -829,11 +816,11 @@ def parse_k9gle_seoul_html(html: str, kind: str) -> dict:
 
 
 def compute_town_recovery(towns_raw: dict) -> list[dict]:
-    """Compute data-backed 12-month peak vs recent deal recovery across the 13 flagship dongs."""
+    """Compare recent median to the peak of available examples, not all local deals."""
     out = []
     for t in towns_raw.get('towns', []):
         sales = t.get('sales') or []
-        # Focus on standard 59~135m2 apartments when >= 3 exist, otherwise all sales
+        # Focus on standard 59~135m2 apartments when >= 4 exist, otherwise all sales
         core = [r for r in sales if 55.0 <= float(r[2]) <= 140.0]
         pool = core if len(core) >= 4 else sales
         if len(pool) < 3:
@@ -844,13 +831,15 @@ def compute_town_recovery(towns_raw: dict) -> list[dict]:
         recent_slice = per84[:3]
         recent_med_84 = sorted(recent_slice)[len(recent_slice) // 2]
         recovery = round(recent_med_84 / peak_84 * 100.0, 1) if peak_84 > 0 else 100.0
-        band84 = t.get('bands', [None, None])[1] or t.get('all')
+        band84 = t.get('bands', [None, None])[1]
         out.append({
             'name': t['name'],
             'gu': t['gu'],
             'median84': band84[0] if band84 else None,
             'jeonse84': band84[2] if band84 else None,
             'deals12m': t['all'][1],
+            'sampleCount': len(pool),
+            'asOf': towns_raw.get('asOf'),
             'latestDate': sales[0][0],
             'latestApt': sales[0][1],
             'latestPrice': sales[0][4],
@@ -895,81 +884,69 @@ def sync_housing(check_only: bool = False) -> bool:
 
     old_weekly = data['housing']['weekly']
     old_date = old_weekly['date']
-    if survey_date >= old_date:
-        prior_date = old_date if survey_date > old_date else None
-        city_tuple = build_eight_tuple(
-            reb['sido']['sale']['서울'],
-            reb['sido']['lease']['서울'],
+    if survey_date < max(old_date, data['seoul']['date']) or survey_date > dt.datetime.now(KST).date().isoformat():
+        raise ValueError('Unexpected weekly release date, keeping the verified dashboard')
+    city_tuple = build_eight_tuple(reb['sido']['sale']['서울'], reb['sido']['lease']['서울'], survey_date)
+    gu_tuples = {}
+    seoul_districts_rate = {}
+    for g in SEOUL_GUS:
+        gt = build_eight_tuple(
+            reb['metro']['sale']['seoul_gu'][g],
+            reb['metro']['lease']['seoul_gu'][g],
             survey_date,
-            old_weekly['city'] if prior_date else old_weekly['city'],
-            prior_date,
         )
-        # If re-running on the same week, preserve 52w if month < 11, or recompute cleanly in Nov-Dec
-        if survey_date == old_date and dt.date.fromisoformat(survey_date).month < 11:
-            city_tuple[3] = old_weekly['city'][3]
-            city_tuple[7] = old_weekly['city'][7]
+        gu_tuples[g] = gt
+        seoul_districts_rate[g] = gt[0]
 
-        gu_tuples = {}
-        seoul_districts_rate = {}
-        for g in SEOUL_GUS:
-            gt = build_eight_tuple(
-                reb['metro']['sale']['seoul_gu'][g],
-                reb['metro']['lease']['seoul_gu'][g],
-                survey_date,
-                old_weekly['districts'].get(g),
-                prior_date,
-            )
-            if survey_date == old_date and dt.date.fromisoformat(survey_date).month < 11:
-                gt[3] = old_weekly['districts'][g][3]
-                gt[7] = old_weekly['districts'][g][7]
-            gu_tuples[g] = gt
-            seoul_districts_rate[g] = gt[0]
+    headline, brief = build_seoul_headline_and_brief(reb)
+    data['seoul'] = {
+        'date': survey_date,
+        'released': reb['released'],
+        'rate': city_tuple[0],
+        'previous': city_tuple[1],
+        'districts': seoul_districts_rate,
+        'headline': headline,
+        'brief': brief,
+        'sources': [
+            ['한국부동산원 보도자료', detail_url],
+            ['한국부동산원 R-ONE', 'https://www.reb.or.kr/r-one/'],
+        ],
+    }
 
-        headline, brief = build_seoul_headline_and_brief(reb)
-        data['seoul'] = {
-            'date': survey_date,
-            'released': reb['released'],
-            'rate': city_tuple[0],
-            'previous': city_tuple[1],
-            'districts': seoul_districts_rate,
-            'headline': headline,
-            'brief': brief,
-            'sources': [
-                ['한국부동산원 보도자료', detail_url],
-                ['한국부동산원 R-ONE', 'https://www.reb.or.kr/r-one/'],
-            ],
-        }
+    balance = list(old_weekly['balance'])
+    balance_date = old_weekly.get('balanceDate', old_date)
+    balance_comparable = old_weekly.get('balanceComparable', True)
+    try:
+        rt_html = fetch_bytes(RETICKER_SEOUL_URL).decode('utf-8', 'replace')
+        parsed_bal = parse_reticker_weekly_balance(rt_html, survey_date)
+        if parsed_bal:
+            s_bal, l_bal = parsed_bal
+            gap = (dt.date.fromisoformat(survey_date) - dt.date.fromisoformat(balance_date)).days
+            if gap == 0:
+                # Corrections must keep the previous week's reference point.
+                base_sale, base_lease = balance[0] - balance[1], balance[2] - balance[3]
+            else:
+                base_sale, base_lease = balance[0], balance[2]
+                balance_comparable = gap == 7
+            balance = [s_bal, round(s_bal - base_sale, 2), l_bal, round(l_bal - base_lease, 2)]
+            balance_date = survey_date
+    except (OSError, ValueError) as exc:
+        print('Weekly balance secondary feed skipped:', type(exc).__name__, str(exc)[:80])
 
-        balance = list(old_weekly['balance'])
-        try:
-            rt_html = fetch_bytes(RETICKER_SEOUL_URL).decode('utf-8', 'replace')
-            parsed_bal = parse_reticker_weekly_balance(rt_html, survey_date)
-            if parsed_bal:
-                s_bal, l_bal = parsed_bal
-                if survey_date > old_date or abs(old_weekly['balance'][0] - s_bal) > 0.05:
-                    balance = [
-                        s_bal,
-                        round(s_bal - old_weekly['balance'][0], 2),
-                        l_bal,
-                        round(l_bal - old_weekly['balance'][2], 2),
-                    ]
-                else:
-                    balance[0] = s_bal
-                    balance[2] = l_bal
-        except (OSError, ValueError) as exc:
-            print('Weekly balance secondary feed skipped:', type(exc).__name__, str(exc)[:80])
-
-        data['housing']['weekly'] = {
-            'date': survey_date,
-            'city': city_tuple,
-            'districts': gu_tuples,
-            'balance': balance,
-            'sources': [
-                ['한국부동산원 보도자료', detail_url],
-                ['한국부동산원 R-ONE', 'https://www.reb.or.kr/r-one/'],
-                ['수급지수 대조', 'https://realestateticker.kr/kr/11?ty=SH'],
-            ],
-        }
+    data['housing']['weekly'] = {
+        'date': survey_date,
+        'city': city_tuple,
+        'districts': gu_tuples,
+        'balance': balance,
+        'balanceDate': balance_date,
+        'balanceComparable': balance_comparable,
+        'cumulativePeriod': 'ytd',
+        'sources': [
+            ['한국부동산원 보도자료', detail_url],
+            ['한국부동산원 R-ONE', 'https://www.reb.or.kr/r-one/'],
+            ['수급지수 대조', 'https://realestateticker.kr/kr/11?ty=SH'],
+        ],
+    }
 
     tiers_out, metro_out = build_tier_and_metro_analytics(reb)
     analytics = data['housing'].setdefault('analytics', {})
@@ -980,9 +957,18 @@ def sync_housing(check_only: bool = False) -> bool:
     analytics['metro'] = metro_out
 
     # 2. KHMI Official R-ONE / ECOS / MOLIT / KOSIS Bundle
-    khmi_raw = json.loads(fetch_bytes(KHMI_BUNDLE_URL).decode('utf-8', 'replace'))
-    khmi_series = parse_khmi_bundle(khmi_raw)
-    apply_khmi_updates(data, khmi_series, reb['comments'])
+    try:
+        khmi_raw = json.loads(fetch_bytes(KHMI_BUNDLE_URL).decode('utf-8', 'replace'))
+        khmi_series = parse_khmi_bundle(khmi_raw)
+        candidate = json.loads(json.dumps(data))
+        apply_khmi_updates(candidate, khmi_series, reb['comments'])
+        data = candidate
+        analytics = data['housing']['analytics']
+    except (OSError, ValueError, KeyError, IndexError, TypeError, ArithmeticError) as exc:
+        if check_only or not analytics.get('macro') or not analytics.get('sentiment'):
+            raise
+        analytics['sentiment']['rebCommentary'] = reb['comments']
+        print('::warning::Keeping previous monthly housing indicators:', type(exc).__name__)
 
     # 3. MOLIT Real-Transaction Record-High vs Drop Radar (apt.k9gle.com + neighborhoods.json)
     try:
@@ -991,6 +977,11 @@ def sync_housing(check_only: bool = False) -> bool:
         high_info = parse_k9gle_seoul_html(high_html, 'high')
         drop_info = parse_k9gle_seoul_html(drop_html, 'drop')
         total_hd = high_info['count'] + drop_info['count']
+        if high_info['period'] != drop_info['period'] or not total_hd:
+            raise ValueError('Incompatible deal windows')
+        for report in (high_info, drop_info):
+            if sum(report['byGu'].values()) != report['count']:
+                raise ValueError('District counts do not match Seoul total')
         gu_radar = {}
         for g in SEOUL_GUS:
             hc = high_info['byGu'].get(g, 0)
@@ -1014,7 +1005,7 @@ def sync_housing(check_only: bool = False) -> bool:
                 ['서울 하락거래 집계', K9GLE_DROP_URL],
             ],
         }
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, IndexError, ArithmeticError) as exc:
         print('Real-deal radar feed skipped:', type(exc).__name__, str(exc)[:80])
 
     after = json.dumps(data, ensure_ascii=False, sort_keys=True)
@@ -1024,9 +1015,19 @@ def sync_housing(check_only: bool = False) -> bool:
         f'Seoul={data["seoul"]["rate"]:+.2f}%, changed={changed}'
     )
     if changed and not check_only:
-        MARKETS_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        staging = MARKETS_FILE.with_suffix('.housing.tmp')
+        staging.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        staging.replace(MARKETS_FILE)
     return changed
 
 
 if __name__ == '__main__':
-    sync_housing(check_only='--check' in sys.argv)
+    try:
+        sync_housing(check_only='--check' in sys.argv)
+    except (OSError, ValueError, KeyError, IndexError, TypeError, ArithmeticError, subprocess.SubprocessError) as exc:
+        if '--check' in sys.argv or os.environ.get('GITHUB_WORKFLOW') != 'Verify market closes':
+            raise
+        # Publish independently validated closes before the workflow flags the failed feed.
+        with Path('.market-pending').open('a') as marker:
+            marker.write('\nSeoul housing')
+        print('::warning::Keeping the previous housing snapshot:', type(exc).__name__, str(exc)[:100])

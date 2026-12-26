@@ -19,7 +19,9 @@ from poll_history import REGISTRY, RegistryRows, iso_date, normalized
 
 KST = dt.timezone(dt.timedelta(hours=9))
 POLL_FILE = Path('polls.json')
-HOSTS = {'www.nesdc.go.kr'}
+REALMETER = {'www.realmeter.net', 'realmeter.net'}
+ASIAE = {'view.asiae.co.kr', 'www.asiae.co.kr', 'm.asiae.co.kr', 'asiae.co.kr'}
+HOSTS = {'www.nesdc.go.kr'} | REALMETER | ASIAE
 DATE = r'\d{4}-\d{2}-\d{2}'
 
 
@@ -49,6 +51,10 @@ def get(url, referer=None, data=None):
             with urlopen(Request(url, data=data, headers=headers), timeout=20) as response:
                 if not trusted(response.url):
                     raise ValueError('redirect')
+                origin = urlsplit(url).netloc
+                for group in (REALMETER, ASIAE):
+                    if origin in group and urlsplit(response.url).netloc not in group:
+                        raise ValueError('source changed on redirect')
                 body = response.read(8_000_001)
                 if len(body) > 8_000_000:
                     raise ValueError('size')
@@ -1247,6 +1253,13 @@ def related_series_for(row, page, polls):
     if mode not in ('무선ars', '무선전화면접') or '조사방법1' + mode + '100%' not in text:
         return None, None
     for parent in polls.get('separatePolls', []):
+        # The weekly evaluation and registered party survey can arrive out of order.
+        if (parent.get('id') == 'realmeter-asiae-weekly-ars' and not parent.get('relatedSurveys')
+                and normalized(parent['agency']) == org and normalized(parent['client']) == client
+                and mode == '무선ars' and 'rdd' in frame and '가상번호' not in frame):
+            return parent, dict(agency=parent['agency'], client=parent['client'],
+                                method='무선전화 RDD 자동응답(ARS) 100%', population=parent['population'],
+                                regNo=0, release='', to='')
         for rel in parent.get('relatedSurveys', []):
             if normalized(rel['agency']) != org or normalized(rel['client']) != client:
                 continue
@@ -1280,6 +1293,10 @@ def sync_related_survey(row, page, info, table, polls, now, parent, rel):
     if (day <= rel['release'] or info['scheduled'] > now or info['end'] <= rel['to']
             or not info['start'] <= info['end'] <= day or info['regNo'] <= rel['regNo']):
         raise ValueError('not a new related wave')
+    if day < parent['release']:
+        return 'older'
+    if day != parent['release'] or info['start'] > parent['to'] or info['end'] < parent['from']:
+        return 'check-source'
     for p in polls['records'] + polls.get('separatePolls', []):
         for item in [p, *p.get('relatedSurveys', [])]:
             if item.get('regNo') == info['regNo'] or item.get('register') == info['register']:
@@ -1293,6 +1310,8 @@ def sync_related_survey(row, page, info, table, polls, now, parent, rel):
         'reviewStatus': 'reviewed', 'reviewedOn': now.date().isoformat(),
         'questions': [['정당 지지도', url, party_rows, None, note]],
     })
+    if not parent.get('relatedSurveys'):
+        parent['relatedSurveys'] = [rel]
     polls['revision'] += 1
     return 'new wave verified'
 
@@ -1379,43 +1398,66 @@ def parse_realmeter_weekly_article(article, parent, now):
                 rate=rate, margin=margin, levels=levels, detail=detail)
 
 
-def sync_separate_weekly(polls, now):
+def weekly_candidates(polls):
     parent = next((p for p in polls.get('separatePolls', []) if p.get('id') == 'realmeter-asiae-weekly-ars'), None)
     if not parent or not Path('news.json').exists():
-        return False
-    candidates = list(json.loads(Path('news.json').read_text()).get('pollCandidates', []))
+        return []
+    items = json.loads(Path('news.json').read_text()).get('pollCandidates', [])
     archive = Path('archive.json')
     if archive.exists():
-        candidates += [a for a in json.loads(archive.read_text()).get('articles', []) if '리얼미터' in a.get('title', '')]
-    links = [a['url'] for a in candidates if '리얼미터' in a.get('title', '')]
-    links += [u for u in extra_links() if u not in links]
+        items += json.loads(archive.read_text()).get('articles', [])
+    links = []
+    for item in items:
+        link = item.get('url', '')
+        if not link.startswith('https://') or urlsplit(link).netloc not in ASIAE | REALMETER:
+            continue
+        if not re.search(r'리얼미터|대통령.{0,20}(?:지지율|국정|긍정|부정)|국정수행', item.get('title', '')):
+            continue
+        if item.get('seendate') and item['seendate'][:8] < parent['release'].replace('-', ''):
+            continue
+        if link not in links:
+            links.append(link)
+    return links[:12]
+
+
+def sync_separate_weekly(polls, now, links=None):
+    parent = next((p for p in polls.get('separatePolls', []) if p.get('id') == 'realmeter-asiae-weekly-ars'), None)
+    if not parent:
+        return False
+    links = list(weekly_candidates(polls) if links is None else links)
     by_key = {}
-    attempted = set()
+    # Only the commissioning outlet and pollster can establish this separate sample.
+    # The outlet may link directly to the agency's original report.
     for link in links:
         host = urlsplit(link).netloc
-        if not link.startswith('https://') or host not in MEDIA or link in attempted:
+        if not link.startswith('https://') or host not in ASIAE | REALMETER:
             continue
-        if len(attempted) >= 12:
-            break
-        attempted.add(link)
         article = report_page(link)
         if not article:
             continue
+        if host in ASIAE:
+            for _, target in article.links:
+                if (target.startswith('https://') and urlsplit(target).netloc in REALMETER
+                        and target not in links and len(links) < 16):
+                    links.append(target)
         parsed = parse_realmeter_weekly_article(article, parent, now)
-        if not parsed:
+        if (not parsed or not re.search(r'무선.{0,12}100%|100%.{0,12}무선', article.text)
+                or not re.search(r'18세|성인', article.text) or not re.search(r'RDD|무작위번호', article.text, re.I)):
             continue
-        key = (parsed['release'], parsed['start'], parsed['end'], parsed['sample'], parsed['levels'])
+        key = tuple(parsed[k] for k in ('release','start','end','sample','rate','margin','levels'))
         by_key.setdefault(key, []).append((host, link, parsed))
     if len(by_key) != 1:
         return False
     entries = next(iter(by_key.values()))
-    hosts = {h for h, _, _ in entries}
-    asiae = [link for h, link, _ in entries if h.endswith('asiae.co.kr')]
-    if not asiae and len(hosts) < 2:
+    source = next((link for h, link, _ in entries if h in ASIAE), None)
+    agency_src = next((link for h, link, _ in entries if h in REALMETER), None)
+    if not source or not agency_src:
+        print('Realmeter weekly pending: require both agency and client originals')
         return False
-    source = asiae[0] if asiae else entries[0][1]
-    agency_src = next((link for h, link, _ in entries if not h.endswith('asiae.co.kr')), source)
-    chosen = next((p for _, _, p in entries if p.get('detail')), entries[0][2])
+    chosen = next(p for _, link, p in entries if link == source)
+    agency = next(p for _, link, p in entries if link == agency_src)
+    if chosen['detail'] != agency['detail']:
+        chosen = dict(chosen, detail=None)
     yes, no, unknown = chosen['levels']
     day, start_iso, end_iso = chosen['release'], chosen['start'], chosen['end']
     label = start_iso[5:].replace('-', '.') + '~' + (
@@ -1434,7 +1476,9 @@ def sync_separate_weekly(polls, now):
         'districts': [], 'ages': [], 'questions': questions,
         'trend': parent['trend'][-15:] + [[day, label, yes, no, source]],
     })
-    parent.pop('reportedRates', None)
+    # Never carry last week's registration or questions into a new sample.
+    for key in ('reportedRates', 'relatedSurveys', 'ageLabels', 'districtLabels', 'breakdownURL'):
+        parent.pop(key, None)
     sources = parent.setdefault('agencySources', {})
     sources[day] = agency_src
     keep = {row[0] for row in parent['trend']}
@@ -1585,7 +1629,7 @@ def sync_record(row, page, info, table, polls, now, old):
                 updates[labels] = [r[0] for r in rows]
         additions = []
         for q in questions:
-            if '대통령' in q[0] and prior:
+            if prior and re.search('대통령.*(직무|국정).*세부', q[0]):
                 continue
             if not any(existing[0] == q[0] for existing in old['questions']):
                 additions.append(q)
@@ -1659,11 +1703,21 @@ def main():
                 and previous[num].get('status') in ('older', 'separate-or-other') and not pending):
             continue  # Pending publications remain eligible on every pass.
         jobs.append(row)
-    if not jobs:
+    try:
+        links = weekly_candidates(polls)
+    except (OSError, ValueError, TypeError, AttributeError) as exc:
+        print('Weekly candidates unavailable:', type(exc).__name__)
+        links = []
+    if not jobs and not links:
         print('No changes.')
         return
     if restricted(now):
         raise RuntimeError('Check recent disclosure restrictions before publication')
+    try:
+        if links:
+            sync_separate_weekly(polls, now, links)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print('Realmeter weekly pending:', type(exc).__name__, str(exc)[:60])
     checked = 0
     checks = []
     for row in jobs:
@@ -1751,17 +1805,13 @@ def main():
                 print(f'::warning::Poll {num} ({row[2]}) still {status} >30h after scheduled release {info["scheduled"].isoformat()}')
         print(num, status)
         queue[num] = {'register':int(key),'registered':row[7],'status':status}
-    if not checked:
+    if jobs and not checked:
         raise RuntimeError('Registry details unavailable')
-    try:
-        sync_separate_weekly(polls, now)
-    except (OSError, ValueError, KeyError, TypeError) as exc:
-        print('Realmeter weekly pending:', type(exc).__name__, str(exc)[:60])
     if polls['revision'] != revision:
         polls['revision'] = revision + 1
         POLL_FILE.write_text(json.dumps(polls,ensure_ascii=False,indent=2)+'\n')
         print('New revision:', polls['revision'])
-    if queue != previous:
+    if jobs and queue != previous:
         path.write_text(json.dumps(queue,ensure_ascii=False,sort_keys=True,indent=2)+'\n')
 
     # Never postpone publication of newly verified results for another survey.

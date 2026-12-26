@@ -54,14 +54,33 @@ const day=t=>new Date(t+9*3600000).toISOString().slice(0,10)
 async function send(channel,title,body){
  await self.registration.showNotification(title,{body,tag:'siseonmoa-'+channel,icon:url('icons/icon-192.png'),badge:url('icons/badge.png'),lang:'ko',data:{channel}})
 }
+function notificationPollKeys(p, today){
+ if(p.schema!==1||!Array.isArray(p.records)||!p.records.length||!Array.isArray(p.separatePolls??[]))throw Error('Poll snapshot')
+ const records=[...p.records,...(p.separatePolls??[])]
+ return records.map((q,i)=>{
+  const row=q.trend?.at(-1), vals=[row?.[2],row?.[3],q.unsure]
+  const rounded=q.roundedPercentages===true&&q.reviewStatus==='reviewed'&&vals.every(Number.isInteger)
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(q.release)||q.release>today||row?.[0]!==q.release||
+     !vals.every(v=>Number.isFinite(v)&&v>=0&&v<=100)||vals[0]+vals[1]>100.2||
+     Math.abs(vals[0]+vals[1]+vals[2]-100)>(rounded?1:.31))throw Error('Poll details')
+  if(i<p.records.length){
+   if(!Number.isSafeInteger(q.regNo)||q.regNo<=0)throw Error('Poll registration')
+   return {key:q.regNo,release:q.release}
+  }
+  const source=q.agencySources?.[q.release]
+  if(!q.separatePresidential||q.regNo!==null||q.register!==null||!q.id||q.reviewStatus!=='reviewed'||
+     !source||new URL(source).protocol!=='https:'||new URL(row[4]).protocol!=='https:'||
+     new URL(source).href.split('#')[0]===new URL(row[4]).href.split('#')[0])throw Error('Separate poll sources')
+  return {key:q.id+'@'+q.release,release:q.release}
+ })
+}
 async function pollsChanged(s,baseline){
  const p=await getData('polls.json')
- if(!Number.isSafeInteger(p.revision)||p.revision<s.revision||!Array.isArray(p.records)||!p.records.length)throw Error('Poll snapshot')
- const valid=p.records.filter(q=>Number.isSafeInteger(q.regNo)&&q.release<=day(Date.now())&&q.trend?.at(-1)?.[0]===q.release&&Number.isFinite(q.unsure)&&[2,3].every(i=>Number.isFinite(q.trend.at(-1)[i]))&&Math.abs(q.trend.at(-1)[2]+q.trend.at(-1)[3]+q.unsure-100)<=.31)
- if(!valid.length||valid.length!==p.records.length)throw Error('Poll details')
- const fresh=valid.filter(q=>!s.pollKeys.includes(q.regNo)&&q.release>=day(Date.now()-86400000))
+ if(!Number.isSafeInteger(p.revision)||p.revision<s.revision)throw Error('Poll snapshot')
+ const valid=notificationPollKeys(p,day(Date.now()))
+ const fresh=valid.filter(q=>!s.pollKeys.includes(q.key)&&q.release>=day(Date.now()-86400000))
  if(!baseline&&s.revision&&fresh.length)await send('polls','새 여론조사 발표','새로운 전국 조사 '+fresh.length+'건이 올라왔어요. 조사별 결과를 확인하세요.')
- s.pollKeys=Array.from(new Set([...s.pollKeys,...valid.map(q=>q.regNo)])).slice(-200)
+ s.pollKeys=Array.from(new Set([...s.pollKeys,...valid.map(q=>q.key)])).slice(-200)
  s.revision=p.revision
 }
 async function storiesChanged(s,baseline){

@@ -71,6 +71,10 @@ class MarketTest(unittest.TestCase):
                     regularMarketChangePercent=0.187,
                     currentTradingPeriod={'regular': {'end': int(datetime(2026, 12, 24, 13, 0, tzinfo=ny).timestamp())}})
         self.assertEqual(m.verify(m.US[0], nav, meta, eve_check), ('2026-12-24', 50200.0, 0.19))
+        # A quote before a known session end cannot become a close the next day.
+        for check in (eve_check, datetime(2026, 12, 25, 18, tzinfo=ny)):
+            with self.assertRaises(ValueError):
+                m.verify(m.US[0], nav, meta | {'regularMarketTime': eve_close.timestamp()-180}, check)
         # Next-day holiday check (Christmas Dec 25 18:00 ET): early close also verifies without currentTradingPeriod,
         # and holiday check confirms Dec 25 had no newer session.
         xmas_check = datetime(2026, 12, 25, 18, 0, tzinfo=ny)

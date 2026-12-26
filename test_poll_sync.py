@@ -587,3 +587,58 @@ class HangilNbsRealmeterTests(unittest.TestCase):
                     scheduled=dt.datetime(2026, 12, 24, 10, 0, tzinfo=sync.KST))
         with patch.object(sync, 'get', return_value=rollup_listing):
             self.assertIsNone(sync.gallup_primary(info, dt.datetime(2026, 12, 24, 12, 0, tzinfo=sync.KST), {}))
+
+
+class IndependentReleaseTests(unittest.TestCase):
+    def test_separate_wave_requires_matching_originals_and_clears_old_sample(self):
+        media = 'https://www.newsis.com/view/1'
+        client = 'https://view.asiae.co.kr/article/123'
+        agency = 'https://www.realmeter.net/report'
+        links = [media, client, agency]
+        parent = dict(id='realmeter-asiae-weekly-ars', release='2026-12-14', to='2026-12-11',
+                      trend=[], relatedSurveys=[{'regNo':123}])
+        polls = dict(revision=1, separatePolls=[parent])
+        page = sync.Page('<meta property="article:published_time" content="2026-12-21T08:00:00+09:00">'
+            '리얼미터 아시아경제 의뢰 12월 14~18일 전국 만 18세 이상 2,500명 무선 100% RDD ARS '
+            '응답률 3.4% 표본오차 ±2.0%p 대통령 국정수행 긍정평가 30%, 부정평가 68%, 잘 모름 2%')
+        with patch.object(sync, 'report_page', return_value=page):
+            self.assertFalse(sync.sync_separate_weekly(polls, NOW, links[:2]))
+            self.assertFalse(sync.sync_separate_weekly(polls, NOW, [agency]))
+            self.assertEqual(polls['revision'], 1)
+            self.assertTrue(sync.sync_separate_weekly(polls, NOW, links))
+            self.assertEqual(parent['agencySources']['2026-12-21'], agency)
+            self.assertEqual(parent['trend'][-1][-1], client)
+            self.assertNotIn('relatedSurveys', parent)
+            self.assertFalse(sync.sync_separate_weekly(polls, NOW, links))
+
+    def test_party_survey_waits_for_its_own_week(self):
+        parent = dict(id='realmeter-asiae-weekly-ars', agency='리얼미터', client='아시아경제',
+                      population='전국 만 18세 이상', release='2026-12-14', **{'from':'2026-12-07','to':'2026-12-11'})
+        polls = dict(revision=1, records=[], separatePolls=[parent])
+        row = ('88','99','리얼미터','아시아경제','무선 ARS','무선 RDD')
+        page = sync.Page('조사방법1 무선 ARS 100%')
+        _, rel = sync.related_series_for(row, page, polls)
+        info = dict(regNo=99, register=88, sample=1000, rate=3.4, margin=3.1,
+                    start='2026-12-17', end='2026-12-18', scheduled=NOW-dt.timedelta(days=1))
+        with patch.object(sync, 'read_realmeter_party', return_value=([['가',45],['나',47]],8)):
+            def run():
+                return sync.sync_related_survey(row, page, info, '', polls, NOW, parent, rel)
+            self.assertEqual(run(), 'check-source')
+            self.assertEqual(polls['revision'], 1)
+            parent.update(release='2026-12-21', **{'from':'2026-12-14','to':'2026-12-18'})
+            self.assertEqual(run(), 'new wave verified')
+            self.assertEqual(parent['relatedSurveys'][0]['regNo'], 99)
+
+    def test_no_new_registry_rows_still_checks_separate_source_and_restrictions(self):
+        import json
+        import tempfile
+        from contextlib import chdir
+        with tempfile.TemporaryDirectory() as temp, chdir(temp), patch.object(sync, 'scan', return_value=[]), \
+             patch.object(sync, 'weekly_candidates', return_value=['candidate']), \
+             patch.object(sync, 'restricted', side_effect=[True, False]), patch.object(sync, 'sync_separate_weekly') as run:
+            sync.POLL_FILE.write_text(json.dumps(dict(revision=1, records=[])))
+            with self.assertRaises(RuntimeError):
+                sync.main()
+            run.assert_not_called()
+            sync.main()
+            run.assert_called_once()

@@ -53,8 +53,8 @@ def early_close_confirmed(quoted, today, meta):
     reg_end = ((meta.get('currentTradingPeriod') or {}).get('regular') or {}).get('end')
     if isinstance(reg_end, (int, float)):
         official = datetime.fromtimestamp(reg_end, today.tzinfo)
-        if official.date() == quoted.date() and quoted >= official - timedelta(minutes=5):
-            return True
+        if official.date() == quoted.date():
+            return quoted >= official
     return today.date() > quoted.date() and quoted.hour >= 12
 
 
@@ -175,7 +175,7 @@ def main():
         if after_dates[name]>=expected:
             continue
         pair=fetched.get(name)
-        if pair and is_exchange_holiday(pair[0],pair[1],zone,after_dates[name],local):
+        if name in verified and pair and is_exchange_holiday(pair[0],pair[1],zone,after_dates[name],local):
             print('holiday/closed',name,after_dates[name],'expected',expected)
             continue
         if name in failed or name in verified:

@@ -156,6 +156,36 @@ class HousingSyncTest(unittest.TestCase):
         self.assertIn('송파구', brief)
         self.assertIn('한국부동산원', brief)
 
+    def test_ytd_is_not_an_estimated_annual_rate(self):
+        entry = dict(weeks=[.2]*6, ytd=.2)
+        self.assertEqual(hs.build_eight_tuple(entry, entry, '2027-01-04')[3], .2)
+        with self.assertRaises(ValueError):
+            hs.build_eight_tuple(entry, dict(entry, ytd=None), '2027-01-04')
+        reb = hs.parse_reb_weekly_pdf(SAMPLE_REB_PDF, '2026-12-21')
+        _, metro = hs.build_tier_and_metro_analytics(reb)
+        self.assertEqual(metro[0]['leaseYtd'],9.88)
+        self.assertNotEqual(metro[0]['leaseWeek'],metro[0]['leaseYtd'])
+
+    def test_monthly_outage_preserves_snapshot_and_balance_date(self):
+        import json, tempfile
+        from pathlib import Path
+        from unittest.mock import patch, Mock
+        data = json.loads(Path('markets.json').read_text())
+        old = data['housing']['weekly']
+        old['date'] = data['seoul']['date'] = '2026-12-14'
+        old['balanceDate'] = '2026-12-14'
+        with tempfile.TemporaryDirectory() as d, patch.object(hs,'MARKETS_FILE',Path(d)/'markets.json'), \
+             patch.object(hs,'fetch_bytes',side_effect=[b'', b'', b'{"docViewId":"ok"}', b'%PDF-', b'', OSError(), OSError()]), \
+             patch.object(hs,'parse_reb_list_html',return_value=('100','2026-12-21')), \
+             patch.object(hs,'parse_reb_detail_html',return_value=('key','2026-12-24')), \
+             patch.object(hs.subprocess,'run',return_value=Mock(stdout=SAMPLE_REB_PDF.encode())):
+            hs.MARKETS_FILE.write_text(json.dumps(data))
+            self.assertTrue(hs.sync_housing())
+            h=json.loads(hs.MARKETS_FILE.read_text())['housing']
+            self.assertEqual(h['weekly']['date'],'2026-12-21')
+            self.assertEqual(h['weekly']['balanceDate'],'2026-12-14')
+            self.assertEqual(h['analytics']['macro'],data['housing']['analytics']['macro'])
+
     def test_k9gle_and_reticker_parsers(self):
         html = (
             '<div class="answer"><strong>2026년 11월~2026년 12월</strong> 서울특별시 아파트 신고가는 '

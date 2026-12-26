@@ -71,6 +71,13 @@ function validatePolls(validator) {
     );
   }
   const records = validator.pollRecords(raw);
+  // The app's alert reader must accept every snapshot accepted by the page.
+  const worker = fs.readFileSync('sw.js', 'utf8');
+  const scope = vm.createContext({URL, self: {registration: {scope: 'https://example.org/'}, addEventListener() {}}});
+  vm.runInContext(worker, scope, {filename: 'sw.js', timeout: 1000});
+  const keys = scope.notificationPollKeys(raw, validator.day(Date.now())).map(x => x.key);
+  if (new Set(keys).size !== records.length) throw new Error('Missing or duplicate poll notification keys');
+  console.log('Poll notification reader passed (' + keys.length + ' unique surveys)');
   console.log(`polls.json passed index.html pollDataValid (revision=${raw.revision}, records=${records.length})`);
   return raw;
 }
