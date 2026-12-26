@@ -903,7 +903,7 @@
       "release": "2026-12-24",
       "unsure": 1.9,
       "reviewStatus": "reviewed",
-      "reviewedOn": "2026-12-25",
+      "reviewedOn": "2026-12-26",
       "questions": [
         [
           "대통령 국정수행 평가 세부 응답",
@@ -930,6 +930,250 @@
               1.9
             ]
           ]
+        ],
+        [
+          "정당 지지도·호감도",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19689&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "더불어민주당",
+              31
+            ],
+            [
+              "국민의힘",
+              45
+            ],
+            [
+              "조국혁신당",
+              6
+            ],
+            [
+              "진보당",
+              0.4
+            ],
+            [
+              "개혁신당",
+              1.7
+            ],
+            [
+              "기타 정당",
+              2.7
+            ],
+            [
+              "지지 정당 없음",
+              12.6
+            ],
+            [
+              "잘 모름",
+              0.6
+            ]
+          ],
+          null,
+          "전국 1,001명."
+        ],
+        [
+          "차기 대선후보 적합도",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19689&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "김민석",
+              10.9
+            ],
+            [
+              "서영교",
+              3.6
+            ],
+            [
+              "오세훈",
+              21.2
+            ],
+            [
+              "이진숙",
+              5.6
+            ],
+            [
+              "장동혁",
+              10.2
+            ],
+            [
+              "정청래",
+              4.8
+            ],
+            [
+              "조국",
+              8
+            ],
+            [
+              "한동훈",
+              15.8
+            ],
+            [
+              "없음",
+              15.4
+            ],
+            [
+              "이외 인물·모름",
+              4.6
+            ]
+          ],
+          null,
+          "전국 1,001명."
+        ],
+        [
+          "범여권 대선후보 적합도",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19689&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "김민석",
+              11.9
+            ],
+            [
+              "김부겸",
+              10.2
+            ],
+            [
+              "서영교",
+              3
+            ],
+            [
+              "정청래",
+              7.5
+            ],
+            [
+              "조국",
+              9.6
+            ],
+            [
+              "없음",
+              47.1
+            ],
+            [
+              "이외 인물·모름",
+              10.6
+            ]
+          ],
+          null,
+          "전국 1,001명."
+        ],
+        [
+          "범야권 대선후보 적합도",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19689&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "나경원",
+              3.5
+            ],
+            [
+              "오세훈",
+              25.4
+            ],
+            [
+              "이진숙",
+              7.4
+            ],
+            [
+              "장동혁",
+              11.8
+            ],
+            [
+              "한동훈",
+              16.6
+            ],
+            [
+              "없음",
+              30.3
+            ],
+            [
+              "이외 인물·모름",
+              5
+            ]
+          ],
+          null,
+          "전국 1,001명."
+        ],
+        [
+          "청와대 공직자 이름·직책·담당 업무 공개 필요성",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19689&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "매우 필요",
+              60.5
+            ],
+            [
+              "필요",
+              20.9
+            ],
+            [
+              "필요하지 않음",
+              9.4
+            ],
+            [
+              "전혀 필요하지 않음",
+              3.2
+            ],
+            [
+              "잘 모름",
+              6
+            ]
+          ],
+          null,
+          "전국 1,001명."
+        ],
+        [
+          "대북정책 목표로 북한 비핵화 유지",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19689&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "매우 찬성",
+              47.2
+            ],
+            [
+              "찬성",
+              21.1
+            ],
+            [
+              "반대",
+              9.4
+            ],
+            [
+              "매우 반대",
+              10.1
+            ],
+            [
+              "잘 모름",
+              12.3
+            ]
+          ],
+          null,
+          "전국 1,001명."
+        ],
+        [
+          "이재명 대통령 관련 재판 재개 필요성",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19689&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "매우 필요",
+              59.4
+            ],
+            [
+              "필요",
+              6.3
+            ],
+            [
+              "필요하지 않음",
+              13.8
+            ],
+            [
+              "전혀 필요하지 않음",
+              17.2
+            ],
+            [
+              "잘 모름",
+              3.2
+            ]
+          ],
+          null,
+          "전국 1,001명."
         ]
       ],
       "breakdownURL": "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19689&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
@@ -3186,7 +3430,7 @@
       "release": "2026-12-24",
       "unsure": 9,
       "reviewStatus": "reviewed",
-      "reviewedOn": "2026-12-25",
+      "reviewedOn": "2026-12-26",
       "questions": [
         [
           "대통령 국정수행 평가 세부 응답",
@@ -3270,6 +3514,322 @@
             ]
           ],
           "court"
+        ],
+        [
+          "이재명 정부의 국정운영 방향",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19690&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "매우 올바른 방향",
+              11
+            ],
+            [
+              "대체로 올바른 방향",
+              25
+            ],
+            [
+              "대체로 잘못된 방향",
+              21
+            ],
+            [
+              "매우 잘못된 방향",
+              36
+            ],
+            [
+              "모름·무응답",
+              7
+            ]
+          ],
+          null,
+          "전국 1,000명. 응답 비율은 정수로 반올림했습니다."
+        ],
+        [
+          "국민생활 안전정책 평가",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19690&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "매우 잘함",
+              14
+            ],
+            [
+              "잘하는 편",
+              30
+            ],
+            [
+              "잘못하는 편",
+              21
+            ],
+            [
+              "매우 잘못함",
+              24
+            ],
+            [
+              "모름·무응답",
+              10
+            ]
+          ],
+          null,
+          "전국 1,000명. 응답 비율은 정수로 반올림했습니다."
+        ],
+        [
+          "노동정책 평가",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19690&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "매우 잘함",
+              8
+            ],
+            [
+              "잘하는 편",
+              27
+            ],
+            [
+              "잘못하는 편",
+              26
+            ],
+            [
+              "매우 잘못함",
+              26
+            ],
+            [
+              "모름·무응답",
+              13
+            ]
+          ],
+          null,
+          "전국 1,000명. 응답 비율은 정수로 반올림했습니다."
+        ],
+        [
+          "교육정책 평가",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19690&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "매우 잘함",
+              8
+            ],
+            [
+              "잘하는 편",
+              27
+            ],
+            [
+              "잘못하는 편",
+              26
+            ],
+            [
+              "매우 잘못함",
+              25
+            ],
+            [
+              "모름·무응답",
+              14
+            ]
+          ],
+          null,
+          "전국 1,000명. 응답 비율은 정수로 반올림했습니다."
+        ],
+        [
+          "연금정책 평가",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19690&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "매우 잘함",
+              8
+            ],
+            [
+              "잘하는 편",
+              29
+            ],
+            [
+              "잘못하는 편",
+              23
+            ],
+            [
+              "매우 잘못함",
+              27
+            ],
+            [
+              "모름·무응답",
+              12
+            ]
+          ],
+          null,
+          "전국 1,000명. 응답 비율은 정수로 반올림했습니다."
+        ],
+        [
+          "지역균형발전 정책 평가",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19690&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "매우 잘함",
+              14
+            ],
+            [
+              "잘하는 편",
+              29
+            ],
+            [
+              "잘못하는 편",
+              24
+            ],
+            [
+              "매우 잘못함",
+              26
+            ],
+            [
+              "모름·무응답",
+              8
+            ]
+          ],
+          null,
+          "전국 1,000명. 응답 비율은 정수로 반올림했습니다."
+        ],
+        [
+          "한국은행 본점 지방 이전",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19690&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "찬성",
+              38
+            ],
+            [
+              "반대",
+              47
+            ],
+            [
+              "모름·무응답",
+              15
+            ]
+          ],
+          null,
+          "전국 1,000명. 응답 비율은 정수로 반올림했습니다."
+        ],
+        [
+          "우리 사회가 가장 시급하게 해결할 과제",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19690&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "경제적 양극화 해소",
+              14
+            ],
+            [
+              "고용 창출 및 경제 회복",
+              27
+            ],
+            [
+              "복지 증진 및 삶의 질 개선",
+              8
+            ],
+            [
+              "북핵 문제 해결과 남북 관계 개선",
+              4
+            ],
+            [
+              "부동산 및 주거 안정",
+              21
+            ],
+            [
+              "교육 불평등 해소",
+              3
+            ],
+            [
+              "권력기관 개혁",
+              16
+            ],
+            [
+              "재난 대비 및 안전 강화",
+              2
+            ],
+            [
+              "모름·무응답",
+              6
+            ]
+          ],
+          null,
+          "전국 1,000명. 응답 비율은 정수로 반올림했습니다."
+        ],
+        [
+          "결혼을 통해 한국에 온 이민자에 대한 호감도",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19690&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "매우 호감",
+              9
+            ],
+            [
+              "호감이 가는 편",
+              51
+            ],
+            [
+              "호감이 가지 않는 편",
+              25
+            ],
+            [
+              "전혀 호감이 가지 않음",
+              8
+            ],
+            [
+              "모름·무응답",
+              7
+            ]
+          ],
+          null,
+          "전국 1,000명. 응답 비율은 정수로 반올림했습니다."
+        ],
+        [
+          "취업·사업을 위해 한국에 온 이민자에 대한 호감도",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19690&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "매우 호감",
+              5
+            ],
+            [
+              "호감이 가는 편",
+              50
+            ],
+            [
+              "호감이 가지 않는 편",
+              28
+            ],
+            [
+              "전혀 호감이 가지 않음",
+              10
+            ],
+            [
+              "모름·무응답",
+              8
+            ]
+          ],
+          null,
+          "전국 1,000명. 응답 비율은 정수로 반올림했습니다."
+        ],
+        [
+          "전쟁·재난을 피해 한국에 온 난민에 대한 호감도",
+          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19690&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          [
+            [
+              "매우 호감",
+              4
+            ],
+            [
+              "호감이 가는 편",
+              37
+            ],
+            [
+              "호감이 가지 않는 편",
+              34
+            ],
+            [
+              "전혀 호감이 가지 않음",
+              14
+            ],
+            [
+              "모름·무응답",
+              10
+            ]
+          ],
+          null,
+          "전국 1,000명. 응답 비율은 정수로 반올림했습니다."
         ]
       ],
       "breakdownURL": "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19690&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
@@ -4057,7 +4617,7 @@
       "to": "2026-12-21"
     }
   ],
-  "revision": 34,
+  "revision": 35,
   "separatePolls": [
     {
       "from": "2026-12-14",
