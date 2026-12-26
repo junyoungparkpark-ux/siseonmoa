@@ -152,7 +152,7 @@ def parse_reb_detail_html(html: str) -> tuple[str, str | None]:
 
 
 ROW_8_RE = re.compile(
-    r'^\s*([가-힣]+(?:\s+[가-힣]+)?)\s+'
+    r'^\s*([가-힣]+(?:\s+[가-힣]+)*)\s+'
     r'(-|[+-]?\d+\.\d+)\s+(-|[+-]?\d+\.\d+)\s+'
     r'([+-]?\d+\.\d+)\s+([+-]?\d+\.\d+)\s+([+-]?\d+\.\d+)\s+'
     r'([+-]?\d+\.\d+)\s+([+-]?\d+\.\d+)\s+([+-]?\d+\.\d+)\s*$'
@@ -202,11 +202,21 @@ def parse_reb_weekly_pdf(text: str, survey_date: str) -> dict:
     sale_comments = _clean_comment_lines(sale_body)
     lease_comments = _clean_comment_lines(lease_body)
 
-    if '붙임 1' not in text or '붙임 2' not in text:
+    t1_matches = list(re.finditer(r'^\s*붙임\s*1\s+(?!:)[^\n]*통계표', text, re.M))
+    t2_matches = list(re.finditer(r'^\s*붙임\s*2\s+(?!:)[^\n]*통계표', text, re.M))
+    t3_matches = list(re.finditer(r'^\s*붙임\s*3\s+(?!:)[^\n]*통계표', text, re.M))
+    if t1_matches and t2_matches:
+        t1_start, t1_end = t1_matches[-1].start(), t1_matches[-1].end()
+        t2_start, t2_end = t2_matches[-1].start(), t2_matches[-1].end()
+        t3_start = t3_matches[-1].start() if t3_matches else len(text)
+        t1_part = text[t1_end:t2_start]
+        t2_part = text[t2_end:t3_start]
+    elif '붙임 1' in text and '붙임 2' in text:
+        t1_after = text.rsplit('붙임 1', 1)[1]
+        t1_part, t2_after = t1_after.rsplit('붙임 2', 1)
+        t2_part = t2_after.rsplit('붙임 3', 1)[0]
+    else:
         raise ValueError('REB PDF missing 붙임 1 or 붙임 2 tables')
-    after_t1 = text.split('붙임 1', 1)[1]
-    t1_part, after_t2 = after_t1.split('붙임 2', 1)
-    t2_part = after_t2.split('붙임 3', 1)[0]
 
     def parse_sido_table(chunk: str) -> tuple[dict[str, dict], list[str]]:
         mode = None
@@ -245,45 +255,63 @@ def parse_reb_weekly_pdf(text: str, survey_date: str) -> dict:
         'sale': {'seoul_gu': {}, 'seoul_reg': {}, 'gyeonggi': {}, 'incheon': {}},
         'lease': {'seoul_gu': {}, 'seoul_reg': {}, 'gyeonggi': {}, 'incheon': {}},
     }
+    sido_prefixes = {'서울', '경기', '인천', '서', '울', '경', '기', '인', '천'}
+    incheon_markers = {'제물포', '영종', '미추홀', '연수', '남동', '부평', '계양', '서해', '검단'}
     mode = None
-    sido = None
+    seen_incheon = False
     for raw in t2_part.splitlines():
         line = raw.strip()
         if not line or line.startswith('*'):
             continue
         if '매매가격지수 변동률' in line:
             mode = 'sale'
-            sido = None
+            seen_incheon = False
             continue
         if '전세가격지수 변동률' in line:
             mode = 'lease'
-            sido = None
+            seen_incheon = False
             continue
         compact = re.sub(r'\s+', '', line)
-        if compact in ('서울', '경기', '인천'):
-            sido = compact
+        if compact == '인천':
+            seen_incheon = True
             continue
-        if not mode or not sido:
+        if compact in ('서울', '경기') or not mode:
             continue
         m = ROW_8_RE.match(raw)
         if not m:
             continue
-        raw_name = ' '.join(m[1].split())
-        no_space = raw_name.replace(' ', '')
+        tokens = m[1].split()
+        if len(tokens) >= 2 and tokens[0] in sido_prefixes:
+            rest_joined = ''.join(tokens[1:])
+            full_joined = ''.join(tokens)
+            if (
+                rest_joined in SEOUL_SHORT_TO_GU
+                or rest_joined in SEOUL_REGIONS_5
+                or (full_joined not in SEOUL_SHORT_TO_GU and full_joined not in SEOUL_REGIONS_5)
+            ):
+                if tokens[0] in ('인천', '인', '천'):
+                    seen_incheon = True
+                tokens = tokens[1:]
+        raw_name = ' '.join(tokens)
+        no_space = ''.join(tokens)
         entry = {
             'prevYtd': None if m[2] == '-' else float(m[2]),
             'ytd': None if m[3] == '-' else float(m[3]),
             'weeks': [float(m[i]) for i in range(4, 10)],
         }
-        if sido == '서울':
+        seoul_done = len(metro_tables[mode]['seoul_gu']) == 25
+        if not seoul_done:
             if no_space in SEOUL_REGIONS_5:
                 metro_tables[mode]['seoul_reg'][no_space] = entry
-            elif no_space in SEOUL_SHORT_TO_GU:
+                continue
+            if no_space in SEOUL_SHORT_TO_GU and SEOUL_SHORT_TO_GU[no_space] not in metro_tables[mode]['seoul_gu']:
                 metro_tables[mode]['seoul_gu'][SEOUL_SHORT_TO_GU[no_space]] = entry
-        elif sido == '경기':
-            metro_tables[mode]['gyeonggi'][raw_name] = entry
-        elif sido == '인천':
+                continue
+        if seen_incheon or no_space in incheon_markers:
+            seen_incheon = True
             metro_tables[mode]['incheon'][raw_name] = entry
+        else:
+            metro_tables[mode]['gyeonggi'][raw_name] = entry
 
     if set(metro_tables['sale']['seoul_gu']) != set(SEOUL_GUS):
         missing = sorted(set(SEOUL_GUS) - set(metro_tables['sale']['seoul_gu']))
