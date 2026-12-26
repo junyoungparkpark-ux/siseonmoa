@@ -203,6 +203,13 @@ class HousingSyncTest(unittest.TestCase):
         self.assertEqual(parsed['deals'][0][0], '2026-12-23')
         self.assertEqual(parsed['deals'][0][5], 73500)
         self.assertEqual(parsed['deals'][0][6], 85000)
+        alternate = html.replace('class="answer"', 'class="summary"').replace('노원구 169건', '노원구 <span>169</span>건')
+        alternate = alternate.replace('<b>1,333건</b>', '<em>1,333</em> 건').replace('><td>', '>\n<td>')
+        self.assertEqual(hs.parse_k9gle_seoul_html(alternate, 'high'), parsed)
+        with self.assertRaises(ValueError):
+            hs.parse_k9gle_seoul_html(html, 'drop')
+        with self.assertRaises(ValueError):
+            hs.parse_k9gle_seoul_html(html.split('<table>')[0], 'high')
 
         rt = (
             '<dt>매매수급지수</dt><dd><span class="num up">100.8</span></dd>'

@@ -756,21 +756,31 @@ def _parse_korean_manwon(text: str) -> int:
 
 def parse_k9gle_seoul_html(html: str, kind: str) -> dict:
     """Parse apt.k9gle.com /new-high/서울 or /drop/서울 SSR HTML."""
-    ans_m = re.search(
-        r'<div class="answer"[^>]*>.*?<strong>([^<]+)</strong>[^<]*서울특별시[^<]*<b>([\d,]+)건</b>',
-        html,
-        re.S,
-    )
-    if not ans_m:
-        raise ValueError(f'k9gle {kind} summary banner missing')
-    period = unescape(ans_m[1]).strip()
-    total_count = int(ans_m[2].replace(',', ''))
+    if kind not in ('high', 'drop'):
+        raise ValueError('Unknown transaction comparison')
+    # Match the published period and metric, independent of CSS classes and emphasis tags.
+    metric = r'신고가' if kind == 'high' else r'하락\s*거래'
+    visible = re.sub(r'<(?:script|style)\b[^>]*>.*?</(?:script|style)>', '', html, flags=re.I | re.S)
+    visible = ' '.join(unescape(re.sub(r'<[^>]+>', ' ', visible)).split())
+    month = r'\d{4}년\s*(?:0?[1-9]|1[0-2])월'
+    matches = set(re.findall(
+        rf'({month}(?:\s*[~∼]\s*{month})?)\s*서울특별시\s*아파트\s*{metric}(?:는|은)?\s*([\d,]+)\s*건',
+        visible,
+    ))
+    if len(matches) != 1:
+        raise ValueError(f'k9gle {kind} summary missing or ambiguous')
+    period, count = matches.pop()
+    period = re.sub(r'\s*[~∼]\s*', '~', period)
+    total_count = int(count.replace(',', ''))
 
     by_gu: dict[str, int] = {}
-    for gu_name, cnt in re.findall(r'>([가-힣]+구)\s+([\d,]+)건</a>', html):
-        if gu_name in SEOUL_GUS:
-            by_gu[gu_name] = int(cnt.replace(',', ''))
+    for anchor in re.findall(r'<a\b[^>]*>(.*?)</a>', html, re.I | re.S):
+        label = unescape(re.sub(r'<[^>]+>', ' ', anchor)).strip()
+        pair = re.fullmatch(r'([가-힣]+구)\s*([\d,]+)\s*건', label)
+        if pair and pair[1] in SEOUL_GUS:
+            by_gu[pair[1]] = int(pair[2].replace(',', ''))
 
+    html = re.sub(r'>\s+<', '><', html)
     row_re = re.compile(
         r'<tr><td>(\d{4}\.\d{2}\.\d{2})</td>'
         r'<td><a href="(/apt/[^"]+)">([^<]+)</a><small>서울\s+([^<]+)</small></td>'
@@ -795,6 +805,8 @@ def parse_k9gle_seoul_html(html: str, kind: str) -> dict:
         pct = round(float(m[9]) * (-1 if kind == 'drop' else 1), 1)
         all_parsed.append((d_iso, gu_dong, apt_name, area, floor, prior_p, cur_p, pct, apt_url))
 
+    if total_count and not all_parsed:
+        raise ValueError(f'No matching {kind} transaction rows')
     # Prefer representative family-sized apartments (>= 50m2), deduplicated by complex name
     for min_area in (50.0, 0.0):
         for item in all_parsed:
@@ -1007,6 +1019,8 @@ def sync_housing(check_only: bool = False) -> bool:
         }
     except (OSError, ValueError, KeyError, TypeError, IndexError, ArithmeticError) as exc:
         print('Real-deal radar feed skipped:', type(exc).__name__, str(exc)[:80])
+    else:
+        print('Verified Seoul transaction counts:', high_info['count'], drop_info['count'])
 
     after = json.dumps(data, ensure_ascii=False, sort_keys=True)
     changed = after != before
