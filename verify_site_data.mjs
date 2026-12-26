@@ -6,6 +6,7 @@ const checkAll = args.size === 0 || args.has('--all');
 const checkPolls = checkAll || args.has('--polls');
 const checkHistory = checkAll || args.has('--history');
 const checkNews = checkAll || args.has('--news');
+const checkMarkets = checkAll || args.has('--markets');
 
 const html = fs.readFileSync('index.html', 'utf8');
 
@@ -17,9 +18,22 @@ function extractFrontendValidator(source) {
   if (start < 0 || end < 0) {
     throw new Error('Could not locate pollRecords/pollDataValid in index.html');
   }
-  const snippet = `${dayMatch[0]}\n${source.slice(start, end)}\nglobalThis.__exports = { day, pollRecords, pollDataValid };`;
+  const mStart = source.indexOf("const marketCities='");
+  const mEnd = source.indexOf('\nfunction tile(', mStart);
+  const tStart = source.indexOf('const townGu=');
+  const tEnd = source.indexOf('\nasync function loadTowns(', tStart);
+  if (mStart < 0 || mEnd < 0 || tStart < 0 || tEnd < 0) {
+    throw new Error('Could not locate market/housing/town validators in index.html');
+  }
+  const snippet = [
+    dayMatch[0],
+    source.slice(start, end),
+    source.slice(mStart, mEnd),
+    source.slice(tStart, tEnd),
+    'globalThis.__exports = { day, pollRecords, pollDataValid, marketCities, marketURL, validMarkets, checkedDashboard, townGu, checkedTowns };',
+  ].join('\n');
   const context = vm.createContext({ Date, Number, Array, Set, URL, Math, Object, JSON, RegExp });
-  vm.runInContext(snippet, context, { filename: 'index.html#pollDataValid' });
+  vm.runInContext(snippet, context, { filename: 'index.html#validators' });
   return context.__exports;
 }
 
@@ -120,9 +134,67 @@ function validateNews(validator) {
   console.log(`news.json passed contract check (articles=${news.articles.length}, bytes=${text.length}, updatedAt=${new Date(at).toISOString()})`);
 }
 
+function validateMarkets(validator) {
+  if (!fs.existsSync('markets.json')) {
+    throw new Error('markets.json is missing');
+  }
+  const text = fs.readFileSync('markets.json', 'utf8');
+  if (text.length > 500000) {
+    throw new Error(`markets.json exceeds 500KB limit (${text.length} bytes)`);
+  }
+  const raw = JSON.parse(text);
+  if (!validator.validMarkets(raw)) {
+    throw new Error('markets.json failed index.html validMarkets()');
+  }
+  if (!raw.housing || !validator.checkedDashboard(raw.housing, raw.seoul)) {
+    throw new Error('markets.json housing failed index.html checkedDashboard()');
+  }
+  const a = raw.housing.analytics;
+  if (a) {
+    if (!Array.isArray(a.tiers) || a.tiers.length !== 5) {
+      throw new Error('markets.json housing.analytics.tiers must have 5 tiers');
+    }
+    const covered = a.tiers.flatMap(t => t.districts || []);
+    if (covered.length !== 25 || new Set(covered).size !== 25 || !validator.marketCities.every(g => covered.includes(g))) {
+      throw new Error('markets.json housing.analytics.tiers must partition all 25 Seoul districts');
+    }
+    for (const t of a.tiers) {
+      if (![t.saleWeek, t.sale4w, t.saleYtd, t.leaseWeek, t.lease4w].every(Number.isFinite) || !Array.isArray(t.weeks) || t.weeks.length !== 6) {
+        throw new Error(`Invalid tier analytics entry: ${t?.id}`);
+      }
+    }
+    if (!Array.isArray(a.metro) || a.metro.length < 3) {
+      throw new Error('markets.json housing.analytics.metro must include at least Seoul/Gyeonggi/Incheon');
+    }
+    if (!Array.isArray(a.macro?.rows) || a.macro.rows.length < 12 || !a.macro.sources?.every(([, u]) => validator.marketURL(u))) {
+      throw new Error('markets.json housing.analytics.macro invalid');
+    }
+    if (!Array.isArray(a.sentiment?.gauges) || a.sentiment.gauges.length !== 4 ||
+        !a.sentiment.gauges.every(g => Number.isFinite(g.value) && Array.isArray(g.spark) && g.spark.length >= 2 && validator.marketURL(g.url))) {
+      throw new Error('markets.json housing.analytics.sentiment.gauges invalid');
+    }
+    if (a.radar) {
+      if (!Number.isInteger(a.radar.newHighCount) || !Number.isInteger(a.radar.dropCount) ||
+          !a.radar.sources?.every(([, u]) => validator.marketURL(u))) {
+        throw new Error('markets.json housing.analytics.radar invalid');
+      }
+    }
+  }
+  if (fs.existsSync('neighborhoods.json')) {
+    const towns = JSON.parse(fs.readFileSync('neighborhoods.json', 'utf8'));
+    if (!validator.checkedTowns(towns)) {
+      throw new Error('neighborhoods.json failed index.html checkedTowns()');
+    }
+  }
+  console.log(
+    `markets.json passed index.html validMarkets + checkedDashboard (us=${raw.us.date}, seoul=${raw.seoul.date}, analytics=${Boolean(a)})`
+  );
+}
+
 checkHtmlScriptsSyntax(html);
 const validator = extractFrontendValidator(html);
 let pollsRaw = null;
 if (checkPolls) pollsRaw = validatePolls(validator);
 if (checkHistory) validateHistory(pollsRaw);
 if (checkNews) validateNews(validator);
+if (checkMarkets) validateMarkets(validator);

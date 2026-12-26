@@ -3,11 +3,12 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [market_sync.py, test_market_sync.py, .github/workflows/market-sync.yml]
+    paths: [market_sync.py, test_market_sync.py, housing_sync.py, test_housing_sync.py, verify_site_data.mjs, .github/workflows/market-sync.yml]
   schedule:
-    # UTC. Retry after Asia, Europe and US closes, including DST periods.
+    # UTC. Retry after Asia, Europe and US closes, including DST periods, plus Thursday REB housing release (14:00 KST = 05:00 UTC).
     - cron: '57 6-10,15-18,20-23 * * 1-5'
     - cron: '27 0,1 * * 2-6'
+    - cron: '35 5,6 * * 4'
 permissions:
   contents: write
 concurrency:
@@ -23,13 +24,20 @@ jobs:
         with:
           persist-credentials: false
           ref: main
-      - run: python3 -m unittest -v test_market_sync
-      - name: Check both providers on deployment
+      - run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
+      - run: python3 -m unittest -v test_market_sync test_housing_sync
+      - name: Check providers on deployment
         if: github.event_name == 'push'
-        run: python3 -u market_sync.py --check
-      - name: Refresh settled markets
+        run: |
+          python3 -u market_sync.py --check
+          python3 -u housing_sync.py --check
+          node verify_site_data.mjs --markets
+      - name: Refresh settled markets and official housing stats
         if: github.event_name != 'push'
-        run: python3 -u market_sync.py
+        run: |
+          python3 -u market_sync.py
+          python3 -u housing_sync.py
+          node verify_site_data.mjs --markets
       - name: Publish verified changes only
         if: github.event_name != 'push'
         env:

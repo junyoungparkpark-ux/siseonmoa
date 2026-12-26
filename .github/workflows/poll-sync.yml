@@ -24,7 +24,7 @@ jobs:
       github.ref == 'refs/heads/main' &&
       (github.event_name != 'workflow_run' ||
        (github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.event == 'schedule' &&
+        (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch') &&
         github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -67,17 +67,36 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
+          if git diff --quiet -- polls.json && (! test -f poll-review.json || git diff --quiet -- poll-review.json); then
+            exit 0
+          fi
+          polls_changed=0
+          git diff --quiet -- polls.json || polls_changed=1
+          cp polls.json "$RUNNER_TEMP/polls.json.new"
+          has_review=0
+          if test -f poll-review.json; then
+            cp poll-review.json "$RUNNER_TEMP/poll-review.json.new"
+            has_review=1
+          fi
+          gh auth setup-git
+          git fetch origin main
+          if ! git diff --quiet HEAD origin/main -- polls.json; then
+            echo "polls.json updated concurrently on main; rechecking on next scheduled run."
+            exit 0
+          fi
+          if [[ "$polls_changed" == "0" ]] && ! git diff --quiet HEAD origin/main -- poll-review.json; then
+            echo "poll-review.json superseded by concurrent run; skipping."
+            exit 0
+          fi
+          git checkout -B main origin/main
+          cp "$RUNNER_TEMP/polls.json.new" polls.json
           git add -- polls.json
-          if test -f poll-review.json; then git add -- poll-review.json; fi
+          if [[ "$has_review" == "1" ]]; then
+            cp "$RUNNER_TEMP/poll-review.json.new" poll-review.json
+            git add -- poll-review.json
+          fi
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Refresh verified national polls'
-          gh auth setup-git
-          git fetch origin main
-          if ! git diff --quiet HEAD^ origin/main -- polls.json poll-review.json; then
-            echo "::warning::Poll data changed concurrently. Recheck on the next run."
-            exit 0
-          fi
-          git rebase origin/main
           git push origin HEAD:main

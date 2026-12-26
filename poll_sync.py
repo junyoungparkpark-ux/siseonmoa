@@ -163,19 +163,25 @@ def has_result(page):
 
 
 def result_pdf(page, referer):
-    # Only the visible results attachment, never the questionnaire.
+    # Only the visible results attachment, never the questionnaire or rollup appendix.
     links = []
     for i, call in page.links:
         before = re.sub(r'\s+', '', ''.join(page.parts[:i]))
-        if '결과분석자료' not in before or not call.startswith('javascript:view('):
+        if '결과분석자료' not in before or '붙임자료' in before or not call.startswith('javascript:view('):
             continue
         args = re.findall(r"'([%A-Za-z0-9_+=/.-]+)'", call)
         if len(args) == 4 and args[2] == 'B0000005':
-            links.append('https://www.nesdc.go.kr/portal/cmm/fms/FileDown.do?' +
-                         '&'.join(k+'='+v for k, v in zip(('atchFileId','fileSn','bbsId','bbsKey'), args)))
+            name = page.parts[i] if i < len(page.parts) else ''
+            url = ('https://www.nesdc.go.kr/portal/cmm/fms/FileDown.do?' +
+                   '&'.join(k+'='+v for k, v in zip(('atchFileId','fileSn','bbsId','bbsKey'), args)))
+            links.append((name, url))
+    if len(links) > 1:
+        weekly = [(name, url) for name, url in links if not re.search(r'월간|연간|통합', name)]
+        if len(weekly) == 1:
+            links = weekly
     if len(links) != 1:
         raise ValueError(f'result links: {len(links)}')
-    data = get(links[0], referer)
+    data = get(links[0][1], referer)
     if not data.startswith(b'%PDF-'):
         raise ValueError('non-PDF attachment')
     return subprocess.run(['pdftotext','-layout','-f','1','-l','90','-','-'],input=data,
@@ -918,7 +924,7 @@ def gallup_primary(info, now, groups):
     listing = get('https://www.gallup.co.kr/gallupdb/report.asp').decode('cp949', 'replace')
     day = info['scheduled'].date().isoformat()
     matches = [seq for seq, _title, pub in re.findall(
-        r"fn_viewContents\('(\d+)'\)[^>]*>([^<]*데일리\s*오피니언[^<]*)</a></span>\s*<span[^>]*>\s*(\d{4}/\d{2}/\d{2})",
+        r"fn_viewContents\('(\d+)'\)[^>]*>([^<]*데일리\s*오피니언\s*제\s*\d+\s*호[^<]*)</a></span>\s*<span[^>]*>\s*(\d{4}/\d{2}/\d{2})",
         listing) if pub.replace('/', '-') == day]
     if len(matches) != 1:
         return None

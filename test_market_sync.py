@@ -56,3 +56,25 @@ class MarketTest(unittest.TestCase):
         mon_early = datetime(2026, 12, 28, 9, 0, tzinfo=berlin)
         self.assertEqual(m.expected_close_day(sun, 1730).isoformat(), '2026-12-25')
         self.assertEqual(m.expected_close_day(mon_early, 1730).isoformat(), '2026-12-25')
+
+    def test_early_close_and_exchange_holiday(self):
+        from zoneinfo import ZoneInfo
+        ny = ZoneInfo('America/New_York')
+        # Christmas Eve early close at 13:00 ET, checked after regular close cutoff (18:00 ET)
+        eve_close = datetime(2026, 12, 24, 13, 2, tzinfo=ny)
+        eve_check = datetime(2026, 12, 24, 18, 0, tzinfo=ny)
+        nav = [dict(localTradedAt='2026-12-24', worldIndexSymbol='.DJI',
+                    closePrice='50,200.00', fluctuationsRatio='0.19', compareToPreviousClosePrice='93.54'),
+               dict(localTradedAt='2026-12-23', closePrice='50,106.46')]
+        meta = dict(symbol='^DJI', instrumentType='INDEX', exchangeTimezoneName='America/New_York',
+                    regularMarketPrice=50200.0, regularMarketTime=eve_close.timestamp(),
+                    regularMarketChangePercent=0.187,
+                    currentTradingPeriod={'regular': {'end': int(datetime(2026, 12, 24, 13, 0, tzinfo=ny).timestamp())}})
+        self.assertEqual(m.verify(m.US[0], nav, meta, eve_check), ('2026-12-24', 50200.0, 0.19))
+        # Next-day holiday check (Christmas Dec 25 18:00 ET): early close also verifies without currentTradingPeriod,
+        # and holiday check confirms Dec 25 had no newer session.
+        xmas_check = datetime(2026, 12, 25, 18, 0, tzinfo=ny)
+        meta_no_period = {k: v for k, v in meta.items() if k != 'currentTradingPeriod'}
+        self.assertEqual(m.verify(m.US[0], nav, meta_no_period, xmas_check), ('2026-12-24', 50200.0, 0.19))
+        self.assertTrue(m.is_exchange_holiday(nav, meta_no_period, 'America/New_York', '2026-12-24', xmas_check))
+        self.assertFalse(m.is_exchange_holiday(nav, meta_no_period, 'America/New_York', '2026-12-23', xmas_check))

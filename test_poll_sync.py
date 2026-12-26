@@ -549,3 +549,41 @@ class HangilNbsRealmeterTests(unittest.TestCase):
         self.assertEqual(dem['ages'], [['18~29세', 145, 18, 61]])
         self.assertEqual(dem['districts'], [['서울', 187, 33, 58]])
         self.assertEqual([q[0] for q in qs], ['대통령 국정수행 평가 세부 응답', '정당 지지도'])
+
+    def test_gallup_multi_pdf_and_rollup_filter(self):
+        multi_html = (
+            '<th>전체질문지 자료</th><td>'
+            '<a href="javascript:void(0);" onclick="javascript:view(\'id1\', \'sn1\', \'B0000005\', \'k1\');">'
+            '질문지_한국갤럽_2026년 12월 3주_정당지지도.pdf</a></td>'
+            '<th>결과분석 자료</th><td>'
+            '<a href="javascript:void(0);" onclick="javascript:view(\'id1\', \'sn2\', \'B0000005\', \'k1\');">'
+            '결과분석_한국갤럽_2026년 12월 3주_정당지지도.pdf</a>'
+            '<a href="javascript:void(0);" onclick="javascript:view(\'id1\', \'sn4\', \'B0000005\', \'k1\');">'
+            '결과분석_한국갤럽_2026년 12월 3주_정당지지도_월간연간통합.pdf</a>'
+            '<p>붙임자료는 24시간후에 공개됩니다.</p></td>'
+        )
+        seen_urls = []
+        def fake_get(url, referer=None):
+            seen_urls.append(url)
+            return b'%PDF-1.4\nweekly'
+        with patch.object(sync, 'get', side_effect=fake_get), \
+             patch.object(sync.subprocess, 'run', return_value=type('R', (), {'stdout': b'weekly-table'})()):
+            out = sync.result_pdf(sync.Page(multi_html), 'https://www.nesdc.go.kr/view')
+        self.assertEqual(out, 'weekly-table')
+        self.assertEqual(len(seen_urls), 1)
+        self.assertIn('fileSn=sn2&', seen_urls[0])
+        # Two non-rollup attachments remain ambiguous and must fail closed.
+        dup_html = multi_html.replace('_월간연간통합.pdf', '_별첨2.pdf')
+        with self.assertRaisesRegex(ValueError, 'result links: 2'):
+            sync.result_pdf(sync.Page(dup_html), 'https://www.nesdc.go.kr/view')
+
+        # Gallup primary listing must ignore annual/monthly rollup posts without issue numbers.
+        rollup_listing = (
+            '<span class="t02"><a href="" onclick="fn_viewContents(\'1680\'); return false;">'
+            '한국갤럽 데일리 오피니언 2026년 월별·연간 통합 - 대통령 직무 수행 평가</a></span>'
+            '<span class="t03">2026/12/24</span>'
+        ).encode('cp949')
+        info = dict(start='2026-12-21', end='2026-12-23', sample=1000, rate=12.0, margin=3.1,
+                    scheduled=dt.datetime(2026, 12, 24, 10, 0, tzinfo=sync.KST))
+        with patch.object(sync, 'get', return_value=rollup_listing):
+            self.assertIsNone(sync.gallup_primary(info, dt.datetime(2026, 12, 24, 12, 0, tzinfo=sync.KST), {}))

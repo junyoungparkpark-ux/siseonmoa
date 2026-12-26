@@ -132,6 +132,8 @@ jobs:
               js('document.querySelector("#primarySections [data-act=stocks]").click()')
               assert js('return page==="stocks" && validMarkets(markets) && document.querySelectorAll(".usQuotes dd").length===6 && document.querySelectorAll(".marketTable tbody tr").length===7')
               print("US close and poll revision",js('return [markets.us.date,markets.us.indices,pollRevision,pollList().slice(0,3).map(p=>[p.id,p.release])]'),flush=True)
+              js('document.querySelector("#primarySections [data-act=housing]").click()')
+              assert js('return page==="housing" && !!document.querySelector("#guSection") && (!markets.housing?.analytics || !!document.querySelector("#tierSection") && !!document.querySelector("#macroSection") && !!document.querySelector("#expertSection"))')
               js('document.querySelector("#primarySections [data-act=panels]").click()')
               for _ in range(30):
                   if js('return !!document.querySelector("#panelIndex .talks details")'): break
@@ -218,6 +220,8 @@ jobs:
               assert js('return page==="all" && document.querySelector("#moaDock").offsetWidth>300')
               js('document.querySelector("#moaDock [data-act=stocks]").click()')
               assert js('return page==="stocks" && !!document.querySelector(".usQuotes")')
+              js('document.querySelector("#moaDock [data-act=housing]").click()')
+              assert js('return page==="housing" && !!document.querySelector("#guSection") && document.body.scrollWidth<=innerWidth')
               js('document.querySelector("#moaDock [data-act=polls]").click()')
               assert js('return page==="polls" && !document.querySelector("#pollBanner").hidden')
               check_polls()

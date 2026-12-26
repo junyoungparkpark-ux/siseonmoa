@@ -48,6 +48,16 @@ def money(value):
     return Decimal(str(value).replace(',', '')).quantize(Decimal('0.01'),rounding=ROUND_HALF_UP)
 
 
+def early_close_confirmed(quoted, today, meta):
+    """Accept official half-day closes once regular close time has passed."""
+    reg_end = ((meta.get('currentTradingPeriod') or {}).get('regular') or {}).get('end')
+    if isinstance(reg_end, (int, float)):
+        official = datetime.fromtimestamp(reg_end, today.tzinfo)
+        if official.date() == quoted.date() and quoted >= official - timedelta(minutes=5):
+            return True
+    return today.date() > quoted.date() and quoted.hour >= 12
+
+
 def verify(name, nav, meta, now):
     n,y,zone,close = MARKETS[name]
     if meta['symbol'] != y or meta['instrumentType'] != 'INDEX' or meta['exchangeTimezoneName'] != zone:
@@ -57,7 +67,8 @@ def verify(name, nav, meta, now):
     day = quoted.date().isoformat()
     cutoff = quoted.replace(hour=close//100,minute=close%100,second=0,microsecond=0)
     if (quoted.weekday() >= 5 or today < cutoff+timedelta(minutes=20) or quoted > today
-            or quoted < cutoff or today-quoted > timedelta(days=7)):
+            or (quoted < cutoff and not early_close_confirmed(quoted, today, meta))
+            or today-quoted > timedelta(days=7)):
         raise ValueError('awaiting confirmed close')
     first, prior = nav[:2]
     if (first['localTradedAt'][:10] != day or prior['localTradedAt'][:10] >= day or
@@ -116,6 +127,19 @@ def expected_close_day(local, close):
     return day
 
 
+def is_exchange_holiday(nav, meta, zone, recorded_day, local_now):
+    """Return True when both independent providers agree no newer session occurred."""
+    try:
+        tz = ZoneInfo(zone)
+        yahoo_day = datetime.fromtimestamp(meta['regularMarketTime'], tz).date().isoformat()
+        naver_day = nav[0]['localTradedAt'][:10]
+        rec = datetime.fromisoformat(recorded_day).date()
+        return (yahoo_day == naver_day == recorded_day
+                and timedelta(0) <= (local_now.date() - rec) <= timedelta(days=6))
+    except (KeyError, IndexError, TypeError, ValueError, OSError):
+        return False
+
+
 def main():
     data = json.loads(FILE.read_text())
     before=json.dumps(data)
@@ -123,23 +147,39 @@ def main():
     dates={name:data['us']['date'] for name in US}
     dates.update({row[0]:row[3] for row in data['world']})
     verified={}
-    pending=[]
+    fetched={}
+    failed=set()
     for name,(_,_,zone,close) in MARKETS.items():
         local=now.astimezone(ZoneInfo(zone))
         expected=expected_close_day(local, close).isoformat()
         # During regular collection, fetch any market behind its most recent expected close.
         if '--check' not in sys.argv and dates[name]>=expected:
             continue
+        nav = meta = None
         try:
             nav,meta=feeds(name)
+            fetched[name]=(nav,meta)
             verified[name]=verify(name,nav,meta,now)
             print('verified',name,verified[name])
         except (OSError,ValueError,TypeError,KeyError,IndexError,ArithmeticError) as err:
             print('hold',name,type(err).__name__,str(err)[:85])
-            if dates[name]<expected:
-                pending.append(name)
+            failed.add(name)
         time.sleep(.45)
     apply(data,verified)
+    after_dates={name:data['us']['date'] for name in US}
+    after_dates.update({row[0]:row[3] for row in data['world']})
+    pending=[]
+    for name,(_,_,zone,close) in MARKETS.items():
+        local=now.astimezone(ZoneInfo(zone))
+        expected=expected_close_day(local, close).isoformat()
+        if after_dates[name]>=expected:
+            continue
+        pair=fetched.get(name)
+        if pair and is_exchange_holiday(pair[0],pair[1],zone,after_dates[name],local):
+            print('holiday/closed',name,after_dates[name],'expected',expected)
+            continue
+        if name in failed or name in verified:
+            pending.append(name)
     if json.dumps(data)!=before and '--check' not in sys.argv:
         FILE.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
     if pending:
