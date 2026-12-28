@@ -12,7 +12,7 @@ on:
     - cron: '35 18 * * *'
   push:
     branches: [main]
-    paths: ['poll_sync.py', 'test_poll_sync.py', 'verify_site_data.mjs', '.github/workflows/poll-sync.yml']
+    paths: ['poll_sync.py', 'poll_watch.py', 'poll_support.py', 'test_poll_monitor.py', 'test_poll_sync.py', 'verify_site_data.mjs', '.github/workflows/poll-sync.yml']
 permissions:
   contents: write
 jobs:
@@ -34,16 +34,27 @@ jobs:
           ref: main
           fetch-depth: 2
           persist-credentials: false
-      - run: python3 -m unittest -v test_poll_sync
+      - run: python3 -m unittest -v test_poll_sync test_poll_monitor
       - run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
-      - name: Prepare optional weekly chart verification
+      - name: Prepare Korean OCR and browser fallback
         run: |
-          if ! command -v tesseract || ! python3 -c 'import PIL'; then
-            (sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr python3-pil) ||
-              echo '::warning::Chart verification unavailable. Keep unmatched weekly polls pending.'
+          set -eu
+          if ! tesseract --list-langs 2>/dev/null | grep -qx kor || ! python3 -c 'import PIL'; then
+            (sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-kor python3-pil python3-venv) ||
+              echo '::warning::Check OCR dependencies. Scans without corroboration stay pending.'
+          fi
+          envdir="$RUNNER_TEMP/poll-env"
+          if python3 -m venv --system-site-packages "$envdir" &&
+             "$envdir/bin/python3" -m pip install -q --disable-pip-version-check 'playwright==1.58.0' &&
+             (command -v google-chrome || "$envdir/bin/python3" -m playwright install chromium --only-shell); then
+            echo "$envdir/bin" >> "$GITHUB_PATH"
+            echo 'POLL_BROWSER=1' >> "$GITHUB_ENV"
+          else
+            echo '::warning::Browser unavailable. Continuing with direct sources.'
           fi
       - name: Check registered surveys and validate changes
         env:
+          OMP_THREAD_LIMIT: '1'
           TRIGGER: ${{ github.event_name == 'workflow_run' && 'news' || github.event.schedule }}
         run: |
           set -eu
@@ -61,7 +72,7 @@ jobs:
             sleep "$delay"
             git fetch --quiet origin main
             # Do not reprocess data or code replaced during the wait.
-            if ! git diff --quiet HEAD FETCH_HEAD -- polls.json poll-review.json poll_sync.py poll_history.py; then break; fi
+            if ! git diff --quiet HEAD FETCH_HEAD -- polls.json poll-review.json poll_sync.py poll_history.py poll_support.py poll_watch.py; then break; fi
             git restore --source=FETCH_HEAD -- news.json archive.json
             export TRIGGER=news
           done
@@ -76,8 +87,6 @@ jobs:
           if git diff --quiet -- polls.json && (! test -f poll-review.json || git diff --quiet -- poll-review.json); then
             exit 0
           fi
-          polls_changed=0
-          git diff --quiet -- polls.json || polls_changed=1
           cp polls.json "$RUNNER_TEMP/polls.json.new"
           has_review=0
           if test -f poll-review.json; then
@@ -86,14 +95,15 @@ jobs:
           fi
           gh auth setup-git
           git fetch origin main
-          if ! git diff --quiet HEAD origin/main -- polls.json; then
-            echo "polls.json updated concurrently on main; rechecking on next scheduled run."
+          if ! git diff --quiet HEAD origin/main -- polls.json poll_sync.py poll_support.py poll_watch.py test_poll_monitor.py .github/workflows/poll-sync.yml; then
+            echo "::warning::Source or data updated concurrently. Rechecking on next run."
             exit 0
           fi
-          if [[ "$polls_changed" == "0" ]] && ! git diff --quiet HEAD origin/main -- poll-review.json; then
+          if ! git diff --quiet HEAD origin/main -- poll-review.json; then
             echo "poll-review.json superseded by concurrent run; skipping."
             exit 0
           fi
+          git restore -- polls.json poll-review.json
           git checkout -B main origin/main
           cp "$RUNNER_TEMP/polls.json.new" polls.json
           git add -- polls.json
@@ -106,3 +116,10 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Refresh verified national polls'
           git push origin HEAD:main
+      - name: Verify served survey data and visible poll cards
+        timeout-minutes: 5
+        run: |
+          set -eu
+          git fetch --quiet origin main
+          git restore --source=FETCH_HEAD -- polls.json poll-review.json
+          python3 -u poll_watch.py

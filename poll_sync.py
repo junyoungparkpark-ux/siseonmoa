@@ -1,5 +1,6 @@
 """Read national NESDC registrations. Never infer publication from registration."""
 import datetime as dt
+import poll_support as support
 from functools import lru_cache
 from html import unescape
 import io
@@ -43,7 +44,9 @@ def get(url, referer=None, data=None):
     last = None
     # Do not let one optional RSS timeout consume the publication window.
     feed = url in POLL_FEEDS or any(url == link for link, _ in WEEKLY_FEEDS)
-    for attempt in range(1 if feed else 4):
+    optional = urlsplit(url).netloc in MEDIA | REALMETER | ASIAE | NEWSIS
+    attempts = 1 if feed or optional else 3
+    for attempt in range(attempts):
         time.sleep(1 if attempt == 0 else (3, 6, 10)[attempt - 1])
         try:
             headers = {'User-Agent': 'SiseonMoa/1.0 (public poll verification)'}
@@ -51,7 +54,7 @@ def get(url, referer=None, data=None):
                 headers['Referer'] = referer
             if data is not None:
                 headers['Content-Type'] = 'application/x-www-form-urlencoded; charset=UTF-8'
-            with urlopen(Request(url, data=data, headers=headers), timeout=7 if feed else 20) as response:
+            with urlopen(Request(url, data=data, headers=headers), timeout=7 if feed or optional else 15) as response:
                 if not trusted(response.url):
                     raise ValueError('redirect')
                 origin = urlsplit(url).netloc
@@ -63,11 +66,11 @@ def get(url, referer=None, data=None):
                     raise ValueError('size')
                 return body
         except HTTPError as exc:
-            if exc.code < 500 or attempt == 3:
+            if exc.code < 500 or attempt == attempts - 1:
                 raise
             last = exc
         except OSError as exc:
-            if attempt == 3:
+            if attempt == attempts - 1:
                 raise
             last = exc
     raise last
@@ -113,8 +116,12 @@ def scan(now, days):
         url = REGISTRY + 'list.do?menuNo=200467'
         if page > 1:
             url += '&pageIndex=' + str(page)
+        def has_rows(html):
+            probe = RegistryRows()
+            probe.feed(html)
+            return any(candidate[0] not in seen for candidate in probe.rows)
         rows = RegistryRows()
-        rows.feed(get(url).decode())
+        rows.feed(support.readable(get, url, has_rows))
         if not rows.rows or all(row[0] in seen for row in rows.rows):
             raise ValueError('registry pagination or markup changed')
         for row in rows.rows:
@@ -171,6 +178,25 @@ def has_result(page):
     return bool(re.search(r'\.(pdf|xlsx?|hwp)\b', result, re.I) or '.pdf' in result.lower())
 
 
+class ScannedTable(str):
+    """A scanned table can corroborate another source, never supply unverified fields."""
+
+
+def registered_table(page, url, row, info, now):
+    try:
+        return result_pdf(page, url)
+    except ValueError as exc:
+        if str(exc) != 'result links: 0':
+            raise
+        html = support.rendered(url)
+        if not html:
+            raise
+        dynamic = Page(html)
+        if metadata(row, dynamic) != info or not clear_for_release(info, dynamic, now):
+            raise ValueError('rendered registration changed')
+        return result_pdf(dynamic, url)
+
+
 def result_pdf(page, referer):
     # Only the visible results attachment, never the questionnaire or rollup appendix.
     links = []
@@ -190,11 +216,24 @@ def result_pdf(page, referer):
             links = weekly
     if len(links) != 1:
         raise ValueError(f'result links: {len(links)}')
-    data = get(links[0][1], referer)
+    target = links[0][1]
+    try:
+        data = get(target, referer)
+    except HTTPError as exc:
+        if exc.code < 500:
+            raise
+        data = b''
+    except OSError:
+        data = b''
     if not data.startswith(b'%PDF-'):
+        data = support.rendered(referer, target)
+    if not data or not data.startswith(b'%PDF-'):
         raise ValueError('non-PDF attachment')
-    return subprocess.run(['pdftotext','-layout','-f','1','-l','90','-','-'],input=data,
-                          capture_output=True, timeout=25, check=True).stdout.decode()
+    table = subprocess.run(['pdftotext','-layout','-f','1','-l','90','-','-'],input=data,
+                           capture_output=True, timeout=25, check=True).stdout.decode()
+    if not table.strip() or (len(data) > 5000 and len(re.findall('[가-힣]',table)) < 20):
+        return ScannedTable(support.ocr_pdf(data))
+    return table
 
 
 def sample_groups(page, sample):
@@ -282,7 +321,8 @@ def restricted(now):
     # The two public lists are sorted by most recent decision. A recent decision
     # suspends auto-publication for review, even if the item is not a national poll.
     for name in ('list', 'partList'):
-        page = Page(get('https://www.nesdc.go.kr/portal/content/qpis/'+name+'.do').decode())
+        page = Page(support.readable(get, 'https://www.nesdc.go.kr/portal/content/qpis/'+name+'.do',
+                                     lambda body: bool(re.search(r'Total[0-9,]+건', Page(body).text))))
         count = int(field(r'Total([0-9,]+)건', page.text).replace(',',''))
         if count:
             dates = re.findall(DATE, page.text.split('등록번호')[-1])
@@ -514,7 +554,9 @@ def extra_links():
 @lru_cache(maxsize=64)
 def report_page(link):
     try:
-        article = Page(get(link).decode('utf-8','replace'))
+        article = Page(support.readable(get, link, lambda body:
+            bool(re.search('국정|직무|대통령|지지율|지지도', Page(body).text)
+                 and re.search(r'\d+(?:\.\d+)?%', Page(body).text))))
     except (OSError, ValueError):
         return None
     if not article.published:
@@ -537,7 +579,7 @@ def flower_links():
     """The mobile politics section remains available when the XML feed fails."""
     base = 'https://m.businesspost.co.kr/BP?command=sub&sub=6'
     try:
-        body = get(base).decode('utf-8', 'replace')
+        body = support.readable(get, base, lambda html: '여론조사꽃' in re.sub(r'\s+', '', html))
     except (OSError, ValueError) as exc:
         print('BusinessPost section unavailable:', type(exc).__name__)
         return []
@@ -554,6 +596,37 @@ def flower_links():
     return list(dict.fromkeys(found))[:4]
 
 
+@lru_cache(maxsize=24)
+def desk_links(series, agency):
+    """Independent paths for each pollster/client when RSS misses a release."""
+    found = []
+    for host in support.DESKS.get(series, ()):
+        if host == 'm.businesspost.co.kr':
+            continue  # Handled by the dedicated politics-section reader.
+        if host not in MEDIA | HOSTS:
+            continue
+        base = 'https://' + host + '/'
+        try:
+            html = support.readable(get, base, lambda s: bool(re.search(r'<a\b[^>]*href=', s, re.I)))
+            for href, body in re.findall(r'<a\b[^>]*?href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', html, re.S | re.I):
+                title = re.sub(r'<[^>]*>|\s+', '', unescape(body))[:170]
+                if not re.search(r'대통령|지지율|지지도|긍정평가|국정|주간집계|여론조사꽃|ARS조사', title):
+                    continue
+                url = urljoin(base, unescape(href)).replace('http://', 'https://', 1).split('#')[0]
+                parts = urlsplit(url)
+                if (parts.netloc != host or parts.scheme != 'https' or len(url)>600
+                        or (parts.path in ('','/') and not parts.query)):
+                    continue
+                if series == 'realmeter-asiae-weekly-ars' and not re.search(r'리얼미터|주간집계|주간동향', title):
+                    continue
+                if series.startswith('flower-') and not re.search('여론조사꽃|ARS|전화면접',title):
+                    continue
+                found.append((agency in title, url))
+        except (ValueError, OSError):
+            print('Publication index unavailable:',host)
+    return list(dict.fromkeys(u for _,u in sorted(found, key=lambda pair: not pair[0])))[:6]
+
+
 def early_result(old, info, now):
     if now - info['scheduled'] > dt.timedelta(hours=48):
         return None
@@ -567,14 +640,20 @@ def early_result(old, info, now):
     sup = list(extra_links())
     sup.sort(key=lambda u: agency_title_match(old, _EXTRA_TITLES.get(u, '')) or client_title_match(old, _EXTRA_TITLES.get(u, '')), reverse=True)
     matches = {}
-    for link in dict.fromkeys(links[:6] + sup):
-        if not link.startswith('https://') or urlsplit(link).netloc not in MEDIA:
-            continue
-        article = report_page(link)
-        if article:
-            levels = report_levels(article, old, info, now)
-            if levels:
-                matches.setdefault(levels, link)
+    tried = set()
+    def inspect(candidates):
+        for link in candidates:
+            if link in tried or not link.startswith('https://') or urlsplit(link).netloc not in MEDIA:
+                continue
+            tried.add(link)
+            article = report_page(link)
+            if article:
+                levels = report_levels(article, old, info, now)
+                if levels:
+                    matches.setdefault(levels, link)
+    inspect(links[:6] + sup)
+    if not matches:
+        inspect(desk_links(old['id'], old['agency']))
     if len(matches) > 1:
         raise ValueError('conflicting published totals')
     return next(iter(matches.items()), None)
@@ -867,7 +946,7 @@ def try_ksoi_primary(info, now, groups):
 def ksoi_primary(info, now, groups):
     # A pollster's public, dated PDF need not wait for the registry's delayed copy.
     base = 'https://ksoi.org/83'
-    listing = get(base).decode('utf-8','replace')
+    listing = support.readable(get, base, lambda body: '정기여론조사결과보고서' in body)
     start, end = (dt.date.fromisoformat(info[k]) for k in ('start','end'))
     end_year = r'(?:' + re.escape(end.strftime('%y.')) + r')' + ('' if start.year != end.year else '?')
     span = (re.escape(start.strftime('%y.%m.%d')) + r'\s*[. ]?[-~–]\s*'
@@ -883,7 +962,7 @@ def ksoi_primary(info, now, groups):
     if len(links)!=1:
         return None
     source = links.pop()
-    html = get(source).decode('utf-8','replace')
+    html = support.readable(get, source, lambda body: 'data-msa-file-url' in body)
     if not released_on(Page(html), info, now):
         return None
     # Exact report attachment, not the shorter press release or questionnaire.
@@ -956,7 +1035,7 @@ def gallup_primary(info, now, groups):
     """Fetch Gallup Korea Daily Opinion directly from gallup.co.kr on release day."""
     if info['scheduled'] > now:
         return None
-    listing = get('https://www.gallup.co.kr/gallupdb/report.asp').decode('cp949', 'replace')
+    listing = support.readable(get, 'https://www.gallup.co.kr/gallupdb/report.asp', lambda s: 'fn_viewContents' in s, 'cp949')
     day = info['scheduled'].date().isoformat()
     matches = [seq for seq, _title, pub in re.findall(
         r"fn_viewContents\('(\d+)'\)[^>]*>([^<]*데일리\s*오피니언\s*제\s*\d+\s*호[^<]*)</a></span>\s*<span[^>]*>\s*(\d{4}/\d{2}/\d{2})",
@@ -964,7 +1043,7 @@ def gallup_primary(info, now, groups):
     if len(matches) != 1:
         return None
     source = 'https://www.gallup.co.kr/gallupdb/reportContent.asp?seqNo=' + matches[0]
-    html = get(source).decode('cp949', 'replace')
+    html = support.readable(get, source, lambda s: '대통령' in s and '조사' in s, 'cp949')
     html_levels = gallup_primary_parse(html, info)
     pdfs = sorted(set(re.findall(
         r'https://www\.gallup\.co\.kr/dir/GallupKoreaDaily/GallupKoreaDailyOpinion_\d+\(\d{8}\)\.pdf',
@@ -1048,7 +1127,7 @@ def nbs_primary_parse(html, info, now):
 
 
 def nbs_primary_pdf_from_board(edition, info, groups, source_url):
-    board = get('http://nbsurvey.kr/files').decode('utf-8', 'replace')
+    board = support.readable(get,'http://nbsurvey.kr/files', lambda s: 'files?vid=' in s)
     vids = list(dict.fromkeys(re.findall(
         rf'href=["\'](http://nbsurvey\.kr/files\?vid=\d+)["\'][^>]*title=["\'][^"\']*제\s*{edition}호',
         board)))
@@ -1081,7 +1160,7 @@ def nbs_primary(info, now, row, groups):
     """Fetch official NBS report and release-day statistical table PDF from nbsurvey.kr."""
     if info['scheduled'] > now:
         return None
-    home = get('http://nbsurvey.kr/').decode('utf-8', 'replace')
+    home = support.readable(get,'http://nbsurvey.kr/', lambda s: '/archives/' in s)
     urls = list(dict.fromkeys(
         url for url, title in re.findall(
             r'<a\b[^>]*href=["\'](http://nbsurvey\.kr/archives/\d+)["\'][^>]*>(.*?)</a>',
@@ -1093,7 +1172,7 @@ def nbs_primary(info, now, row, groups):
         return None
     source_url = detail_url(row[0])
     for url in urls:
-        html = get(url).decode('utf-8', 'replace')
+        html = support.readable(get, url, lambda s: '표본오차' in s)
         levels = nbs_primary_parse(html, info, now)
         if not levels:
             p = Page(html)
@@ -1589,7 +1668,12 @@ def weekly_candidates(polls, now=None):
             continue
         if link not in links:
             links.append(link)
-    return links[:16]
+    hosts = {urlsplit(u).netloc for u in links}
+    if due and (not hosts & ASIAE or not hosts & (REALMETER | NEWSIS)):
+        links += [u for u in desk_links(parent['id'], '리얼미터') if u not in links]
+    # Reserve slots for both originals even if syndicated stories fill the feed.
+    return [u for allowed, limit in ((ASIAE,6),(REALMETER,4),(NEWSIS,6))
+            for u in [link for link in links if urlsplit(link).netloc in allowed][:limit]]
 
 
 def sync_separate_weekly(polls, now, links=None):
@@ -1764,6 +1848,17 @@ def flower_party(table, sample, url, series):
     return [['정당 지지도',url,[[k,v] for k,v in zip(labels,answers)]]]
 
 
+def primary_sources(old, info, now, row, groups):
+    """Each agency owns its release format. Do not mix results across adapters."""
+    adapters = {
+        'gallup': lambda: try_gallup_primary(info, now, groups),
+        'nbs': lambda: try_nbs_primary(info, now, row, groups),
+        'ksoi-ars': lambda: try_ksoi_primary(info, now, groups),
+    }
+    adapter = adapters.get(old['id'])
+    return adapter() if adapter else None
+
+
 def sync_record(row, page, info, table, polls, now, old):
     counts = sample_groups(page,info['sample'])
     flower = old['id'] in ('flower-ars','flower-cati')
@@ -1772,6 +1867,16 @@ def sync_record(row, page, info, table, polls, now, old):
     else:
         levels, detail, groups = read_table(old['id'], table, info['sample'], counts)
     same = info['regNo'] == old['regNo']
+    if isinstance(table, ScannedTable):
+        if same:
+            if list(levels) != [*old['trend'][-1][2:4], old['unsure']]:
+                raise ValueError('review required: OCR conflict')
+            return 'national-only'
+        report = early_result(old, info, now)
+        if not report or report[0] != levels:
+            raise ValueError('review required: unconfirmed OCR')
+        publish(polls, old, info, now, levels, report[1], {}, [])
+        return 'national-only'
     url = detail_url(row[0])
     questions = []
     if detail:
@@ -1802,12 +1907,7 @@ def sync_record(row, page, info, table, polls, now, old):
             raise ValueError('review required: response breakdown differs')
         if flower:
             questions.extend(flower_party(table, info['sample'], url, old['id']))
-        updates = {}
-        for key, labels in [('ages','ageLabels'),('districts','districtLabels')]:
-            rows = groups.get(key, [])
-            if rows and all(len(r)==4 for r in rows) and not old.get(key):
-                updates[key] = [list(r[1:]) for r in rows]
-                updates[labels] = [r[0] for r in rows]
+        updates = support.merge_groups(old, groups)
         additions = []
         for q in questions:
             if prior and re.search('대통령.*(직무|국정).*세부', q[0]):
@@ -1874,10 +1974,17 @@ def main():
     path = Path('poll-review.json')
     previous = json.loads(path.read_text()) if path.exists() else {}
     queue = {} if audit else previous.copy()
+    indexed = support.records_by_number(polls)
     jobs = []
     for row in rows:
         key, num = row[:2]
-        pending = previous.get(num,{}).get('status') in ('check-release','check-source','national-only')
+        prior = previous.get(num,{})
+        previous_status = prior.get('status')
+        already = indexed.get(num)
+        incomplete = bool(already and support.missing_fields(already))
+        pending = (previous_status in ('check-release','check-source','national-only')
+                   or prior.get('register') != int(key) or not previous_status
+                   or (incomplete and not quick))
         if not audit and num in known and not pending:
             continue
         if (quick and previous.get(num,{}).get('register') == int(key)
@@ -1905,9 +2012,14 @@ def main():
         key, num = row[:2]
         url = detail_url(key)
         status = 'check-source'
+        reason = ''
         info = None
+        old = parent = None
+        table = None
+        snapshot = polls['revision']
         try:
-            page = Page(get(url).decode())
+            page = Page(support.readable(get, url, lambda body: '등록글번호' in Page(body).text
+                                         and '전체응답률' in Page(body).text))
             info = metadata(row, page)
             checked += 1
             old = series_for(row, page, polls)
@@ -1919,7 +2031,9 @@ def main():
                     elif not public_registration(info, page, now):
                         status = 'check-release'
                     else:
-                        table = result_pdf(page, url) if has_result(page) else None
+                        table = registered_table(page, url, row, info, now) if has_result(page) else None
+                        if isinstance(table, ScannedTable):
+                            raise ValueError('review required: party scan')
                         status = sync_related_survey(row, page, info, table, polls, now, parent, rel)
                 elif num not in known and (not public_registration(info, page, now) or not has_result(page)):
                     status = 'check-release'
@@ -1936,17 +2050,10 @@ def main():
                     if (old['id'] in ('ksoi-ars', 'gallup', 'nbs')
                             and (not old.get('ages') or not old.get('districts') or not old.get('questions'))):
                         counts = sample_groups(page, info['sample'])
-                        primary = (try_ksoi_primary(info, now, counts) if old['id'] == 'ksoi-ars'
-                                   else try_gallup_primary(info, now, counts) if old['id'] == 'gallup'
-                                   else try_nbs_primary(info, now, row, counts))
+                        primary = primary_sources(old, info, now, row, counts)
                         if primary and list(primary[0]) == [*old['trend'][-1][2:4], old['unsure']]:
                             _levels, _source, groups, questions = primary
-                            updates = {}
-                            for k, labels in [('ages', 'ageLabels'), ('districts', 'districtLabels')]:
-                                rows_g = groups.get(k, [])
-                                if rows_g and all(len(r) == 4 for r in rows_g) and not old.get(k):
-                                    updates[k] = [list(r[1:]) for r in rows_g]
-                                    updates[labels] = [r[0] for r in rows_g]
+                            updates = support.merge_groups(old, groups)
                             additions = [q for q in questions if not any(e[0] == q[0] for e in old.get('questions', []))]
                             if updates or additions:
                                 old.update(updates)
@@ -1956,12 +2063,8 @@ def main():
                                 polls['revision'] += 1
                 else:
                     primary = None
-                    if old['id'] == 'ksoi-ars':
-                        primary = try_ksoi_primary(info, now, sample_groups(page, info['sample']))
-                    elif old['id'] == 'gallup':
-                        primary = try_gallup_primary(info, now, sample_groups(page, info['sample']))
-                    elif old['id'] == 'nbs':
-                        primary = try_nbs_primary(info, now, row, sample_groups(page, info['sample']))
+                    if old['id'] in ('ksoi-ars', 'gallup', 'nbs'):
+                        primary = primary_sources(old, info, now, row, sample_groups(page, info['sample']))
                     if primary:
                         levels, source, groups, questions = primary
                         publish(polls, old, info, now, levels, source, groups, questions)
@@ -1976,22 +2079,66 @@ def main():
                         publish(polls, old, info, now, levels, source, {}, [])
                         status = 'national-only'
             else:
-                table = result_pdf(page,url)
+                table = registered_table(page, url, row, info, now)
                 status = sync_record(row,page,info,table,polls,now,old)
-        except (ValueError, OSError, subprocess.SubprocessError) as exc:
+        except (ValueError, OSError, subprocess.SubprocessError, KeyError, IndexError, TypeError, zipfile.BadZipFile) as exc:
+            status = 'check-source'
+            reason = ('source-conflict' if 'differ' in str(exc) or 'conflict' in str(exc)
+                      else 'ocr-review' if 'OCR' in str(exc) or 'scan' in str(exc)
+                      else 'source-unavailable' if isinstance(exc, OSError) else 'format-review')
             print('Hold', num, type(exc).__name__, str(exc)[:60])
         if info:
             checks.append((info['scheduled'], status))
             if status in ('check-release', 'check-source') and now - info['scheduled'] > dt.timedelta(hours=30):
                 print(f'::warning::Poll {num} ({row[2]}) still {status} >30h after scheduled release {info["scheduled"].isoformat()}')
         print(num, status)
-        queue[num] = {'register':int(key),'registered':row[7],'status':status}
+        entry = {'register':int(key),'registered':row[7],'status':status,
+                 'agency':row[2][:80], 'method':row[4][:60]}
+        prior = previous.get(num,{})
+        if prior.get('register') == int(key):
+            for field in ('scheduled','series','firstAddedBy'):
+                if prior.get(field):
+                    entry[field] = prior[field]
+        if info:
+            entry['scheduled'] = info['scheduled'].isoformat()
+            if old or parent:
+                entry['series'] = (old or parent)['id']
+            if not reason:
+                if info['scheduled'] > now:
+                    reason = 'before-release'
+                elif not public_registration(info,page,now):
+                    reason = 'restricted-or-ineligible'
+                elif isinstance(table, ScannedTable):
+                    reason = 'ocr-review'
+                elif status in ('check-release','national-only'):
+                    reason = 'awaiting-table' if status == 'national-only' else 'awaiting-public-source'
+                elif status == 'check-source':
+                    reason = 'unmatched-sample'
+                elif status == 'separate-or-other':
+                    reason = 'other-survey'
+        if reason:
+            entry['reason'] = reason
+        if polls['revision'] != snapshot and num not in known:
+            entry['firstAddedBy'] = 'python'
+        queue[num] = entry
     if jobs and not checked:
         raise RuntimeError('Registry details unavailable')
     if polls['revision'] != revision:
         polls['revision'] = revision + 1
         POLL_FILE.write_text(json.dumps(polls,ensure_ascii=False,indent=2)+'\n')
         print('New revision:', polls['revision'])
+    final = support.records_by_number(polls)
+    for number, entry in queue.items():
+        if entry['status'] in ('older', 'separate-or-other'):
+            continue
+        record = final.get(number)
+        if record and record.get('register') != entry['register']:
+            record = None
+        missing = support.missing_fields(record)
+        if missing:
+            entry['missing'] = missing
+        else:
+            entry.pop('missing', None)
     if jobs and queue != previous:
         path.write_text(json.dumps(queue,ensure_ascii=False,sort_keys=True,indent=2)+'\n')
 
