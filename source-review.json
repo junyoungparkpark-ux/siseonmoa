@@ -1,25 +1,14 @@
 {
   "broadcasts": [
     {
-      "day": "2026-12-24",
-      "url": "https://ichannela.com/news/detail/000000566017.do",
+      "day": "2026-12-28",
+      "url": "https://imnews.imbc.com/replay/2026/nw1400/article/10003614_36974.html",
       "listed": true,
       "speakers": [
-        "김진욱",
-        "윤주진"
+        "정광재",
+        "한민수"
       ],
-      "fingerprint": "cc487f125575239f87c3cf0f",
-      "check": "compare"
-    },
-    {
-      "day": "2026-12-24",
-      "url": "https://imnews.imbc.com/replay/2026/nw1400/article/10002972_36974.html",
-      "listed": true,
-      "speakers": [
-        "김현정",
-        "윤희석"
-      ],
-      "fingerprint": "dad0f56a2a08827d72e27d91",
+      "fingerprint": "5056ab9c2ca19c856ca42da2",
       "check": "listed"
     },
     {
@@ -30,7 +19,7 @@
         "서정빈",
         "손정혜"
       ],
-      "fingerprint": "1eb245c3d208d77a76596436",
+      "fingerprint": "bc54ec9e56067d50cb1983f6",
       "check": "listed"
     },
     {
@@ -41,7 +30,7 @@
         "김기흥",
         "이동학"
       ],
-      "fingerprint": "6c76a4a6adf3ceaedb8818db",
+      "fingerprint": "84e5953fb56cdf0974e758ba",
       "check": "listed"
     },
     {
@@ -52,7 +41,7 @@
         "김철현",
         "서용주"
       ],
-      "fingerprint": "bcdbe8774c17a6091ba032b5",
+      "fingerprint": "2fb6fd40aac28a705f2ab02f",
       "check": "listed"
     },
     {
@@ -63,7 +52,7 @@
         "김만흠",
         "장성호"
       ],
-      "fingerprint": "43b60cd9dfe3eba5efd45af4",
+      "fingerprint": "ef572d91d09c31ed46552554",
       "check": "listed"
     },
     {
@@ -74,7 +63,7 @@
         "김성수",
         "임주혜"
       ],
-      "fingerprint": "6a223e10971286af5ad25baa",
+      "fingerprint": "c6ec44e2753d9929ffaa564e",
       "check": "listed"
     },
     {
@@ -85,65 +74,37 @@
         "조기연",
         "최진녕"
       ],
-      "fingerprint": "60fbeae723498460ecf26f1e",
+      "fingerprint": "26eaf576d84e27b96d9b4685",
       "check": "listed"
-    },
-    {
-      "day": "2026-12-24",
-      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8747531",
-      "listed": true,
-      "check": "unavailable"
-    },
-    {
-      "day": "2026-12-24",
-      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8747542",
-      "listed": false,
-      "check": "unavailable"
     },
     {
       "day": "2026-12-27",
       "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8748964",
       "listed": true,
-      "check": "unavailable"
+      "check": "inspect"
     },
     {
       "day": "2026-12-27",
       "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8748966",
       "listed": false,
-      "check": "unavailable"
+      "check": "inspect"
     },
     {
-      "day": "2026-12-25",
-      "url": "https://www.ytn.co.kr/_ln/0101_202612251251527395",
+      "day": "2026-12-28",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8749720",
       "listed": true,
       "speakers": [
-        "김기흥",
-        "박원석"
+        "서용주",
+        "윤희석"
       ],
-      "fingerprint": "3a0dede22eb48dbb74f2919c",
+      "fingerprint": "b8ed707f3a8f67e029d8745b",
       "check": "listed"
     },
     {
-      "day": "2026-12-25",
-      "url": "https://www.ytn.co.kr/_ln/0101_202612251632278442",
-      "listed": true,
-      "speakers": [
-        "이지혜",
-        "정광재"
-      ],
-      "fingerprint": "9e8de108bc0bf84508c05c46",
-      "check": "listed"
-    },
-    {
-      "day": "2026-12-25",
-      "url": "https://www.ytn.co.kr/_ln/0101_202612252254294304",
-      "listed": true,
-      "speakers": [
-        "김형주",
-        "추승호"
-      ],
-      "fingerprint": "f27c329ba3f724b34e7f1448",
-      "check": "listed"
+      "day": "2026-12-28",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8749739",
+      "listed": false,
+      "check": "inspect"
     },
     {
       "day": "2026-12-27",
@@ -153,18 +114,29 @@
         "원영섭",
         "장윤미"
       ],
-      "fingerprint": "dd11b3b531ca1cb0ec736527",
+      "fingerprint": "5512f9db29a4b973114564af",
+      "check": "listed"
+    },
+    {
+      "day": "2026-12-27",
+      "url": "https://www.ytn.co.kr/_ln/0101_202612272306087904",
+      "listed": true,
+      "speakers": [
+        "김동원",
+        "최창렬"
+      ],
+      "fingerprint": "2edf34f99707045871557c09",
       "check": "listed"
     }
   ],
   "missing": [
     [
-      "2026-12-25",
+      "2026-12-29",
       "find_mbc",
       "ValueError"
     ],
     [
-      "2026-12-25",
+      "2026-12-29",
       "find_kbs",
       "ValueError"
     ]
