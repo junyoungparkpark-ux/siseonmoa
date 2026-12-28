@@ -95,6 +95,9 @@
   "17418": {
     "agency": "(주)여론조사꽃",
     "method": "무선 ARS",
+    "missing": [
+      "national"
+    ],
     "register": 19684,
     "registered": "2026-12-19",
     "scheduled": "2026-12-21T06:00:00+09:00",
@@ -148,29 +151,24 @@
   },
   "17426": {
     "agency": "(주)여론조사꽃",
+    "firstAddedBy": "python",
     "method": "무선 ARS",
-    "missing": [
-      "national"
-    ],
-    "reason": "awaiting-public-source",
     "register": 19693,
     "registered": "2026-12-26",
     "scheduled": "2026-12-28T06:00:00+09:00",
     "series": "flower-ars",
-    "status": "check-release"
+    "status": "new wave verified"
   },
   "17427": {
     "agency": "(주)여론조사꽃",
     "method": "무선전화면접",
     "missing": [
-      "ages",
-      "districts"
+      "ages"
     ],
-    "reason": "awaiting-table",
     "register": 19694,
     "registered": "2026-12-27",
     "scheduled": "2026-12-28T06:00:00+09:00",
     "series": "flower-cati",
-    "status": "national-only"
+    "status": "verified details added"
   }
 }
