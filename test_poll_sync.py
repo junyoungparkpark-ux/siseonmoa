@@ -728,3 +728,29 @@ class MondayReleaseTests(unittest.TestCase):
         self.assertEqual(run(table),'verified current record')
         self.assertEqual(len(rel['questions'][0][2]),8)
         self.assertEqual(self.polls['revision'],4)
+
+    def test_party_sunday_registration_monday_publication(self):
+        self.assertTrue(self.publish())
+        info = dict(self.info, scheduled=self.now.replace(day=27,hour=14,minute=0))
+        page = sync.Page('조사방법1 무선 ARS 100%')
+        def run(meta, table=None):
+            parent,rel=sync.related_series_for(self.row,page,self.polls)
+            return sync.sync_related_survey(self.row,page,meta,table,self.polls,self.now,parent,rel)
+        self.assertEqual(run(dict(info,scheduled=self.now+dt.timedelta(minutes=1))),'check-release')
+        self.assertEqual(run(dict(info,sample=2020)),'check-release')
+        self.assertEqual(run(dict(info,scheduled=self.now.replace(day=26))),'older')
+        with patch.object(sync,'report_page',return_value=sync.Page(
+                '<meta name="pubdate" content="2026-12-27T15:00:00+09:00">'+self.client)):
+            self.assertEqual(run(info),'check-release')
+        table = ('정당 지지도 더불어 국민의힘 조국 진보당 개혁신당 기타 없음 모름 무당층\n'
+                 '전체 (1015)(1015) 31.7 45.7 4.5 0.9 2.0 2.0 11.6 1.5 13.1\n')
+        with self.assertRaisesRegex(ValueError, 'totals differ'):
+            run(info, table.replace('31.7','31.8').replace('45.7','45.6'))
+        self.assertNotIn('relatedSurveys',self.parent)
+        self.assertEqual(run(info),'national-only')
+        self.assertEqual(self.parent['relatedSurveys'][0]['release'],'2026-12-28')
+        self.assertEqual(run(info, table),'verified details added')
+        self.assertEqual(run(info, table),'verified current record')
+        del self.parent['relatedSurveys']
+        self.assertEqual(run(info, table),'new wave verified')
+        self.assertEqual(self.parent['relatedSurveys'][0]['release'],'2026-12-28')

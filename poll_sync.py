@@ -1381,11 +1381,19 @@ def related_series_for(row, page, polls):
 
 def early_party(parent, info, now):
     """Require the party survey's own metadata, not the weekly approval sample."""
+    if not parent.get('trend') or parent['trend'][-1][0] != parent['release']:
+        return None
+    release = dt.date.fromisoformat(parent['release'])
+    if (release-info['scheduled'].date()).days not in (0,1):
+        return None
+    # An earliest permitted time on Sunday can precede Monday's actual release.
+    # Bind the article to the exact weekly publication day without moving the embargo.
+    window = dict(info, scheduled=max(info['scheduled'],dt.datetime.combine(release,dt.time.min,KST)))
     src = parent['trend'][-1][4]
     if urlsplit(src).netloc not in ASIAE or not src.startswith('https://'):
         return None
     article = report_page(src)
-    if not article or not released_on(article, info, now):
+    if not article or not released_on(article, window, now):
         return None
     s = re.sub(r'(?<=\d),(?=\d{3}명)', '', article.text)
     parts = re.split(r'정당지지도조사\(', s)
@@ -1419,15 +1427,25 @@ def sync_related_survey(row, page, info, table, polls, now, parent, rel):
         raise ValueError('unsupported related survey')
     day = info['scheduled'].date().isoformat()
     same = info['regNo'] == rel.get('regNo')
-    if table is None:
-        if same or day != parent['release'] or info['scheduled'] > now:
-            return 'check-release'
+    delayed = (dt.date.fromisoformat(parent['release']) - info['scheduled'].date()).days == 1
+    early = None
+    if info['scheduled'] > now:
+        return 'check-release'
+    if not same and (table is None or delayed):
+        if day != parent['release'] and not delayed:
+            return 'older' if day < parent['release'] else 'check-release'
         early = early_party(parent, info, now)
         if not early:
-            return 'check-release'
+            return 'check-source' if table is not None else 'check-release'
+        day = parent['release']
+    if table is None:
+        if same:
+            return 'national-only'
         party_rows, nonparty, url = early
     else:
         party_rows, nonparty = read_realmeter_party(table, info['sample'])
+        if early and early[0] != party_rows[:6] + [['무당층',nonparty]]:
+            raise ValueError('review required: related party totals differ')
         url = detail_url(row[0])
     note = f'무당층 {nonparty:g}%는 ‘지지 정당 없음’과 ‘잘 모름’을 합친 수치입니다.'
     if same:

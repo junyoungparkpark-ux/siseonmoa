@@ -34,7 +34,7 @@ jobs:
           ref: main
           fetch-depth: 2
           persist-credentials: false
-      - run: python3 -m unittest -v test_poll_sync test_poll_monitor
+      - run: python3 -m unittest -b -v test_poll_sync test_poll_monitor
       - run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
       - name: Prepare Korean OCR and browser fallback
         run: |
