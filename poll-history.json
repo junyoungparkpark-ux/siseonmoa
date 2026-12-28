@@ -467,6 +467,13 @@
      36.8,
      62.7,
      "https://admin.businesspost.co.kr/BP?command=mobile_view&num=454932"
+    ],
+    [
+     "2026-12-28",
+     "12.25~26",
+     34.2,
+     64.1,
+     "https://m.businesspost.co.kr/BP?command=article_view&num=455386"
     ]
    ]
   },
@@ -1636,9 +1643,16 @@
    ]
   },
   "flower-cati": {
-   "release": "17417",
+   "release": "17427",
    "checked": "2026-12-28",
    "matches": [
+    {
+     "register": 19683,
+     "number": 17417,
+     "date": "2026-12-19",
+     "method": "무선전화면접",
+     "title": "전국 정기(정례)조사 정당지지도"
+    },
     {
      "register": 19667,
      "number": 17404,
