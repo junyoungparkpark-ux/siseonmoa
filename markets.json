@@ -34,37 +34,37 @@
   "world": [
     [
       "코스피",
-      5246.43,
-      0.44,
-      "2026-12-24",
+      5139.09,
+      -2.05,
+      "2026-12-28",
       "https://m.stock.naver.com/domestic/index/KOSPI/total"
     ],
     [
       "코스닥",
-      737.23,
-      -0.45,
-      "2026-12-24",
+      737.7,
+      0.06,
+      "2026-12-28",
       "https://m.stock.naver.com/domestic/index/KOSDAQ/total"
     ],
     [
       "닛케이 225",
-      60245.04,
-      -0.61,
-      "2026-12-25",
+      59947.27,
+      -0.49,
+      "2026-12-28",
       "https://m.stock.naver.com/worldstock/index/.N225/total"
     ],
     [
       "상하이 종합",
-      3557.74,
-      -0.73,
-      "2026-12-25",
+      3553.67,
+      -0.11,
+      "2026-12-28",
       "https://m.stock.naver.com/worldstock/index/.SSEC/total"
     ],
     [
       "홍콩 항셍",
-      22697.41,
-      0.46,
-      "2026-12-24",
+      22383.55,
+      -1.38,
+      "2026-12-28",
       "https://m.stock.naver.com/worldstock/index/.HSI/total"
     ],
     [
@@ -115,7 +115,7 @@
       "강동구": -0.15
     },
     "headline": "서울 아파트값 4주째 하락(−0.11%), 12개 구 상승·12개 구 하락",
-    "brief": "서울 주간 매매가격 변동률은 직전 주 −0.10%에서 이번 주 −0.11%를 기록했다(전세 +0.03%). 송파구(−0.73%), 강남구(−0.46%), 서초구(−0.31%) 등 상급지·주요 단지가 내린 반면 도봉구(+0.12%), 성북구(+0.07%) 등은 올랐다. 한국부동산원은 “시장 관망 분위기가 유지되는 가운데 일부 선호단지는 상승했으며, 구축 및 주요 단지에서 하락 거래 발생하는 등 서울 전체 하락”고 분석했다.",
+    "brief": "서울 주간 매매가격 변동률은 직전 주 −0.10%에서 이번 주 −0.11%를 기록했다(전세 +0.03%). 송파구(−0.73%), 강남구(−0.46%), 서초구(−0.31%) 등은 하락했고 도봉구(+0.12%), 성북구(+0.07%) 등은 올랐다. 한국부동산원은 서울 매매 동향을 “시장 관망 분위기가 유지되는 가운데 일부 선호단지는 상승했으며, 구축 및 주요 단지에서 하락 거래 발생하는 등 서울 전체 하락”으로 요약했다.",
     "sources": [
       [
         "한국부동산원 보도자료",
@@ -398,6 +398,9 @@
         112.87,
         -1.74
       ],
+      "balanceDate": "2026-12-21",
+      "balanceComparable": true,
+      "cumulativePeriod": "ytd",
       "sources": [
         [
           "한국부동산원 보도자료",
@@ -1200,6 +1203,7 @@
           "salePrev": -0.1,
           "sale4w": -0.27,
           "saleYtd": 8.64,
+          "leaseYtd": 9.88,
           "leaseWeek": 0.03,
           "lease4w": 0.28,
           "weeks": [
@@ -1218,6 +1222,7 @@
           "salePrev": 0.07,
           "sale4w": 0.4,
           "saleYtd": 7.51,
+          "leaseYtd": 7.6,
           "leaseWeek": 0.12,
           "lease4w": 0.53,
           "weeks": [
@@ -1236,6 +1241,7 @@
           "salePrev": -0.01,
           "sale4w": -0.06,
           "saleYtd": 0.7,
+          "leaseYtd": 5.26,
           "leaseWeek": 0.06,
           "lease4w": 0.27,
           "weeks": [
@@ -1254,6 +1260,7 @@
           "salePrev": -0.08,
           "sale4w": -0.2,
           "saleYtd": 2.35,
+          "leaseYtd": -1.11,
           "leaseWeek": 0.4,
           "lease4w": 1.52,
           "weeks": [
@@ -1272,6 +1279,7 @@
           "salePrev": 0.01,
           "sale4w": 0.15,
           "saleYtd": 17.97,
+          "leaseYtd": 8.15,
           "leaseWeek": 0.06,
           "lease4w": 0.28,
           "weeks": [
@@ -1290,6 +1298,7 @@
           "salePrev": 0.06,
           "sale4w": 0.75,
           "saleYtd": 18.89,
+          "leaseYtd": 8.91,
           "leaseWeek": 0.13,
           "lease4w": 0.51,
           "weeks": [
@@ -1308,6 +1317,7 @@
           "salePrev": 0.14,
           "sale4w": 0.54,
           "saleYtd": 15.75,
+          "leaseYtd": 13.25,
           "leaseWeek": 0.04,
           "lease4w": 0.43,
           "weeks": [
@@ -1326,6 +1336,7 @@
           "salePrev": 0.14,
           "sale4w": 0.72,
           "saleYtd": 20.45,
+          "leaseYtd": 17.63,
           "leaseWeek": 0.1,
           "lease4w": 0.84,
           "weeks": [
@@ -1344,6 +1355,7 @@
           "salePrev": 0.21,
           "sale4w": 1.32,
           "saleYtd": 20.85,
+          "leaseYtd": 9.44,
           "leaseWeek": 0.17,
           "lease4w": 0.61,
           "weeks": [
@@ -1362,6 +1374,7 @@
           "salePrev": 0.13,
           "sale4w": 0.83,
           "saleYtd": 20.78,
+          "leaseYtd": 13.36,
           "leaseWeek": 0.07,
           "lease4w": 0.53,
           "weeks": [
@@ -1380,6 +1393,7 @@
           "salePrev": 0.19,
           "sale4w": 1.03,
           "saleYtd": 24.9,
+          "leaseYtd": 17.78,
           "leaseWeek": 0.18,
           "lease4w": 1.05,
           "weeks": [
@@ -1650,7 +1664,7 @@
             "month": "2026-09",
             "saleIdx": 103.09,
             "leaseIdx": 103.06,
-            "deals": 3492,
+            "deals": 3489,
             "mortgageRate": 4.88,
             "jeonseLoanRate": 4.57,
             "baseRate": 3.0,
@@ -1662,7 +1676,7 @@
             "month": "2026-10",
             "saleIdx": 103.64,
             "leaseIdx": 103.84,
-            "deals": 4482,
+            "deals": 4477,
             "mortgageRate": 4.98,
             "jeonseLoanRate": 4.63,
             "baseRate": 3.0,
@@ -1674,7 +1688,7 @@
             "month": "2026-11",
             "saleIdx": 103.89,
             "leaseIdx": 104.57,
-            "deals": 3660,
+            "deals": 3657,
             "mortgageRate": null,
             "jeonseLoanRate": null,
             "baseRate": 3.25,
@@ -1690,7 +1704,7 @@
           ],
           "latestDeals": [
             "2026-11",
-            3660
+            3657
           ],
           "dealsDropPct": -59.3,
           "lowRate": [
@@ -1709,8 +1723,8 @@
           "latestWolse": [
             "2026-11",
             52.4,
-            8980,
-            17138
+            8986,
+            17149
           ]
         },
         "sources": [
@@ -1779,6 +1793,7 @@
             "agency": "한국부동산원",
             "title": "서울 매매 · 전세 수급지수",
             "period": "2026-12-21",
+            "comparable": true,
             "value": 102.3,
             "subValue": 112.9,
             "unit": "",
@@ -1883,7 +1898,7 @@
       "radar": {
         "period": "2026년 11월~2026년 12월",
         "newHighCount": 1364,
-        "dropCount": 728,
+        "dropCount": 729,
         "highSharePct": 65.2,
         "byDistrict": {
           "종로구": [
@@ -1913,8 +1928,8 @@
           ],
           "동대문구": [
             90,
-            46,
-            66.2
+            47,
+            65.7
           ],
           "중랑구": [
             66,
@@ -2155,6 +2170,8 @@
             "median84": 470000,
             "jeonse84": 155000,
             "deals12m": 336,
+            "sampleCount": 12,
+            "asOf": "2026-12-18",
             "latestDate": "2026-11-24",
             "latestApt": "래미안원베일리",
             "latestPrice": 669000,
@@ -2168,6 +2185,8 @@
             "median84": 510000,
             "jeonse84": 80000,
             "deals12m": 190,
+            "sampleCount": 10,
+            "asOf": "2026-12-18",
             "latestDate": "2026-12-17",
             "latestApt": "미성2차",
             "latestPrice": 475000,
@@ -2181,6 +2200,8 @@
             "median84": 332000,
             "jeonse84": 120000,
             "deals12m": 684,
+            "sampleCount": 10,
+            "asOf": "2026-12-18",
             "latestDate": "2026-12-11",
             "latestApt": "현대",
             "latestPrice": 207000,
@@ -2194,6 +2215,8 @@
             "median84": 334500,
             "jeonse84": 83000,
             "deals12m": 320,
+            "sampleCount": 11,
+            "asOf": "2026-12-18",
             "latestDate": "2026-12-08",
             "latestApt": "한보미도맨션1",
             "latestPrice": 580000,
@@ -2207,6 +2230,8 @@
             "median84": 313000,
             "jeonse84": 113000,
             "deals12m": 198,
+            "sampleCount": 8,
+            "asOf": "2026-12-18",
             "latestDate": "2026-11-28",
             "latestApt": "래미안삼성1차(201동)",
             "latestPrice": 343000,
@@ -2220,6 +2245,8 @@
             "median84": 255000,
             "jeonse84": 93750,
             "deals12m": 129,
+            "sampleCount": 9,
+            "asOf": "2026-12-18",
             "latestDate": "2026-11-23",
             "latestApt": "청담자이",
             "latestPrice": 232000,
@@ -2233,6 +2260,8 @@
             "median84": 155250,
             "jeonse84": 79900,
             "deals12m": 119,
+            "sampleCount": 5,
+            "asOf": "2026-12-18",
             "latestDate": "2026-11-26",
             "latestApt": "나인원한남",
             "latestPrice": 1500000,
@@ -2246,6 +2275,8 @@
             "median84": 368000,
             "jeonse84": 110125,
             "deals12m": 296,
+            "sampleCount": 12,
+            "asOf": "2026-12-18",
             "latestDate": "2026-12-04",
             "latestApt": "신반포27",
             "latestPrice": 223000,
@@ -2259,6 +2290,8 @@
             "median84": 260000,
             "jeonse84": 80000,
             "deals12m": 221,
+            "sampleCount": 14,
+            "asOf": "2026-12-18",
             "latestDate": "2026-12-05",
             "latestApt": "이촌코오롱(A)",
             "latestPrice": 236000,
@@ -2272,6 +2305,8 @@
             "median84": 197000,
             "jeonse84": 80000,
             "deals12m": 86,
+            "sampleCount": 12,
+            "asOf": "2026-12-18",
             "latestDate": "2026-12-07",
             "latestApt": "트리마제",
             "latestPrice": 125000,
@@ -2285,6 +2320,8 @@
             "median84": 261000,
             "jeonse84": 44050,
             "deals12m": 203,
+            "sampleCount": 13,
+            "asOf": "2026-12-18",
             "latestDate": "2026-12-07",
             "latestApt": "대우트럼프월드Ⅰ",
             "latestPrice": 388000,
@@ -2298,6 +2335,8 @@
             "median84": 155000,
             "jeonse84": 68250,
             "deals12m": 621,
+            "sampleCount": 16,
+            "asOf": "2026-12-18",
             "latestDate": "2026-12-11",
             "latestApt": "목동롯데캐슬마에스트로",
             "latestPrice": 137000,
@@ -2311,6 +2350,8 @@
             "median84": 243000,
             "jeonse84": 100000,
             "deals12m": 163,
+            "sampleCount": 12,
+            "asOf": "2026-12-18",
             "latestDate": "2026-11-28",
             "latestApt": "마포래미안푸르지오3단지",
             "latestPrice": 205000,
