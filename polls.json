@@ -2504,41 +2504,41 @@
       "client": "여론조사꽃 자체조사",
       "method": "무선 전화면접(CATI) 100% · 통신 3사 휴대전화 가상번호 무작위 추출",
       "population": "전국 만 18세 이상",
-      "regNo": 17417,
-      "register": 19683,
-      "sample": 1001,
-      "rate": 10.7,
+      "regNo": 17427,
+      "register": 19694,
+      "sample": 1002,
+      "rate": 11.5,
       "margin": 3.1,
-      "from": "2026-12-18",
-      "to": "2026-12-19",
-      "release": "2026-12-21",
-      "unsure": 0.5,
+      "from": "2026-12-25",
+      "to": "2026-12-26",
+      "release": "2026-12-28",
+      "unsure": 1.6,
       "reviewStatus": "reviewed",
-      "reviewedOn": "2026-12-22",
+      "reviewedOn": "2026-12-28",
       "questions": [
         [
           "정당 지지도",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19683&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          "https://m.businesspost.co.kr/BP?command=article_view&num=455386",
           [
             [
               "더불어민주당",
-              35.5
+              33.1
             ],
             [
               "국민의힘",
-              42.6
+              42.7
             ],
             [
               "조국혁신당",
-              5.6
+              4.7
             ],
             [
               "진보당",
-              1.7
+              0.7
             ],
             [
               "개혁신당",
-              1.8
+              2.2
             ],
             [
               "그 외 다른 정당",
@@ -2546,115 +2546,98 @@
             ],
             [
               "지지 정당 없음",
-              11.6
+              15.3
             ],
             [
               "모름·무응답",
               0.4
             ]
-          ]
+          ],
+          null,
+          "전국 만 18세 이상 1,002명 대상 전화면접 조사입니다."
         ],
         [
           "대통령 국정수행 평가 세부 응답",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19683&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+          "https://m.businesspost.co.kr/BP?command=article_view&num=455386",
           [
             [
-              "매우 잘함",
-              14.0
+              "매우 잘하고 있다",
+              13.9
             ],
             [
-              "잘하는 편",
-              22.8
+              "잘하는 편이다",
+              20.4
             ],
             [
-              "잘못하는 편",
-              17.9
+              "잘 못하는 편이다",
+              15.7
             ],
             [
-              "매우 잘못함",
-              44.8
+              "매우 잘 못하고 있다",
+              48.4
             ],
             [
               "모름·무응답",
-              0.5
-            ]
-          ]
-        ],
-        [
-          "미국의 대중국 군사작전 등에 한국 기지·영공 사용을 보장하라는 요구에 대한 대응",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19683&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
-          [
-            [
-              "거부해야 한다",
-              51.9
-            ],
-            [
-              "수용해야 한다",
-              40.0
-            ],
-            [
-              "모름·무응답",
-              8.1
-            ]
-          ]
-        ],
-        [
-          "판사의 정치 관여를 징계 사유에 추가하고 해임을 포함하는 법관징계법 개정",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19683&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
-          [
-            [
-              "찬성",
-              42.9
-            ],
-            [
-              "반대",
-              53.4
-            ],
-            [
-              "모름·무응답",
-              3.7
-            ]
-          ]
-        ],
-        [
-          "조희대 대법원장의 탄핵심판 변호인단에 전직 헌법재판소장·헌법재판관 선임",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19683&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
-          [
-            [
-              "전관예우·이해충돌 우려로 부적절",
-              46.9
-            ],
-            [
-              "정당한 방어권 행사",
-              48.6
-            ],
-            [
-              "모름·무응답",
-              4.5
-            ]
-          ]
-        ],
-        [
-          "조희대 대법원장 탄핵에 대한 의견",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19683&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
-          [
-            [
-              "찬성",
-              40.0
-            ],
-            [
-              "반대",
-              55.4
-            ],
-            [
-              "모름·무응답",
-              4.6
+              1.6
             ]
           ],
-          "court"
+          null,
+          "반올림으로 긍정 세부 응답의 합과 발표된 긍정 비율이 0.1%p 다릅니다."
+        ],
+        [
+          "대통령 국정운영을 긍정적으로 평가한 이유",
+          "https://m.businesspost.co.kr/BP?command=article_view&num=455386",
+          [
+            [
+              "외교 성과",
+              25
+            ],
+            [
+              "전반적으로 잘함",
+              13.8
+            ],
+            [
+              "민생 정책",
+              12.7
+            ],
+            [
+              "지방 분권",
+              6.1
+            ]
+          ],
+          null,
+          "긍정 평가자 345명의 주관식 응답 중 보도에 나온 항목만 수록했습니다."
+        ],
+        [
+          "대통령 국정운영을 부정적으로 평가한 이유",
+          "https://m.businesspost.co.kr/BP?command=article_view&num=455386",
+          [
+            [
+              "인사 문제",
+              14
+            ],
+            [
+              "대법원장 탄핵",
+              12.7
+            ],
+            [
+              "독단적 행보",
+              12.4
+            ],
+            [
+              "공소 취소",
+              8.8
+            ],
+            [
+              "경제 침체",
+              8.3
+            ]
+          ],
+          null,
+          "부정 평가자 641명의 주관식 응답 중 보도에 나온 항목만 수록했습니다."
         ]
       ],
-      "breakdownURL": "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19683&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+      "breakdownURL": "https://m.businesspost.co.kr/BP?command=article_view&num=455386",
       "trend": [
         [
           "2026-11-16",
@@ -2697,38 +2680,45 @@
           36.8,
           62.7,
           "https://admin.businesspost.co.kr/BP?command=mobile_view&num=454932"
+        ],
+        [
+          "2026-12-28",
+          "12.25~26",
+          34.2,
+          64.1,
+          "https://m.businesspost.co.kr/BP?command=article_view&num=455386"
         ]
       ],
       "ages": [
         [
-          144,
-          23.3,
-          74.7
+          143,
+          null,
+          79.1
         ],
         [
           153,
-          28.9,
-          70.4
+          null,
+          76.2
         ],
         [
-          168,
-          47.2,
-          52.8
+          167,
+          49,
+          51
         ],
         [
           193,
-          47.2,
-          52.2
+          38,
+          61.5
         ],
         [
           178,
-          39.5,
-          60.5
+          45.9,
+          53
         ],
         [
-          165,
-          30.3,
-          69.7
+          168,
+          null,
+          68.3
         ]
       ],
       "ageLabels": [
@@ -2737,43 +2727,43 @@
         "40대",
         "50대",
         "60대",
-        "70세이상"
+        "70세 이상"
       ],
       "districts": [
         [
           187,
-          36.0,
-          63.5
+          null,
+          66.9
         ],
         [
-          332,
-          36.9,
-          62.2
+          328,
+          null,
+          61.8
         ],
         [
-          105,
-          39.3,
-          59.7
+          107,
+          null,
+          64.7
+        ],
+        [
+          96,
+          63.8,
+          null
         ],
         [
           95,
-          63.8,
-          36.2
+          null,
+          82.3
         ],
         [
-          94,
-          18.9,
-          81.1
+          145,
+          null,
+          70.6
         ],
         [
-          148,
-          31.3,
-          68.7
-        ],
-        [
-          40,
-          32.6,
-          67.4
+          44,
+          null,
+          67.2
         ]
       ],
       "districtLabels": [
@@ -4617,7 +4607,7 @@
       "to": "2026-12-21"
     }
   ],
-  "revision": 36,
+  "revision": 37,
   "separatePolls": [
     {
       "from": "2026-12-21",
@@ -4777,19 +4767,19 @@
               "서울",
               null,
               27.7,
-              null
+              71.1
             ],
             [
               "인천·경기",
               null,
               31,
-              null
+              67.7
             ],
             [
               "대전·세종·충청",
               null,
               35.1,
-              null
+              63.3
             ],
             [
               "전남광주·전북",
@@ -4801,13 +4791,13 @@
               "대구·경북",
               null,
               21.9,
-              null
+              73.5
             ],
             [
               "부산·울산·경남",
               null,
               30.9,
-              null
+              68.5
             ],
             [
               "강원",
@@ -4830,6 +4820,10 @@
             [
               "뉴스핌",
               "https://search.newspim.com/news/view/20261228000088"
+            ],
+            [
+              "미디어트리뷴",
+              "https://www.mediatribune.co.kr/news/articleView.html?idxno=39049"
             ]
           ]
         },
@@ -4839,19 +4833,19 @@
               "18~29세",
               null,
               27.4,
-              null
+              69.9
             ],
             [
               "30대",
               null,
               22.3,
-              null
+              75.9
             ],
             [
               "40대",
               null,
               36.9,
-              null
+              60.1
             ],
             [
               "50대",
@@ -4863,13 +4857,13 @@
               "60대",
               null,
               35.9,
-              null
+              63.6
             ],
             [
               "70세 이상",
               null,
               27,
-              null
+              71.4
             ]
           ],
           "sources": [
@@ -4880,6 +4874,10 @@
             [
               "뉴스핌",
               "https://search.newspim.com/news/view/20261228000088"
+            ],
+            [
+              "미디어트리뷴",
+              "https://www.mediatribune.co.kr/news/articleView.html?idxno=39049"
             ]
           ]
         }
