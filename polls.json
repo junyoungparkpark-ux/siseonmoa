@@ -4617,92 +4617,102 @@
       "to": "2026-12-21"
     }
   ],
-  "revision": 35,
+  "revision": 36,
   "separatePolls": [
     {
-      "from": "2026-12-14",
-      "to": "2026-12-18",
-      "release": "2026-12-21",
+      "from": "2026-12-21",
+      "to": "2026-12-24",
+      "release": "2026-12-28",
       "population": "전국 만 18세 이상 유권자",
-      "reviewedOn": "2026-12-22",
+      "reviewedOn": "2026-12-28",
       "reviewStatus": "reviewed",
       "id": "realmeter-asiae-weekly-ars",
       "agency": "리얼미터",
       "client": "아시아경제",
-      "sample": 2517,
-      "rate": 3.3,
+      "sample": 2020,
+      "rate": 3.7,
       "register": null,
       "regNo": null,
       "separatePresidential": true,
       "agencySources": {
         "2026-12-14": "https://www.mediatribune.co.kr/news/articleView.html?idxno=38289",
-        "2026-12-21": "https://www.newsis.com/view/NISX20261221_0003916753"
+        "2026-12-21": "https://www.newsis.com/view/NISX20261221_0003916753",
+        "2026-10-12": "https://nwww.newsis.com/view/NISX20261012_0003821344",
+        "2026-10-19": "https://www.newsis.com/view/NISX20261019_0003830845?pc_view=1",
+        "2026-10-26": "https://www.newsis.com/view/NISX20261026_0003840364?pc_view=1",
+        "2026-11-02": "https://m.newsis.com/view/NISX20261102_0003850148",
+        "2026-11-09": "https://www.newsis.com/view/NISX20261109_0003859653",
+        "2026-11-16": "https://nwww.newsis.com/view/NISX20261116_0003868917",
+        "2026-11-23": "https://www.newsis.com/view/NISX20261123_0003878511",
+        "2026-11-30": "https://nwww.newsis.com/view/NISX20261130_0003888006",
+        "2026-12-07": "https://www.newsis.com/view/NISX20261207_0003897866?pc_view=1",
+        "2026-12-28": "https://files.newsis.com/view/NISX20261228_0003925166"
       },
       "method": "무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD) · 주간 집계",
-      "margin": 2,
+      "margin": 2.2,
       "trend": [
         [
           "2026-10-12",
           "10.6~8",
           35.2,
           61.4,
-          "https://www.yonhapnewstv.co.kr/news/AKR20261012085746MiJ"
+          "https://view.asiae.co.kr/article/2026100810554388850"
         ],
         [
           "2026-10-19",
           "10.12~16",
           37.3,
           60.4,
-          "https://www.yonhapnewstv.co.kr/news/MYH20261019105748VnW"
+          "https://www.asiae.co.kr/article/in-depth/2026101723335281158"
         ],
         [
           "2026-10-26",
           "10.19~23",
           35.3,
           62.3,
-          "https://www.kado.net/news/articleView.html?idxno=2080399"
+          "https://www.asiae.co.kr/article/in-depth/2026102323170142642"
         ],
         [
           "2026-11-02",
           "10.26~30",
           36.9,
           60.1,
-          "https://news.einfomax.co.kr/news/articleView.html?idxno=4442392"
+          "https://www.asiae.co.kr/realtime/sokbo_viewNew.htm?idxno=2026110106030173838"
         ],
         [
           "2026-11-09",
           "11.2~6",
           35.9,
           60.6,
-          "https://www.news1.kr/politics/assembly/6347053"
+          "https://www.asiae.co.kr/article/in-depth/2026110722202939868"
         ],
         [
           "2026-11-16",
           "11.9~13",
           36.4,
           60.9,
-          "https://imnews.imbc.com/news/2026/politics/article/6865907_36911.html"
+          "https://view.asiae.co.kr/article/2026111509162718763"
         ],
         [
           "2026-11-23",
           "11.16~20",
           37.3,
           59.9,
-          "https://www.munhwa.com/article/11633188"
+          "https://view.asiae.co.kr/article/2026112202134477083"
         ],
         [
           "2026-11-30",
           "11.23~27",
           36.3,
           60.6,
-          "https://www.yonhapnewstv.co.kr/news/AKR202611300901146L2"
+          "https://view.asiae.co.kr/article/2026112908314582228"
         ],
         [
           "2026-12-07",
           "11.30~12.4",
           35.3,
           61.5,
-          "https://www.edaily.co.kr/News/Read?newsId=01403846645676224&mediaCodeNo=257"
+          "https://view.asiae.co.kr/article/2026120608310038494"
         ],
         [
           "2026-12-14",
@@ -4717,106 +4727,109 @@
           29.3,
           68.9,
           "https://view.asiae.co.kr/article/2026121905061332215"
+        ],
+        [
+          "2026-12-28",
+          "12.21~24",
+          31.6,
+          66.5,
+          "https://view.asiae.co.kr/article/2026122606172277610"
         ]
       ],
-      "unsure": 1.8,
+      "unsure": 1.9,
       "districts": [],
       "ages": [],
       "questions": [
         [
           "이재명 대통령 국정수행 평가 · 세부 응답",
-          "https://view.asiae.co.kr/article/2026121905061332215",
+          "https://view.asiae.co.kr/article/2026122606172277610",
           [
             [
               "매우 잘함",
-              19.4
+              20.9
             ],
             [
               "잘하는 편",
-              9.9
+              10.8
             ],
             [
               "잘못하는 편",
-              8.4
+              8
             ],
             [
               "매우 잘못함",
-              60.5
+              58.5
             ],
             [
               "잘 모름",
-              1.8
+              1.9
             ]
           ],
           null,
-          "12월 14~18일 전국 2,517명 주간 집계입니다. 앞의 두 응답을 합한 긍정은 29.3%, 다음 두 응답을 합한 부정은 68.9%입니다."
+          "12월 21~24일 전국 2,020명 주간 집계입니다. 반올림으로 긍정 세부 응답의 합과 발표된 긍정 비율이 0.1%p 다릅니다."
         ]
       ],
       "reportedRates": {
-        "release": "2026-12-21",
+        "release": "2026-12-28",
         "districts": {
           "rows": [
             [
               "서울",
               null,
-              24.9,
-              71.9
+              27.7,
+              null
             ],
             [
               "인천·경기",
               null,
-              28.1,
-              70.2
+              31,
+              null
             ],
             [
               "대전·세종·충청",
               null,
-              28,
-              71.6
+              35.1,
+              null
             ],
             [
-              "광주·전남·전북",
+              "전남광주·전북",
               null,
-              44.6,
-              54.8
+              50.3,
+              45.7
             ],
             [
               "대구·경북",
               null,
-              23.2,
-              74.6
+              21.9,
+              null
             ],
             [
               "부산·울산·경남",
               null,
-              32.4,
-              65.4
+              30.9,
+              null
             ],
             [
               "강원",
               null,
-              23.4,
-              74.3
+              19,
+              null
             ],
             [
               "제주",
               null,
-              45.6,
-              54.4
+              48.2,
+              null
             ]
           ],
           "sources": [
             [
-              "미디어트리뷴",
-              "https://www.mediatribune.co.kr/news/articleView.html?idxno=38796"
+              "뉴시스",
+              "https://files.newsis.com/view/NISX20261228_0003925166"
             ],
             [
-              "아이뉴스24",
-              "https://ibiz.inews24.com/view/9990232"
-            ],
-            [
-              "채널A 정치시그널",
-              "https://ichannela.com/news/detail/amp/000000565464.do"
+              "뉴스핌",
+              "https://search.newspim.com/news/view/20261228000088"
             ]
           ]
         },
@@ -4825,48 +4838,48 @@
             [
               "18~29세",
               null,
-              21.9,
-              77.1
+              27.4,
+              null
             ],
             [
               "30대",
               null,
-              18.3,
-              78.7
+              22.3,
+              null
             ],
             [
               "40대",
               null,
-              34.9,
-              64
+              36.9,
+              null
             ],
             [
               "50대",
               null,
-              37.5,
-              60.8
+              37.6,
+              null
             ],
             [
               "60대",
               null,
-              30.3,
-              68.7
+              35.9,
+              null
             ],
             [
               "70세 이상",
               null,
-              29.5,
-              67.2
+              27,
+              null
             ]
           ],
           "sources": [
             [
-              "미디어트리뷴",
-              "https://www.mediatribune.co.kr/news/articleView.html?idxno=38796"
+              "아시아경제",
+              "https://view.asiae.co.kr/article/2026122606172277610"
             ],
             [
-              "세계일보",
-              "https://web.segye.com/newsView/20261221515180"
+              "뉴스핌",
+              "https://search.newspim.com/news/view/20261228000088"
             ]
           ]
         }
@@ -4875,58 +4888,54 @@
         {
           "agency": "리얼미터",
           "client": "아시아경제",
-          "release": "2026-12-21",
-          "from": "2026-12-17",
-          "to": "2026-12-18",
+          "release": "2026-12-28",
+          "from": "2026-12-23",
+          "to": "2026-12-24",
           "population": "전국 만 18세 이상",
-          "sample": 1000,
+          "sample": 1015,
           "method": "무선전화 RDD 자동응답(ARS) 100%",
-          "rate": 3.8,
+          "rate": 3.9,
           "margin": 3.1,
-          "register": 19682,
-          "regNo": 17416,
+          "register": 19691,
+          "regNo": 17425,
           "reviewStatus": "reviewed",
-          "reviewedOn": "2026-12-22",
+          "reviewedOn": "2026-12-28",
           "questions": [
             [
               "정당 지지도",
-              "https://view.asiae.co.kr/article/2026121905061332215",
+              "https://view.asiae.co.kr/article/2026122606172277610",
               [
                 [
                   "더불어민주당",
-                  31.3
+                  31.7
                 ],
                 [
                   "국민의힘",
-                  44.7
+                  45.7
                 ],
                 [
                   "조국혁신당",
-                  5.1
+                  4.5
                 ],
                 [
                   "진보당",
-                  1.1
+                  0.9
                 ],
                 [
                   "개혁신당",
-                  2.4
+                  2
                 ],
                 [
                   "기타 정당",
-                  2.7
+                  2
                 ],
                 [
-                  "지지 정당 없음",
-                  11.6
-                ],
-                [
-                  "잘 모름",
-                  1.1
+                  "무당층",
+                  13.1
                 ]
               ],
               null,
-              "지지하거나 조금이라도 더 호감이 가는 정당을 물었습니다. 무당층 12.7%는 ‘지지 정당 없음’과 ‘잘 모름’을 합친 수치입니다."
+              "아시아경제 보도에 공개된 응답만 수록했습니다. 무당층은 지지 정당 없음과 잘 모름을 합친 수치입니다."
             ]
           ]
         }
