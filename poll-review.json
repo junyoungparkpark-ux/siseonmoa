@@ -1,92 +1,176 @@
 {
   "17407": {
+    "agency": "(주)비전코리아",
+    "method": "무선 ARS",
+    "reason": "other-survey",
     "register": 19670,
     "registered": "2026-12-14",
+    "scheduled": "2026-12-14T15:00:00+09:00",
     "status": "separate-or-other"
   },
   "17408": {
+    "agency": "여론조사공정(주)",
+    "method": "무선 ARS",
     "register": 19672,
     "registered": "2026-12-14",
+    "scheduled": "2026-12-15T08:00:00+09:00",
+    "series": "fair",
     "status": "verified current record"
   },
   "17409": {
+    "agency": "조원씨앤아이",
+    "method": "무선 ARS",
     "register": 19673,
     "registered": "2026-12-15",
+    "scheduled": "2026-12-16T05:00:00+09:00",
+    "series": "jowon",
     "status": "verified current record"
   },
   "17410": {
+    "agency": "한길리서치",
+    "method": "무선 ARS",
     "register": 19674,
     "registered": "2026-12-15",
+    "scheduled": "2026-12-16T05:00:00+09:00",
+    "series": "hangil",
     "status": "verified current record"
   },
   "17411": {
+    "agency": "미디어토마토",
+    "method": "무선 ARS",
     "register": 19676,
     "registered": "2026-12-16",
+    "scheduled": "2026-12-17T06:00:00+09:00",
+    "series": "mediatomato-newstomato-ars",
     "status": "verified current record"
   },
   "17412": {
+    "agency": "(주)코리아정보리서치",
+    "method": "무선 ARS",
     "register": 19677,
     "registered": "2026-12-16",
+    "scheduled": "2026-12-17T01:00:00+09:00",
+    "series": "kir-newscj-ars",
     "status": "older"
   },
   "17413": {
+    "agency": "(주)제로투원파트너스",
+    "method": "무선 ARS",
     "register": 19679,
     "registered": "2026-12-17",
+    "scheduled": "2026-12-17T17:00:00+09:00",
+    "series": "zerotoone-kpinews-ars",
     "status": "verified current record"
   },
   "17414": {
+    "agency": "한국갤럽조사연구소",
+    "method": "무선전화면접",
+    "missing": [
+      "districts"
+    ],
     "register": 19680,
     "registered": "2026-12-17",
+    "scheduled": "2026-12-18T10:00:00+09:00",
+    "series": "gallup",
     "status": "verified current record"
   },
   "17416": {
+    "agency": "(주)리얼미터",
+    "method": "무선 ARS",
     "register": 19682,
     "registered": "2026-12-18",
+    "scheduled": "2026-12-20T14:00:00+09:00",
+    "series": "realmeter-asiae-weekly-ars",
     "status": "older"
   },
   "17417": {
+    "agency": "(주)여론조사꽃",
+    "method": "무선전화면접",
     "register": 19683,
     "registered": "2026-12-19",
+    "scheduled": "2026-12-21T06:00:00+09:00",
+    "series": "flower-cati",
     "status": "older"
   },
   "17418": {
+    "agency": "(주)여론조사꽃",
+    "method": "무선 ARS",
     "register": 19684,
     "registered": "2026-12-19",
+    "scheduled": "2026-12-21T06:00:00+09:00",
+    "series": "flower-ars",
     "status": "verified current record"
   },
   "17420": {
+    "agency": "한길리서치",
+    "method": "무선 ARS",
     "register": 19686,
     "registered": "2026-12-21",
+    "scheduled": "2026-12-22T14:00:00+09:00",
+    "series": "hangil-kna25-polynews-mixed-ars",
     "status": "verified current record"
   },
   "17421": {
+    "agency": "케이에스오아이 주식회사(한국사회여론연구소)",
+    "method": "무선 ARS",
     "register": 19687,
     "registered": "2026-12-22",
+    "scheduled": "2026-12-23T08:00:00+09:00",
+    "series": "ksoi-ars",
     "status": "verified current record"
   },
   "17423": {
+    "agency": "(주)코리아정보리서치",
+    "method": "무선 ARS",
     "register": 19689,
     "registered": "2026-12-23",
+    "scheduled": "2026-12-24T01:00:00+09:00",
+    "series": "kir-newscj-ars",
     "status": "verified current record"
   },
   "17424": {
+    "agency": "케이스탯리서치",
+    "method": "무선전화면접",
     "register": 19690,
     "registered": "2026-12-24",
+    "scheduled": "2026-12-24T11:00:00+09:00",
+    "series": "nbs",
     "status": "verified current record"
   },
   "17425": {
+    "agency": "(주)리얼미터",
+    "method": "무선 ARS",
     "register": 19691,
     "registered": "2026-12-24",
-    "status": "verified details added"
+    "scheduled": "2026-12-27T14:00:00+09:00",
+    "series": "realmeter-asiae-weekly-ars",
+    "status": "verified current record"
   },
   "17426": {
+    "agency": "(주)여론조사꽃",
+    "method": "무선 ARS",
+    "missing": [
+      "national"
+    ],
+    "reason": "awaiting-public-source",
     "register": 19693,
     "registered": "2026-12-26",
+    "scheduled": "2026-12-28T06:00:00+09:00",
+    "series": "flower-ars",
     "status": "check-release"
   },
   "17427": {
+    "agency": "(주)여론조사꽃",
+    "method": "무선전화면접",
+    "missing": [
+      "ages",
+      "districts"
+    ],
+    "reason": "awaiting-table",
     "register": 19694,
     "registered": "2026-12-27",
+    "scheduled": "2026-12-28T06:00:00+09:00",
+    "series": "flower-cati",
     "status": "national-only"
   }
 }
