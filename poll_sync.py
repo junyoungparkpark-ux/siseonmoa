@@ -21,7 +21,8 @@ KST = dt.timezone(dt.timedelta(hours=9))
 POLL_FILE = Path('polls.json')
 REALMETER = {'www.realmeter.net', 'realmeter.net'}
 ASIAE = {'view.asiae.co.kr', 'www.asiae.co.kr', 'm.asiae.co.kr', 'asiae.co.kr'}
-HOSTS = {'www.nesdc.go.kr'} | REALMETER | ASIAE
+NEWSIS = {'www.newsis.com', 'nwww.newsis.com', 'm.newsis.com', 'files.newsis.com'}
+HOSTS = {'www.nesdc.go.kr', 'img1.newsis.com'} | REALMETER | ASIAE | NEWSIS
 DATE = r'\d{4}-\d{2}-\d{2}'
 
 
@@ -40,7 +41,9 @@ def get(url, referer=None, data=None):
     if not trusted(url):
         raise ValueError('origin')
     last = None
-    for attempt in range(4):
+    # Do not let one optional RSS timeout consume the publication window.
+    feed = url in POLL_FEEDS or any(url == link for link, _ in WEEKLY_FEEDS)
+    for attempt in range(1 if feed else 4):
         time.sleep(1 if attempt == 0 else (3, 6, 10)[attempt - 1])
         try:
             headers = {'User-Agent': 'SiseonMoa/1.0 (public poll verification)'}
@@ -48,11 +51,11 @@ def get(url, referer=None, data=None):
                 headers['Referer'] = referer
             if data is not None:
                 headers['Content-Type'] = 'application/x-www-form-urlencoded; charset=UTF-8'
-            with urlopen(Request(url, data=data, headers=headers), timeout=20) as response:
+            with urlopen(Request(url, data=data, headers=headers), timeout=7 if feed else 20) as response:
                 if not trusted(response.url):
                     raise ValueError('redirect')
                 origin = urlsplit(url).netloc
-                for group in (REALMETER, ASIAE):
+                for group in (REALMETER, ASIAE, NEWSIS, {'img1.newsis.com'}):
                     if origin in group and urlsplit(response.url).netloc not in group:
                         raise ValueError('source changed on redirect')
                 body = response.read(8_000_001)
@@ -518,13 +521,37 @@ def report_page(link):
         host = urlsplit(link).netloc
         if host == 'www.wikitree.co.kr':
             stamp = re.search(r'작성일\s*(\d{4}-\d\d-\d\d\s+\d\d:\d\d)', ' '.join(article.parts))
+        elif host in ASIAE | NEWSIS:
+            stamp = re.search(r'(?:입력|등록)\s*(\d{4}\.\d\d\.\d\d\s+\d\d:\d\d(?::\d\d)?)',
+                              ' '.join(article.parts))
         elif host.endswith('.businesspost.co.kr'):
             stamp = re.search(r'(\d{4}-\d\d-\d\d\s+\d\d:\d\d:\d\d)', ' '.join(article.parts[:50]))
         else:
             stamp = None
         if stamp:
-            article.published.append(stamp[1])
+            article.published.append(stamp[1].replace('.', '-'))
     return article
+
+
+def flower_links():
+    """The mobile politics section remains available when the XML feed fails."""
+    base = 'https://m.businesspost.co.kr/BP?command=sub&sub=6'
+    try:
+        body = get(base).decode('utf-8', 'replace')
+    except (OSError, ValueError) as exc:
+        print('BusinessPost section unavailable:', type(exc).__name__)
+        return []
+    found = []
+    for href, label in re.findall(r'<a\b[^>]*?href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', body, re.S | re.I):
+        url = urlsplit(urljoin(base, unescape(href)))
+        if url.netloc not in ('www.businesspost.co.kr', 'm.businesspost.co.kr') or url.path != '/BP':
+            continue
+        num = re.search(r'(?:^|&)num=(\d+)(?:&|$)', url.query)
+        title = re.sub(r'<[^>]*>|\s+', '', unescape(label))[:120]
+        if num and '여론조사꽃' in title and re.search('긍정|지지율|대통령|국정', title):
+            found.append('https://m.businesspost.co.kr/BP?command=article_view&num=' + num[1])
+    print('BusinessPost Flower reports:', len(set(found)))
+    return list(dict.fromkeys(found))[:4]
 
 
 def early_result(old, info, now):
@@ -535,6 +562,8 @@ def early_result(old, info, now):
     links = [a['url'] for a in candidates if a['seendate'][:8] in {
         day.strftime('%Y%m%d'), (day-dt.timedelta(days=1)).strftime('%Y%m%d')}
         and (agency_title_match(old, a['title']) or client_title_match(old, a['title']))]
+    if old['id'] in ('flower-cati', 'flower-ars'):
+        links = flower_links() + links
     sup = list(extra_links())
     sup.sort(key=lambda u: agency_title_match(old, _EXTRA_TITLES.get(u, '')) or client_title_match(old, _EXTRA_TITLES.get(u, '')), reverse=True)
     matches = {}
@@ -1271,13 +1300,57 @@ def related_series_for(row, page, polls):
     return None, None
 
 
+def early_party(parent, info, now):
+    """Require the party survey's own metadata, not the weekly approval sample."""
+    src = parent['trend'][-1][4]
+    if urlsplit(src).netloc not in ASIAE or not src.startswith('https://'):
+        return None
+    article = report_page(src)
+    if not article or not released_on(article, info, now):
+        return None
+    s = re.sub(r'(?<=\d),(?=\d{3}명)', '', article.text)
+    parts = re.split(r'정당지지도조사\(', s)
+    if len(parts) != 2 or '리얼미터' not in parts[0] or '아시아경제' not in parts[0]:
+        return None
+    meta, _, section = parts[1].partition(')에따르면')
+    if (not re.search(date_span_pattern(info['start'], info['end']) +
+                      rf'.{{0,20}}전국(?:만)?18세이상유권자{info["sample"]}명', meta)
+            or '무작위로생성한무선전화번호에자동응답' not in meta
+            or '유선' in meta or len(meta) > 180
+            or not re.search(r'응답률은?' + re.escape(str(info['rate'])) + '%', meta)
+            or '±' + str(info['margin']) + '%' not in meta):
+        return None
+    section = re.split('지역별|연령별|세대별|일간집계', section[:650])[0]
+    result = []
+    for label in ['더불어민주당','국민의힘','조국혁신당','진보당','개혁신당','기타 정당','무당층']:
+        name = '(?:더불어)?민주당' if label == '더불어민주당' else label.replace(' ', '')
+        matches = re.findall(name + r'(?:지지율)?(?:은|는|이|가)?(?:지난주조사보다)?'
+                             r'(?:\d+(?:\.\d+)?%(?:포인트|[pP])(?:오른|내린|늘어난|줄어든|상승한|하락한))?'
+                             r'(\d{1,2}(?:\.\d+)?)%(?![pP포])', section)
+        if len(matches) != 1:
+            return None
+        result.append([label, float(matches[0])])
+    if abs(sum(v for _, v in result) - 100) > .31:
+        return None
+    return result, result[-1][1], src
+
+
 def sync_related_survey(row, page, info, table, polls, now, parent, rel):
     if parent.get('id') != 'realmeter-asiae-weekly-ars':
         raise ValueError('unsupported related survey')
-    party_rows, nonparty = read_realmeter_party(table, info['sample'])
-    url = detail_url(row[0])
     day = info['scheduled'].date().isoformat()
     same = info['regNo'] == rel.get('regNo')
+    if table is None:
+        if same or day != parent['release'] or info['scheduled'] > now:
+            return 'check-release'
+        early = early_party(parent, info, now)
+        if not early:
+            return 'check-release'
+        party_rows, nonparty, url = early
+    else:
+        party_rows, nonparty = read_realmeter_party(table, info['sample'])
+        url = detail_url(row[0])
+    note = f'무당층 {nonparty:g}%는 ‘지지 정당 없음’과 ‘잘 모름’을 합친 수치입니다.'
     if same:
         rel_day = rel.get('release')
         day_diff = abs((dt.date.fromisoformat(day) - dt.date.fromisoformat(rel_day)).days) if iso_date(rel_day) else 99
@@ -1288,7 +1361,15 @@ def sync_related_survey(row, page, info, table, polls, now, parent, rel):
             raise ValueError('review required: related survey metadata differs')
         prior = [q for q in rel.get('questions', []) if q[0] == '정당 지지도']
         if prior and prior[0][2] != party_rows:
-            raise ValueError('review required: related party totals differ')
+            # Compare the six named rows and the PDF's published aggregate.
+            # Never calculate either missing component by subtraction.
+            aggregate = party_rows[:6] + [['무당층', nonparty]]
+            if len(prior) != 1 or prior[0][2] != aggregate:
+                raise ValueError('review required: related party totals differ')
+            prior[0][:] = ['정당 지지도', url, party_rows, None, note]
+            rel['reviewedOn'] = now.date().isoformat()
+            polls['revision'] += 1
+            return 'verified details added'
         return 'verified current record'
     if (day <= rel['release'] or info['scheduled'] > now or info['end'] <= rel['to']
             or not info['start'] <= info['end'] <= day or info['regNo'] <= rel['regNo']):
@@ -1301,8 +1382,8 @@ def sync_related_survey(row, page, info, table, polls, now, parent, rel):
         for item in [p, *p.get('relatedSurveys', [])]:
             if item.get('regNo') == info['regNo'] or item.get('register') == info['register']:
                 raise ValueError('registration already in use')
-    note = (f'지지하거나 조금이라도 더 호감이 가는 정당을 물었습니다. '
-            f'무당층 {nonparty:g}%는 ‘지지 정당 없음’과 ‘잘 모름’을 합친 수치입니다.')
+    if table is None:
+        note = '아시아경제 공표 기준입니다. ' + note
     rel.update({
         'release': day, 'from': info['start'], 'to': info['end'],
         'sample': info['sample'], 'rate': info['rate'], 'margin': info['margin'],
@@ -1313,7 +1394,7 @@ def sync_related_survey(row, page, info, table, polls, now, parent, rel):
     if not parent.get('relatedSurveys'):
         parent['relatedSurveys'] = [rel]
     polls['revision'] += 1
-    return 'new wave verified'
+    return 'national-only' if table is None else 'new wave verified'
 
 
 def parse_realmeter_weekly_article(article, parent, now):
@@ -1367,18 +1448,23 @@ def parse_realmeter_weekly_article(article, parent, now):
     start_iso, end_iso = span_hits.pop()
     number = r'(\d{1,2}(?:\.\d+)?|100)%(?![pP포])'
     results = set()
+    # Some weekly releases quote the change before the actual percentage.
+    # Exclude daily, regional and independent party paragraphs.
+    move = (r'(?:(?:지난주|직전조사)?(?:\([^)]{1,18}\))?(?:주간집계)?(?:보다)?'
+            r'(?:\d+(?:\.\d+)?%에서)?\d+(?:\.\d+)?%(?:포인트|[pP])(?:\([pP]\))?'
+            r'(?:상승한|하락한|내린|오른|올라|떨어진))?')
     for hit in re.finditer(r'대통령(?:의)?(?:국정(?:운영|수행)?|직무|지지율)', s):
-        part = s[hit.start():hit.end()+260]
+        part = s[hit.start():hit.end()+360]
         before = s[max(0, hit.start()-35):hit.start()]
-        if re.search(r'지역별|연령별|세대별|지지층|중도층|지난주|직전조사|지난조사', before.split('.')[-1]):
+        if re.search(r'일간집계|지역별|연령별|세대별|지지층|중도층|지난주|직전조사|지난조사', before.split('.')[-1]):
             continue
         if re.search(r'정당지지|지역별|연령별|세대별|지지층', part[:45]):
             continue
         match = re.match(
-            r'대통령[^%]{0,28}?(?:긍정(?:평가|률)?|지지율)(?:는|은|가|이|:)?' + number +
-            r'.{0,70}?부정(?:평가|률)?(?:는|은|가|이|:)?(?:\d+(?:\.\d+)?%에서)?' + number +
-            r'.{0,48}?(?:잘모름|모름(?:[·/](?:무응답|유보))?|의견유보|무응답)(?:는|은|가|이|:)?' + number, part)
-        if not match or re.search(r'정당지지|지역별|연령별|지지층|직전조사\(', match[0]):
+            r'대통령[^%]{0,32}?(?:긍정(?:적평가|평가|률)?|지지율|지지도)(?:는|은|가|이|:)?' + move + number +
+            r'.{0,145}?부정(?:평가|률)?(?:는|은|가|이|:)?(?:\d+(?:\.\d+)?%에서)?' + move + number +
+            r'.{0,100}?(?:잘모름|모름(?:[·/](?:무응답|유보))?|의견유보|무응답)(?:는|은|가|이|:)?' + number, part)
+        if not match or re.search(r'정당지지|지역별|연령별|지지층|직전조사\(|일간집계', match[0]):
             continue
         levels = tuple(float(x) if '.' in x else int(x) for x in match.groups())
         if valid_levels(levels) and abs(sum(levels) - 100) <= .300001:
@@ -1398,18 +1484,104 @@ def parse_realmeter_weekly_article(article, parent, now):
                 rate=rate, margin=margin, levels=levels, detail=detail)
 
 
-def weekly_candidates(polls):
+WEEKLY_FEEDS = (
+    ('https://view.asiae.co.kr/rss/politics.htm', ASIAE),
+    ('https://www.newsis.com/RSS/politics.xml', NEWSIS),
+    ('https://www.realmeter.net/feed/', REALMETER),
+)
+
+
+def weekly_feed_links():
+    for feed, allowed in WEEKLY_FEEDS:
+        try:
+            body = get(feed).decode('utf-8', 'replace')
+        except (OSError, ValueError) as exc:
+            print('Weekly feed unavailable:', feed, type(exc).__name__)
+            continue
+        count = 0
+        for item in re.findall(r'<item\b.*?</item>', body, re.S | re.I):
+            headline = re.search(r'<title[^>]*>(.*?)</title>', item, re.S | re.I)
+            link = re.search(r'<link>\s*(?:<!\[CDATA\[)?(https?://[^<\]\s]+)', item, re.I)
+            if not headline or not link:
+                continue
+            title = re.sub(r'\s+', '', unescape(headline[1]))
+            if not (re.search(r'리얼미터|주간집계|주간동향', title) and
+                    re.search(r'지지율|지지도|대통령|국정|긍정|주간집계|주간동향', title)):
+                continue
+            url = unescape(link[1]).replace('http://', 'https://', 1)
+            if urlsplit(url).netloc in allowed:
+                yield url
+                count += 1
+                if count == 4:
+                    break
+        print('Weekly feed candidates:', feed, count)
+
+
+def chart_matches(data, parsed):
+    """Check the newest column of the branded weekly chart, never derive unknown."""
+    from PIL import Image, ImageOps
+    with Image.open(io.BytesIO(data), formats=['PNG', 'JPEG']) as img:
+        w, h = img.size
+        if not (600 <= w <= 2400 and 1.64 <= w/h <= 1.70):
+            return False
+        def read(box, digits=False):
+            region = img.crop(tuple(round(x * scale) for x, scale in zip(box, (w,h,w,h))))
+            grey = ImageOps.autocontrast(region.convert('L'))
+            buf = io.BytesIO()
+            grey.resize((grey.width*5, grey.height*5)).save(buf, format='PNG')
+            args = ['tesseract', 'stdin', 'stdout', '--psm', '6']
+            if digits:
+                args += ['-c', 'tessedit_char_whitelist=0123456789.%~']
+            return subprocess.run(args, input=buf.getvalue(), capture_output=True,
+                                  timeout=8, check=True).stdout.decode()
+        foot = read((.007,.868,.989,.986))
+        if ('REALMETER' not in foot.upper() or
+                f"{parsed['sample']:,}".replace(',', '.') not in foot.replace(',', '.') or
+                f"{parsed['rate']:g}%" not in foot or f"{parsed['margin']:g}%" not in foot):
+            return False
+        dates = read((.007,.868,.989,.986), True)
+        if (parsed['start'].replace('-', '.') not in dates or
+                parsed['end'][5:].replace('-', '.') not in dates or '100%' not in dates):
+            return False
+        vals = read((.643,.255,.710,.712), True).split()
+        yes, no, _ = parsed['levels']
+        return len(vals) == 2 and [float(v) for v in vals] == [no, yes]
+
+
+def agency_graph(article, parsed):
+    """Only an attributed Realmeter original with a matching chart qualifies."""
+    day = parsed['release'].replace('-', '')
+    for i, target in article.links:
+        url = urljoin('https://www.newsis.com/', target)
+        if not re.match(r'https://img1\.newsis\.com/\d{4}/\d\d/\d\d/NISI' + day + r'_\d+_web\.jpg(?:\?|$)', url):
+            continue
+        caption = re.sub(r'\s+', '', ''.join(article.parts[i:i+5]))[:220]
+        if not re.search(r'대통령국정수행.{0,45}자료[=:]리얼미터제공', caption):
+            continue
+        try:
+            if chart_matches(get(url), parsed):
+                return True
+        except (OSError, ValueError, ImportError, subprocess.SubprocessError) as exc:
+            print('Weekly chart unavailable:', type(exc).__name__)
+    return False
+
+
+def weekly_candidates(polls, now=None):
     parent = next((p for p in polls.get('separatePolls', []) if p.get('id') == 'realmeter-asiae-weekly-ars'), None)
-    if not parent or not Path('news.json').exists():
+    now = now or dt.datetime.now(KST)
+    if not parent or parent['release'] >= now.date().isoformat():
         return []
-    items = json.loads(Path('news.json').read_text()).get('pollCandidates', [])
+    items = json.loads(Path('news.json').read_text()).get('pollCandidates', []) if Path('news.json').exists() else []
     archive = Path('archive.json')
     if archive.exists():
         items += json.loads(archive.read_text()).get('articles', [])
-    links = []
+    # During the weekly publication window, use the originals directly even
+    # when the general news index contains only syndicated coverage.
+    due = (now.date() - dt.date.fromisoformat(parent['release'])).days >= 6
+    links = list(dict.fromkeys(weekly_feed_links())) if due else []
     for item in items:
         link = item.get('url', '')
-        if not link.startswith('https://') or urlsplit(link).netloc not in ASIAE | REALMETER:
+        if not link.startswith('https://') or urlsplit(link).netloc not in ASIAE | REALMETER | NEWSIS:
             continue
         if not re.search(r'리얼미터|대통령.{0,20}(?:지지율|국정|긍정|부정)|국정수행', item.get('title', '')):
             continue
@@ -1417,20 +1589,20 @@ def weekly_candidates(polls):
             continue
         if link not in links:
             links.append(link)
-    return links[:12]
+    return links[:16]
 
 
 def sync_separate_weekly(polls, now, links=None):
     parent = next((p for p in polls.get('separatePolls', []) if p.get('id') == 'realmeter-asiae-weekly-ars'), None)
     if not parent:
         return False
-    links = list(weekly_candidates(polls) if links is None else links)
+    links = list(weekly_candidates(polls, now) if links is None else links)
     by_key = {}
-    # Only the commissioning outlet and pollster can establish this separate sample.
+    # Require the commissioning outlet plus the agency report or its verified chart.
     # The outlet may link directly to the agency's original report.
     for link in links:
         host = urlsplit(link).netloc
-        if not link.startswith('https://') or host not in ASIAE | REALMETER:
+        if not link.startswith('https://') or host not in ASIAE | REALMETER | NEWSIS:
             continue
         article = report_page(link)
         if not article:
@@ -1441,16 +1613,25 @@ def sync_separate_weekly(polls, now, links=None):
                         and target not in links and len(links) < 16):
                     links.append(target)
         parsed = parse_realmeter_weekly_article(article, parent, now)
-        if (not parsed or not re.search(r'무선.{0,12}100%|100%.{0,12}무선', article.text)
-                or not re.search(r'18세|성인', article.text) or not re.search(r'RDD|무작위번호', article.text, re.I)):
+        if not parsed or not re.search('18세|성인', article.text):
+            continue
+        mobile = (re.search(r'무선.{0,12}100%|100%.{0,12}무선', article.text)
+                  and re.search(r'RDD|무작위번호|무작위추출임의번호', article.text, re.I))
+        if not mobile and not (host in ASIAE and '무작위로생성한무선전화번호에자동응답' in article.text
+                               and '유선' not in article.text):
+            continue
+        if host in NEWSIS and not agency_graph(article, parsed):
             continue
         key = tuple(parsed[k] for k in ('release','start','end','sample','rate','margin','levels'))
         by_key.setdefault(key, []).append((host, link, parsed))
     if len(by_key) != 1:
+        print('Weekly matching sample groups:', len(by_key), 'candidates:', len(links))
         return False
     entries = next(iter(by_key.values()))
     source = next((link for h, link, _ in entries if h in ASIAE), None)
     agency_src = next((link for h, link, _ in entries if h in REALMETER), None)
+    if not agency_src:
+        agency_src = next((link for h, link, _ in entries if h in NEWSIS), None)
     if not source or not agency_src:
         print('Realmeter weekly pending: require both agency and client originals')
         return False
@@ -1704,7 +1885,7 @@ def main():
             continue  # Pending publications remain eligible on every pass.
         jobs.append(row)
     try:
-        links = weekly_candidates(polls)
+        links = weekly_candidates(polls, now)
     except (OSError, ValueError, TypeError, AttributeError) as exc:
         print('Weekly candidates unavailable:', type(exc).__name__)
         links = []
@@ -1735,10 +1916,10 @@ def main():
                 if parent and rel:
                     if info['regNo'] < rel['regNo']:
                         status = 'older'
-                    elif not public_registration(info, page, now) or not has_result(page):
+                    elif not public_registration(info, page, now):
                         status = 'check-release'
                     else:
-                        table = result_pdf(page, url)
+                        table = result_pdf(page, url) if has_result(page) else None
                         status = sync_related_survey(row, page, info, table, polls, now, parent, rel)
                 elif num not in known and (not public_registration(info, page, now) or not has_result(page)):
                     status = 'check-release'

@@ -642,3 +642,89 @@ class IndependentReleaseTests(unittest.TestCase):
             run.assert_not_called()
             sync.main()
             run.assert_called_once()
+
+
+class MondayReleaseTests(unittest.TestCase):
+    now = dt.datetime(2026, 12, 28, 11, 10, tzinfo=sync.KST)
+    src = 'https://view.asiae.co.kr/article/123456'
+    news = 'https://www.newsis.com/view/NISX20261228_123'
+    client = ('입력 2026.12.28 06:00 아시아경제 의뢰 리얼미터 21일부터 24일까지 전국 18세 이상 2020명 '
+              '무작위로 생성한 무선전화번호에 자동응답 ±2.2% 응답률 3.7% '
+              '대통령의 국정수행 지지도는 지난주(12월 3주차) 주간집계보다 2.3%포인트 상승한 31.6%, '
+              '부정평가는 2.4%포인트 내린 66.5%, 잘 모름은 1.9%. '
+              '정당지지도 조사(23일부터 24일까지 전국 18세 이상 유권자 1015명 대상으로 '
+              '무작위로 생성한 무선전화번호에 자동응답 ±3.1% 응답률은 3.9%)에 따르면 '
+              '국민의힘 지지율은 지난주 조사보다 1.0%포인트 오른 45.7%, 민주당은 31.7%, '
+              '조국혁신당 4.5% 진보당 0.9% 개혁신당 2.0% 기타 정당 2.0% 무당층 13.1%')
+    syndicated = ('등록 2026.12.28 08:37:30 <img src="https://img1.newsis.com/2026/12/28/NISI20261228_123_web.jpg">'
+                  '대통령 국정수행 평가 (자료=리얼미터 제공) 아시아경제 의뢰 21~24일 전국 18세 이상 2,020명 '
+                  '대통령 국정수행 긍정평가는 31.6%. 부정평가는 지난주 68.9%에서 2.4%p 하락한 66.5%. '
+                  '잘 모름은 1.9%. 무선(100%) 무작위 추출 임의번호 자동응답 ±2.2% 응답률 3.7%')
+
+    def setUp(self):
+        self.parent = dict(id='realmeter-asiae-weekly-ars', release='2026-12-21', to='2026-12-18',
+                           agency='리얼미터', client='아시아경제', population='전국 만 18세 이상', trend=[])
+        self.polls = dict(revision=1, records=[], separatePolls=[self.parent])
+        self.row = ('19691','17425','리얼미터','아시아경제','무선 ARS','무선 RDD')
+        self.info = dict(regNo=17425,register=19691,sample=1015,rate=3.9,margin=3.1,
+                         start='2026-12-23',end='2026-12-24',scheduled=self.now.replace(hour=6,minute=0))
+        self.addCleanup(sync.report_page.cache_clear)
+
+    def test_independent_discovery(self):
+        def get(url):
+            link = self.src if 'asiae' in url else self.news
+            return f'<item><title>대통령 지지율 [리얼미터]</title><link>{link}</link></item>'.encode()
+        with patch.object(sync.Path,'exists',return_value=False), patch.object(sync,'get',side_effect=get):
+            self.assertEqual(sync.weekly_candidates(self.polls,self.now),[self.src,self.news])
+            self.assertEqual(sync.weekly_candidates(self.polls,self.now-dt.timedelta(days=7)),[])
+
+    def test_flower_fallback_without_rss(self):
+        section = '<a href="/BP?command=mobile_view&amp;num=455386">[여론조사꽃] 대통령 긍정</a>'
+        body = ('2026-12-28 10:31:21 여론조사꽃 대통령 국정운영 긍정 평가 34.2%, 부정 평가 64.1%, '
+                '모름·무응답 1.6%. 12월25일과 26일 전국 만 18세 이상 남녀 1002명 전화면접')
+        old = dict(id='flower-cati',agency='여론조사꽃',client='여론조사꽃 자체조사',method='전화면접')
+        info = dict(sample=1002,start='2026-12-25',end='2026-12-26',scheduled=self.now.replace(hour=10))
+        with patch.object(sync,'get',side_effect=lambda u: (section if 'sub=' in u else body).encode()), \
+             patch.object(sync,'extra_links',return_value=[]), \
+             patch.object(sync.Path,'read_text',return_value='{"pollCandidates":[]}'):
+            self.assertEqual(sync.early_result(old,info,self.now)[0],(34.2,64.1,1.6))
+            self.assertIsNone(sync.early_result(dict(old,id='flower-ars',method='ARS'),info,self.now))
+            self.assertIsNone(sync.early_result(old,dict(info,sample=1001),self.now))
+
+    def publish(self, chart=True, body=None):
+        sync.report_page.cache_clear()
+        def fetch(url):
+            return {self.src:self.client,self.news:body or self.syndicated}.get(url,'image').encode()
+        with patch.object(sync,'get',side_effect=fetch), patch.object(sync,'chart_matches',return_value=chart):
+            return sync.sync_separate_weekly(self.polls,self.now,[self.src,self.news])
+
+    def test_unconfirmed_chart_and_conflict_wait(self):
+        self.assertFalse(self.publish(False))
+        self.assertFalse(self.publish(body=self.syndicated.replace('자료=리얼미터 제공','기사 자료')))
+        self.assertFalse(self.publish(body=self.syndicated.replace('31.6%', '31.5%')))
+        self.assertFalse(self.publish(body=self.syndicated.replace('잘 모름은 1.9%', '')))
+        self.assertEqual(self.polls['revision'],1)
+
+    def test_weekly_and_party_then_pdf(self):
+        self.assertTrue(self.publish())
+        self.assertEqual(self.parent['trend'][-1][2:4],[31.6,66.5])
+        self.assertEqual(self.parent['sample'],2020)
+        self.assertIsNone(sync.early_party(self.parent,dict(self.info,rate=3.7),self.now))
+        self.assertIsNone(sync.early_party(self.parent,dict(self.info,sample=2020),self.now))
+        page = sync.Page('조사방법1 무선 ARS 100%')
+        def run(table):
+            parent,rel=sync.related_series_for(self.row,page,self.polls)
+            return sync.sync_related_survey(self.row,page,self.info,table,self.polls,self.now,parent,rel)
+        self.assertEqual(run(None),'national-only')
+        rel = self.parent['relatedSurveys'][0]
+        self.assertEqual(rel['sample'],1015)
+        self.assertEqual(rel['questions'][0][2][-1],['무당층',13.1])
+        # Synthetic split for validating the aggregate, never used as live data.
+        table = ('정당 지지도 더불어 국민의힘 조국 진보당 개혁신당 기타 없음 모름 무당층\n'
+                 '전체 (1015)(1015) 31.7 45.7 4.5 0.9 2.0 2.0 11.1 2.0 13.1\n')
+        with self.assertRaisesRegex(ValueError, 'totals differ'):
+            run(table.replace('31.7','31.8').replace('45.7','45.6'))
+        self.assertEqual(run(table),'verified details added')
+        self.assertEqual(run(table),'verified current record')
+        self.assertEqual(len(rel['questions'][0][2]),8)
+        self.assertEqual(self.polls['revision'],4)

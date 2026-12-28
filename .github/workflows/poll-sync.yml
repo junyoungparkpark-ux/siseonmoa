@@ -36,6 +36,12 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest -v test_poll_sync
       - run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
+      - name: Prepare optional weekly chart verification
+        run: |
+          if ! command -v tesseract || ! python3 -c 'import PIL'; then
+            (sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr python3-pil) ||
+              echo '::warning::Chart verification unavailable. Keep unmatched weekly polls pending.'
+          fi
       - name: Check registered surveys and validate changes
         env:
           TRIGGER: ${{ github.event_name == 'workflow_run' && 'news' || github.event.schedule }}
