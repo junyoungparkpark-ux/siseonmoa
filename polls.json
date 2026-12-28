@@ -4607,7 +4607,7 @@
       "to": "2026-12-21"
     }
   ],
-  "revision": 37,
+  "revision": 38,
   "separatePolls": [
     {
       "from": "2026-12-21",
@@ -4901,7 +4901,7 @@
           "questions": [
             [
               "정당 지지도",
-              "https://view.asiae.co.kr/article/2026122606172277610",
+              "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19691&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
               [
                 [
                   "더불어민주당",
@@ -4921,19 +4921,23 @@
                 ],
                 [
                   "개혁신당",
-                  2
+                  2.0
                 ],
                 [
                   "기타 정당",
-                  2
+                  2.0
                 ],
                 [
-                  "무당층",
-                  13.1
+                  "지지 정당 없음",
+                  11.6
+                ],
+                [
+                  "잘 모름",
+                  1.5
                 ]
               ],
               null,
-              "아시아경제 보도에 공개된 응답만 수록했습니다. 무당층은 지지 정당 없음과 잘 모름을 합친 수치입니다."
+              "무당층 13.1%는 ‘지지 정당 없음’과 ‘잘 모름’을 합친 수치입니다."
             ]
           ]
         }
