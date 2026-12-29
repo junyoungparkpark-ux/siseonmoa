@@ -50,30 +50,30 @@
   "world": [
     [
       "코스피",
-      5139.09,
-      -2.05,
-      "2026-12-28",
+      5238.44,
+      1.93,
+      "2026-12-29",
       "https://m.stock.naver.com/domestic/index/KOSPI/total"
     ],
     [
       "코스닥",
-      737.7,
-      0.06,
-      "2026-12-28",
+      761.8,
+      3.27,
+      "2026-12-29",
       "https://m.stock.naver.com/domestic/index/KOSDAQ/total"
     ],
     [
       "닛케이 225",
-      59947.27,
-      -0.49,
-      "2026-12-28",
+      60755.81,
+      1.35,
+      "2026-12-29",
       "https://m.stock.naver.com/worldstock/index/.N225/total"
     ],
     [
       "상하이 종합",
-      3553.67,
-      -0.11,
-      "2026-12-28",
+      3562.5,
+      0.25,
+      "2026-12-29",
       "https://m.stock.naver.com/worldstock/index/.SSEC/total"
     ],
     [
@@ -932,17 +932,17 @@
       ]
     },
     "loans": {
-      "month": "2026-10",
-      "rate": 4.98,
-      "change": 0.1,
+      "month": "2026-11",
+      "rate": 4.96,
+      "change": -0.02,
       "sources": [
         [
-          "한국은행",
-          "https://www.bok.or.kr/portal/bbs/B0000501/view.do?menuNo=200690&nttId=11066953"
+          "한국은행 ECOS",
+          "https://ecos.bok.or.kr/"
         ],
         [
-          "연합인포맥스",
-          "https://news.einfomax.co.kr/news/articleView.html?idxno=4446465"
+          "KHMI 금융지표",
+          "https://www.khmi.kr/dashboard"
         ]
       ]
     },
@@ -1705,7 +1705,7 @@
             "saleIdx": 103.89,
             "leaseIdx": 104.57,
             "deals": 3657,
-            "mortgageRate": null,
+            "mortgageRate": 4.96,
             "jeonseLoanRate": null,
             "baseRate": 3.25,
             "loanDeltaBln": null,
@@ -1724,14 +1724,14 @@
           ],
           "dealsDropPct": -59.3,
           "lowRate": [
-            "2025-11",
-            4.17
+            "2025-12",
+            4.23
           ],
           "latestRate": [
-            "2026-10",
-            4.98
+            "2026-11",
+            4.96
           ],
-          "rateRisePp": 0.81,
+          "rateRisePp": 0.73,
           "latestBaseRate": [
             "2026-11",
             3.25
