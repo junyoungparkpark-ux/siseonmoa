@@ -38,7 +38,7 @@ class RegistryTests(unittest.TestCase):
             fields = (*ROW[1:7], day, area)
             cells = ''.join(f'<span class="col">{v}</span>' for v in fields)
             return f'<a class="tr row" href="?nttId={key}">{cells}</a>'.encode()
-        pages = [listing(3, '서울', '2026-12-19'), listing(2, '전국', '2026-12-17'),
+        pages = [listing(3, '서울', '2026-12-19'), listing(3, '서울', '2026-12-19'), listing(2, '전국', '2026-12-17'),
                  listing(1, '전국', '2026-12-01')]
         with patch.object(sync, 'get', side_effect=pages):
             self.assertEqual([r[0] for r in sync.scan(NOW, 14)], ['2'])

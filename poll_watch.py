@@ -2,6 +2,7 @@
 import datetime as dt
 import json
 import os
+import sys
 from pathlib import Path
 import time
 from urllib.request import Request, urlopen
@@ -20,11 +21,27 @@ REASONS = {
 }
 
 
+def missing_registrations(rows, review, now):
+    """Catch registrations that never made it into the collector's queue."""
+    cutoff = (now.date() - dt.timedelta(days=5)).isoformat()
+    return sorted({r[1] for r in rows if r[8] == '전국' and cutoff <= r[7] <= now.date().isoformat()
+                   and review.get(r[1],{}).get('register') != int(r[0])})
+
+
+def check_index(review):
+    import poll_sync
+    return missing_registrations(poll_sync.registry_front(), review, dt.datetime.now(KST))
+
+
 def check_rows(polls, review, now):
     published = support.records_by_number(polls)
     report, alerts = [], []
     for number, row in sorted(review.items(),reverse=True):
-        if row['status'] in ('older','separate-or-other'):
+        if row['status'] == 'older':
+            continue
+        if row['status'] == 'separate-or-other':
+            if number not in published:
+                report.append((number,row.get('agency',''),'분류 대기','—','신규 기관 또는 별도 표본 확인'))
             continue
         record = published.get(number)
         if record and record.get('register') != row['register']:
@@ -52,6 +69,8 @@ def check_rows(polls, review, now):
         since = (now.date()-dt.date.fromisoformat(p['release'])).days
         if p['id']=='realmeter-asiae-weekly-ars' and (since>7 or (since==7 and now.hour>=10)):
             alerts.append('리얼미터 대통령 주간 신규 공표 여부 확인 필요')
+        if p['id']=='realmeter-asiae-weekly-ars' and not p.get('relatedSurveys') and since >= 1:
+            alerts.append('리얼미터 주간 발표와 별도 정당 조사 연결 여부 확인 필요')
         report.append(('별도', p['agency']+' 대통령 주간',p['release'],str(len(p['questions']))+'개',
                        '등록 조사와 표본 분리'))
     return report,alerts
@@ -86,6 +105,24 @@ def check_cards(page, polls):
                 or f"{poll['sample']:,}명" not in text):
             raise ValueError('poll card mismatch')
     root.locator('[data-act="polls"]').click(timeout=5000)
+    today = dt.datetime.now(KST).date().isoformat()
+    todays = [p for p in rows if p['release']==today]
+    cards = root.locator('.smFeatures .pollBody')
+    if cards.count()!=len(todays) or (not todays and not root.locator('.smEmpty').is_visible()):
+        raise ValueError('today filter mismatch')
+    for p in todays:
+        card = root.locator('.pollBody[data-act="pollDetail:'+p['id']+'"]')
+        text = card.inner_text(timeout=3500).replace(' ','').replace('\n','')
+        if not all(f'{v:.1f}%' in text for v in (*p['trend'][-1][2:4], p['unsure'])):
+            raise ValueError('today totals mismatch')
+        card.click(timeout=4000)
+        dialog = page.locator('dialog[open]')
+        dialog.locator('[data-act="pollTab:issues"]').click(timeout=4000)
+        if dialog.locator('.pollQuestions details').count() != sum(len(r['questions']) for r in [p,*p.get('relatedSurveys',[])]):
+            raise ValueError('question count mismatch')
+        page.keyboard.press('Escape')
+        dialog.wait_for(state='hidden',timeout=3000)
+        page.wait_for_function('!returningFromDialog && !history.state?.overlay', timeout=5000)
     root.locator('[data-act="pollView:agencies"]').first.click(timeout=5000)
     listing = root.locator('.smRow')
     listing.first.wait_for(timeout=5000)
@@ -98,7 +135,7 @@ def check_cards(page, polls):
         if any(v not in title for v in [p['release'],p['agency'],
                                         f"긍정 {p['trend'][-1][2]:.1f}%", f"부정 {p['trend'][-1][3]:.1f}%"]):
             raise ValueError('agency row mismatch')
-    return f'홈 최신 {len(expected)}건 및 기관별 {len(rows)}건 확인'
+    return f'홈 최신 {len(expected)}건, 오늘 {len(todays)}건 상세 및 기관별 {len(rows)}건 확인'
 
 
 def browser_check(wanted):
@@ -151,12 +188,22 @@ def main():
     review = json.loads(Path('poll-review.json').read_text())
     report,alerts = check_rows(polls,review,dt.datetime.now(KST))
     state,failures = check_live(polls)
+    try:
+        missed = check_index(review)
+        if missed:
+            failures.append('여심위 목록에만 있는 전국 등록번호 '+', '.join(missed))
+        else:
+            state['여심위 최신 목록'] = '전국 등록번호 대조 완료'
+    except (OSError, RuntimeError, ValueError) as exc:
+        failures.append('여심위 목록 대조 실패 '+type(exc).__name__)
     lines = [f"## 여론조사 반영 점검 · 버전 {polls['revision']}",'']
     lines.extend(f'- {k} {v}' for k,v in state.items())
     lines += ['', '| 등록 | 조사 | 자료 | 문항 | 대조 상태 |','|---|---|---|---|---|']
     for row in report:
         lines.append('| '+' | '.join(v.replace('|',' ').replace('<','').replace('>','') for v in row)+' |')
     lines += ['', '문항 수는 현재 수록 건수이며 원표의 전체 문항 수와 다를 수 있습니다.']
+    for problem in failures:
+        lines.append('- 확인 실패 · '+problem)
     for alert in alerts:
         print('::warning::'+alert)
         lines.append('- '+alert)
@@ -169,5 +216,22 @@ def main():
         raise SystemExit(' · '.join(failures))
 
 
+def reconcile():
+    import poll_sync
+    review = json.loads(Path('poll-review.json').read_text())
+    try:
+        missed = check_index(review)
+    except (OSError, RuntimeError, ValueError) as exc:
+        print('::warning::Second registry check unavailable:', type(exc).__name__)
+        return
+    if missed:
+        print('Retrying newly visible registration numbers:', missed)
+        os.environ['TRIGGER'] = 'news'
+        poll_sync.main()
+
+
 if __name__=='__main__':
-    main()
+    if sys.argv[1:] == ['--reconcile']:
+        reconcile()
+    else:
+        main()

@@ -50,6 +50,8 @@ def get(url, referer=None, data=None):
         time.sleep(1 if attempt == 0 else (3, 6, 10)[attempt - 1])
         try:
             headers = {'User-Agent': 'SiseonMoa/1.0 (public poll verification)'}
+            if url.startswith(REGISTRY):
+                headers['Cache-Control'] = 'no-cache'
             if referer:
                 headers['Referer'] = referer
             if data is not None:
@@ -109,29 +111,55 @@ class Page(HTMLParser):
             self.parts.append(text.strip())
 
 
+def registry_page(page, seen, explicit=False):
+    url = REGISTRY + 'list.do?menuNo=200467'
+    if page > 1 or explicit:
+        url += '&pageIndex=' + str(page)
+    def parse(html):
+        parser = RegistryRows()
+        parser.feed(html)
+        return parser.rows
+    def valid(html):
+        return any(row[0] not in seen for row in parse(html))
+    rows = parse(support.readable(get, url, valid))
+    if not rows or all(r[0] in seen for r in rows):
+        raise ValueError('registry pagination or markup changed')
+    if any(not iso_date(r[7]) or not r[1].isdecimal() for r in rows):
+        raise ValueError('registry format')
+    return rows
+
+
+def registry_front():
+    # The default and explicit first pages can be cached at different times.
+    # Consult both. An ambiguous mapping must never lead to a release.
+    found, keys = {}, {}
+    for explicit in (False, True):
+        try:
+            rows = registry_page(1, set(), explicit)
+        except (OSError, ValueError) as exc:
+            print('::warning::Registry index unavailable:', explicit, type(exc).__name__)
+            continue
+        for row in rows:
+            key, num = row[:2]
+            if ((num in found and found[num] != row) or
+                    (key in keys and keys[key] != num)):
+                raise ValueError('conflicting registry indexes')
+            found[num], keys[key] = row, num
+    if not found:
+        raise RuntimeError('Both registry indexes unavailable')
+    return sorted(found.values(), key=lambda r: int(r[1]), reverse=True)
+
+
 def scan(now, days):
     cutoff = (now.date() - dt.timedelta(days=days)).isoformat()
     seen = set()
     for page in range(1, 13):
-        url = REGISTRY + 'list.do?menuNo=200467'
-        if page > 1:
-            url += '&pageIndex=' + str(page)
-        def has_rows(html):
-            probe = RegistryRows()
-            probe.feed(html)
-            return any(candidate[0] not in seen for candidate in probe.rows)
-        rows = RegistryRows()
-        rows.feed(support.readable(get, url, has_rows))
-        if not rows.rows or all(row[0] in seen for row in rows.rows):
-            raise ValueError('registry pagination or markup changed')
-        for row in rows.rows:
-            key, number, org, client, method, frame, title, day, area = row
-            if not iso_date(day) or not number.isdecimal():
-                raise ValueError('registry format')
-            if key not in seen and day >= cutoff and area == '전국':
+        rows = registry_front() if page == 1 else registry_page(page, seen)
+        for row in rows:
+            if row[0] not in seen and row[7] >= cutoff and row[8] == '전국':
                 yield row
-            seen.add(key)
-        if all(r[7] < cutoff for r in rows.rows):
+            seen.add(row[0])
+        if all(r[7] < cutoff for r in rows):
             return
     raise ValueError('registry page limit')
 
@@ -347,24 +375,42 @@ def client_title_match(old, title):
     return any(normalized(part) in title for part in re.split(r'[·ㆍ∙/]+', old['client']) if part.strip())
 
 
+def news_items(file, field):
+    # Optional discovery inputs must not prevent reading the direct sources.
+    try:
+        items = json.loads(Path(file).read_text()).get(field)
+        if not isinstance(items, list):
+            raise ValueError('invalid index')
+    except (OSError, ValueError, AttributeError) as exc:
+        print('Optional index unavailable:', file, type(exc).__name__)
+        return []
+    return [a for a in items if isinstance(a, dict)
+            and all(isinstance(a.get(k), str) for k in ('url', 'title'))
+            and isinstance(a.get('seendate', ''), str)
+            and re.match(r'^https://[a-zA-Z0-9.-]+/', a['url'])]
+
+
 def coverage(old, info, levels):
     """Require independently published coverage of this exact national sample."""
-    candidates = json.loads(Path('news.json').read_text())['pollCandidates']
+    candidates = news_items('news.json', 'pollCandidates')
     day = info['scheduled'].date()
     def rank(item):
         return agency_title_match(old, item['title']) or client_title_match(old, item['title'])
     # Attachments often appear 24–48 hours later, after headlines roll off the live feed.
     archive = Path('archive.json')
     if archive.exists():
-        candidates += [item for item in json.loads(archive.read_text())['articles']
+        candidates += [item for item in news_items('archive.json', 'articles')
                        if rank(item) or re.search('지지율|직무평가|국정수행',item['title'])]
     attempted = set()
     for item in sorted(candidates, key=rank, reverse=True):
         link = item['url']
         if urlsplit(link).netloc not in MEDIA or not link.startswith('https://'):
             continue
-        seen = dt.datetime.strptime(item['seendate'], '%Y%m%dT%H%M%SZ').replace(
-            tzinfo=dt.timezone.utc).astimezone(KST)
+        try:
+            seen = dt.datetime.strptime(item.get('seendate',''), '%Y%m%dT%H%M%SZ').replace(
+                tzinfo=dt.timezone.utc).astimezone(KST)
+        except ValueError:
+            continue
         if seen.date() < day or seen.date() > day + dt.timedelta(days=1):
             continue
         if link in attempted:
@@ -636,8 +682,8 @@ def early_result(old, info, now):
     if now - info['scheduled'] > dt.timedelta(hours=48):
         return None
     day = info['scheduled'].date()
-    candidates = json.loads(Path('news.json').read_text())['pollCandidates']
-    links = [a['url'] for a in candidates if a['seendate'][:8] in {
+    candidates = news_items('news.json', 'pollCandidates') + news_items('archive.json','articles')
+    links = [a['url'] for a in candidates if a.get('seendate','')[:8] in {
         day.strftime('%Y%m%d'), (day-dt.timedelta(days=1)).strftime('%Y%m%d')}
         and (agency_title_match(old, a['title']) or client_title_match(old, a['title']))]
     if old['id'] in ('flower-cati', 'flower-ars'):
@@ -660,7 +706,7 @@ def early_result(old, info, now):
     # Check the approval headline as well, even when a syndication matched.
     if old['id'] == 'fair':
         inspect(desk_links(old['id'], old['agency']))
-    inspect(links[:6] + sup)
+    inspect(list(dict.fromkeys(links))[:6] + sup)
     if not matches and old['id'] != 'fair':
         inspect(desk_links(old['id'], old['agency']))
     if len(matches) > 1:
@@ -1677,10 +1723,10 @@ def weekly_candidates(polls, now=None):
     now = now or dt.datetime.now(KST)
     if not parent or parent['release'] >= now.date().isoformat():
         return []
-    items = json.loads(Path('news.json').read_text()).get('pollCandidates', []) if Path('news.json').exists() else []
+    items = news_items('news.json', 'pollCandidates')
     archive = Path('archive.json')
     if archive.exists():
-        items += json.loads(archive.read_text()).get('articles', [])
+        items += news_items('archive.json', 'articles')
     # During the weekly publication window, use the originals directly even
     # when the general news index contains only syndicated coverage.
     due = (now.date() - dt.date.fromisoformat(parent['release'])).days >= 6
@@ -1856,7 +1902,16 @@ def flower_approval(series, table, sample, groups, info):
                 matches.append(parse_numbers(match[1]))
     if not parsed or matches != [nums[:-1]]:
         raise ValueError('Flower trend mismatch')
-    return parsed[0], parsed[1], extract_groups(lines,series,groups)
+    detail = extract_groups(lines,series,groups)
+    for key,rows in detail.items():
+        rejected = [r[0] for r in rows if len(r)<4]
+        if rejected:
+            print('Incomplete registered cross-tab:', info.get('regNo'), key, rejected)
+            # Only log the column structure of public *aggregate* rows.
+            for line in lines:
+                if re.search(r'\d\s*(?:세|대)', line) and re.search(r'\(\s*\d+\s*\)',line):
+                    print('Age table layout:', re.sub(r'\d+(?:\.\d+)?', '#',line)[:160])
+    return parsed[0], parsed[1], detail
 
 
 def flower_party(table, sample, url, series):
@@ -2000,7 +2055,9 @@ def main():
                  for q in p.get('relatedSurveys', []) if q.get('regNo'))
     path = Path('poll-review.json')
     previous = json.loads(path.read_text()) if path.exists() else {}
-    queue = {} if audit else previous.copy()
+    # Keep unresolved recent registrations if an index temporarily loses a row.
+    cutoff = (now.date() - dt.timedelta(days=14)).isoformat()
+    queue = {n: v for n,v in previous.items() if v.get('registered','') >= cutoff}
     indexed = support.records_by_number(polls)
     jobs = []
     for row in rows:
@@ -2024,6 +2081,8 @@ def main():
         print('Weekly candidates unavailable:', type(exc).__name__)
         links = []
     if not jobs and not links:
+        if queue != previous:
+            path.write_text(json.dumps(queue, ensure_ascii=False, sort_keys=True, indent=2)+'\n')
         print('No changes.')
         return
     if restricted(now):
@@ -2112,7 +2171,8 @@ def main():
             status = 'check-source'
             reason = ('source-conflict' if 'differ' in str(exc) or 'conflict' in str(exc)
                       else 'ocr-review' if 'OCR' in str(exc) or 'scan' in str(exc)
-                      else 'source-unavailable' if isinstance(exc, OSError) else 'format-review')
+                      else 'source-unavailable' if isinstance(exc, OSError) or str(exc)=='public page unavailable'
+                      else 'format-review')
             print('Hold', num, type(exc).__name__, str(exc)[:60])
         if info:
             checks.append((info['scheduled'], status))
@@ -2149,14 +2209,24 @@ def main():
             entry['firstAddedBy'] = 'python'
         queue[num] = entry
     if jobs and not checked:
-        raise RuntimeError('Registry details unavailable')
+        # Keep an explicit retry entry for every failed detail, including the
+        # first registration after a quiet period. Do not lose a verified weekly.
+        print('::warning::Registry details unavailable. Retaining pending registrations.')
     if polls['revision'] != revision:
         polls['revision'] = revision + 1
         POLL_FILE.write_text(json.dumps(polls,ensure_ascii=False,indent=2)+'\n')
         print('New revision:', polls['revision'])
     final = support.records_by_number(polls)
     for number, entry in queue.items():
+        # A new publication can supersede a previously verified row in the
+        # same run, after the job list has already been selected.
+        current = next((r for r in final.values() if r.get('id') == entry.get('series')
+                        and entry.get('series')), None)
+        if current and current['regNo'] > int(number) and number not in final:
+            entry['status'] = 'older'
+            entry.pop('reason', None)
         if entry['status'] in ('older', 'separate-or-other'):
+            entry.pop('missing', None)
             continue
         record = final.get(number)
         if record and record.get('register') != entry['register']:
@@ -2166,13 +2236,15 @@ def main():
             entry['missing'] = missing
         else:
             entry.pop('missing', None)
-    if jobs and queue != previous:
+    if queue != previous:
         path.write_text(json.dumps(queue,ensure_ascii=False,sort_keys=True,indent=2)+'\n')
 
     # Never postpone publication of newly verified results for another survey.
     if polls['revision'] == revision:
         finished = dt.datetime.now(KST)
-        delays = (followup_delay(when, status, finished) for when, status in checks)
+        delays = [followup_delay(when, status, finished) for when, status in checks]
+        if any(queue[r[1]].get('reason') == 'source-unavailable' for r in jobs) or (jobs and not checked):
+            delays.append(90)
         return min((d for d in delays if d is not None), default=None)
 
 

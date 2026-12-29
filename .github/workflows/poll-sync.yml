@@ -6,13 +6,14 @@ on:
     types: [completed]
     branches: [main]
   schedule:
-    # Twice hourly (05 and 35) 06:00–20:59 KST to avoid Actions cron throttling. Overnight at 21:35, 00:35, 03:35.
+    # Add a staggered check during 05:00–11:59 KST. Cron delivery is best effort.
+    - cron: '19 0-2,20-23 * * *'
     - cron: '5 0-11,21-23 * * *'
     - cron: '35 0-11,12,15,21-23 * * *'
     - cron: '35 18 * * *'
   push:
     branches: [main]
-    paths: ['poll_sync.py', 'poll_watch.py', 'poll_support.py', 'test_poll_monitor.py', 'test_poll_sync.py', 'verify_site_data.mjs', '.github/workflows/poll-sync.yml']
+    paths: ['polls.json', 'poll_history.py', 'poll_sync.py', 'poll_watch.py', 'poll_support.py', 'test_poll_monitor.py', 'test_poll_sync.py', 'verify_site_data.mjs', '.github/workflows/poll-sync.yml']
 permissions:
   contents: write
 jobs:
@@ -63,8 +64,17 @@ jobs:
           start=$SECONDS
           for attempt in 1 2 3 4; do
             rm -f "$POLL_RETRY_FILE"
-            python3 -u poll_sync.py
-            # Only follow scheduled checks near an actual publication boundary.
+            # A transient registry/disclosure failure must not skip a full cycle.
+            if ! python3 -u poll_sync.py; then
+              echo '::warning::Retrying collection once with a fresh registry session'
+              sleep 30
+              python3 -u poll_sync.py
+            fi
+            # An index can gain a release while other agencies are being processed.
+            if [[ "$attempt" == 1 ]] && git diff --quiet -- polls.json; then
+              python3 -u poll_watch.py --reconcile
+            fi
+            # Follow up on imminent releases or temporarily unavailable sources.
             if [[ -z "$TRIGGER" || ! -s "$POLL_RETRY_FILE" || $attempt == 4 ]]; then break; fi
             delay=$(cat "$POLL_RETRY_FILE")
             [[ "$delay" =~ ^[0-9]{1,3}$ ]] && (( delay >= 15 && delay <= 300 )) || exit 1
@@ -96,12 +106,9 @@ jobs:
           fi
           gh auth setup-git
           git fetch origin main
-          if ! git diff --quiet HEAD origin/main -- polls.json poll_sync.py poll_support.py poll_watch.py test_poll_monitor.py .github/workflows/poll-sync.yml; then
+          guarded=(polls.json poll-review.json poll_sync.py poll_support.py poll_watch.py poll_history.py test_poll_monitor.py test_poll_sync.py .github/workflows/poll-sync.yml index.html sw.js verify_site_data.mjs)
+          if ! git diff --quiet HEAD origin/main -- "${guarded[@]}"; then
             echo "::warning::Source or data updated concurrently. Rechecking on next run."
-            exit 0
-          fi
-          if ! git diff --quiet HEAD origin/main -- poll-review.json; then
-            echo "poll-review.json superseded by concurrent run; skipping."
             exit 0
           fi
           git restore -- polls.json poll-review.json
@@ -116,7 +123,18 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Refresh verified national polls'
-          git push origin HEAD:main
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            git fetch origin main
+            git merge-base --is-ancestor HEAD origin/main && exit 0
+            # Rebase only over unrelated changes. Never overwrite another poll edit.
+            if ! git diff --quiet HEAD^ origin/main -- "${guarded[@]}"; then
+              echo '::warning::Poll inputs changed during publication. Recheck required.'
+              exit 1
+            fi
+            git rebase origin/main
+          done
+          exit 1
       - name: Verify served survey data and visible poll cards
         timeout-minutes: 5
         run: |

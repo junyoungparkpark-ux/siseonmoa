@@ -44,7 +44,7 @@ class SourceTests(unittest.TestCase):
         cells=''.join(f'<span class="col">{s}</span>' for s in ROW[1:])
         body=f'<a class="tr row" href="?nttId={ROW[0]}">{cells}</a>'
         with patch.object(sync,'get',return_value=b'<script></script>'), \
-             patch.object(support,'rendered',side_effect=[body,body.replace('19684','10000').replace('2026-12-19','2026-10-05')]):
+             patch.object(support,'rendered',side_effect=[body,body,body.replace('19684','10000').replace('2026-12-19','2026-10-05')]):
             self.assertEqual(list(sync.scan(NOW,7)),[ROW])
 
     def test_desk_link_origin(self):
@@ -126,3 +126,66 @@ class WatchTests(unittest.TestCase):
             self.assertEqual(fetch.call_count,3)
         with patch.object(watch,'download',return_value=good),patch.object(watch,'browser_check',side_effect=ValueError()):
             self.assertTrue(watch.check_live(good,1)[1])
+
+
+class RecoveryTests(unittest.TestCase):
+    def test_stale_index_and_unavailable_index(self):
+        older = ('19683','17417',*ROW[2:])
+        newer = ('19685','17419',*ROW[2:])
+        with patch.object(sync, 'registry_page', side_effect=[[older,ROW],[ROW,newer]]):
+            self.assertEqual(sync.registry_front(), [newer,ROW,older])
+        with patch.object(sync,'registry_page',side_effect=[OSError(),[ROW]]):
+            self.assertEqual(sync.registry_front(), [ROW])
+        with patch.object(sync,'registry_page',side_effect=[OSError(),ValueError()]):
+            with self.assertRaises(RuntimeError):
+                sync.registry_front()
+        with patch.object(sync,'registry_page',side_effect=[[ROW],[('456',*ROW[1:])]]):
+            with self.assertRaisesRegex(ValueError,'conflicting'):
+                sync.registry_front()
+
+    def test_missing_registry_is_independent_of_review(self):
+        rows=[ROW, ('1','42',*ROW[2:-1],'서울'), ('2','43',*ROW[2:7],'2026-11-01','전국')]
+        for queue in ({}, {'17418':{'register':2}}):
+            self.assertEqual(watch.missing_registrations(rows,queue,NOW),['17418'])
+        self.assertEqual(watch.missing_registrations(rows,{'17418':{'register':19684}},NOW),[])
+        with patch.object(watch,'check_index',return_value=['17418']), patch.object(sync,'main') as retry, \
+             patch.object(Path,'read_text',return_value='{}'),patch.dict(sync.os.environ,{}):
+            watch.reconcile()
+            retry.assert_called_once()
+
+    def test_only_detail_fails_then_recovers_without_erasing_other_pending(self):
+        class Clock(dt.datetime):
+            @classmethod
+            def now(cls,tz=None):
+                return NOW
+        pending = {'17417':dict(status='check-release',registered='2026-12-18', register=19683,missing=['national'])}
+        with tempfile.TemporaryDirectory() as d, chdir(d), patch.object(sync.dt,'datetime',Clock), \
+             patch.object(sync,'restricted',return_value=False),patch.object(sync,'scan',return_value=[ROW]), \
+             patch.object(sync,'weekly_candidates',return_value=[]),patch.object(sync,'get',side_effect=[OSError(),DETAIL.encode()]), \
+             patch.object(support,'rendered',return_value=None):
+            sync.POLL_FILE.write_text('{"revision":3,"records":[]}')
+            path = Path('poll-review.json')
+            path.write_text(json.dumps(pending))
+            self.assertEqual(sync.main(),90)
+            self.assertEqual(json.loads(path.read_text())['17418']['reason'],'source-unavailable')
+            sync.main()
+            q=json.loads(path.read_text())
+            self.assertEqual(q['17418']['reason'],'awaiting-public-source')
+            self.assertEqual(q['17417'],pending['17417'])
+            self.assertEqual(json.loads(sync.POLL_FILE.read_text())['revision'],3)
+
+    def test_broken_news_cache_and_partial_rows(self):
+        with tempfile.TemporaryDirectory() as d, chdir(d):
+            for raw in ('{', '[]','{"articles":null}'):
+                Path('news.json').write_text(raw)
+                self.assertEqual(sync.news_items('news.json','articles'),[])
+            item=dict(title='여론조사',url='https://www.yna.co.kr/a')
+            Path('news.json').write_text(json.dumps({'articles':[None,{},dict(item,url='https://['),item]}))
+            self.assertEqual(sync.news_items('news.json','articles'),[item])
+        old=dict(sample=10,ageLabels=['a','b','c'],ages=[[3,None,55],[2],[5,40,59]])
+        part=dict(ages=[['a',3,44,55],['b',2],['c',5]])
+        updated=support.merge_groups(old,part)
+        self.assertEqual(updated['ages'],[[3,44,55],[2],[5,40,59]])
+        self.assertFalse(support.merge_groups(dict(old,**updated),part))
+        with self.assertRaisesRegex(ValueError,'differs'):
+            support.merge_groups(old,dict(ages=[['a',3,44,56],['b',2],['c',5]]))

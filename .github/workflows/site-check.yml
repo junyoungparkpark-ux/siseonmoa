@@ -22,16 +22,20 @@ jobs:
           import json, os, pathlib, subprocess, time, urllib.request
           url = 'https://junyoungparkpark-ux.github.io/siseonmoa/?check=' + os.environ['GITHUB_SHA']
           html = pathlib.Path('index.html').read_text()
+          poll_target = json.loads(pathlib.Path('polls.json').read_text())['revision']
           for attempt in range(22):
               try:
                   if urllib.request.urlopen(url, timeout=8).read().decode().strip() == html.strip():
-                      break
+                      data_url = url.split('?')[0]+'polls.json?check='+str(time.time_ns())
+                      with urllib.request.urlopen(data_url, timeout=8) as r:
+                          if json.load(r)['revision'] >= poll_target:
+                              break
               except OSError:
                   pass
               time.sleep(6)
           else:
               raise RuntimeError('New page has not reached this runner yet')
-          print('Published HTML matches index.html')
+          print('Published HTML matches index.html and polls reached revision',poll_target)
           driver = subprocess.Popen(['chromedriver', '--port=9515'])
           time.sleep(2)
           def post(path, payload):
@@ -112,6 +116,13 @@ jobs:
               assert js('return dialog.open && dialog.querySelector(".toPhone img")?.offsetWidth===123 && dialog.querySelector(".toPhone img").naturalWidth===410 && dialog.clientWidth+1>=dialog.scrollWidth')
               close_before_navigation()
               print('Install deep link and phone QR passed',flush=True)
+              for _ in range(15):
+                  if js("return pollLastOK>0 && pollRevision") >= poll_target:
+                      break
+                  js("refreshPolls(true)")
+                  time.sleep(5)
+              else:
+                  raise RuntimeError('Browser did not receive the published poll revision')
               print("Poll feed revision:",js("return typeof pollRevision=='number'?[pollRevision,pollLastOK,activePoll().release,activePoll().agency]:'legacy'"),flush=True)
               assert js('return [...document.querySelectorAll("#primarySections button")].map(b=>b.innerText).join("|")==="뉴스|여론조사|패널별 의견|주식|부동산"')
               check_polls()

@@ -168,22 +168,31 @@ def missing_fields(record):
 
 
 def merge_groups(old, groups):
-    """Complete partial tables only if the labels, counts and all known values agree."""
+    """Fill only documented cells of the same sample, even on a partial table."""
     updates = {}
     for key, labels in [('ages','ageLabels'),('districts','districtLabels')]:
         rows = groups.get(key, [])
-        if not rows or any(len(r) != 4 or None in r for r in rows):
+        if not rows or any(len(r) not in (2,4) for r in rows):
             continue
-        new = [list(r[1:]) for r in rows]
         names = [r[0] for r in rows]
+        new = [list(r[1:]) for r in rows]
         prior = old.get(key, [])
+        if len(set(names)) != len(names):
+            continue
         if prior:
-            if all(len(r) == 3 and None not in r[1:] for r in prior):
-                continue
             if old.get(labels) != names or len(prior) != len(new):
                 continue
-            if any(v is not None and v != b[j] for a,b in zip(prior,new) for j,v in enumerate(a)):
-                raise ValueError('review required: partial breakdown differs')
+            for i,(a,b) in enumerate(zip(prior,new)):
+                if any(x is not None and y is not None and x != y for x,y in zip(a,b)):
+                    raise ValueError('review required: partial breakdown differs')
+                if len(b) == 1:
+                    new[i] = a
+                elif len(a) == 3:
+                    new[i] = [v if v is not None else a[j] for j,v in enumerate(b)]
+        elif old.get('reportedRates',{}).get(key):
+            continue  # Do not shadow separately sourced rates without reconciling them.
+        if new == prior or not any(len(r)==3 and any(v is not None for v in r[1:]) for r in new):
+            continue
         if sum(r[0] for r in new) != old['sample']:
             raise ValueError('review required: breakdown counts differ')
         updates[key], updates[labels] = new, names
