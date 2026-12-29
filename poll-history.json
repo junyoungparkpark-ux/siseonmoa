@@ -297,6 +297,13 @@
      30.2,
      67.1,
      "https://www.pennmike.com/news/articleView.html?idxno=134374"
+    ],
+    [
+     "2026-12-29",
+     "12.27~28",
+     31.7,
+     66.6,
+     "https://www.pennmike.com/news/articleView.html?idxno=135474"
     ]
    ]
   },
@@ -382,6 +389,13 @@
      31.2,
      68.0,
      "https://www.mindlenews.com/news/articleView.html?idxno=23758"
+    ],
+    [
+     "2026-12-28",
+     "12.25~26",
+     35.1,
+     64.0,
+     "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19693&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd="
     ]
    ]
   },
@@ -930,7 +944,7 @@
  "registrations": {
   "zerotoone-kpinews-ars": {
    "release": "17413",
-   "checked": "2026-12-28",
+   "checked": "2026-12-29",
    "matches": [
     {
      "register": 17615,
@@ -943,7 +957,7 @@
   },
   "mediatomato-newstomato-ars": {
    "release": "17411",
-   "checked": "2026-12-28",
+   "checked": "2026-12-29",
    "matches": [
     {
      "register": 19653,
@@ -1103,7 +1117,7 @@
   },
   "kir-newscj-ars": {
    "release": "17423",
-   "checked": "2026-12-28",
+   "checked": "2026-12-29",
    "matches": [
     {
      "register": 19677,
@@ -1319,7 +1333,7 @@
   },
   "jowon": {
    "release": "17409",
-   "checked": "2026-12-28",
+   "checked": "2026-12-29",
    "matches": [
     {
      "register": 19652,
@@ -1444,7 +1458,7 @@
   },
   "hangil": {
    "release": "17410",
-   "checked": "2026-12-28",
+   "checked": "2026-12-29",
    "matches": [
     {
      "register": 19608,
@@ -1491,9 +1505,16 @@
    ]
   },
   "fair": {
-   "release": "17408",
-   "checked": "2026-12-28",
+   "release": "17429",
+   "checked": "2026-12-29",
    "matches": [
+    {
+     "register": 19672,
+     "number": 17408,
+     "date": "2026-12-14",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 정당지지도"
+    },
     {
      "register": 19650,
      "number": 17387,
@@ -1589,7 +1610,7 @@
   },
   "every": {
    "release": "17403",
-   "checked": "2026-12-28",
+   "checked": "2026-12-29",
    "matches": [
     {
      "register": 19618,
@@ -1644,7 +1665,7 @@
   },
   "flower-cati": {
    "release": "17427",
-   "checked": "2026-12-28",
+   "checked": "2026-12-29",
    "matches": [
     {
      "register": 19683,
@@ -1783,7 +1804,7 @@
   },
   "gallup": {
    "release": "17414",
-   "checked": "2026-12-28",
+   "checked": "2026-12-29",
    "matches": [
     {
      "register": 19663,
@@ -1943,7 +1964,7 @@
   },
   "nbs": {
    "release": "17424",
-   "checked": "2026-12-28",
+   "checked": "2026-12-29",
    "matches": [
     {
      "register": 19662,
@@ -2047,7 +2068,7 @@
   },
   "researchwell-newdaily-ars": {
    "release": "17401",
-   "checked": "2026-12-28",
+   "checked": "2026-12-29",
    "matches": [
     {
      "register": 19645,
@@ -2193,7 +2214,7 @@
   },
   "ksoi-ars": {
    "release": "17421",
-   "checked": "2026-12-28",
+   "checked": "2026-12-29",
    "matches": [
     {
      "register": 19660,
@@ -2303,9 +2324,16 @@
    ]
   },
   "flower-ars": {
-   "release": "17418",
-   "checked": "2026-12-28",
+   "release": "17426",
+   "checked": "2026-12-29",
    "matches": [
+    {
+     "register": 19684,
+     "number": 17418,
+     "date": "2026-12-19",
+     "method": "무선 ARS",
+     "title": "전국 정기(정례)조사 정당지지도"
+    },
     {
      "register": 19668,
      "number": 17405,
@@ -2519,7 +2547,7 @@
   },
   "hangil-kna25-polynews-mixed-ars": {
    "release": "17420",
-   "checked": "2026-12-28",
+   "checked": "2026-12-29",
    "matches": [
     {
      "register": 19635,
