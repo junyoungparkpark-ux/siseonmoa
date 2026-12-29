@@ -263,6 +263,34 @@ class RegistryTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'conflicting published totals'):
                     sync.early_result(old,info,NOW)
 
+    def test_fair_before_pdf_without_rss_or_published_meta(self):
+        old = dict(id='fair', agency='여론조사공정', client='펜앤마이크', method='무선 ARS 100% RDD')
+        when = dt.datetime(2026,12,29,8,tzinfo=sync.KST)
+        info = dict(start='2026-12-27',end='2026-12-28',sample=1003,scheduled=when)
+        home = 'https://www.pennmike.com/'
+        link = home+'news/articleView.html?idxno=135474'
+        section = ('<a href="/other">李 미국 순방 긍정 33.5% [펜앤여론조사]</a>'
+                   '<a href="/news/articleView.html?idxno=135474">'
+                   '<b>李 긍정 31.7% vs 부정 66.6%</b> [펜앤여론조사]</a>')
+        report = ('입력 2026.12.29 08:05 수정 2026.12.29 08:08 '
+                  '펜앤마이크 의뢰 여론조사공정(주) 27일과 28일 이틀간 전국 만18세 이상 남녀 1천3명 '
+                  '대통령의 국정운영에 대한 평가를 물은 결과, 긍정평가는 31.7%(매우 23.6%, 다소 8.1%), '
+                  '부정평가는 66.6%(다소 6.3%, 매우 60.3%)였다. ‘잘 모르겠다’는 1.7%였다. 무선 ARS')
+        now = when+dt.timedelta(minutes=6)
+        def read(body, clock=now):
+            sync.report_page.cache_clear()
+            with patch.object(sync, 'get', side_effect=lambda url: {home:section,link:body}[url].encode()):
+                return sync.early_result(old,info,clock)
+        self.addCleanup(sync.report_page.cache_clear)
+        with patch.object(sync,'extra_links',return_value=()), \
+             patch.object(sync.Path,'read_text',return_value='{"pollCandidates":[]}'):
+            self.assertEqual(read(report), ((31.7,66.6,1.7),link))
+            self.assertIsNone(read(report,when))
+            for a,b in [('입력','수정'),('08:05','07:59'),('1천3명','1천5명'),
+                        ('27일','26일'),('국정운영','미국순방'),('1.7%','3.5%'),
+                        ('무선 ARS','전화면접'),('여론조사공정','다른기관')]:
+                self.assertIsNone(read(report.replace(a,b)),a)
+
     def test_pending_publication_windows(self):
         delta = dt.timedelta
         retry = sync.followup_delay

@@ -480,7 +480,7 @@ def report_levels(article, old, info, now):
                 pos_pre + number +
                 r'.{0,120}?(?:부정(?:평가|률)?|잘못하고있다는(?:응답|평가)?|잘하지못하고있다는(?:응답|평가)?)(?:는|은|가|이|:)?' +
                 neg_pre + number +
-                r'.{0,110}?(?:잘모름|모름(?:[·/](?:무응답|유보))?|의견유보|무응답)(?:비율)?(?:는|은|가|이|:)?' +
+                r'.{0,110}?(?:잘모르겠다|잘모름|모름(?:[·/](?:무응답|유보))?|의견유보|무응답)(?:비율)?(?:는|은|가|이|:)?' +
                 number, part)
             if not match or re.search(r'정당지지|지역별|연령별|연령대별|성별로는|세대별|지지층|직전조사\(|긍정[^%]{0,20}%에서', match[0]):
                 continue
@@ -563,6 +563,9 @@ def report_page(link):
         host = urlsplit(link).netloc
         if host == 'www.wikitree.co.kr':
             stamp = re.search(r'작성일\s*(\d{4}-\d\d-\d\d\s+\d\d:\d\d)', ' '.join(article.parts))
+        elif host == 'www.pennmike.com':
+            stamp = re.search(r'입력\s*(\d{4}\.\d\d\.\d\d\s+\d\d:\d\d(?::\d\d)?)',
+                              ' '.join(article.parts))
         elif host in ASIAE | NEWSIS:
             stamp = re.search(r'(?:입력|등록)\s*(\d{4}\.\d\d\.\d\d\s+\d\d:\d\d(?::\d\d)?)',
                               ' '.join(article.parts))
@@ -610,7 +613,9 @@ def desk_links(series, agency):
             html = support.readable(get, base, lambda s: bool(re.search(r'<a\b[^>]*href=', s, re.I)))
             for href, body in re.findall(r'<a\b[^>]*?href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', html, re.S | re.I):
                 title = re.sub(r'<[^>]*>|\s+', '', unescape(body))[:170]
-                if not re.search(r'대통령|지지율|지지도|긍정평가|국정|주간집계|여론조사꽃|ARS조사', title):
+                fair_approval = (series == 'fair' and '펜앤여론조사' in title
+                                 and re.search(r'(?:李|이재명|대통령)긍정(?:평가)?\d', title))
+                if not fair_approval and not re.search(r'대통령|지지율|지지도|긍정평가|국정|주간집계|여론조사꽃|ARS조사', title):
                     continue
                 url = urljoin(base, unescape(href)).replace('http://', 'https://', 1).split('#')[0]
                 parts = urlsplit(url)
@@ -621,7 +626,7 @@ def desk_links(series, agency):
                     continue
                 if series.startswith('flower-') and not re.search('여론조사꽃|ARS|전화면접',title):
                     continue
-                found.append((agency in title, url))
+                found.append((bool(fair_approval) or agency in title, url))
         except (ValueError, OSError):
             print('Publication index unavailable:',host)
     return list(dict.fromkeys(u for _,u in sorted(found, key=lambda pair: not pair[0])))[:6]
@@ -651,8 +656,12 @@ def early_result(old, info, now):
                 levels = report_levels(article, old, info, now)
                 if levels:
                     matches.setdefault(levels, link)
+    # A publisher's survey can be buried under its issue stories in RSS.
+    # Check the approval headline as well, even when a syndication matched.
+    if old['id'] == 'fair':
+        inspect(desk_links(old['id'], old['agency']))
     inspect(links[:6] + sup)
-    if not matches:
+    if not matches and old['id'] != 'fair':
         inspect(desk_links(old['id'], old['agency']))
     if len(matches) > 1:
         raise ValueError('conflicting published totals')
