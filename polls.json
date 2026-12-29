@@ -1303,21 +1303,24 @@
       ]
     },
     {
-      "from": "2026-12-12",
-      "to": "2026-12-14",
-      "release": "2026-12-16",
-      "population": "전국 만 18세 이상",
-      "reviewedOn": "2026-12-22",
-      "reviewStatus": "reviewed",
       "id": "jowon",
       "agency": "조원씨앤아이",
       "client": "스트레이트뉴스",
-      "sample": 2001,
-      "rate": 3.4,
-      "margin": 2.2,
-      "register": 19673,
-      "regNo": 17409,
       "method": "무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD)",
+      "population": "전국 만 18세 이상",
+      "regNo": 17431,
+      "register": 19697,
+      "sample": 2001,
+      "rate": 5.2,
+      "margin": 2.2,
+      "from": "2026-12-26",
+      "to": "2026-12-28",
+      "release": "2026-12-30",
+      "unsure": 1.5,
+      "reviewStatus": "reviewed",
+      "reviewedOn": "2026-12-30",
+      "questions": [],
+      "breakdownURL": "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19697&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
       "trend": [
         [
           "2026-10-21",
@@ -1353,325 +1356,17 @@
           29.4,
           68.3,
           "https://www.straightnews.co.kr/news/articleView.html?idxno=317747"
+        ],
+        [
+          "2026-12-30",
+          "12.26~28",
+          32.6,
+          65.9,
+          "https://www.straightnews.co.kr/news/articleView.html?idxno=318783"
         ]
       ],
-      "unsure": 2.3,
-      "breakdownURL": "https://www.edaily.co.kr/News/Read?newsId=01656406645679176&mediaCodeNo=257",
-      "districts": [
-        [
-          414,
-          26.3,
-          71.3
-        ],
-        [
-          648,
-          29.1,
-          68.5
-        ],
-        [
-          201,
-          24.8,
-          72.7
-        ],
-        [
-          203,
-          48.9,
-          50
-        ],
-        [
-          171,
-          17.6,
-          81.9
-        ],
-        [
-          289,
-          31.7,
-          64.3
-        ],
-        [
-          75,
-          30.9,
-          67.8
-        ]
-      ],
-      "ages": [
-        [
-          203,
-          20.7,
-          74.9
-        ],
-        [
-          254,
-          21.8,
-          75.5
-        ],
-        [
-          344,
-          29.2,
-          69.3
-        ],
-        [
-          452,
-          35.4,
-          63.1
-        ],
-        [
-          422,
-          31.2,
-          66.6
-        ],
-        [
-          326,
-          34.8,
-          63.1
-        ]
-      ],
-      "questions": [
-        [
-          "한준호 행정안전부 장관 적합도",
-          "https://www.straightnews.co.kr/news/articleView.html?idxno=317761",
-          [
-            [
-              "적합",
-              19.7
-            ],
-            [
-              "부적합",
-              75.8
-            ],
-            [
-              "모름",
-              4.5
-            ]
-          ],
-          "han",
-          "임명 전에 실시한 조사입니다. 모름 응답은 12월 16일 뉴스핌의 같은 조사 보도에서 확인했습니다."
-        ],
-        [
-          "촉법소년 기준 연령을 만 14세 미만에서 13세 미만으로 낮추는 방안",
-          "https://www.straightnews.co.kr/news/articleView.html?idxno=317757",
-          [
-            [
-              "찬성",
-              86.4
-            ],
-            [
-              "반대",
-              9.9
-            ],
-            [
-              "모름",
-              3.8
-            ]
-          ],
-          null,
-          "모름 응답은 12월 16일 뉴스핌의 같은 조사 보도에서 확인했습니다."
-        ],
-        [
-          "정당 지지도",
-          "https://www.straightnews.co.kr/news/articleView.html?idxno=317763",
-          [
-            [
-              "더불어민주당",
-              35.2
-            ],
-            [
-              "국민의힘",
-              43.5
-            ],
-            [
-              "조국혁신당",
-              4.3
-            ],
-            [
-              "개혁신당",
-              2
-            ],
-            [
-              "진보당",
-              0.3
-            ],
-            [
-              "기타 정당",
-              1.4
-            ],
-            [
-              "지지 정당 없음",
-              12.7
-            ],
-            [
-              "잘 모르겠다",
-              0.5
-            ]
-          ]
-        ],
-        [
-          "수출 호황이 가계경제에 미친 영향",
-          "https://www.straightnews.co.kr/news/articleView.html?idxno=317765",
-          [
-            [
-              "긍정적 영향",
-              23.1
-            ],
-            [
-              "별다른 영향 없음",
-              55.4
-            ],
-            [
-              "부정적 영향",
-              18.4
-            ],
-            [
-              "모름",
-              3.1
-            ]
-          ]
-        ],
-        [
-          "수출 호황의 경제적 혜택을 주로 받는 대상",
-          "https://www.straightnews.co.kr/news/articleView.html?idxno=317765",
-          [
-            [
-              "대기업·주요 수출기업",
-              34.9
-            ],
-            [
-              "정부·국가재정",
-              32.3
-            ],
-            [
-              "협력업체·관련 산업",
-              13.4
-            ],
-            [
-              "일반 국민·가계",
-              4.5
-            ],
-            [
-              "기타",
-              6.1
-            ],
-            [
-              "모름",
-              8.8
-            ]
-          ]
-        ],
-        [
-          "체감경기 개선을 위해 가장 시급한 과제",
-          "https://www.straightnews.co.kr/news/articleView.html?idxno=317765",
-          [
-            [
-              "물가 안정·생활비 부담 완화",
-              29.9
-            ],
-            [
-              "집값·전월세 안정",
-              20.4
-            ],
-            [
-              "일자리 확대·임금 개선",
-              15.2
-            ],
-            [
-              "소득 격차·경제적 불평등 완화",
-              13
-            ],
-            [
-              "대출이자 부담 완화",
-              11.9
-            ],
-            [
-              "기타",
-              5.4
-            ],
-            [
-              "모름",
-              4.2
-            ]
-          ]
-        ],
-        [
-          "차기 대선후보 적합도",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19673&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
-          [
-            [
-              "오세훈",
-              21
-            ],
-            [
-              "장동혁",
-              14.7
-            ],
-            [
-              "한동훈",
-              14.4
-            ],
-            [
-              "조국",
-              10.1
-            ],
-            [
-              "김민석",
-              9.6
-            ],
-            [
-              "정청래",
-              5.2
-            ],
-            [
-              "송영길",
-              4.7
-            ],
-            [
-              "김부겸",
-              3.5
-            ],
-            [
-              "이준석",
-              2.3
-            ],
-            [
-              "그 외 인물",
-              2.7
-            ],
-            [
-              "없음",
-              9.4
-            ],
-            [
-              "모름",
-              2.3
-            ]
-          ]
-        ],
-        [
-          "대통령 국정수행 평가 세부 응답",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19673&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
-          [
-            [
-              "매우 잘함",
-              19.9
-            ],
-            [
-              "잘하는 편",
-              9.5
-            ],
-            [
-              "잘못하는 편",
-              9.5
-            ],
-            [
-              "매우 잘못함",
-              58.9
-            ],
-            [
-              "모름·무응답",
-              2.3
-            ]
-          ]
-        ]
-      ]
+      "ages": [],
+      "districts": []
     },
     {
       "from": "2026-12-12",
@@ -4823,7 +4518,7 @@
       "to": "2026-12-21"
     }
   ],
-  "revision": 43,
+  "revision": 44,
   "separatePolls": [
     {
       "from": "2026-12-21",
