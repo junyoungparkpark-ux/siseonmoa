@@ -1,22 +1,4 @@
 {
-  "17407": {
-    "agency": "(주)비전코리아",
-    "method": "무선 ARS",
-    "reason": "other-survey",
-    "register": 19670,
-    "registered": "2026-12-14",
-    "scheduled": "2026-12-14T15:00:00+09:00",
-    "status": "separate-or-other"
-  },
-  "17408": {
-    "agency": "여론조사공정(주)",
-    "method": "무선 ARS",
-    "register": 19672,
-    "registered": "2026-12-14",
-    "scheduled": "2026-12-15T08:00:00+09:00",
-    "series": "fair",
-    "status": "verified current record"
-  },
   "17409": {
     "agency": "조원씨앤아이",
     "method": "무선 ARS",
@@ -95,14 +77,11 @@
   "17418": {
     "agency": "(주)여론조사꽃",
     "method": "무선 ARS",
-    "missing": [
-      "national"
-    ],
     "register": 19684,
     "registered": "2026-12-19",
     "scheduled": "2026-12-21T06:00:00+09:00",
     "series": "flower-ars",
-    "status": "verified current record"
+    "status": "older"
   },
   "17420": {
     "agency": "한길리서치",
@@ -157,7 +136,7 @@
     "registered": "2026-12-26",
     "scheduled": "2026-12-28T06:00:00+09:00",
     "series": "flower-ars",
-    "status": "new wave verified"
+    "status": "verified current record"
   },
   "17427": {
     "agency": "(주)여론조사꽃",
