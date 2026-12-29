@@ -1907,10 +1907,6 @@ def flower_approval(series, table, sample, groups, info):
         rejected = [r[0] for r in rows if len(r)<4]
         if rejected:
             print('Incomplete registered cross-tab:', info.get('regNo'), key, rejected)
-            # Only log the column structure of public *aggregate* rows.
-            for line in lines:
-                if re.search(r'\d\s*(?:세|대)', line) and re.search(r'\(\s*\d+\s*\)',line):
-                    print('Age table layout:', re.sub(r'\d+(?:\.\d+)?', '#',line)[:160])
     return parsed[0], parsed[1], detail
 
 
@@ -2065,7 +2061,7 @@ def main():
         prior = previous.get(num,{})
         previous_status = prior.get('status')
         already = indexed.get(num)
-        incomplete = bool(already and support.missing_fields(already))
+        incomplete = bool(already and support.missing_fields(already, '정당지지도' in normalized(row[6])))
         pending = (previous_status in ('check-release','check-source','national-only')
                    or prior.get('register') != int(key) or not previous_status
                    or (incomplete and not quick))
@@ -2217,11 +2213,12 @@ def main():
         POLL_FILE.write_text(json.dumps(polls,ensure_ascii=False,indent=2)+'\n')
         print('New revision:', polls['revision'])
     final = support.records_by_number(polls)
+    by_number = {r[1]: r for r in rows}
+    by_series = {r['id']:r for r in final.values() if r.get('id')}
     for number, entry in queue.items():
         # A new publication can supersede a previously verified row in the
         # same run, after the job list has already been selected.
-        current = next((r for r in final.values() if r.get('id') == entry.get('series')
-                        and entry.get('series')), None)
+        current = by_series.get(entry.get('series'))
         if current and current['regNo'] > int(number) and number not in final:
             entry['status'] = 'older'
             entry.pop('reason', None)
@@ -2231,7 +2228,9 @@ def main():
         record = final.get(number)
         if record and record.get('register') != entry['register']:
             record = None
-        missing = support.missing_fields(record)
+        listing = by_number.get(number)
+        expected = ('정당지지도' in normalized(listing[6])) if listing else 'party' in entry.get('missing',[])
+        missing = support.missing_fields(record,expected)
         if missing:
             entry['missing'] = missing
         else:

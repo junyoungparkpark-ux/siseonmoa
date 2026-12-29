@@ -189,3 +189,14 @@ class RecoveryTests(unittest.TestCase):
         self.assertFalse(support.merge_groups(dict(old,**updated),part))
         with self.assertRaisesRegex(ValueError,'differs'):
             support.merge_groups(old,dict(ages=[['a',3,44,56],['b',2],['c',5]]))
+
+    def test_party_omission_and_label_spacing(self):
+        sample=dict(sample=100,ageLabels=['70세 이상'],ages=[[100,None,58.1]],
+                    questions=[['대통령 국정수행 평가 세부 응답']])
+        self.assertEqual(support.missing_fields(sample,True),['party'])
+        sample['questions'].append(['정당 지지도·호감도'])
+        self.assertEqual(support.missing_fields(sample,True),[])
+        update=support.merge_groups(sample,{'ages':[['70세이상',100,40,58.1]]})
+        self.assertEqual(update['ages'],[[100,40,58.1]])
+        self.assertEqual(update['ageLabels'],sample['ageLabels'])
+        self.assertFalse(support.merge_groups(sample,{'ages':[['60세이상',100,40,58.1]]}))

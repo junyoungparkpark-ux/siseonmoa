@@ -153,7 +153,7 @@ def records_by_number(data):
     return result
 
 
-def missing_fields(record):
+def missing_fields(record, party_expected=False):
     if not record:
         return ['national']
     missing = []
@@ -164,6 +164,9 @@ def missing_fields(record):
                 missing.append(key)
     if not record.get('questions'):
         missing.append('questions')
+    elif party_expected and not any('정당' in q[0] for q in record['questions']):
+        # A breakdown of presidential approval alone does not cover party support.
+        missing.append('party')
     return missing
 
 
@@ -180,8 +183,13 @@ def merge_groups(old, groups):
         if len(set(names)) != len(names):
             continue
         if prior:
-            if old.get(labels) != names or len(prior) != len(new):
+            # Registry removes spaces in labels such as '70세 이상'.
+            # Keep the display labels and require identical order and counts.
+            compact = lambda values: [re.sub(r'\s+', '', x).replace('∼','~') for x in values]
+            if (len(prior) != len(new) or compact(old.get(labels,[])) != compact(names)
+                    or len(set(compact(names))) != len(names)):
                 continue
+            names = old[labels]
             for i,(a,b) in enumerate(zip(prior,new)):
                 if any(x is not None and y is not None and x != y for x,y in zip(a,b)):
                     raise ValueError('review required: partial breakdown differs')

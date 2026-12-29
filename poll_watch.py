@@ -59,8 +59,8 @@ def check_rows(polls, review, now):
                 alerts.append(number+' 원표 재확인 필요')
         label = row.get('agency','')+' '+row.get('method','')
         details = '—' if not record else str(len(record.get('questions', [])))+'개'
-        gaps = support.missing_fields(record)
-        partial = ', '.join({'ages':'연령','districts':'지역','questions':'문항'}[x]
+        gaps = support.missing_fields(record, 'party' in row.get('missing',[]))
+        partial = ', '.join({'ages':'연령','districts':'지역','questions':'문항','party':'정당 지지도'}[x]
                             for x in gaps if x!='national')
         status = REASONS.get(reason, '대조 완료' if record else '확인 필요')
         report.append((number,label,'수록' if record else '보류',details,
