@@ -143,5 +143,18 @@
     "scheduled": "2026-12-30T05:00:00+09:00",
     "series": "jowon",
     "status": "national-only"
+  },
+  "17434": {
+    "agency": "(주)코리아정보리서치",
+    "method": "무선 ARS",
+    "missing": [
+      "national"
+    ],
+    "reason": "awaiting-public-source",
+    "register": 19704,
+    "registered": "2026-12-30",
+    "scheduled": "2026-12-31T01:00:00+09:00",
+    "series": "kir-newscj-ars",
+    "status": "check-release"
   }
 }
