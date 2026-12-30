@@ -13,6 +13,18 @@
       "check": "unavailable"
     },
     {
+      "day": "2026-12-30",
+      "url": "https://ichannela.com/news/detail/000000566724.do",
+      "listed": false,
+      "check": "unavailable"
+    },
+    {
+      "day": "2026-12-30",
+      "url": "https://ichannela.com/news/detail/000000566730.do",
+      "listed": false,
+      "check": "unavailable"
+    },
+    {
       "day": "2026-12-28",
       "url": "https://imnews.imbc.com/replay/2026/nw1400/article/10003614_36974.html",
       "listed": true,
@@ -35,6 +47,17 @@
       "check": "listed"
     },
     {
+      "day": "2026-12-30",
+      "url": "https://imnews.imbc.com/replay/2026/nw1400/article/10004205_36974.html",
+      "listed": true,
+      "speakers": [
+        "김종혁",
+        "이연희"
+      ],
+      "fingerprint": "df28c5c2dcea8c56825d4928",
+      "check": "listed"
+    },
+    {
       "day": "2026-12-27",
       "url": "https://m.ytn.co.kr/news_view.php?key=202612271017248933&s_mcd=0101",
       "listed": true,
@@ -42,7 +65,7 @@
         "김성수",
         "임주혜"
       ],
-      "fingerprint": "a61c24c2b5590062da7b69f4",
+      "fingerprint": "7db85c96efa5fb6dd3ca8417",
       "check": "listed"
     },
     {
@@ -53,7 +76,7 @@
         "조기연",
         "최진녕"
       ],
-      "fingerprint": "260d776ca224dc0fc8f2b7ba",
+      "fingerprint": "13e227a9c368099ad1fa51ad",
       "check": "listed"
     },
     {
@@ -97,6 +120,23 @@
       "check": "inspect"
     },
     {
+      "day": "2026-12-30",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8751953",
+      "listed": true,
+      "speakers": [
+        "복기왕",
+        "최형두"
+      ],
+      "fingerprint": "53b2f4ae8ba2ca8fa7cbbed2",
+      "check": "listed"
+    },
+    {
+      "day": "2026-12-30",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8751974",
+      "listed": false,
+      "check": "inspect"
+    },
+    {
       "day": "2026-12-27",
       "url": "https://www.ytn.co.kr/_ln/0101_202612271618065615",
       "listed": true,
@@ -104,7 +144,7 @@
         "원영섭",
         "장윤미"
       ],
-      "fingerprint": "4099d61b7b01571b62bd93b7",
+      "fingerprint": "d67d139d8ee2f92bf5252606",
       "check": "listed"
     },
     {
@@ -115,22 +155,11 @@
         "김동원",
         "최창렬"
       ],
-      "fingerprint": "bd28beb6abb307ce71f16655",
+      "fingerprint": "998c74ea9a2de7072e960656",
       "check": "listed"
     }
   ],
-  "missing": [
-    [
-      "2026-12-30",
-      "find_mbc",
-      "ValueError"
-    ],
-    [
-      "2026-12-30",
-      "find_kbs",
-      "ValueError"
-    ]
-  ],
+  "missing": [],
   "seoul": {
     "check": "official-review",
     "error": "StopIteration"
