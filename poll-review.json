@@ -72,7 +72,7 @@
     "registered": "2026-12-23",
     "scheduled": "2026-12-24T01:00:00+09:00",
     "series": "kir-newscj-ars",
-    "status": "verified current record"
+    "status": "older"
   },
   "17424": {
     "agency": "케이스탯리서치",
@@ -124,37 +124,49 @@
   "17430": {
     "agency": "한길리서치",
     "method": "무선 ARS",
-    "missing": [
-      "national"
-    ],
-    "reason": "awaiting-public-source",
+    "reason": "other-survey",
     "register": 19696,
     "registered": "2026-12-29",
     "scheduled": "2026-12-30T05:00:00+09:00",
-    "status": "check-release"
+    "status": "separate-or-other"
   },
   "17431": {
     "agency": "조원씨앤아이",
     "firstAddedBy": "python",
     "method": "무선 ARS",
-    "reason": "awaiting-table",
+    "reason": "source-conflict",
     "register": 19697,
     "registered": "2026-12-29",
     "scheduled": "2026-12-30T05:00:00+09:00",
     "series": "jowon",
-    "status": "national-only"
+    "status": "check-source"
   },
-  "17434": {
-    "agency": "(주)코리아정보리서치",
+  "17433": {
+    "agency": "(주)리얼미터",
     "method": "무선 ARS",
     "missing": [
       "national"
     ],
     "reason": "awaiting-public-source",
+    "register": 19702,
+    "registered": "2026-12-30",
+    "scheduled": "2026-12-31T04:00:00+09:00",
+    "status": "check-release"
+  },
+  "17434": {
+    "agency": "(주)코리아정보리서치",
+    "firstAddedBy": "python",
+    "method": "무선 ARS",
+    "missing": [
+      "ages",
+      "districts",
+      "questions"
+    ],
+    "reason": "awaiting-table",
     "register": 19704,
     "registered": "2026-12-30",
     "scheduled": "2026-12-31T01:00:00+09:00",
     "series": "kir-newscj-ars",
-    "status": "check-release"
+    "status": "national-only"
   }
 }

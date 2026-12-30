@@ -893,290 +893,19 @@
       "client": "천지일보",
       "method": "무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD)",
       "population": "전국 만 18세 이상",
-      "regNo": 17423,
-      "register": 19689,
-      "sample": 1001,
-      "rate": 5.6,
+      "regNo": 17434,
+      "register": 19704,
+      "sample": 1003,
+      "rate": 5.0,
       "margin": 3.1,
-      "from": "2026-12-21",
-      "to": "2026-12-22",
-      "release": "2026-12-24",
-      "unsure": 1.9,
+      "from": "2026-12-28",
+      "to": "2026-12-29",
+      "release": "2026-12-31",
+      "unsure": 1.3,
       "reviewStatus": "reviewed",
-      "reviewedOn": "2026-12-26",
-      "questions": [
-        [
-          "대통령 국정수행 평가 세부 응답",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19689&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
-          [
-            [
-              "매우 잘함",
-              20.0
-            ],
-            [
-              "잘하는 편",
-              10.9
-            ],
-            [
-              "잘못하는 편",
-              8.4
-            ],
-            [
-              "매우 잘못함",
-              58.7
-            ],
-            [
-              "모름·무응답",
-              1.9
-            ]
-          ]
-        ],
-        [
-          "정당 지지도·호감도",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19689&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
-          [
-            [
-              "더불어민주당",
-              31
-            ],
-            [
-              "국민의힘",
-              45
-            ],
-            [
-              "조국혁신당",
-              6
-            ],
-            [
-              "진보당",
-              0.4
-            ],
-            [
-              "개혁신당",
-              1.7
-            ],
-            [
-              "기타 정당",
-              2.7
-            ],
-            [
-              "지지 정당 없음",
-              12.6
-            ],
-            [
-              "잘 모름",
-              0.6
-            ]
-          ],
-          null,
-          "전국 1,001명."
-        ],
-        [
-          "차기 대선후보 적합도",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19689&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
-          [
-            [
-              "김민석",
-              10.9
-            ],
-            [
-              "서영교",
-              3.6
-            ],
-            [
-              "오세훈",
-              21.2
-            ],
-            [
-              "이진숙",
-              5.6
-            ],
-            [
-              "장동혁",
-              10.2
-            ],
-            [
-              "정청래",
-              4.8
-            ],
-            [
-              "조국",
-              8
-            ],
-            [
-              "한동훈",
-              15.8
-            ],
-            [
-              "없음",
-              15.4
-            ],
-            [
-              "이외 인물·모름",
-              4.6
-            ]
-          ],
-          null,
-          "전국 1,001명."
-        ],
-        [
-          "범여권 대선후보 적합도",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19689&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
-          [
-            [
-              "김민석",
-              11.9
-            ],
-            [
-              "김부겸",
-              10.2
-            ],
-            [
-              "서영교",
-              3
-            ],
-            [
-              "정청래",
-              7.5
-            ],
-            [
-              "조국",
-              9.6
-            ],
-            [
-              "없음",
-              47.1
-            ],
-            [
-              "이외 인물·모름",
-              10.6
-            ]
-          ],
-          null,
-          "전국 1,001명."
-        ],
-        [
-          "범야권 대선후보 적합도",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19689&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
-          [
-            [
-              "나경원",
-              3.5
-            ],
-            [
-              "오세훈",
-              25.4
-            ],
-            [
-              "이진숙",
-              7.4
-            ],
-            [
-              "장동혁",
-              11.8
-            ],
-            [
-              "한동훈",
-              16.6
-            ],
-            [
-              "없음",
-              30.3
-            ],
-            [
-              "이외 인물·모름",
-              5
-            ]
-          ],
-          null,
-          "전국 1,001명."
-        ],
-        [
-          "청와대 공직자 이름·직책·담당 업무 공개 필요성",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19689&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
-          [
-            [
-              "매우 필요",
-              60.5
-            ],
-            [
-              "필요",
-              20.9
-            ],
-            [
-              "필요하지 않음",
-              9.4
-            ],
-            [
-              "전혀 필요하지 않음",
-              3.2
-            ],
-            [
-              "잘 모름",
-              6
-            ]
-          ],
-          null,
-          "전국 1,001명."
-        ],
-        [
-          "대북정책 목표로 북한 비핵화 유지",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19689&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
-          [
-            [
-              "매우 찬성",
-              47.2
-            ],
-            [
-              "찬성",
-              21.1
-            ],
-            [
-              "반대",
-              9.4
-            ],
-            [
-              "매우 반대",
-              10.1
-            ],
-            [
-              "잘 모름",
-              12.3
-            ]
-          ],
-          null,
-          "전국 1,001명."
-        ],
-        [
-          "이재명 대통령 관련 재판 재개 필요성",
-          "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19689&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
-          [
-            [
-              "매우 필요",
-              59.4
-            ],
-            [
-              "필요",
-              6.3
-            ],
-            [
-              "필요하지 않음",
-              13.8
-            ],
-            [
-              "전혀 필요하지 않음",
-              17.2
-            ],
-            [
-              "잘 모름",
-              3.2
-            ]
-          ],
-          null,
-          "전국 1,001명."
-        ]
-      ],
-      "breakdownURL": "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19689&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
+      "reviewedOn": "2026-12-31",
+      "questions": [],
+      "breakdownURL": "https://www.nesdc.go.kr/portal/bbs/B0000005/view.do?edate=&menuNo=200467&nttId=19704&pageIndex=1&pdate=&pollGubuncd=&sdate=&searchCnd=&searchTime=&searchWrd=",
       "trend": [
         [
           "2026-11-19",
@@ -1219,88 +948,17 @@
           30.9,
           67.1,
           "https://www.newscj.com/news/articleView.html?idxno=3459936"
+        ],
+        [
+          "2026-12-31",
+          "12.28~29",
+          31.4,
+          67.2,
+          "https://www.newscj.com/news/articleView.html?idxno=3461776"
         ]
       ],
-      "ages": [
-        [
-          120,
-          27.7,
-          68.9
-        ],
-        [
-          135,
-          31.6,
-          65.3
-        ],
-        [
-          161,
-          26.9,
-          69.9
-        ],
-        [
-          217,
-          35.5,
-          64.0
-        ],
-        [
-          199,
-          34.2,
-          65.3
-        ],
-        [
-          169,
-          28.7,
-          69.9
-        ]
-      ],
-      "districts": [
-        [
-          210,
-          30.7,
-          66.4
-        ],
-        [
-          320,
-          31.0,
-          67.4
-        ],
-        [
-          134,
-          27.4,
-          70.7
-        ],
-        [
-          94,
-          17.6,
-          78.8
-        ],
-        [
-          128,
-          26.1,
-          72.7
-        ],
-        [
-          115,
-          54.3,
-          45.0
-        ]
-      ],
-      "ageLabels": [
-        "18~29세",
-        "30대",
-        "40대",
-        "50대",
-        "60대",
-        "70세이상"
-      ],
-      "districtLabels": [
-        "서울",
-        "경기/인천",
-        "부산/울산/경남",
-        "대구/경북",
-        "대전/세종/충청/강원",
-        "전남광주/전북/제주"
-      ]
+      "ages": [],
+      "districts": []
     },
     {
       "id": "jowon",
@@ -4870,7 +4528,7 @@
       "to": "2026-12-21"
     }
   ],
-  "revision": 45,
+  "revision": 46,
   "separatePolls": [
     {
       "from": "2026-12-21",
