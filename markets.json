@@ -64,23 +64,23 @@
     ],
     [
       "닛케이 225",
-      60755.81,
-      1.35,
-      "2026-12-29",
+      61060.46,
+      0.5,
+      "2026-12-30",
       "https://m.stock.naver.com/worldstock/index/.N225/total"
     ],
     [
       "상하이 종합",
-      3562.5,
-      0.25,
-      "2026-12-29",
+      3583.57,
+      0.59,
+      "2026-12-30",
       "https://m.stock.naver.com/worldstock/index/.SSEC/total"
     ],
     [
       "홍콩 항셍",
-      22496.09,
-      0.5,
-      "2026-12-29",
+      22723.81,
+      1.01,
+      "2026-12-30",
       "https://m.stock.naver.com/worldstock/index/.HSI/total"
     ],
     [
@@ -1661,19 +1661,19 @@
             "jeonseLoanRate": 4.19,
             "baseRate": 2.75,
             "loanDeltaBln": 1348.6,
-            "wolseShare": 51.5,
+            "wolseShare": 51.6,
             "jeonseRatio": 52.36
           },
           {
             "month": "2026-08",
             "saleIdx": 102.33,
             "leaseIdx": 102.25,
-            "deals": 3618,
+            "deals": 3617,
             "mortgageRate": 4.66,
             "jeonseLoanRate": 4.35,
             "baseRate": 3.0,
             "loanDeltaBln": 1472.9,
-            "wolseShare": 51.8,
+            "wolseShare": 52.8,
             "jeonseRatio": 52.32
           },
           {
@@ -1704,12 +1704,12 @@
             "month": "2026-11",
             "saleIdx": 103.89,
             "leaseIdx": 104.57,
-            "deals": 3680,
+            "deals": 3691,
             "mortgageRate": 4.96,
             "jeonseLoanRate": 4.7,
             "baseRate": 3.25,
             "loanDeltaBln": null,
-            "wolseShare": 52.6,
+            "wolseShare": 52.7,
             "jeonseRatio": 52.61
           }
         ],
@@ -1720,9 +1720,9 @@
           ],
           "latestDeals": [
             "2026-11",
-            3680
+            3691
           ],
-          "dealsDropPct": -59.1,
+          "dealsDropPct": -58.9,
           "lowRate": [
             "2025-12",
             4.23
@@ -1738,9 +1738,9 @@
           ],
           "latestWolse": [
             "2026-11",
-            52.6,
-            9140,
-            17366
+            52.7,
+            9193,
+            17453
           ]
         },
         "sources": [
@@ -1842,9 +1842,9 @@
             "agency": "국토교통부 실거래 · R-ONE",
             "title": "서울 아파트 월세 비중",
             "period": "2026-11",
-            "value": 52.6,
+            "value": 52.7,
             "unit": "%",
-            "delta": 1.4,
+            "delta": 1.5,
             "conversionRate": [
               "2026-10",
               4.8
@@ -1853,11 +1853,11 @@
             "rule": "전월세 신고 중 월세(보증부 포함) 비율 · 전환율 4.80%(2026-10)",
             "spark": [
               55.8,
-              51.5,
-              51.8,
+              51.6,
+              52.8,
               56.1,
               51.2,
-              52.6
+              52.7
             ],
             "url": "https://rt.molit.go.kr/"
           }
