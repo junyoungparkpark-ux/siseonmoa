@@ -127,12 +127,12 @@
     "missing": [
       "districts"
     ],
-    "reason": "awaiting-table",
+    "reason": "format-review",
     "register": 19702,
     "registered": "2026-12-30",
     "scheduled": "2026-12-31T04:00:00+09:00",
     "series": "realmeter-newspim-ars",
-    "status": "national-only"
+    "status": "check-source"
   },
   "17434": {
     "agency": "(주)코리아정보리서치",
@@ -156,6 +156,18 @@
     "registered": "2026-12-31",
     "scheduled": "2026-12-31T14:00:00+09:00",
     "series": "researchwell-newdaily-ars",
+    "status": "check-release"
+  },
+  "17438": {
+    "agency": "케이스탯리서치",
+    "method": "무선전화면접",
+    "missing": [
+      "national"
+    ],
+    "reason": "awaiting-public-source",
+    "register": 19708,
+    "registered": "2026-12-31",
+    "scheduled": "2027-01-01T04:00:00+09:00",
     "status": "check-release"
   }
 }
