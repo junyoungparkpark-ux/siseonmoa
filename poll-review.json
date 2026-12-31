@@ -124,11 +124,12 @@
   "17430": {
     "agency": "한길리서치",
     "method": "무선 ARS",
-    "reason": "other-survey",
+    "reason": "format-review",
     "register": 19696,
     "registered": "2026-12-29",
     "scheduled": "2026-12-30T05:00:00+09:00",
-    "status": "separate-or-other"
+    "series": "hangil-kna25-mixed-ars",
+    "status": "check-source"
   },
   "17431": {
     "agency": "조원씨앤아이",
@@ -145,23 +146,19 @@
     "agency": "(주)리얼미터",
     "method": "무선 ARS",
     "missing": [
-      "national"
+      "districts"
     ],
-    "reason": "awaiting-public-source",
+    "reason": "awaiting-table",
     "register": 19702,
     "registered": "2026-12-30",
     "scheduled": "2026-12-31T04:00:00+09:00",
-    "status": "check-release"
+    "series": "realmeter-newspim-ars",
+    "status": "national-only"
   },
   "17434": {
     "agency": "(주)코리아정보리서치",
     "firstAddedBy": "python",
     "method": "무선 ARS",
-    "missing": [
-      "ages",
-      "districts",
-      "questions"
-    ],
     "reason": "awaiting-table",
     "register": 19704,
     "registered": "2026-12-30",
