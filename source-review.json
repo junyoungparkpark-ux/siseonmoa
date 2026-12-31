@@ -1,18 +1,6 @@
 {
   "broadcasts": [
     {
-      "day": "2026-12-29",
-      "url": "https://ichannela.com/news/detail/000000566572.do",
-      "listed": false,
-      "check": "unavailable"
-    },
-    {
-      "day": "2026-12-29",
-      "url": "https://ichannela.com/news/detail/000000566573.do",
-      "listed": false,
-      "check": "unavailable"
-    },
-    {
       "day": "2026-12-30",
       "url": "https://ichannela.com/news/detail/000000566724.do",
       "listed": false,
@@ -58,32 +46,17 @@
       "check": "listed"
     },
     {
-      "day": "2026-12-27",
-      "url": "https://m.ytn.co.kr/news_view.php?key=202612271017248933&s_mcd=0101",
+      "day": "2026-12-31",
+      "url": "https://imnews.imbc.com/replay/2026/nw1400/article/10004473_36974.html",
       "listed": true,
       "speakers": [
-        "김성수",
-        "임주혜"
+        "김현정",
+        "맞수다",
+        "윤희석",
+        "진행자"
       ],
-      "fingerprint": "7db85c96efa5fb6dd3ca8417",
+      "fingerprint": "c26a24ebbee920a7927ed9bb",
       "check": "listed"
-    },
-    {
-      "day": "2026-12-27",
-      "url": "https://m.ytn.co.kr/news_view.php?key=202612271236556628&s_mcd=0101",
-      "listed": true,
-      "speakers": [
-        "조기연",
-        "최진녕"
-      ],
-      "fingerprint": "13e227a9c368099ad1fa51ad",
-      "check": "listed"
-    },
-    {
-      "day": "2026-12-27",
-      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8748964",
-      "listed": true,
-      "check": "inspect"
     },
     {
       "day": "2026-12-28",
@@ -137,26 +110,21 @@
       "check": "inspect"
     },
     {
-      "day": "2026-12-27",
-      "url": "https://www.ytn.co.kr/_ln/0101_202612271618065615",
+      "day": "2026-12-31",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8753108",
       "listed": true,
       "speakers": [
-        "원영섭",
-        "장윤미"
+        "김남국",
+        "김성태"
       ],
-      "fingerprint": "d67d139d8ee2f92bf5252606",
+      "fingerprint": "6da1efd69e1da2341b080a61",
       "check": "listed"
     },
     {
-      "day": "2026-12-27",
-      "url": "https://www.ytn.co.kr/_ln/0101_202612272306087904",
-      "listed": true,
-      "speakers": [
-        "김동원",
-        "최창렬"
-      ],
-      "fingerprint": "998c74ea9a2de7072e960656",
-      "check": "listed"
+      "day": "2026-12-31",
+      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8753128",
+      "listed": false,
+      "check": "inspect"
     }
   ],
   "missing": [],
