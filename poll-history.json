@@ -53,6 +53,21 @@
   },
   {
    "agency": "리얼미터",
+   "client": "뉴스핌",
+   "method": "무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD)",
+   "population": "전국 만 18세 이상",
+   "trend": [
+    [
+     "2026-12-31",
+     "12.28~29",
+     28.9,
+     68.9,
+     "https://np.newspim.com/news/view/20261230001198"
+    ]
+   ]
+  },
+  {
+   "agency": "리얼미터",
    "client": "아시아경제",
    "method": "무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD) · 주간 집계",
    "population": "전국 만 18세 이상 유권자",
@@ -730,6 +745,13 @@
      30.9,
      67.1,
      "https://www.newscj.com/news/articleView.html?idxno=3459936"
+    ],
+    [
+     "2026-12-31",
+     "12.28~29",
+     31.4,
+     67.2,
+     "https://www.newscj.com/news/articleView.html?idxno=3461776"
     ]
    ]
   },
@@ -877,6 +899,21 @@
   },
   {
    "agency": "한길리서치",
+   "client": "KNA25",
+   "method": "무선 ARS 93.9% · 유선 ARS 6.1% (RDD)",
+   "population": "전국 만 18세 이상",
+   "trend": [
+    [
+     "2026-12-30",
+     "12.27~28",
+     32,
+     65.9,
+     "https://www.polinews.co.kr/news/articleView.html?idxno=752023"
+    ]
+   ]
+  },
+  {
+   "agency": "한길리서치",
    "client": "KNA25·폴리뉴스",
    "method": "무선 ARS 95.3% · 유선 ARS 4.7% (RDD)",
    "population": "전국 만 18세 이상",
@@ -951,7 +988,7 @@
  "registrations": {
   "zerotoone-kpinews-ars": {
    "release": "17413",
-   "checked": "2026-12-30",
+   "checked": "2026-12-31",
    "matches": [
     {
      "register": 17615,
@@ -964,7 +1001,7 @@
   },
   "mediatomato-newstomato-ars": {
    "release": "17411",
-   "checked": "2026-12-30",
+   "checked": "2026-12-31",
    "matches": [
     {
      "register": 19653,
@@ -1123,9 +1160,16 @@
    ]
   },
   "kir-newscj-ars": {
-   "release": "17423",
-   "checked": "2026-12-30",
+   "release": "17434",
+   "checked": "2026-12-31",
    "matches": [
+    {
+     "register": 19689,
+     "number": 17423,
+     "date": "2026-12-23",
+     "method": "무선 ARS",
+     "title": "전국 대통령선거 정당지지도 국정현안"
+    },
     {
      "register": 19677,
      "number": 17412,
@@ -1340,7 +1384,7 @@
   },
   "jowon": {
    "release": "17431",
-   "checked": "2026-12-30",
+   "checked": "2026-12-31",
    "matches": [
     {
      "register": 19673,
@@ -1472,7 +1516,7 @@
   },
   "hangil": {
    "release": "17410",
-   "checked": "2026-12-30",
+   "checked": "2026-12-31",
    "matches": [
     {
      "register": 19608,
@@ -1520,7 +1564,7 @@
   },
   "fair": {
    "release": "17429",
-   "checked": "2026-12-30",
+   "checked": "2026-12-31",
    "matches": [
     {
      "register": 19672,
@@ -1624,7 +1668,7 @@
   },
   "every": {
    "release": "17403",
-   "checked": "2026-12-30",
+   "checked": "2026-12-31",
    "matches": [
     {
      "register": 19618,
@@ -1679,7 +1723,7 @@
   },
   "flower-cati": {
    "release": "17427",
-   "checked": "2026-12-30",
+   "checked": "2026-12-31",
    "matches": [
     {
      "register": 19683,
@@ -1818,7 +1862,7 @@
   },
   "gallup": {
    "release": "17414",
-   "checked": "2026-12-30",
+   "checked": "2026-12-31",
    "matches": [
     {
      "register": 19663,
@@ -1978,7 +2022,7 @@
   },
   "nbs": {
    "release": "17424",
-   "checked": "2026-12-30",
+   "checked": "2026-12-31",
    "matches": [
     {
      "register": 19662,
@@ -2082,7 +2126,7 @@
   },
   "researchwell-newdaily-ars": {
    "release": "17401",
-   "checked": "2026-12-30",
+   "checked": "2026-12-31",
    "matches": [
     {
      "register": 19645,
@@ -2228,7 +2272,7 @@
   },
   "ksoi-ars": {
    "release": "17421",
-   "checked": "2026-12-30",
+   "checked": "2026-12-31",
    "matches": [
     {
      "register": 19660,
@@ -2339,7 +2383,7 @@
   },
   "flower-ars": {
    "release": "17426",
-   "checked": "2026-12-30",
+   "checked": "2026-12-31",
    "matches": [
     {
      "register": 19684,
@@ -2561,7 +2605,7 @@
   },
   "hangil-kna25-polynews-mixed-ars": {
    "release": "17420",
-   "checked": "2026-12-30",
+   "checked": "2026-12-31",
    "matches": [
     {
      "register": 19635,
@@ -2592,6 +2636,16 @@
      "title": "전국 정당지지도 정기(정례)조사"
     }
    ]
+  },
+  "hangil-kna25-mixed-ars": {
+   "release": "17430",
+   "checked": "2026-12-31",
+   "matches": []
+  },
+  "realmeter-newspim-ars": {
+   "release": "17433",
+   "checked": "2026-12-31",
+   "matches": []
   }
  }
 }
