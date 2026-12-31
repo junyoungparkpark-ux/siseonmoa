@@ -145,6 +145,18 @@
     "series": "kir-newscj-ars",
     "status": "check-source"
   },
+  "17436": {
+    "agency": "(주)에이스리서치",
+    "method": "무선 ARS",
+    "missing": [
+      "national"
+    ],
+    "reason": "awaiting-public-source",
+    "register": 19706,
+    "registered": "2026-12-31",
+    "scheduled": "2027-01-01T06:00:00+09:00",
+    "status": "check-release"
+  },
   "17437": {
     "agency": "리서치웰",
     "method": "무선 ARS",
