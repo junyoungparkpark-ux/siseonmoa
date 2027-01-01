@@ -163,12 +163,12 @@
       "ages",
       "districts"
     ],
-    "reason": "awaiting-table",
+    "reason": "source-conflict",
     "register": 19707,
     "registered": "2026-12-31",
     "scheduled": "2026-12-31T14:00:00+09:00",
     "series": "researchwell-newdaily-ars",
-    "status": "national-only"
+    "status": "check-source"
   },
   "17438": {
     "agency": "케이스탯리서치",
@@ -182,6 +182,18 @@
     "scheduled": "2027-01-01T04:00:00+09:00",
     "series": "kstat-joongang-cati",
     "status": "national-only"
+  },
+  "17443": {
+    "agency": "(주)엠브레인퍼블릭",
+    "method": "무선전화면접",
+    "missing": [
+      "national"
+    ],
+    "reason": "awaiting-public-source",
+    "register": 19713,
+    "registered": "2026-12-31",
+    "scheduled": "2027-01-01T14:00:00+09:00",
+    "status": "check-release"
   },
   "17444": {
     "agency": "(주)리서치뷰",
