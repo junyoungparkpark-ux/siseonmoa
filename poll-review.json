@@ -181,5 +181,17 @@
     "registered": "2026-12-31",
     "scheduled": "2027-01-01T04:00:00+09:00",
     "status": "check-release"
+  },
+  "17444": {
+    "agency": "(주)리서치뷰",
+    "method": "무선 ARS",
+    "missing": [
+      "national"
+    ],
+    "reason": "awaiting-public-source",
+    "register": 19714,
+    "registered": "2027-01-01",
+    "scheduled": "2027-01-01T09:00:00+09:00",
+    "status": "check-release"
   }
 }
