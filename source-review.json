@@ -2,40 +2,6 @@
   "broadcasts": [
     {
       "day": "2026-12-30",
-      "url": "https://ichannela.com/news/detail/000000566724.do",
-      "listed": false,
-      "check": "unavailable"
-    },
-    {
-      "day": "2026-12-30",
-      "url": "https://ichannela.com/news/detail/000000566730.do",
-      "listed": false,
-      "check": "unavailable"
-    },
-    {
-      "day": "2026-12-28",
-      "url": "https://imnews.imbc.com/replay/2026/nw1400/article/10003614_36974.html",
-      "listed": true,
-      "speakers": [
-        "정광재",
-        "한민수"
-      ],
-      "fingerprint": "5056ab9c2ca19c856ca42da2",
-      "check": "listed"
-    },
-    {
-      "day": "2026-12-29",
-      "url": "https://imnews.imbc.com/replay/2026/nw1400/article/10003918_36974.html",
-      "listed": true,
-      "speakers": [
-        "박성민",
-        "장성철"
-      ],
-      "fingerprint": "99673198d833d14910aa311b",
-      "check": "listed"
-    },
-    {
-      "day": "2026-12-30",
       "url": "https://imnews.imbc.com/replay/2026/nw1400/article/10004205_36974.html",
       "listed": true,
       "speakers": [
@@ -57,40 +23,6 @@
       ],
       "fingerprint": "c26a24ebbee920a7927ed9bb",
       "check": "listed"
-    },
-    {
-      "day": "2026-12-28",
-      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8749720",
-      "listed": true,
-      "speakers": [
-        "서용주",
-        "윤희석"
-      ],
-      "fingerprint": "b8ed707f3a8f67e029d8745b",
-      "check": "listed"
-    },
-    {
-      "day": "2026-12-28",
-      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8749739",
-      "listed": false,
-      "check": "inspect"
-    },
-    {
-      "day": "2026-12-29",
-      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8750852",
-      "listed": true,
-      "speakers": [
-        "여선웅",
-        "함인경"
-      ],
-      "fingerprint": "1a50eb89809c79930de11cff",
-      "check": "listed"
-    },
-    {
-      "day": "2026-12-29",
-      "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8750865",
-      "listed": false,
-      "check": "inspect"
     },
     {
       "day": "2026-12-30",
@@ -125,9 +57,42 @@
       "url": "https://news.kbs.co.kr/news/pc/view/view.do?ncd=8753128",
       "listed": false,
       "check": "inspect"
+    },
+    {
+      "day": "2027-01-01",
+      "url": "https://www.ytn.co.kr/_ln/0101_202701011256421705",
+      "listed": true,
+      "speakers": [
+        "김기흥",
+        "김민주"
+      ],
+      "fingerprint": "2ac0dd250944ed752b8ab042",
+      "check": "listed"
+    },
+    {
+      "day": "2027-01-01",
+      "url": "https://www.ytn.co.kr/_ln/0101_202701011641557113",
+      "listed": true,
+      "speakers": [
+        "여선웅",
+        "정광재"
+      ],
+      "fingerprint": "70a4040694f9eda4889b2383",
+      "check": "listed"
     }
   ],
-  "missing": [],
+  "missing": [
+    [
+      "2027-01-01",
+      "find_mbc",
+      "ValueError"
+    ],
+    [
+      "2027-01-01",
+      "find_kbs",
+      "ValueError"
+    ]
+  ],
   "seoul": {
     "check": "official-review",
     "error": "StopIteration"
