@@ -124,9 +124,6 @@
   "17433": {
     "agency": "(주)리얼미터",
     "method": "무선 ARS",
-    "missing": [
-      "districts"
-    ],
     "reason": "format-review",
     "register": 19702,
     "registered": "2026-12-30",
@@ -149,49 +146,54 @@
     "agency": "(주)에이스리서치",
     "method": "무선 ARS",
     "missing": [
-      "national"
+      "ages",
+      "districts"
     ],
-    "reason": "awaiting-public-source",
+    "reason": "awaiting-table",
     "register": 19706,
     "registered": "2026-12-31",
     "scheduled": "2027-01-01T06:00:00+09:00",
-    "status": "check-release"
+    "series": "ace-newsis-ars",
+    "status": "national-only"
   },
   "17437": {
     "agency": "리서치웰",
     "method": "무선 ARS",
     "missing": [
-      "national"
+      "ages",
+      "districts"
     ],
-    "reason": "awaiting-public-source",
+    "reason": "awaiting-table",
     "register": 19707,
     "registered": "2026-12-31",
     "scheduled": "2026-12-31T14:00:00+09:00",
     "series": "researchwell-newdaily-ars",
-    "status": "check-release"
+    "status": "national-only"
   },
   "17438": {
     "agency": "케이스탯리서치",
     "method": "무선전화면접",
     "missing": [
-      "national"
+      "ages"
     ],
-    "reason": "awaiting-public-source",
+    "reason": "awaiting-table",
     "register": 19708,
     "registered": "2026-12-31",
     "scheduled": "2027-01-01T04:00:00+09:00",
-    "status": "check-release"
+    "series": "kstat-joongang-cati",
+    "status": "national-only"
   },
   "17444": {
     "agency": "(주)리서치뷰",
     "method": "무선 ARS",
     "missing": [
-      "national"
+      "ages"
     ],
-    "reason": "awaiting-public-source",
+    "reason": "awaiting-table",
     "register": 19714,
     "registered": "2027-01-01",
     "scheduled": "2027-01-01T09:00:00+09:00",
-    "status": "check-release"
+    "series": "researchview-ars",
+    "status": "national-only"
   }
 }
