@@ -1,13 +1,4 @@
 {
-  "17416": {
-    "agency": "(주)리얼미터",
-    "method": "무선 ARS",
-    "register": 19682,
-    "registered": "2026-12-18",
-    "scheduled": "2026-12-20T14:00:00+09:00",
-    "series": "realmeter-asiae-weekly-ars",
-    "status": "older"
-  },
   "17417": {
     "agency": "(주)여론조사꽃",
     "method": "무선전화면접",
@@ -207,5 +198,17 @@
     "scheduled": "2027-01-01T09:00:00+09:00",
     "series": "researchview-ars",
     "status": "national-only"
+  },
+  "17446": {
+    "agency": "(주)한국리서치",
+    "method": "인터넷조사",
+    "missing": [
+      "national"
+    ],
+    "reason": "awaiting-public-source",
+    "register": 19716,
+    "registered": "2027-01-01",
+    "scheduled": "2027-01-02T00:00:00+09:00",
+    "status": "check-release"
   }
 }
