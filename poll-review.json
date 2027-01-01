@@ -140,12 +140,12 @@
       "ages",
       "districts"
     ],
-    "reason": "awaiting-table",
+    "reason": "format-review",
     "register": 19706,
     "registered": "2026-12-31",
     "scheduled": "2027-01-01T06:00:00+09:00",
     "series": "ace-newsis-ars",
-    "status": "national-only"
+    "status": "check-source"
   },
   "17437": {
     "agency": "리서치웰",
@@ -167,12 +167,12 @@
     "missing": [
       "ages"
     ],
-    "reason": "awaiting-table",
+    "reason": "format-review",
     "register": 19708,
     "registered": "2026-12-31",
     "scheduled": "2027-01-01T04:00:00+09:00",
     "series": "kstat-joongang-cati",
-    "status": "national-only"
+    "status": "check-source"
   },
   "17443": {
     "agency": "(주)엠브레인퍼블릭",
