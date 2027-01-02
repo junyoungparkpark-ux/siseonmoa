@@ -3,9 +3,12 @@
 const fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto')
 const news=JSON.parse(fs.readFileSync('news.json','utf8'))
 const html=fs.readFileSync('index.html','utf8')
-const source=html.split('<script>const categories=')[1]
-if(!source?.includes('if(!openTopicLink()){restoreScreen();render()}'))throw Error('Page entry point changed')
-const page='const categories='+source.split('if(!openTopicLink()){restoreScreen();render()}')[0]
+// Match the actual top-level bootstrap, never a branch inside a navigation helper.
+const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.includes('function buildStories('))
+if(scripts.length!==1)throw Error('Expected one news script')
+const parts=scripts[0].split(/^startNavigation\(\);loadMarkets\(\)/m)
+if(parts.length!==2)throw Error('Expected one top-level browser bootstrap')
+const page=parts[0]
 const noop=()=>{}
 const stub={value:'',hidden:true,addEventListener:noop,classList:{toggle:noop,add:noop,remove:noop},close:noop,replaceChildren:noop}
 const context={payload:news,URL,console,location:{protocol:'file:'},performance:{getEntriesByType:()=>[]},document:{querySelector:()=>stub,documentElement:{dataset:{}},addEventListener:noop},localStorage:{getItem:()=>null},window:{addEventListener:noop}}
@@ -76,6 +79,7 @@ function signals(groups,input,previous,now,tokenize){
  return result
 }
 
+const checkOnly=process.argv.includes('--check')
 const rankFile='rank-input.tmp'
 const sample=fs.existsSync(rankFile)?JSON.parse(fs.readFileSync(rankFile,'utf8')):{press:[],trends:[]}
 context.makeSignals=(stories,tokenize)=>signals(stories,sample,news.monitor.ranking,news.monitor.checkedAt,tokenize)
@@ -85,21 +89,27 @@ const top=vm.runInNewContext(page+`
  const grouped=buildStories(groups(data.filter(a=>withinDays(a,3,payload.updatedAt)))).stories
  payload.monitor.ranking=makeSignals(grouped,tokens)
  const now=payload.monitor.checkedAt
- const featured=grouped.filter(g=>marketEvent(g,now)!=='')
+ const featured=grouped.filter(g=>stamp(g.lead)>=now-72*3600000&&marketEvent(g,now)!=='')
  const ranking=scopeRanking(rankContext(payload.monitor.ranking,now),featured)
  const latest=Math.max(0,...featured.map(g=>stamp(g.lead)))
  featured.map(g=>({name:g.topic,score:topicPriority(g,latest,ranking),time:stamp(g.lead),outlets:new Set(g.items.map(a=>a.src)).size,urls:g.items.slice(0,80).map(a=>a.url)}))
  .sort((a,b)=>b.score-a.score||b.time-a.time||a.name.localeCompare(b.name,'ko')).slice(0,5).filter(x=>x.outlets>=3)
 `,context,{timeout:18000})
+const hash=s=>crypto.createHash('sha256').update(s).digest('hex').slice(0,16)
+const stories=top.map(x=>({id:hash(x.name),urls:x.urls.map(hash),at:x.time}))
+if(!Number.isSafeInteger(news.updatedAt)||!Number.isSafeInteger(news.monitor.checkedAt)||
+   stories.length>5||!stories.every(x=>Number.isSafeInteger(x.at)&&x.urls.length>=3&&x.urls.length<=80))
+ throw Error('Incomplete news notification index')
+const payload={schema:1,updatedAt:news.updatedAt,stories}
+if(checkOnly){
+ console.log('Notification generation passed:',stories.length,'stories for',new Date(payload.updatedAt).toISOString())
+ process.exit(0)
+}
 if(fs.existsSync(rankFile)){
  fs.writeFileSync('news-ranked.tmp',JSON.stringify(news,null,1)+'\n')
  fs.renameSync('news-ranked.tmp','news.json')
  fs.unlinkSync(rankFile)
 }
-const hash=s=>crypto.createHash('sha256').update(s).digest('hex').slice(0,16)
-const stories=top.map(x=>({id:hash(x.name),urls:x.urls.map(hash),at:x.time}))
-if(!news.updatedAt||!stories.every(x=>Number.isFinite(x.at)))throw Error('Incomplete data')
-const payload={schema:1,updatedAt:news.updatedAt,stories}
 fs.writeFileSync('updates.tmp',JSON.stringify(payload)+'\n')
 fs.renameSync('updates.tmp','updates.json')
 console.log('Updated public story index:',stories.length)
