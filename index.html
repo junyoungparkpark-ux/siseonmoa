@@ -4665,7 +4665,7 @@ function pollDataValid(raw){
  const txt=x=>typeof x==='string'&&x.trim().length>0&&x.length<=400&&!/[<>]/.test(x)
  const row=x=>Array.isArray(x)&&Number.isInteger(x[0])&&x[0]>=0&&(x.length===1||(x.length===3&&x.slice(1).every(v=>v===null||pct(v))&&Number(x[1])+Number(x[2])<=100.2))
  const validGroup=(a,labels,len,n)=>Array.isArray(a)&&a.length<=25&&a.every(row)&&(!a.length||a.reduce((s,r)=>s+r[0],0)===n)&&(labels?Array.isArray(labels)&&labels.length===a.length&&labels.every(txt):!a.length||a.length===len)
- const question=x=>Array.isArray(x)&&txt(x[0])&&url(x[1])&&Array.isArray(x[2])&&x[2].length>=2&&x[2].every(z=>Array.isArray(z)&&txt(z[0])&&pct(z[1]))&&(x[3]==null||['han','court'].includes(x[3]))&&(x[4]==null||txt(x[4]))
+ const question=x=>Array.isArray(x)&&txt(x[0])&&url(x[1])&&Array.isArray(x[2])&&x[2].length>=2&&x[2].every(z=>Array.isArray(z)&&txt(z[0])&&pct(z[1]))&&(x[3]==null||['han','court'].includes(x[3]))&&(x[4]==null||x[4]===''||txt(x[4]))
  if(raw.separatePolls!==undefined&&(!Array.isArray(raw.separatePolls)||!raw.separatePolls.every(q=>q?.separatePresidential===true)))return false
  const records=pollRecords(raw)
  return records.length<=100&&new Set(records.map(q=>q?.id)).size===records.length&&records.every(q=>{
@@ -6784,6 +6784,7 @@ for(const a of [...initial,...data,...saved,...read]){
  const at=a.key?.startsWith('new')?Date.parse('2026-12-15T00:05:00+09:00'):Date.parse('2026-12-14T'+(/^i[0-9]+$/.test(a.key||'')?'14:43':'15:07')+':00+09:00')
  a.first??=at;a.last??=a.first
 }
+// SISEONMOA_BROWSER_BOOTSTRAP — app-feed.cjs evaluates the definitions above this line.
 startNavigation();loadMarkets()
 window.addEventListener?.('hashchange',()=>{if(location.hash&&openTopicLink())syncView()})
 bootApp();fetchPanels();refreshPolls();loadNews(false,isReload);setInterval(()=>{if(!document.hidden){loadMarkets();if(day(Date.now())!==pollDay)pollBanner();fetchPanels(false);refreshPolls();loadNews()}},refreshPeriod)

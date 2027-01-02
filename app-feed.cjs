@@ -6,7 +6,7 @@ const html=fs.readFileSync('index.html','utf8')
 // Match the actual top-level bootstrap, never a branch inside a navigation helper.
 const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.includes('function buildStories('))
 if(scripts.length!==1)throw Error('Expected one news script')
-const parts=scripts[0].split(/^startNavigation\(\);loadMarkets\(\)/m)
+const parts=scripts[0].split(/^\/\/ SISEONMOA_BROWSER_BOOTSTRAP\b/m)
 if(parts.length!==2)throw Error('Expected one top-level browser bootstrap')
 const page=parts[0]
 const noop=()=>{}

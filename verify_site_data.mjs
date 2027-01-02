@@ -71,6 +71,25 @@ function validatePolls(validator) {
     );
   }
   const records = validator.pollRecords(raw);
+  // Regression: an optional empty note once hid the entire poll feed.
+  const sample = raw.records.find(r => r.questions.length);
+  if (sample) {
+    const probe = structuredClone(sample);
+    const q = probe.questions[0];
+    const accepted = () => validator.pollDataValid({schema: 1, records: [probe]});
+    q[3] ??= null;
+    q[4] = '';
+    if (!accepted()) throw new Error('Optional blank poll note rejected');
+    q[4] = '<tag>';
+    if (accepted()) throw new Error('Markup in poll note accepted');
+    q[4] = '';
+    const url = q[1];
+    q[1] = 'http://example.org/';
+    if (accepted()) throw new Error('Insecure poll source accepted');
+    q[1] = url;
+    q[2][0][1] = 101;
+    if (accepted()) throw new Error('Invalid poll answer accepted');
+  }
   // The app's alert reader must accept every snapshot accepted by the page.
   const worker = fs.readFileSync('sw.js', 'utf8');
   const scope = vm.createContext({URL, self: {registration: {scope: 'https://example.org/'}, addEventListener() {}}});
