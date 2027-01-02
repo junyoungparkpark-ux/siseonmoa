@@ -170,6 +170,13 @@ def missing_fields(record, party_expected=False):
     return missing
 
 
+# Legacy records omit labels only for the two default layouts in index.html.
+DEFAULT_GROUP_LABELS = {
+    'ages': ['18~29세', '30대', '40대', '50대', '60대', '70세 이상'],
+    'districts': ['서울', '경기·인천', '대전·세종·충청', '광주·전라', '대구·경북', '부산·울산·경남', '강원·제주'],
+}
+
+
 def merge_groups(old, groups):
     """Fill only documented cells of the same sample, even on a partial table."""
     updates = {}
@@ -186,10 +193,11 @@ def merge_groups(old, groups):
             # Registry removes spaces in labels such as '70세 이상'.
             # Keep the display labels and require identical order and counts.
             compact = lambda values: [re.sub(r'\s+', '', x).replace('∼','~') for x in values]
-            if (len(prior) != len(new) or compact(old.get(labels,[])) != compact(names)
+            display = old.get(labels, DEFAULT_GROUP_LABELS[key])
+            if (len(prior) != len(new) or compact(display) != compact(names)
                     or len(set(compact(names))) != len(names)):
                 continue
-            names = old[labels]
+            names = display
             for i,(a,b) in enumerate(zip(prior,new)):
                 if any(x is not None and y is not None and x != y for x,y in zip(a,b)):
                     raise ValueError('review required: partial breakdown differs')

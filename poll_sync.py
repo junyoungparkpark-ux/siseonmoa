@@ -791,12 +791,15 @@ def parse_numbers(line):
     return [float(v) if '.' in v else int(v) for v in re.findall(r'\d+(?:\.\d+)?|\.\d+', line)]
 
 
+HANGIL_SERIES = {'hangil', 'hangil-kna25-polynews-mixed-ars', 'hangil-kna25-mixed-ars'}
+
+
 def unpack(series, nums, count):
     if not nums or nums[0] != count:
         return None
     if series in ('kir-newscj-ars','every') and len(nums)==9:
         n,w,y,b,a,c,d,e,u = nums
-    elif series in ('hangil','hangil-kna25-polynews-mixed-ars') and len(nums)==9:
+    elif series in HANGIL_SERIES and len(nums)==9:
         n,w,a,c,y,b,d,e,u = nums
     elif series == 'nbs' and len(nums)==10:
         n,w,a,c,d,e,u,y,b,total = nums
@@ -1831,7 +1834,7 @@ def read_table(series, table, sample, groups):
         return read_numbered_table(series, table, sample, groups)
     if series == 'ksoi-ars':
         return read_ksoi_table(table, sample, groups)
-    if series in ('hangil', 'hangil-kna25-polynews-mixed-ars'):
+    if series in HANGIL_SERIES:
         return read_hangil_table(series, table, sample, groups)
     if series == 'nbs':
         return read_nbs_table(table, sample, groups)
@@ -1937,6 +1940,28 @@ def primary_sources(old, info, now, row, groups):
     return adapter() if adapter else None
 
 
+# Only wording variants observed for the same ordered five response categories.
+# No sorting, fuzzy matching, rounding, or merging of answer percentages.
+_APPROVAL_LABELS = (
+    {'매우잘함', '매우잘하고있다', '아주잘하고있다'},
+    {'잘하는편', '잘하는편이다', '잘하고있는편이다', '다소잘하고있다'},
+    {'잘못하는편', '잘못하는편이다', '잘못하고있는편이다', '다소잘못하고있다'},
+    {'매우잘못함', '매우잘못하고있다', '아주잘못하고있다'},
+    {'모름·무응답', '모름', '잘모름', '잘모르겠다'},
+)
+
+
+def same_approval_detail(prior, parsed):
+    if len(prior) != 5 or len(parsed) != 5:
+        return False
+    for a, b, labels in zip(prior, parsed, _APPROVAL_LABELS):
+        if len(a) != 2 or len(b) != 2 or a[1] != b[1]:
+            return False
+        if any(''.join(label.split()) not in labels for label in (a[0], b[0])):
+            return False
+    return True
+
+
 def sync_record(row, page, info, table, polls, now, old):
     counts = sample_groups(page,info['sample'])
     flower = old['id'] in ('flower-ars','flower-cati')
@@ -1962,7 +1987,7 @@ def sync_record(row, page, info, table, polls, now, old):
         questions.append(['대통령 국정수행 평가 세부 응답', url, [list(x) for x in zip(options,detail)]])
     if old['id'] in ('zerotoone-kpinews-ars', 'researchwell-newdaily-ars') and questions:
         questions[0][2][-1][0] = '잘 모르겠다'
-    if old['id'] in ('hangil', 'hangil-kna25-polynews-mixed-ars'):
+    if old['id'] in HANGIL_SERIES:
         if questions:
             questions[0][2][-1][0] = '잘 모름'
         questions.extend(hangil_party(table, info['sample'], url))
@@ -1981,7 +2006,7 @@ def sync_record(row, page, info, table, polls, now, old):
                 list(levels) != [*old['trend'][-1][2:4],old['unsure']]):
             raise ValueError('review required: published data differs')
         prior = [q for q in old['questions'] if re.search('대통령.*(직무|국정).*세부', q[0])]
-        if questions and prior and ([x[1] for x in prior[0][2]] != list(detail) if flower else prior[0][2] != questions[0][2]):
+        if prior and detail and (len(prior) != 1 or not same_approval_detail(prior[0][2], questions[0][2])):
             raise ValueError('review required: response breakdown differs')
         if flower:
             questions.extend(flower_party(table, info['sample'], url, old['id']))

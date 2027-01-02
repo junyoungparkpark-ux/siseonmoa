@@ -418,6 +418,10 @@ class HangilNbsRealmeterTests(unittest.TestCase):
         )
         groups = {'ages': [('18~29세', 159)], 'districts': [('서울', 225)]}
         levels, detail, dem = sync.read_table('hangil-kna25-polynews-mixed-ars', table, 1093, groups)
+        self.assertEqual(sync.read_table('hangil-kna25-mixed-ars', table, 1093, groups),
+                         (levels, detail, dem))
+        with self.assertRaises(ValueError):
+            sync.read_table('hangil-kna25-mixed-ars', table.replace('①+②','②+③'), 1093, groups)
         self.assertEqual(levels, (34.1, 65.0, 0.9))
         self.assertEqual(detail, (25.4, 8.7, 6.5, 58.5, 0.9))
         self.assertEqual(dem['ages'], [['18~29세', 159, 33.5, 63.3]])

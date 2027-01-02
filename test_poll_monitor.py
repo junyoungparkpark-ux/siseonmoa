@@ -200,3 +200,29 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(update['ages'],[[100,40,58.1]])
         self.assertEqual(update['ageLabels'],sample['ageLabels'])
         self.assertFalse(support.merge_groups(sample,{'ages':[['60세이상',100,40,58.1]]}))
+
+    def test_equivalent_wording_does_not_override_order_or_values(self):
+        values = [23.7, 8.9, 8.6, 57.3, 1.5]
+        labels = ['매우 잘함','잘하는 편','잘못하는 편','매우 잘못함','모름·무응답']
+        parsed = [list(x) for x in zip(labels, values)]
+        for wording in (
+            ['매우 잘하고 있다','잘하고 있는 편이다','잘못하고 있는 편이다','매우 잘못하고 있다','잘 모르겠다'],
+            ['아주 잘하고 있다','다소 잘하고 있다','다소 잘못하고 있다','아주 잘못하고 있다','잘 모름'],
+            labels[:4] + ['모름']):
+            prior = [list(x) for x in zip(wording, values)]
+            self.assertTrue(sync.same_approval_detail(prior, parsed))
+            prior[0][1] += 0.1
+            self.assertFalse(sync.same_approval_detail(prior, parsed))
+        self.assertFalse(sync.same_approval_detail(parsed[:-1], parsed))
+        self.assertFalse(sync.same_approval_detail(parsed[:4]+[['기타',1.5]], parsed))
+        self.assertFalse(sync.same_approval_detail([['매우 잘못함',23.7]]+parsed[1:], parsed))
+
+    def test_unlabelled_default_group_requires_matching_order_and_counts(self):
+        for key, names in support.DEFAULT_GROUP_LABELS.items():
+            data = {key: [[10] for name in names], 'sample': len(names)*10}
+            rows = [[name,10,25,73] for name in names]
+            self.assertEqual(support.merge_groups(data,{key:rows})[key][0], [10,25,73])
+            self.assertFalse(support.merge_groups(data,{key:rows[::-1]}))
+            rows[0][1] = 11
+            with self.assertRaisesRegex(ValueError, 'partial breakdown'):
+                support.merge_groups(data,{key:rows})
