@@ -94,23 +94,21 @@
   "17430": {
     "agency": "한길리서치",
     "method": "무선 ARS",
-    "reason": "format-review",
     "register": 19696,
     "registered": "2026-12-29",
     "scheduled": "2026-12-30T05:00:00+09:00",
     "series": "hangil-kna25-mixed-ars",
-    "status": "check-source"
+    "status": "verified current record"
   },
   "17431": {
     "agency": "조원씨앤아이",
     "firstAddedBy": "python",
     "method": "무선 ARS",
-    "reason": "source-conflict",
     "register": 19697,
     "registered": "2026-12-29",
     "scheduled": "2026-12-30T05:00:00+09:00",
     "series": "jowon",
-    "status": "check-source"
+    "status": "verified current record"
   },
   "17433": {
     "agency": "(주)리얼미터",
@@ -126,12 +124,11 @@
     "agency": "(주)코리아정보리서치",
     "firstAddedBy": "python",
     "method": "무선 ARS",
-    "reason": "source-conflict",
     "register": 19704,
     "registered": "2026-12-30",
     "scheduled": "2026-12-31T01:00:00+09:00",
     "series": "kir-newscj-ars",
-    "status": "check-source"
+    "status": "verified current record"
   },
   "17436": {
     "agency": "(주)에이스리서치",
@@ -146,12 +143,11 @@
   "17437": {
     "agency": "리서치웰",
     "method": "무선 ARS",
-    "reason": "source-conflict",
     "register": 19707,
     "registered": "2026-12-31",
     "scheduled": "2026-12-31T14:00:00+09:00",
     "series": "researchwell-newdaily-ars",
-    "status": "check-source"
+    "status": "verified current record"
   },
   "17438": {
     "agency": "케이스탯리서치",
