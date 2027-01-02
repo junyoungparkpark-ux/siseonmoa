@@ -136,10 +136,6 @@
   "17436": {
     "agency": "(주)에이스리서치",
     "method": "무선 ARS",
-    "missing": [
-      "ages",
-      "districts"
-    ],
     "reason": "format-review",
     "register": 19706,
     "registered": "2026-12-31",
@@ -150,10 +146,6 @@
   "17437": {
     "agency": "리서치웰",
     "method": "무선 ARS",
-    "missing": [
-      "ages",
-      "districts"
-    ],
     "reason": "source-conflict",
     "register": 19707,
     "registered": "2026-12-31",
@@ -164,9 +156,6 @@
   "17438": {
     "agency": "케이스탯리서치",
     "method": "무선전화면접",
-    "missing": [
-      "ages"
-    ],
     "reason": "format-review",
     "register": 19708,
     "registered": "2026-12-31",
@@ -178,20 +167,19 @@
     "agency": "(주)엠브레인퍼블릭",
     "method": "무선전화면접",
     "missing": [
-      "national"
+      "ages",
+      "districts"
     ],
-    "reason": "awaiting-public-source",
+    "reason": "awaiting-table",
     "register": 19713,
     "registered": "2026-12-31",
     "scheduled": "2027-01-01T14:00:00+09:00",
-    "status": "check-release"
+    "series": "embrain-kbs-cati",
+    "status": "national-only"
   },
   "17444": {
     "agency": "(주)리서치뷰",
     "method": "무선 ARS",
-    "missing": [
-      "ages"
-    ],
     "reason": "format-review",
     "register": 19714,
     "registered": "2027-01-01",
