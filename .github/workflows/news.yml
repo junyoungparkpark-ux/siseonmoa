@@ -4,9 +4,11 @@ on:
   # Run every 30 minutes to keep news fresh while avoiding Actions cron throttling and excessive git history growth.
   schedule:
     - cron: '7,37 * * * *'
-  # Backstop missed cron ticks. Only direct schedule events qualify below, never chained workflow_run events.
+    # An hourly safety check only collects when the last heartbeat is stale.
+    - cron: '22 * * * *'
+  # Never trigger on poll-sync: it already follows this workflow.
   workflow_run:
-    workflows: ["Verify national polls", "Verify market closes", "Maintain poll trends", "Media Cloud core outlet coverage", "Check transcript links and Seoul housing data", "Siseonmoa panel review"]
+    workflows: ["Verify market closes", "Maintain poll trends", "Media Cloud core outlet coverage", "Check transcript links and Seoul housing data", "Siseonmoa panel review"]
     types: [completed]
     branches: [main]
   push:
@@ -14,11 +16,11 @@ on:
     paths: ['collect.py', '.github/workflows/news.yml', 'index.html', 'polls.json', 'refresh.json', 'app-feed.cjs', 'verify_site_data.mjs']
 permissions:
   contents: write
-concurrency:
-  group: news-collection
-  cancel-in-progress: false
 jobs:
   refresh:
+    concurrency:
+      group: news-collection
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 6
     if: >-
@@ -35,7 +37,7 @@ jobs:
           persist-credentials: false
       - name: Check news age after independent scheduled runs
         id: freshness
-        if: github.event_name == 'workflow_run'
+        if: github.event_name == 'workflow_run' || github.event.schedule == '22 * * * *'
         run: |
           python3 - <<'PYTHON'
           import json, os, time
