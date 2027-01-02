@@ -26,7 +26,12 @@ jobs:
       - name: Rebuild and validate reviewed history
         run: |
           python3 poll_history.py --self-test
-          python3 -u poll_history.py
+          # Immediate local merge for manual edits. Keep full lookup on schedule and dispatch.
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            python3 poll_history.py --no-git --no-lookup
+          else
+            python3 -u poll_history.py
+          fi
           node verify_site_data.mjs --polls --history
       - name: Publish history and official registration links
         env:

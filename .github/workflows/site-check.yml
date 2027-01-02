@@ -3,19 +3,34 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['index.html', 'polls.json', 'poll-history.json', 'verify_site_data.mjs', 'manifest.webmanifest', 'sw.js', 'icons/**', '.github/workflows/site-check.yml']
+    paths: ['app-feed.cjs', 'index.html', 'polls.json', 'poll-history.json', 'verify_site_data.mjs', 'manifest.webmanifest', 'sw.js', 'icons/**', '.github/workflows/site-check.yml']
 permissions:
   contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - name: Validate frontend data contract
-        run: node verify_site_data.mjs --all
+        run: |
+          set -eu
+          # External polls.json edits trigger the history job concurrently. Only retry
+          # missing series, and only against an actual history file published on main.
+          for attempt in {1..16}; do
+            if node verify_site_data.mjs --all > "$RUNNER_TEMP/contract.log" 2>&1; then
+              cat "$RUNNER_TEMP/contract.log"
+              break
+            fi
+            cat "$RUNNER_TEMP/contract.log"
+            if [[ "$attempt" == 16 ]] || ! grep -q 'Error: poll-history.json is missing series keys' "$RUNNER_TEMP/contract.log"; then exit 1; fi
+            sleep 8
+            git fetch --quiet --depth=1 origin main
+            git show FETCH_HEAD:poll-history.json > poll-history.json
+          done
+          node app-feed.cjs --check
       - name: Verify release and refresh in Chrome
         run: |
           python3 - <<'PY'

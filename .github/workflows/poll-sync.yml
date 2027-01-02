@@ -106,7 +106,7 @@ jobs:
           fi
           gh auth setup-git
           git fetch origin main
-          guarded=(polls.json poll-review.json poll_sync.py poll_support.py poll_watch.py poll_history.py test_poll_monitor.py test_poll_sync.py .github/workflows/poll-sync.yml index.html sw.js verify_site_data.mjs)
+          guarded=(polls.json poll-review.json poll-history.json poll_sync.py poll_support.py poll_watch.py poll_history.py test_poll_monitor.py test_poll_sync.py .github/workflows/poll-sync.yml index.html sw.js verify_site_data.mjs)
           if ! git diff --quiet HEAD origin/main -- "${guarded[@]}"; then
             echo "::warning::Source or data updated concurrently. Rechecking on next run."
             exit 0
@@ -114,7 +114,10 @@ jobs:
           git restore -- polls.json poll-review.json
           git checkout -B main origin/main
           cp "$RUNNER_TEMP/polls.json.new" polls.json
-          git add -- polls.json
+          # A bot push does not trigger the history workflow. Publish new series atomically.
+          python3 poll_history.py --no-git --no-lookup
+          node verify_site_data.mjs --polls --history
+          git add -- polls.json poll-history.json
           if [[ "$has_review" == "1" ]]; then
             cp "$RUNNER_TEMP/poll-review.json.new" poll-review.json
             git add -- poll-review.json

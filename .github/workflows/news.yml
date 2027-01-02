@@ -4,9 +4,9 @@ on:
   # Run every 30 minutes to keep news fresh while avoiding Actions cron throttling and excessive git history growth.
   schedule:
     - cron: '7,37 * * * *'
-  # Backstop missed cron ticks. Do not subscribe to poll-sync: it already follows news.
+  # Backstop missed cron ticks. Only direct schedule events qualify below, never chained workflow_run events.
   workflow_run:
-    workflows: ["Verify market closes", "Maintain poll trends", "Media Cloud core outlet coverage", "Check transcript links and Seoul housing data", "Siseonmoa panel review"]
+    workflows: ["Verify national polls", "Verify market closes", "Maintain poll trends", "Media Cloud core outlet coverage", "Check transcript links and Seoul housing data", "Siseonmoa panel review"]
     types: [completed]
     branches: [main]
   push:
@@ -41,11 +41,14 @@ jobs:
           import json, os, time
           from pathlib import Path
           try:
-              stamp = json.loads(Path('news.json').read_text())['updatedAt']
-          except (OSError, ValueError, KeyError, TypeError):
-              stamp = None
+              news = json.loads(Path('news.json').read_text())
+              stamp = news['monitor']['checkedAt']
+              alerts = json.loads(Path('updates.json').read_text())
+              in_sync = alerts.get('updatedAt') == news['updatedAt']
+          except (OSError, ValueError, KeyError, TypeError, AttributeError):
+              stamp, in_sync = None, False
           age = int(time.time()*1000) - stamp if type(stamp) is int else None
-          fresh = age is not None and 0 <= age < 3600000
+          fresh = age is not None and 0 <= age < (2700000 if in_sync else 1800000)
           print('News age in ms:', age, 'skip backfill:', fresh)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               print('fresh=' + str(fresh).lower(), file=output)
@@ -62,10 +65,12 @@ jobs:
           node verify_site_data.mjs --news --polls
       - name: Update the public app notification index
         if: steps.freshness.outputs.fresh != 'true'
+        id: alerts
         run: |
           if node app-feed.cjs; then
             git add -- updates.json
           else
+            echo "failed=true" >> "$GITHUB_OUTPUT"
             echo "::warning::Keeping previous public app notification index"
           fi
       - name: Publish news and archive metadata
@@ -82,3 +87,8 @@ jobs:
           gh auth setup-git
           git pull --rebase origin main
           git push origin HEAD:main
+      - name: Report stale notifications after publishing fresh news
+        if: steps.alerts.outputs.failed == 'true'
+        run: |
+          echo "::error::News was processed but updates.json could not be rebuilt. Check app-feed.cjs."
+          exit 1
