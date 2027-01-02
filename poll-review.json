@@ -1,22 +1,4 @@
 {
-  "17417": {
-    "agency": "(주)여론조사꽃",
-    "method": "무선전화면접",
-    "register": 19683,
-    "registered": "2026-12-19",
-    "scheduled": "2026-12-21T06:00:00+09:00",
-    "series": "flower-cati",
-    "status": "older"
-  },
-  "17418": {
-    "agency": "(주)여론조사꽃",
-    "method": "무선 ARS",
-    "register": 19684,
-    "registered": "2026-12-19",
-    "scheduled": "2026-12-21T06:00:00+09:00",
-    "series": "flower-ars",
-    "status": "older"
-  },
   "17420": {
     "agency": "한길리서치",
     "method": "무선 ARS",
@@ -186,13 +168,10 @@
   "17446": {
     "agency": "(주)한국리서치",
     "method": "인터넷조사",
-    "missing": [
-      "national"
-    ],
-    "reason": "awaiting-public-source",
+    "reason": "other-survey",
     "register": 19716,
     "registered": "2027-01-01",
     "scheduled": "2027-01-02T00:00:00+09:00",
-    "status": "check-release"
+    "status": "separate-or-other"
   }
 }
