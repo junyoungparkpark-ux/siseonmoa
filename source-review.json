@@ -2,6 +2,28 @@
   "broadcasts": [
     {
       "day": "2026-12-30",
+      "url": "https://ichannela.com/news/detail/amp/000000566742.do",
+      "listed": true,
+      "speakers": [
+        "박원석",
+        "신지호"
+      ],
+      "fingerprint": "9440095245ae536a38b03a6b",
+      "check": "listed"
+    },
+    {
+      "day": "2026-12-31",
+      "url": "https://ichannela.com/news/detail/amp/000000566926.do",
+      "listed": true,
+      "speakers": [
+        "김진욱",
+        "윤주진"
+      ],
+      "fingerprint": "6a8f871b5a5b3ab1b6bb71c6",
+      "check": "compare"
+    },
+    {
+      "day": "2026-12-30",
       "url": "https://imnews.imbc.com/replay/2026/nw1400/article/10004205_36974.html",
       "listed": true,
       "speakers": [
@@ -17,9 +39,7 @@
       "listed": true,
       "speakers": [
         "김현정",
-        "맞수다",
-        "윤희석",
-        "진행자"
+        "윤희석"
       ],
       "fingerprint": "c26a24ebbee920a7927ed9bb",
       "check": "listed"
@@ -66,7 +86,7 @@
         "김기흥",
         "김민주"
       ],
-      "fingerprint": "2ac0dd250944ed752b8ab042",
+      "fingerprint": "2a90f560b07aed8f79f3c7b5",
       "check": "listed"
     },
     {
@@ -77,7 +97,7 @@
         "여선웅",
         "정광재"
       ],
-      "fingerprint": "70a4040694f9eda4889b2383",
+      "fingerprint": "46bcbf5c9134c7b9be46cda5",
       "check": "listed"
     }
   ],
@@ -85,16 +105,49 @@
     [
       "2027-01-01",
       "find_mbc",
-      "ValueError"
+      "not-listed"
     ],
     [
       "2027-01-01",
       "find_kbs",
-      "ValueError"
+      "not-listed"
     ]
   ],
   "seoul": {
-    "check": "official-review",
-    "error": "StopIteration"
+    "date": "2026-12-28",
+    "rate": -0.08,
+    "previous": -0.11,
+    "districts": {
+      "종로구": 0.01,
+      "중구": -0.03,
+      "용산구": -0.04,
+      "성동구": -0.08,
+      "광진구": -0.08,
+      "동대문구": 0.01,
+      "중랑구": 0.05,
+      "성북구": 0.04,
+      "강북구": 0.01,
+      "도봉구": 0.11,
+      "노원구": 0.11,
+      "은평구": 0.01,
+      "서대문구": 0.08,
+      "마포구": -0.11,
+      "양천구": -0.04,
+      "강서구": 0.0,
+      "구로구": 0.04,
+      "금천구": 0.06,
+      "영등포구": -0.09,
+      "동작구": -0.1,
+      "관악구": 0.04,
+      "서초구": -0.18,
+      "강남구": -0.28,
+      "송파구": -0.58,
+      "강동구": -0.12
+    },
+    "sources": [
+      "https://www.stock-tracker.co.kr/macro/housing",
+      "https://www.reb.or.kr/reb/na/ntt/selectNttInfo.do?bbsId=1154&mi=9565&nttSn=119146"
+    ],
+    "check": "matches"
   }
 }
