@@ -296,6 +296,21 @@
    ]
   },
   {
+   "agency": "엠브레인퍼블릭",
+   "client": "KBS",
+   "method": "무선 전화면접 100% · 휴대전화 가상번호",
+   "population": "전국 만 18세 이상",
+   "trend": [
+    [
+     "2027-01-01",
+     "12.29~31",
+     35,
+     59,
+     "https://www.youtube.com/watch?v=dNzZLpXDAwU"
+    ]
+   ]
+  },
+  {
    "agency": "여론조사공정",
    "client": "펜앤마이크",
    "method": "무선 전화 자동응답(ARS) 100% · 무작위 번호 추출(RDD)",
@@ -1040,7 +1055,7 @@
  "registrations": {
   "zerotoone-kpinews-ars": {
    "release": "17413",
-   "checked": "2027-01-01",
+   "checked": "2027-01-02",
    "matches": [
     {
      "register": 17615,
@@ -1053,7 +1068,7 @@
   },
   "mediatomato-newstomato-ars": {
    "release": "17411",
-   "checked": "2027-01-01",
+   "checked": "2027-01-02",
    "matches": [
     {
      "register": 19653,
@@ -1213,7 +1228,7 @@
   },
   "kir-newscj-ars": {
    "release": "17434",
-   "checked": "2027-01-01",
+   "checked": "2027-01-02",
    "matches": [
     {
      "register": 19689,
@@ -1436,7 +1451,7 @@
   },
   "jowon": {
    "release": "17431",
-   "checked": "2027-01-01",
+   "checked": "2027-01-02",
    "matches": [
     {
      "register": 19673,
@@ -1568,7 +1583,7 @@
   },
   "hangil": {
    "release": "17410",
-   "checked": "2027-01-01",
+   "checked": "2027-01-02",
    "matches": [
     {
      "register": 19608,
@@ -1616,7 +1631,7 @@
   },
   "fair": {
    "release": "17429",
-   "checked": "2027-01-01",
+   "checked": "2027-01-02",
    "matches": [
     {
      "register": 19672,
@@ -1720,7 +1735,7 @@
   },
   "every": {
    "release": "17403",
-   "checked": "2027-01-01",
+   "checked": "2027-01-02",
    "matches": [
     {
      "register": 19618,
@@ -1775,7 +1790,7 @@
   },
   "flower-cati": {
    "release": "17427",
-   "checked": "2027-01-01",
+   "checked": "2027-01-02",
    "matches": [
     {
      "register": 19683,
@@ -1914,7 +1929,7 @@
   },
   "gallup": {
    "release": "17414",
-   "checked": "2027-01-01",
+   "checked": "2027-01-02",
    "matches": [
     {
      "register": 19663,
@@ -2074,7 +2089,7 @@
   },
   "nbs": {
    "release": "17424",
-   "checked": "2027-01-01",
+   "checked": "2027-01-02",
    "matches": [
     {
      "register": 19662,
@@ -2178,7 +2193,7 @@
   },
   "researchwell-newdaily-ars": {
    "release": "17437",
-   "checked": "2027-01-01",
+   "checked": "2027-01-02",
    "matches": [
     {
      "register": 19664,
@@ -2331,7 +2346,7 @@
   },
   "ksoi-ars": {
    "release": "17421",
-   "checked": "2027-01-01",
+   "checked": "2027-01-02",
    "matches": [
     {
      "register": 19660,
@@ -2442,7 +2457,7 @@
   },
   "flower-ars": {
    "release": "17426",
-   "checked": "2027-01-01",
+   "checked": "2027-01-02",
    "matches": [
     {
      "register": 19684,
@@ -2664,7 +2679,7 @@
   },
   "hangil-kna25-polynews-mixed-ars": {
    "release": "17420",
-   "checked": "2027-01-01",
+   "checked": "2027-01-02",
    "matches": [
     {
      "register": 19635,
@@ -2698,17 +2713,17 @@
   },
   "hangil-kna25-mixed-ars": {
    "release": "17430",
-   "checked": "2027-01-01",
+   "checked": "2027-01-02",
    "matches": []
   },
   "realmeter-newspim-ars": {
    "release": "17433",
-   "checked": "2027-01-01",
+   "checked": "2027-01-02",
    "matches": []
   },
   "ace-newsis-ars": {
    "release": "17436",
-   "checked": "2027-01-01",
+   "checked": "2027-01-02",
    "matches": [
     {
      "register": 19542,
@@ -2728,12 +2743,12 @@
   },
   "kstat-joongang-cati": {
    "release": "17438",
-   "checked": "2027-01-01",
+   "checked": "2027-01-02",
    "matches": []
   },
   "researchview-ars": {
    "release": "17444",
-   "checked": "2027-01-01",
+   "checked": "2027-01-02",
    "matches": [
     {
      "register": 19651,
@@ -2804,6 +2819,19 @@
      "date": "2026-03-05",
      "method": "무선 ARS",
      "title": "전국 정기(정례)조사 정당지지도"
+    }
+   ]
+  },
+  "embrain-kbs-cati": {
+   "release": "17443",
+   "checked": "2027-01-02",
+   "matches": [
+    {
+     "register": 19534,
+     "number": 17281,
+     "date": "2026-09-22",
+     "method": "무선전화면접",
+     "title": "전국 정당지지도 대통령 국정운영 평가 등"
     }
    ]
   }
