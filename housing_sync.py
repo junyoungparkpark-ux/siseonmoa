@@ -862,10 +862,8 @@ def compute_town_recovery(towns_raw: dict) -> list[dict]:
     return out
 
 
-def sync_housing(check_only: bool = False) -> bool:
-    data = json.loads(MARKETS_FILE.read_text(encoding='utf-8'))
-    before = json.dumps(data, ensure_ascii=False, sort_keys=True)
-
+def fetch_reb_weekly() -> tuple[dict, str]:
+    """Read the official weekly report without changing any dashboard data."""
     # 1. REB Official Weekly PDF
     list_html = fetch_bytes(REB_LIST_URL).decode('utf-8', 'replace')
     ntt_sn, survey_date = parse_reb_list_html(list_html)
@@ -894,6 +892,15 @@ def sync_housing(check_only: bool = False) -> bool:
     if reg_date and reg_date > reb['released']:
         reb['released'] = reg_date
 
+    return reb, detail_url
+
+
+def sync_housing(check_only: bool = False) -> bool:
+    data = json.loads(MARKETS_FILE.read_text(encoding='utf-8'))
+    before = json.dumps(data, ensure_ascii=False, sort_keys=True)
+
+    reb, detail_url = fetch_reb_weekly()
+    survey_date = reb['surveyDate']
     old_weekly = data['housing']['weekly']
     old_date = old_weekly['date']
     if survey_date < max(old_date, data['seoul']['date']) or survey_date > dt.datetime.now(KST).date().isoformat():
