@@ -420,14 +420,24 @@ def feed_download(url, limit=5_000_000):
             raise ValueError("Oversize feed")
         return data
 
-def parse_xml_safe(blob):
-    if b"<!DOCTYPE" in blob.upper() or b"<!ENTITY" in blob.upper():
+class FeedTreeBuilder(ET.TreeBuilder):
+    def doctype(self, name, pubid, system):
+        # Never allow actual document declarations, regardless of XML encoding.
         raise ValueError("Unexpected XML declaration")
+
+
+def parse_xml_safe(blob):
+    # A literal HTML snippet inside CDATA is text, not a document declaration.
+    def parse(data):
+        return ET.fromstring(data, parser=ET.XMLParser(target=FeedTreeBuilder()))
     try:
-        return ET.fromstring(blob)
+        return parse(blob)
     except ET.ParseError:
         cleaned = re.sub(rb"[\x00-\x08\x0b\x0c\x0e-\x1f]", b"", blob)
-        return ET.fromstring(cleaned)
+        if cleaned == blob:
+            raise
+        return parse(cleaned)
+
 
 def rss_item_records(blob, now, allowed=CORE_DOMAINS):
     root = parse_xml_safe(blob)
@@ -552,9 +562,7 @@ def collect_core_feeds():
         if time.monotonic() - started > 150:
             break
         try:
-            # Arc feeds may include large descriptions. Only retain titles, links and times.
-            limit = 10_000_000 if source_domain(url) == "chosun.com" else 5_000_000
-            recs = rss_item_records(feed_download(url, limit), NOW)
+            recs = rss_item_records(feed_download(url), NOW)
             ok_feeds += 1
             matched += len(recs)
             for title, link, mark in recs:
@@ -886,6 +894,14 @@ def self_test():
     assert sample_trends[0][1]==1000 and sample_trends[0][3]==["금리 동결"]
     rss_sample = ('<rss><channel><item><title>연합 속보</title><link> https://www.yna.co.kr/view/AKR20261223123400001 </link><pubDate>'
                   + email.utils.format_datetime(NOW) + '</pubDate></item><item><title>제외</title><link>https://www.edaily.co.kr/News/Read?newsId=1</link></item></channel></rss>').encode()
+    embedded = rss_sample.replace(b'<item>', b'<item><description><![CDATA[<!DOCTYPE html><p>text</p>]]></description>')
+    assert rss_item_records(embedded, NOW) == rss_item_records(rss_sample, NOW)
+    for invalid in (b'<!DOCTYPE rss><rss/>', '<!DOCTYPE rss><rss/>'.encode('utf-16'), b'<!DOCTYPE html><html/>'):
+        try:
+            parse_xml_safe(invalid)
+        except ValueError:
+            continue
+        raise AssertionError("Feed parser must reject document declarations")
     parsed_rss = rss_item_records(rss_sample, NOW)
     assert len(parsed_rss) == 1 and parsed_rss[0][0] == "연합 속보"
     sm_sample = ('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">'
