@@ -546,19 +546,28 @@ def collect_core_feeds():
     before = set(rows)
     ok_feeds = 0
     errors = 0
+    rss_errors = []
     matched = 0
     for url in CORE_RSS_FEEDS:
         if time.monotonic() - started > 150:
             break
         try:
-            recs = rss_item_records(feed_download(url), NOW)
+            # Arc feeds may include large descriptions. Only retain titles, links and times.
+            limit = 10_000_000 if source_domain(url) == "chosun.com" else 5_000_000
+            recs = rss_item_records(feed_download(url, limit), NOW)
             ok_feeds += 1
             matched += len(recs)
             for title, link, mark in recs:
                 add(title, link, mark)
         except Exception as err:
             errors += 1
-            print("RSS error", source_domain(url) or url[:40], type(err).__name__, getattr(err, "code", ""), flush=True)
+            # Keep diagnostics limited to configured feed paths and fixed reason codes.
+            reason = {"Oversize feed": "size-limit", "Unexpected XML declaration": "xml-declaration"}.get(
+                str(err), type(err).__name__)
+            if isinstance(err, urllib.error.HTTPError):
+                reason = "HTTP " + str(err.code)
+            rss_errors.append({"url":url, "reason":reason})
+            print("RSS error", url, reason, flush=True)
         time.sleep(0.1)
     for url in CORE_SITEMAPS:
         try:
@@ -586,6 +595,7 @@ def collect_core_feeds():
         "status": "ok" if ok_feeds > 0 else "error",
         "checkedAt": checked,
         "okFeeds": ok_feeds,
+        "rssErrors": rss_errors,
         "errors": errors,
         "matched": matched,
         "newReports": added,
